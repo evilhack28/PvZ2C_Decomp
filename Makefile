@@ -17,7 +17,7 @@ PLANT  ?=
 
 APK ?=
 
-.PHONY: all setup extract configure report check progress diff first-diff plant scaffold format clean help
+.PHONY: all setup extract configure report badges check progress diff first-diff plant scaffold format clean help
 
 all: check                    ## compile everything and verify nothing regressed
 
@@ -33,6 +33,10 @@ configure:                    ## (re)detect the NDK and libSrc.so on this machin
 
 report:                       ## refresh the report.json progress baseline
 	$(PYTHON) tools/progress.py --report report.json --jobs $(JOBS)
+	$(PYTHON) tools/badges.py
+
+badges:                       ## rewrite the README status box from report.json
+	$(PYTHON) tools/badges.py
 
 check:                        ## compile all of src/ and fail on any regression vs report.json
 	$(PYTHON) tools/progress.py --cache --check report.json --jobs $(JOBS) --quiet

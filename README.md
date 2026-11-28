@@ -13,6 +13,19 @@ The APK is archived at
 with `python tools/setup.py extract <apk-or-zip>`; it is read in place, never
 modified.
 
+## Status
+
+<!-- status -->
+| | Code matched | Functions matched |
+|---|---|---|
+| PvZ2 | ![PvZ2 13.49%](https://img.shields.io/badge/PvZ2-13.49%25-orange) | 37,500 / 135,668 (27.64%) |
+| SexyAppFramework | ![SexyAppFramework 30.57%](https://img.shields.io/badge/SexyAppFramework-30.57%25-yellow) | 4,541 / 8,954 (50.71%) |
+| Third party | ![Third party 2.02%](https://img.shields.io/badge/Third%20party-2.02%25-red) | 164 / 9,899 (1.66%) |
+| Total | ![Total 14.36%](https://img.shields.io/badge/Total-14.36%25-orange) | 42,205 / 154,521 (27.31%) |
+
+<sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
+<!-- /status -->
+
 ## Layout
 
 ```

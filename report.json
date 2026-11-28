@@ -1,18 +1,18 @@
 {
-  "generated": "2026-11-27T18:12:03+00:00",
+  "generated": "2026-11-28T19:50:00+00:00",
   "measures": {
-    "total_functions": 154414,
-    "matched_functions": 41958,
-    "matched_functions_percent": 27.17,
-    "total_code": 23519224,
-    "matched_code": 3352652,
-    "matched_code_percent": 14.25,
-    "fuzzy_match_percent": 15.19,
-    "started_units": 2770,
+    "total_functions": 154521,
+    "matched_functions": 42205,
+    "matched_functions_percent": 27.31,
+    "total_code": 23529448,
+    "matched_code": 3378668,
+    "matched_code_percent": 14.36,
+    "fuzzy_match_percent": 15.29,
+    "started_units": 2786,
     "total_units": 8277,
-    "started_code": 11689456,
-    "started_matched_code": 3352652,
-    "started_percent": 28.68,
+    "started_code": 11722368,
+    "started_matched_code": 3378668,
+    "started_percent": 28.82,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -915315,13 +915315,13 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/FileStream.cpp",
-      "total_code": 3288,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 35,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 3996,
+      "matched_code": 752,
+      "matched_code_percent": 18.82,
+      "total_functions": 42,
+      "matched_functions": 19,
+      "matched_functions_percent": 45.24,
+      "fuzzy_match_percent": 18.82,
       "functions": [
         {
           "name": "EA::IO::FileStream::Open",
@@ -915332,6 +915332,18 @@
         {
           "name": "EA::IO::FileStream::SetPosition",
           "size": 380,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetSize",
+          "size": 280,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetPosition",
+          "size": 228,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -915348,16 +915360,22 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "EA::IO::FileStream::FileStream",
-          "size": 120,
+          "name": "EA::IO::FileStream::operator=",
+          "size": 128,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FileStream::FileStream",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
@@ -915428,14 +915446,14 @@
         {
           "name": "EA::IO::FileStream::SetSize",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::Release",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetPath",
@@ -915446,32 +915464,38 @@
         {
           "name": "EA::IO::FileStream::~FileStream",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::~FileStream",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::Write",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetAvailable",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::Flush",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::~FileStream",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetPath",
@@ -915500,146 +915524,200 @@
         {
           "name": "EA::IO::FileStream::AddRef",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IStream::IStream",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IStream::IStream",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetType",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetAccessFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FileStream::GetState",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IStream::~IStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IStream::~IStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IStream::~IStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/FixedMemoryStream.cpp",
-      "total_code": 880,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 16,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 976,
+      "matched_code": 976,
+      "matched_code_percent": 100.0,
+      "total_functions": 22,
+      "matched_functions": 22,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::FixedMemoryStream::Write",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::Read",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::SetPosition",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::FixedMemoryStream",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::FixedMemoryStream",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::FixedMemoryStream",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::FixedMemoryStream",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::Release",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::SetSize",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetPosition",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::SetData",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::AddRef",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetAvailable",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetType",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::Close",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::Flush",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetAccessFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetSize",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::FixedMemoryStream::GetState",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::~FixedMemoryStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::~FixedMemoryStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FixedMemoryStream::~FixedMemoryStream",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -916797,163 +916875,205 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/MemoryStream.cpp",
-      "total_code": 2884,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 22,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 3076,
+      "matched_code": 3076,
+      "matched_code_percent": 100.0,
+      "total_functions": 29,
+      "matched_functions": 29,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::MemoryStream::SetData",
           "size": 384,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Realloc",
           "size": 268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Write",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::SetPosition",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::MemoryStream",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Release",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::SetSize",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Read",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::SetData",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::SetOption",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetOption",
+          "size": 96,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetPosition",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::~MemoryStream",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::~MemoryStream",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::~MemoryStream",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Close",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::SetCapacity",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::AddRef",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetAvailable",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetType",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::MemoryStream::Flush",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetAccessFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetSize",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::MemoryStream::GetState",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/StreamAdapter.cpp",
       "total_code": 140,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 140,
+      "matched_code_percent": 100.0,
       "total_functions": 1,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 1,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::StreamAdapter::VerifyArraySize",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -917266,72 +917386,72 @@
     {
       "name": "src/SexyAppFramework/EATech/EAStdC/SharedPointer.cpp",
       "total_code": 940,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 940,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::Release",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::SharedPointer",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::~SharedPointer",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::~SharedPointer",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::SharedPointer::~SharedPointer",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -933831,18 +933951,18 @@
     {
       "name": "src/SexyAppFramework/Font/SysFont.cpp",
       "total_code": 1032,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 420,
+      "matched_code_percent": 40.7,
       "total_functions": 19,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 9,
+      "matched_functions_percent": 47.37,
+      "fuzzy_match_percent": 40.7,
       "functions": [
         {
           "name": "Sexy::SysFont::StaticNew",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::DrawString",
@@ -933853,8 +933973,8 @@
         {
           "name": "Sexy::SysFont::StaticGetClass",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::StringWidth",
@@ -933865,8 +933985,8 @@
         {
           "name": "Sexy::SysFont::Duplicate",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::InitFromImageFont",
@@ -933919,38 +934039,38 @@
         {
           "name": "Sexy::SysFont::~SysFont",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::~SysFont",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::~SysFont",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::CreateImageFont",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -935277,48 +935397,48 @@
     {
       "name": "src/SexyAppFramework/Graphics/Insets.cpp",
       "total_code": 152,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 152,
+      "matched_code_percent": 100.0,
       "total_functions": 6,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 6,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::Insets::Insets",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Insets::Insets",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Insets::Insets",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Insets::Insets",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Insets::Insets",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Insets::Insets",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -936050,55 +936170,49 @@
     },
     {
       "name": "src/SexyAppFramework/Graphics/Mesh.cpp",
-      "total_code": 668,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 7,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 664,
+      "matched_code": 664,
+      "matched_code_percent": 100.0,
+      "total_functions": 6,
+      "matched_functions": 6,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::Mesh::Cleanup",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Mesh::~Mesh",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Mesh::~Mesh",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Mesh::Mesh",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Mesh::Mesh",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Mesh::SetListener",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::MeshListener::MeshPreDeleted",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -936938,52 +937052,142 @@
     },
     {
       "name": "src/SexyAppFramework/Graphics/SharedRenderTarget.cpp",
-      "total_code": 584,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 8,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 2684,
+      "matched_code": 584,
+      "matched_code_percent": 21.76,
+      "total_functions": 24,
+      "matched_functions": 8,
+      "matched_functions_percent": 33.33,
+      "fuzzy_match_percent": 21.76,
       "functions": [
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Acquire",
+          "size": 640,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::GetInfoString",
+          "size": 448,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
         {
           "name": "Sexy::SharedRenderTarget::LockScreenImage",
           "size": 352,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::InvalidateDevice",
+          "size": 288,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::~Pool",
+          "size": 156,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::~Pool",
+          "size": 156,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::InvalidateSurfaces",
+          "size": 136,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::SharedRenderTarget::Lock",
           "size": 104,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Unacquire",
+          "size": 92,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::SharedRenderTarget::Unlock",
           "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::UpdateEntry",
+          "size": 56,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::Entry",
+          "size": 44,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::Entry",
+          "size": 44,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::SharedRenderTarget::GetCurrentLockImage",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SharedRenderTarget::SharedRenderTarget",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SharedRenderTarget::SharedRenderTarget",
           "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::Entry",
+          "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "Sexy::SharedRenderTarget::~SharedRenderTarget",
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::Entry",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::~Entry",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Entry::~Entry",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Pool",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::Pool::Pool",
           "size": 4,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -936991,8 +937195,14 @@
         {
           "name": "Sexy::SharedRenderTarget::~SharedRenderTarget",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SharedRenderTarget::~SharedRenderTarget",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -937065,12 +937275,12 @@
     {
       "name": "src/SexyAppFramework/Graphics/Transform.cpp",
       "total_code": 908,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 644,
+      "matched_code_percent": 70.93,
       "total_functions": 11,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 10,
+      "matched_functions_percent": 90.91,
+      "fuzzy_match_percent": 70.93,
       "functions": [
         {
           "name": "Sexy::Transform::Scale",
@@ -937081,62 +937291,62 @@
         {
           "name": "Sexy::Transform::CalcMatrix",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::RotateRad",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::Translate",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::Reset",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::SetMatrix",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::Transform",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::Transform",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::GetMatrix",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::MakeComplex",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Transform::RotateDeg",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -938241,12 +938451,12 @@
     {
       "name": "src/SexyAppFramework/Math/CurvedVal.cpp",
       "total_code": 7700,
-      "matched_code": 2616,
-      "matched_code_percent": 33.97,
+      "matched_code": 2844,
+      "matched_code_percent": 36.94,
       "total_functions": 63,
-      "matched_functions": 45,
-      "matched_functions_percent": 71.43,
-      "fuzzy_match_percent": 38.7,
+      "matched_functions": 48,
+      "matched_functions_percent": 76.19,
+      "fuzzy_match_percent": 36.94,
       "functions": [
         {
           "name": "Sexy::CurvedVal::ParseDataString",
@@ -938270,7 +938480,7 @@
           "name": "Sexy::CurvedVal::GetInVal",
           "size": 340,
           "matched": false,
-          "fuzzy_match_percent": 65.88
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::CurvedVal::FindClosestInToOutVal",
@@ -938288,7 +938498,7 @@
           "name": "Sexy::CurvedVal::CheckClamping",
           "size": 208,
           "matched": false,
-          "fuzzy_match_percent": 26.92
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::SexyMathHermite::BuildCurve",
@@ -938318,7 +938528,7 @@
           "name": "Sexy::CurvedVal::InitVarDefaults",
           "size": 132,
           "matched": false,
-          "fuzzy_match_percent": 63.64
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::CurvedVal::IncInVal",
@@ -938329,14 +938539,14 @@
         {
           "name": "Sexy::CurvedVal::Intercept",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::Intercept",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CheckInThreshold",
@@ -938623,8 +938833,8 @@
         {
           "name": "Sexy::CurvedVal",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -945817,85 +946027,121 @@
     },
     {
       "name": "src/SexyAppFramework/Render/Context.cpp",
-      "total_code": 2648,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 2976,
+      "matched_code": 2864,
+      "matched_code_percent": 96.24,
+      "total_functions": 18,
+      "matched_functions": 16,
+      "matched_functions_percent": 88.89,
+      "fuzzy_match_percent": 96.24,
       "functions": [
         {
           "name": "Sexy::RenderStateManager::Context::SplitChildren",
           "size": 640,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::~Context",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::~Context",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Unacquire",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Context",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Context",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Reacquire",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::RevertState",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Context",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::Context",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::PopState",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::Context::PushState",
           "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 56,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 56,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -946069,146 +946315,32 @@
     },
     {
       "name": "src/SexyAppFramework/Render/RenderStateManager.cpp",
-      "total_code": 1188,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 20,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 6436,
+      "matched_code": 700,
+      "matched_code_percent": 10.88,
+      "total_functions": 65,
+      "matched_functions": 9,
+      "matched_functions_percent": 13.85,
+      "fuzzy_match_percent": 10.88,
       "functions": [
         {
-          "name": "Sexy::RenderStateManager::CommitState",
-          "size": 184,
+          "name": "Sexy::RenderStateManager::Context::SplitChildren",
+          "size": 640,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "Sexy::RenderStateManager::WouldCommitState",
-          "size": 168,
+          "name": "Sexy::RenderStateManager::Context::~Context",
+          "size": 260,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "Sexy::RenderStateManager::SetContext",
-          "size": 160,
+          "name": "Sexy::RenderStateManager::Context::~Context",
+          "size": 260,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
-        {
-          "name": "Sexy::RenderStateManager::RenderStateManager",
-          "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::RenderStateManager",
-          "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::ApplyContextDefaults",
-          "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::StateValue",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::~RenderStateManager",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::~RenderStateManager",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::StateValue::GetVector",
-          "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::~RenderStateManager",
-          "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::State::IsDirty",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::Cleanup",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::State::GetDword",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::State::GetFloat",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::State::GetPtr",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::State::GetVector",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::Flush",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::GotFocus",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RenderStateManager::LostFocus",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        }
-      ]
-    },
-    {
-      "name": "src/SexyAppFramework/Render/State.cpp",
-      "total_code": 2600,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 33,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": [
         {
           "name": "Sexy::RenderStateManager::State::SetValue",
           "size": 220,
@@ -946216,6 +946348,30 @@
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "Sexy::RenderStateManager::Context::Unacquire",
+          "size": 208,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::Context",
+          "size": 204,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::Context",
+          "size": 204,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::Reacquire",
+          "size": 204,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
           "name": "Sexy::RenderStateManager::State::State",
           "size": 196,
           "matched": false,
@@ -946226,12 +946382,48 @@
           "size": 196,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::RevertState",
+          "size": 188,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::CommitState",
+          "size": 184,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::Context",
+          "size": 180,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::Context",
+          "size": 180,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::WouldCommitState",
+          "size": 168,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::State::Init",
           "size": 164,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::SetContext",
+          "size": 160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderStateManager::State::State",
@@ -946248,6 +946440,18 @@
         {
           "name": "Sexy::RenderStateManager::State::Init",
           "size": 124,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::RenderStateManager",
+          "size": 120,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::RenderStateManager",
+          "size": 120,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -946282,12 +946486,36 @@
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "Sexy::RenderStateManager::ApplyContextDefaults",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::RenderStateManager::State::SetDirty",
           "size": 76,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "Sexy::RenderStateManager::~RenderStateManager",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::~RenderStateManager",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
           "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
           "size": 60,
           "matched": false,
@@ -946295,6 +946523,18 @@
         },
         {
           "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::PopState",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::PushState",
           "size": 60,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -946368,6 +946608,18 @@
         {
           "name": "Sexy::RenderStateManager::StateValue::StateValue",
           "size": 44,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::GetVector",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::~RenderStateManager",
+          "size": 36,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -946392,6 +946644,312 @@
         {
           "name": "Sexy::RenderStateManager::StateValue::clear",
           "size": 20,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::IsDirty",
+          "size": 16,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Cleanup",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetDword",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetFloat",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetPtr",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetVector",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::~State",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::~State",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Flush",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::GotFocus",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::LostFocus",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/SexyAppFramework/Render/State.cpp",
+      "total_code": 2764,
+      "matched_code": 1132,
+      "matched_code_percent": 40.96,
+      "total_functions": 40,
+      "matched_functions": 14,
+      "matched_functions_percent": 35.0,
+      "fuzzy_match_percent": 40.96,
+      "functions": [
+        {
+          "name": "Sexy::RenderStateManager::State::SetValue",
+          "size": 220,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::State",
+          "size": 196,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::State",
+          "size": 196,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::Init",
+          "size": 164,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::State",
+          "size": 152,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::State",
+          "size": 152,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::Init",
+          "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::ClearDirty",
+          "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::SetValue",
+          "size": 96,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::SetValue",
+          "size": 96,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::SetValue",
+          "size": 92,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::SetValue",
+          "size": 92,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::SetDirty",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 48,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::Context::JournalEntry::JournalEntry",
+          "size": 48,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 48,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 48,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::GetVector",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 28,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::StateValue",
+          "size": 28,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::Reset",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::StateValue::clear",
+          "size": 20,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::IsDirty",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetDword",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetFloat",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetPtr",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::RenderStateManager::State::GetVector",
+          "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -946735,13 +947293,13 @@
     },
     {
       "name": "src/SexyAppFramework/Res/RSBPatchGenerator.cpp",
-      "total_code": 2244,
-      "matched_code": 292,
-      "matched_code_percent": 13.01,
-      "total_functions": 4,
-      "matched_functions": 3,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 13.01,
+      "total_code": 2700,
+      "matched_code": 748,
+      "matched_code_percent": 27.7,
+      "total_functions": 12,
+      "matched_functions": 11,
+      "matched_functions_percent": 91.67,
+      "fuzzy_match_percent": 27.7,
       "functions": [
         {
           "name": "Sexy::RSBPatchGenerator::MakePatch",
@@ -946756,6 +947314,42 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "Sexy::FileWriter::PadTo",
+          "size": 192,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::Write",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::Close",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::FileWriter",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::FileWriter",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::HasError",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::RSBPatchGenerator::RSBPatchGenerator",
           "size": 8,
           "matched": true,
@@ -946766,22 +947360,40 @@
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::~FileWriter",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::FileWriter::~FileWriter",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/SexyAppFramework/Res/RSBPatcher.cpp",
-      "total_code": 4596,
-      "matched_code": 2388,
-      "matched_code_percent": 51.96,
-      "total_functions": 30,
-      "matched_functions": 28,
-      "matched_functions_percent": 93.33,
-      "fuzzy_match_percent": 51.96,
+      "total_code": 5532,
+      "matched_code": 2928,
+      "matched_code_percent": 52.93,
+      "total_functions": 36,
+      "matched_functions": 33,
+      "matched_functions_percent": 91.67,
+      "fuzzy_match_percent": 52.93,
       "functions": [
         {
           "name": "Sexy::RSBPatcher::ApplyPatchHelper",
           "size": 2180,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "FileWrapper::Read",
+          "size": 396,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -946794,6 +947406,18 @@
         {
           "name": "Sexy::RSBPatcher::Update",
           "size": 228,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FileWrapper::FileWrapper",
+          "size": 168,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FileWrapper::FileWrapper",
+          "size": 168,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -946876,6 +947500,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FileWrapper::~FileWrapper",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FileWrapper::~FileWrapper",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::RSBPatcher::RSBPatcher",
           "size": 80,
           "matched": true,
@@ -946902,6 +947538,12 @@
         {
           "name": "Sexy::RSBPatcher::Init",
           "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FileWrapper::~FileWrapper",
+          "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -955271,12 +955913,12 @@
     {
       "name": "src/SexyAppFramework/System/Locale.cpp",
       "total_code": 1964,
-      "matched_code": 56,
-      "matched_code_percent": 2.85,
+      "matched_code": 1112,
+      "matched_code_percent": 56.62,
       "total_functions": 12,
-      "matched_functions": 1,
-      "matched_functions_percent": 8.33,
-      "fuzzy_match_percent": 2.85,
+      "matched_functions": 10,
+      "matched_functions_percent": 83.33,
+      "fuzzy_match_percent": 56.62,
       "functions": [
         {
           "name": "Sexy::Locale::UCommaSeparate",
@@ -955293,44 +955935,44 @@
         {
           "name": "Sexy::Locale::StringToLower",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::StringToUpper",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::StringToLower",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::StringToUpper",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::CommaSeparate",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::CommaSeparate64",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::SetLocale",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::SetSeperators",
@@ -955341,14 +955983,14 @@
         {
           "name": "Sexy::Locale::isalnum",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Locale::isalnum",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -956026,66 +956668,66 @@
     {
       "name": "src/SexyAppFramework/Widgets/ButtonWidget.cpp",
       "total_code": 4772,
-      "matched_code": 204,
-      "matched_code_percent": 4.27,
+      "matched_code": 4772,
+      "matched_code_percent": 100.0,
       "total_functions": 31,
-      "matched_functions": 9,
-      "matched_functions_percent": 29.03,
-      "fuzzy_match_percent": 4.27,
+      "matched_functions": 31,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::ButtonWidget::Draw",
           "size": 1956,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::MouseLeave",
           "size": 352,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::DrawIcon",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::Update",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::MouseEnter",
           "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::ButtonWidget",
           "size": 212,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::ButtonWidget",
           "size": 212,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::MouseUp",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::StaticGetClass",
@@ -956096,50 +956738,50 @@
         {
           "name": "Sexy::ButtonWidget::MouseMove",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::MouseDown",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::SetDisabled",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::SetFont",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::~ButtonWidget",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::~ButtonWidget",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::EnsureFonts",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::DrawButtonImage",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::StaticNew",
@@ -956150,32 +956792,32 @@
         {
           "name": "Sexy::ButtonWidget::~ButtonWidget",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::IsButtonDown",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::HaveButtonImage",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::ButtonWidget",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::ButtonWidget",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ButtonWidget::IsAbstract",
@@ -956518,18 +957160,18 @@
     {
       "name": "src/SexyAppFramework/Widgets/DialogButton.cpp",
       "total_code": 2032,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 1504,
+      "matched_code_percent": 74.02,
       "total_functions": 6,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 4,
+      "matched_functions_percent": 66.67,
+      "fuzzy_match_percent": 74.02,
       "functions": [
         {
           "name": "Sexy::DialogButton::Draw",
           "size": 1428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DialogButton::DialogButton",
@@ -956546,20 +957188,20 @@
         {
           "name": "Sexy::DialogButton::~DialogButton",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DialogButton::~DialogButton",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DialogButton::~DialogButton",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -956854,12 +957496,12 @@
     {
       "name": "src/SexyAppFramework/Widgets/HyperlinkWidget.cpp",
       "total_code": 1036,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 336,
+      "matched_code_percent": 32.43,
       "total_functions": 8,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 4,
+      "matched_functions_percent": 50.0,
+      "fuzzy_match_percent": 32.43,
       "functions": [
         {
           "name": "Sexy::HyperlinkWidget::Draw",
@@ -956870,26 +957512,26 @@
         {
           "name": "Sexy::HyperlinkWidget::HyperlinkWidget",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HyperlinkWidget::HyperlinkWidget",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HyperlinkWidget::MouseEnter",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HyperlinkWidget::MouseLeave",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HyperlinkWidget::~HyperlinkWidget",
@@ -957160,102 +957802,102 @@
     {
       "name": "src/SexyAppFramework/Widgets/ScrollbuttonWidget.cpp",
       "total_code": 1708,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 1708,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::ScrollbuttonWidget::Draw",
           "size": 1112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::ScrollbuttonWidget",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::ScrollbuttonWidget",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::~ScrollbuttonWidget",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::~ScrollbuttonWidget",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::~ScrollbuttonWidget",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::ScrollbuttonWidget",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::ScrollbuttonWidget",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollbuttonWidget::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/SexyAppFramework/Widgets/Slider.cpp",
       "total_code": 5112,
-      "matched_code": 264,
-      "matched_code_percent": 5.16,
+      "matched_code": 2840,
+      "matched_code_percent": 55.56,
       "total_functions": 30,
-      "matched_functions": 8,
-      "matched_functions_percent": 26.67,
-      "fuzzy_match_percent": 5.16,
+      "matched_functions": 28,
+      "matched_functions_percent": 93.33,
+      "fuzzy_match_percent": 55.56,
       "functions": [
         {
           "name": "Sexy::Slider::Draw",
@@ -957272,62 +957914,62 @@
         {
           "name": "Sexy::Slider::GetDrawPositions",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::MouseDown",
           "size": 312,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::MouseDrag",
           "size": 312,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::Slider",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::Slider",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::MouseMove",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::SetValue",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::MouseUp",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::SetStepValue",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::StaticGetClass",
@@ -957338,14 +957980,14 @@
         {
           "name": "Sexy::Slider::SetStepMode",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::SetDrawKnobShadow",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::StaticNew",
@@ -957356,8 +957998,8 @@
         {
           "name": "Sexy::Slider::Update",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::~Slider",
@@ -957368,26 +958010,26 @@
         {
           "name": "Sexy::Slider::MouseLeave",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::SetKnobInside",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::Slider",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::Slider",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::~Slider",
@@ -957404,14 +958046,14 @@
         {
           "name": "Sexy::Slider::SetFillImage",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::SetKnobShadowOffsets",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::HasTransparencies",
@@ -957428,8 +958070,8 @@
         {
           "name": "Sexy::Slider::SetKnobRotationRate",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Slider::GetClass",
