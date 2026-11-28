@@ -132,3 +132,19 @@ CXXFLAGS += ['-I', f'{EATECH}/FontFusion/4.5a.06/core']
 for _root, _dirs, _files in os.walk(f'{HEADERS}/PvZ'):
     if any(f.endswith('.h') for f in _files):
         CXXFLAGS += ['-I', _root.replace(os.sep, '/')]
+
+# Extra flags per source folder (relative to the repo root). EA's middleware was built
+# with its own float flags: EAIO MemoryStream::SetOption clamps compile to fmaxnm only
+# under -ffinite-math-only, which regresses game code (SkyCityStage, PopAnim) tree-wide.
+DIR_FLAGS = {
+    'src/SexyAppFramework/EATech/': ['-ffinite-math-only'],
+    'src/SexyAppFramework/Widgets/ButtonWidget.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Widgets/DialogButton.cpp': ['-ffast-math'],
+}
+
+
+def cxxflags(source):
+    """CXXFLAGS plus the DIR_FLAGS of the folder that holds `source`."""
+    rel = os.path.relpath(os.path.abspath(source), HERE).replace(os.sep, '/')
+    extra = [f for d, fl in DIR_FLAGS.items() if rel.startswith(d) for f in fl]
+    return CXXFLAGS + extra if extra else CXXFLAGS

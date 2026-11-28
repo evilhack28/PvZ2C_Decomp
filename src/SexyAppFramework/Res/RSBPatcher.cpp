@@ -9,9 +9,29 @@
 #include "SexyAppFramework/SexyAppBase.h"
 #include "SexyAppFramework/IFileDriver.h"
 #include "SexyAppFramework/SexyThread.h"
+#include "SexyAppFramework/AlignUtils.h"
 #include "open_vcdiff/google/vcdecoder.h"
 
 using namespace Sexy;
+
+
+// Buffered sequential reader over an IFile opened with CreateFileDirect.
+class FileWrapper
+{
+public:
+    FileWrapper(SexyAppBase* inApp, std::string inFilePath, uint32 inBufferSize);
+    virtual ~FileWrapper();
+
+    int Read(uint8* outData, uint64 inByteCount);
+
+    IFile* mFile;
+    uint64 mFileSize;
+    uint64 mFilePos;
+    uint8* mBuffer;
+    uint8* mAlignedBuffer;
+    uint64 mBufferSize;
+    uint64 mBufferedByteCount;
+};
 
 
 /////////////// Lifecycle ///////////////
@@ -183,4 +203,26 @@ bool RSBPatcher::ApplyDiff(uint8* inBaseData, uint64 inBaseDataByteCount, uint8*
     if (aResult)
         aResult = aDecoder.FinishDecoding();
     return aResult;
+}
+
+
+/////////////// FileWrapper ///////////////
+
+FileWrapper::FileWrapper(SexyAppBase* inApp, std::string inFilePath, uint32 inBufferSize)
+{
+    mFile = inApp->mFileDriver->CreateFileDirect(inFilePath);
+    mFileSize = inApp->mFileDriver->GetFileSize(inFilePath);
+    mFilePos = 0;
+    uint32 aBufferSize = GetAlignUp(inBufferSize, 0x800);
+    mBuffer = new uint8[aBufferSize + 8];
+    mAlignedBuffer = GetAlignUp64(mBuffer);
+    mBufferSize = aBufferSize;
+    mBufferedByteCount = 0;
+}
+
+FileWrapper::~FileWrapper()
+{
+    delete mFile;
+    if (mBuffer)
+        delete[] mBuffer;
 }

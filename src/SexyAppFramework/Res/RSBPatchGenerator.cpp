@@ -6,6 +6,7 @@
 //
 #include "SexyAppFramework/Common.h"
 #include "SexyAppFramework/ResStreamsManager.h"
+#include "SexyAppFramework/AlignUtils.h"
 #include "open_vcdiff/google/vcencoder.h"
 
 using namespace Sexy;
@@ -16,6 +17,59 @@ using namespace Sexy;
 RSBPatchGenerator::RSBPatchGenerator(SexyAppBase* inApp)
 {
     mApp = inApp;
+}
+
+
+/////////////// FileWriter ///////////////
+
+FileWriter::FileWriter(const std::string& inFilePath)
+{
+    mFile = fopen(inFilePath.c_str(), "w");
+}
+
+FileWriter::~FileWriter()
+{
+    Close();
+}
+
+bool FileWriter::HasError()
+{
+    return mFile == NULL;
+}
+
+bool FileWriter::Write(const uint8* inData, uint64 inByteCount)
+{
+    if (HasError())
+        return false;
+    return fwrite(inData, 1, inByteCount, mFile) == inByteCount;
+}
+
+bool FileWriter::PadTo(uint32 inAlignment, uint32* outPadByteCount)
+{
+    if (HasError())
+        return false;
+    uint32 aCurrentPos = ftell(mFile);
+    uint32 aPadByteCount = GetAlignUp(aCurrentPos, inAlignment) - aCurrentPos;
+    if (outPadByteCount)
+        *outPadByteCount = aPadByteCount;
+    if (aPadByteCount > 0)
+    {
+        uint8* aPadData = new uint8[aPadByteCount];
+        memset(aPadData, 0, aPadByteCount);
+        bool aResult = Write(aPadData, aPadByteCount);
+        delete[] aPadData;
+        return aResult;
+    }
+    return true;
+}
+
+void FileWriter::Close()
+{
+    if (!HasError())
+    {
+        fclose(mFile);
+        mFile = NULL;
+    }
 }
 
 

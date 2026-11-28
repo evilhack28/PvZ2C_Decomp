@@ -20,7 +20,7 @@ import config
 def _flag_stamp():
     """A file whose mtime moves only when the compiler or its flags change, so another edit to config.py keeps every object."""
     path = os.path.join(config.BUILD, 'flags.stamp')
-    want = hashlib.sha256(repr((config.GXX, config.CXXFLAGS)).encode()).hexdigest()
+    want = hashlib.sha256(repr((config.GXX, config.CXXFLAGS, config.DIR_FLAGS)).encode()).hexdigest()
     try:
         if open(path).read() == want:
             return path
@@ -122,7 +122,7 @@ def up_to_date(source, obj):
     dep = obj[:-2] + '.d'
     if os.path.exists(obj) and not os.path.exists(dep):
         # an object from before depfiles: a preprocess-only pass (~0.3s) recovers its inputs
-        subprocess.run([config.GXX, *config.CXXFLAGS, '-MM', '-MT', 'o', '-MF', dep, source], capture_output=True)
+        subprocess.run([config.GXX, *config.cxxflags(source), '-MM', '-MT', 'o', '-MF', dep, source], capture_output=True)
     return _fresh(obj, dep, [source])
 
 
@@ -200,7 +200,7 @@ def _fail(obj, dep, err):
 def _plain(source, obj):
     dep = obj[:-2] + '.d'
     began = time.time()
-    r = run([config.GXX, *config.CXXFLAGS, '-MMD', '-MT', 'o', '-MF', dep, '-c', source, '-o', obj],
+    r = run([config.GXX, *config.cxxflags(source), '-MMD', '-MT', 'o', '-MF', dep, '-c', source, '-o', obj],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0:
         return _fail(obj, dep, r.stderr)
@@ -283,7 +283,7 @@ def _gch_for(source, prefix, bdir):
         open(hdr, 'w', encoding='utf-8', newline='').write(prefix)
         tmp = f'{gch}.{os.getpid()}'
         began = time.time()
-        r = run([config.GXX, *config.CXXFLAGS, '-B', bdir, '-iquote', os.path.dirname(source),
+        r = run([config.GXX, *config.cxxflags(source), '-B', bdir, '-iquote', os.path.dirname(source),
                             '-x', 'c++-header', hdr, '-o', tmp, '-MMD', '-MT', 'o', '-MF', hdep],
                            capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0:
@@ -315,7 +315,7 @@ def _with_pch(source, text, obj):
         f'#include "{hdr.replace(os.sep, "/")}"\n#line {n + 1} "{source.replace(os.sep, "/")}"\n' + '\n'.join(lines[n:]))
     dep, bdep = obj[:-2] + '.d', os.path.join(jobdir, 'body.d')
     began = time.time()
-    r = run([config.GXX, *config.CXXFLAGS, '-B', bdir, '-iquote', os.path.dirname(source),
+    r = run([config.GXX, *config.cxxflags(source), '-B', bdir, '-iquote', os.path.dirname(source),
                         '-MMD', '-MT', 'o', '-MF', bdep, '-c', body, '-o', obj], capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0:
         if 'error' not in r.stderr:
@@ -413,7 +413,7 @@ def compile_text(source, text, obj):
     os.makedirs(jobdir, exist_ok=True)
     path = os.path.join(jobdir, os.path.basename(source))
     open(path, 'w', encoding='utf-8', newline='').write(f'#line 1 "{source.replace(os.sep, "/")}"\n' + text)
-    r = run([config.GXX, *config.CXXFLAGS, '-iquote', os.path.dirname(source), '-c', path, '-o', obj],
+    r = run([config.GXX, *config.cxxflags(source), '-iquote', os.path.dirname(source), '-c', path, '-o', obj],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     return (obj, r.stderr) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
 

@@ -31,3 +31,8 @@ python tools/wd.py <sym> | <Class> <method>   # game vs ours, only what differs
 ```
 
 `make` wraps the same commands — see the `Makefile`.
+
+## Credits
+
+- [LolHacksRule/Prime](https://github.com/LolHacksRule/Prime) (MIT): reference for `src/SexyAppFramework/`.
+- [DOCaCola/EAWebKit-DC](https://github.com/DOCaCola/EAWebKit-DC): EA packages in `src/SexyAppFramework/EATech/` (BSD-3).

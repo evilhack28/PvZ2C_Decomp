@@ -35,33 +35,6 @@ CurvedVal::~CurvedVal()
 {
 }
 
-void CurvedVal::InitVarDefaults()
-{
-	mMode = MODE_CLAMP;
-	mCurveCacheRecord = NULL;
-	mRamp = RAMP_NONE;
-	mSingleTrigger = false;
-	mNoClip = false;
-	mOutputSync = false;
-	mTriggered = false;
-	mIsHermite = false;
-	mAutoInc = false;
-	mInitAppUpdateCount = 0;
-	mLinkedVal = NULL;
-	mDataP = NULL;
-	mCurDataPStr = NULL;
-	mAppUpdateCountSrc = gSexyAppBase != NULL ? &gSexyAppBase->mUpdateCount : NULL;
-	mOutMin = 0;
-	mOutMax = 1.0;
-	mInMin = 0;
-	mInMax = 1.0;
-	mCurOutVal = 0;
-	mInVal = 0;
-	mPrevInVal = 0;
-	mIncRate = 0;
-	mPrevOutVal = 0;
-}
-
 /////////////// Accessors ///////////////
 
 std::string CurvedVal::GetCurveStr()
@@ -273,63 +246,20 @@ bool CurvedVal::CheckCurveChange()
 	return false;
 }
 
-bool CurvedVal::CheckClamping()
+/////////////// Intercept ///////////////
+
+void CurvedVal::Intercept(const char** theDataP, CurvedVal* theInterceptCv, double theCheckInIncrPct, bool theStopAtLocalMin)
 {
-	CheckCurveChange();
-
-	if (mMode == MODE_CLAMP)
-	{
-		if (mInVal > mInMax || mInVal < mInMin)
-		{
-			mInVal = mInMax;
-			return false;
-		}
-		return true;
-	}
-
-	if (mMode == MODE_REPEAT || mMode == MODE_PING_PONG)
-	{
-		double aRange = mInMax - mInMin;
-		if (mInVal > mInMax || mInMin > mInVal)
-			mInVal = mInMin + fmod(mInVal + (aRange - mInMin), aRange);
-		return true;
-	}
-
-	return true;
+	double aCurOutVal = theInterceptCv == NULL ? *this : *theInterceptCv;
+	SetCurve(theDataP);
+	SetInVal(FindClosestInToOutVal(aCurOutVal, theCheckInIncrPct, 0.0, 1.0, theStopAtLocalMin), true);
 }
 
-double CurvedVal::GetInVal()
+void CurvedVal::Intercept(const std::string& theData, CurvedVal* theInterceptCv, double theCheckInIncrPct, bool theStopAtLocalMin)
 {
-	double aVal = mInVal;
-	double aResult;
-	if (mLinkedVal == NULL)
-	{
-		if (!mAutoInc)
-			aResult = aVal;
-		else
-		{
-			if (mAppUpdateCountSrc != NULL)
-				aVal = mInMin + mIncRate * (*mAppUpdateCountSrc - mInitAppUpdateCount);
-			if (mMode != MODE_REPEAT && mMode != MODE_PING_PONG)
-				return std::min(aVal, mInMax);
-			aResult = fmod(aVal - mInMin, mInMax - mInMin) + mInMin;
-		}
-	}
-	else if (!mLinkedVal->mOutputSync)
-		aResult = mLinkedVal->GetInVal();
-	else
-		aResult = mLinkedVal->GetOutVal();
-
-	if (mMode == MODE_PING_PONG)
-	{
-		double aRange = mInMax - mInMin;
-		aResult = (float)((aResult - mInMin) / aRange);
-		if (aResult <= 0.5)
-			aResult = mInMin + aResult * (aRange + aRange);
-		else
-			aResult = mInMin + (1.0 - aResult) * (aRange + aRange);
-	}
-	return aResult;
+	double aCurOutVal = theInterceptCv == NULL ? *this : *theInterceptCv;
+	SetCurve(theData);
+	SetInVal(FindClosestInToOutVal(aCurOutVal, theCheckInIncrPct, 0.0, 1.0, theStopAtLocalMin), true);
 }
 
 }

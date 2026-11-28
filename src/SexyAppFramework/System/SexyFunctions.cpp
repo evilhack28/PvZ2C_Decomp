@@ -17,6 +17,7 @@
 #include <sched.h>
 
 bool isws(wchar_t theChar);
+std::string char2hex(char theChar);
 
 /////////////// Paths ///////////////
 
@@ -71,6 +72,103 @@ void MkDir(const std::string& theDir)
 	gFileDriver->MakeFolders(theDir);
 }
 
+std::string GetAppDataFolder()
+{
+	return gFileDriver->GetSaveDataPath();
+}
+
+void SetAppDataFolder(const std::string& thePath)
+{
+}
+
+std::string GetCurDir()
+{
+	return gFileDriver->GetCurPath();
+}
+
+bool Deltree(const std::string& thePath)
+{
+	return gFileDriver->DeleteTree(thePath);
+}
+
+bool FileExists(const std::string& theFileName, bool* isFolder)
+{
+	return gFileDriver->FileExists(theFileName, isFolder);
+}
+
+bool FileExists(const std::wstring& theFileName, bool* isFolder)
+{
+	return gFileDriver->FileExists(theFileName, isFolder);
+}
+
+FileTime GetFileDate(const std::string& theFileName)
+{
+	return gFileDriver->GetFileTime(theFileName);
+}
+
+FileTime GetFileDate(const std::wstring& theFileName)
+{
+	return gFileDriver->GetFileTime(theFileName);
+}
+
+std::string RemoveTrailingSlash(const std::string& theDirectory)
+{
+	int aLen = theDirectory.length();
+
+	if ((aLen > 0) && ((theDirectory[aLen - 1] == '\\') || (theDirectory[aLen - 1] == '/')))
+		return theDirectory.substr(0, aLen - 1);
+	else
+		return theDirectory;
+}
+
+std::wstring RemoveTrailingSlash(const std::wstring& theDirectory)
+{
+	int aLen = theDirectory.length();
+
+	if ((aLen > 0) && ((theDirectory[aLen - 1] == L'\\') || (theDirectory[aLen - 1] == L'/')))
+		return theDirectory.substr(0, aLen - 1);
+	else
+		return theDirectory;
+}
+
+std::string AddTrailingSlash(const std::string& theDirectory, bool backSlash)
+{
+	if (!theDirectory.empty())
+	{
+		char aChar = theDirectory[theDirectory.length() - 1];
+		if (aChar != '\\' && aChar != '/')
+			return theDirectory + (backSlash ? '\\' : '/');
+		else
+			return theDirectory;
+	}
+	else
+		return "";
+}
+
+std::wstring AddTrailingSlash(const std::wstring& theDirectory, bool backSlash)
+{
+	if (!theDirectory.empty())
+	{
+		wchar_t aChar = theDirectory[theDirectory.length() - 1];
+		if (aChar != L'\\' && aChar != L'/')
+			return theDirectory + (backSlash ? L'\\' : L'/');
+		else
+			return theDirectory;
+	}
+	else
+		return L"";
+}
+
+std::string GetFullPath(const std::string& theRelPath)
+{
+	return GetPathFrom(theRelPath, GetCurDir());
+}
+
+std::string GetAppFullPath(const std::string& theAppRelPath)
+{
+	return GetPathFrom(theAppRelPath, gFileDriver->GetLoadDataPath());
+}
+
 /////////////// String conversion ///////////////
 
 SexyString StringToSexyString(const std::string& theString)
@@ -91,6 +189,63 @@ SexyString WStringToSexyString(const std::wstring& theString)
 std::string SexyStringToString(const SexyString& theString)
 {
 	return WStringToString(theString);
+}
+
+std::string WStringToUTF8String(const std::wstring& theString)
+{
+	std::string aTemp;
+	for (size_t i = 0; i < theString.length(); ++i)
+	{
+		const unsigned int c = (unsigned int)theString[i];
+		if (c < 0x80)
+		{
+			aTemp.push_back((unsigned char)c);
+		}
+		else if (c < 0x800)
+		{
+			aTemp.push_back((unsigned char)(0xC0 | (c >> 6)));
+			aTemp.push_back((unsigned char)(0x80 | (c & 0x3F)));
+		}
+		else if (c < 0x10000)
+		{
+			aTemp.push_back((unsigned char)(0xE0 | c >> 12));
+			aTemp.push_back((unsigned char)(0x80 | ((c >> 6) & 0x3F)));
+			aTemp.push_back((unsigned char)(0x80 | (c & 0x3F)));
+		}
+		else if (c < 0x110000)
+		{
+			aTemp.push_back((unsigned char)(0xF0 | (c >> 18)));
+			aTemp.push_back((unsigned char)(0x80 | ((c >> 12) & 0x3F)));
+			aTemp.push_back((unsigned char)(0x80 | ((c >> 6) & 0x3F)));
+			aTemp.push_back((unsigned char)(0x80 | (c & 0x3F)));
+		}
+	}
+	return aTemp;
+}
+
+std::wstring SexyStringToWString(const SexyString& theString)
+{
+	return theString;
+}
+
+std::string ToString(const std::string& theString)
+{
+	return theString;
+}
+
+std::string ToString(const std::wstring& theString)
+{
+	return WStringToString(theString);
+}
+
+std::wstring ToWString(const std::string& theString)
+{
+	return StringToWString(theString);
+}
+
+std::wstring ToWString(const std::wstring& theString)
+{
+	return theString;
 }
 
 /////////////// Case conversion ///////////////
@@ -132,6 +287,70 @@ std::wstring StringToUpper(const std::wstring& theString)
 	for (unsigned int i = 0; i < theString.length(); i++)
 		aString += towupper(theString[i]);
 	return aString;
+}
+
+std::string StringToLower(const std::string& theString)
+{
+	std::string aString;
+	aString.reserve(theString.length());
+	for (unsigned int i = 0; i < theString.length(); i++)
+		aString += tolower((unsigned char)theString[i]);
+	return aString;
+}
+
+std::wstring StringToLower(const std::wstring& theString)
+{
+	std::wstring aString;
+	aString.reserve(theString.length());
+	for (unsigned int i = 0; i < theString.length(); i++)
+		aString += towlower(theString[i]);
+	return aString;
+}
+
+int StrFindNoCase(const char* theStr, const char* theFind)
+{
+	int p1, p2;
+	int cp = 0;
+	const int len1 = (int)strlen(theStr);
+	const int len2 = (int)strlen(theFind);
+	while (cp < len1)
+	{
+		p1 = cp;
+		p2 = 0;
+		while (p1 < len1 && p2 < len2)
+		{
+			if (tolower(theStr[p1]) != tolower(theFind[p2]))
+				break;
+
+			p1++;
+			p2++;
+		}
+		if (p2 == len2)
+			return p1 - len2;
+
+		cp++;
+	}
+
+	return -1;
+}
+
+bool StrPrefixNoCase(const char* theStr, const char* thePrefix, int maxLength)
+{
+	int i;
+	char c1 = 0, c2 = 0;
+	for (i = 0; i < maxLength; i++)
+	{
+		c1 = tolower(*theStr++);
+		c2 = tolower(*thePrefix++);
+
+		if (c1 == 0 || c2 == 0)
+			break;
+
+		if (c1 != c2)
+			return false;
+	}
+
+	return c2 == 0 || i == maxLength;
 }
 
 std::wstring StringToWString(const std::string& theString)
@@ -197,6 +416,16 @@ void OutputDebugStrF(const char* fmt ...)
 {
 }
 
+SexyString CommaSeparate(int theValue)
+{
+	return Locale::CommaSeparate(theValue);
+}
+
+SexyString UCommaSeparate(unsigned int theValue)
+{
+	return Locale::UCommaSeparate(theValue);
+}
+
 std::wstring UTF8StringToWString(const std::string& theString)
 {
 	std::wstring aString;
@@ -216,6 +445,230 @@ std::wstring UTF8StringToWString(const std::string& theString)
 	}
 
 	return aString;
+}
+
+/////////////// Encoding ///////////////
+
+std::string URLEncode(const std::string& theString)
+{
+	std::string anEscaped = "";
+	size_t aLen = theString.length();
+	for (size_t i = 0; i < aLen; i++)
+	{
+		if (isalnum(theString[i]) || theString[i] == '~' || theString[i] == '!' || theString[i] == '*' ||
+			theString[i] == '(' || theString[i] == ')' || theString[i] == '\'')
+		{
+			anEscaped.append(&theString[i], 1);
+		}
+		else
+		{
+			anEscaped.append("%");
+			anEscaped.append(char2hex(theString[i]));
+		}
+	}
+	return anEscaped;
+}
+
+std::string XMLEncodeString(const std::string& theString)
+{
+	std::string aNewString;
+
+	bool hasSpace = false;
+
+	for (unsigned long i = 0; i < theString.length(); i++)
+	{
+		char c = theString[i];
+
+		if (c == ' ')
+		{
+			if (hasSpace)
+			{
+				aNewString += "&nbsp;";
+				continue;
+			}
+
+			hasSpace = true;
+		}
+		else
+			hasSpace = false;
+
+		switch (c)
+		{
+		case '<':
+			aNewString += "&lt;";
+			break;
+		case '&':
+			aNewString += "&amp;";
+			break;
+		case '>':
+			aNewString += "&gt;";
+			break;
+		case '"':
+			aNewString += "&quot;";
+			break;
+		case '\'':
+			aNewString += "&apos;";
+			break;
+		case '\n':
+			aNewString += "&cr;";
+			break;
+		default:
+			aNewString += c;
+			break;
+		}
+	}
+
+	return aNewString;
+}
+
+std::wstring XMLEncodeString(const std::wstring& theString)
+{
+	std::wstring aNewString;
+
+	bool hasSpace = false;
+
+	for (unsigned long i = 0; i < theString.length(); i++)
+	{
+		wchar_t c = theString[i];
+
+		if (c == L' ')
+		{
+			if (hasSpace)
+			{
+				aNewString += L"&nbsp;";
+				continue;
+			}
+
+			hasSpace = true;
+		}
+		else
+			hasSpace = false;
+
+		switch (c)
+		{
+		case L'<':
+			aNewString += L"&lt;";
+			break;
+		case L'&':
+			aNewString += L"&amp;";
+			break;
+		case L'>':
+			aNewString += L"&gt;";
+			break;
+		case L'"':
+			aNewString += L"&quot;";
+			break;
+		case L'\'':
+			aNewString += L"&apos;";
+			break;
+		case L'\n':
+			aNewString += L"&cr;";
+			break;
+		default:
+			aNewString += c;
+			break;
+		}
+	}
+
+	return aNewString;
+}
+
+std::string XMLDecodeString(const std::string& theString)
+{
+	std::string aNewString;
+
+	for (unsigned long i = 0; i < theString.length(); i++)
+	{
+		char c = theString[i];
+
+		if (c == '&')
+		{
+			int aSemiPos = theString.find(';', i);
+
+			if (aSemiPos != -1)
+			{
+				std::string anEntName = theString.substr(i + 1, aSemiPos - i - 1);
+				i = aSemiPos;
+
+				if (anEntName == "lt")
+					c = '<';
+				else if (anEntName == "amp")
+					c = '&';
+				else if (anEntName == "gt")
+					c = '>';
+				else if (anEntName == "quot")
+					c = '"';
+				else if (anEntName == "apos")
+					c = '\'';
+				else if (anEntName == "nbsp")
+					c = ' ';
+				else if (anEntName == "cr")
+					c = '\n';
+				else if (anEntName[0] == '#' && anEntName.length() > 1)
+				{
+					int aCode = c;
+					if (anEntName[1] == 'x')
+						StringToInt("0x" + anEntName.substr(2), &aCode);
+					else
+						StringToInt(anEntName.substr(1), &aCode);
+					c = aCode;
+				}
+			}
+		}
+
+		aNewString += c;
+	}
+
+	return aNewString;
+}
+
+std::wstring XMLDecodeString(const std::wstring& theString)
+{
+	std::wstring aNewString;
+
+	for (unsigned long i = 0; i < theString.length(); i++)
+	{
+		wchar_t c = theString[i];
+
+		if (c == L'&')
+		{
+			int aSemiPos = theString.find(L';', i);
+
+			if (aSemiPos != -1)
+			{
+				std::wstring anEntName = theString.substr(i + 1, aSemiPos - i - 1);
+				i = aSemiPos;
+
+				if (anEntName == L"lt")
+					c = L'<';
+				else if (anEntName == L"amp")
+					c = L'&';
+				else if (anEntName == L"gt")
+					c = L'>';
+				else if (anEntName == L"quot")
+					c = L'"';
+				else if (anEntName == L"apos")
+					c = L'\'';
+				else if (anEntName == L"nbsp")
+					c = L' ';
+				else if (anEntName == L"cr")
+					c = L'\n';
+				else if (anEntName[0] == L'#' && anEntName.length() > 1)
+				{
+					int aCode = c;
+					if (anEntName[1] == L'x')
+						StringToInt(L"0x" + anEntName.substr(2), &aCode);
+					else
+						StringToInt(anEntName.substr(1), &aCode);
+					c = (unsigned char)aCode;
+				}
+			}
+		}
+
+		aNewString += c;
+	}
+
+	return aNewString;
 }
 
 /////////////// Random ///////////////
