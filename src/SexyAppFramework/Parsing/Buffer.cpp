@@ -8,8 +8,75 @@
 #include "SexyAppFramework/Common.h"
 
 #include "SexyAppFramework/Buffer.h"
+#include <EASTL/algorithm.h>
 
 using namespace Sexy;
+
+static bool bCrcTableGenerated = false;
+static unsigned long crc_table[256];
+
+static char* gWebEncodeMap = ".-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+static int gWebDecodeMap[256] = 
+{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+-1, -1, -1, 0, -1, 1, 0, -1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1
+, -1, -1, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
+, 30, 31, 32, 33, 34, 35, 36, 37, -1, -1, -1, -1, -1, -1, 38, 39, 40, 41, 42, 43
+, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+
+/////////////// CRC ///////////////
+
+// Generate the table of CRC remainders for all possible bytes.
+static void GenerateCRCTable()
+{
+	bCrcTableGenerated = true;
+
+	int i, j;
+	unsigned long crc_accum;
+	for (i = 0; i < 256; i++)
+	{
+		crc_accum = ((unsigned long)i << 24);
+		for (j = 0; j < 8; j++)
+		{
+			if (crc_accum & 0x80000000L)
+				crc_accum = (crc_accum << 1) ^ 0x04c11db7L;
+			else
+				crc_accum = (crc_accum << 1);
+		}
+		crc_table[i] = crc_accum;
+	}
+}
+
+// Update the CRC on the data block one byte at a time.
+static unsigned long UpdateCRC(unsigned long crc_accum, const char* data_blk_ptr, int data_blk_size)
+{
+	if (!bCrcTableGenerated)
+		GenerateCRCTable();
+
+	int i, j;
+	for (j = 0; j < data_blk_size; j++)
+	{
+		i = ((int)(crc_accum >> 24) ^ *data_blk_ptr++) & 0xff;
+		crc_accum = (crc_accum << 8) ^ crc_table[i];
+	}
+	return crc_accum;
+}
+
+ulong Buffer::GetCRC32(ulong theSeed) const
+{
+	ulong aCRC = theSeed;
+	if (mData.size())
+		return UpdateCRC(theSeed, (const char*)&mData[0], (int)mData.size());
+	return aCRC;
+}
 
 /////////////// Reading ///////////////
 
@@ -134,6 +201,63 @@ std::string Buffer::ReadLine() const
 		else if (aChar != 13)
 			aString += aChar;
 	}
+	return aString;
+}
+
+std::wstring Buffer::ReadUTF8String() const
+{
+	if ((mReadBitPos & 7) != 0)
+		mReadBitPos = (mReadBitPos + 8) & ~7;
+
+	std::wstring aString;
+	int aLen = ReadShort();
+
+	if (aLen == 0)
+		return _S("");
+
+	const char* aData = (const char*)(&mData[mReadBitPos/8]);
+	int aDataSizeBytes = (mDataBitSize - mReadBitPos)/8;
+
+	int i;
+	for (i = 0; aDataSizeBytes > 0 && i < aLen; ++i)
+	{
+		wchar_t aChar;
+		int aConsumed = GetNextUTF8CharFromStream(&aData, aDataSizeBytes, &aChar);
+		if (aConsumed == 0)
+			break;
+		aDataSizeBytes -= aConsumed;
+		mReadBitPos += 8 * aConsumed;
+
+		aString += aChar;
+	}
+
+	return aString;
+}
+
+std::wstring Buffer::ReadUTF8Line() const
+{
+	if ((mReadBitPos & 7) != 0)
+		mReadBitPos = (mReadBitPos + 8) & ~7;
+
+	std::wstring aString;
+
+	const char* aData = (const char*)(&mData[mReadBitPos/8]);
+	int aDataSizeBytes = (mDataBitSize - mReadBitPos)/8;
+
+	while (aDataSizeBytes > 0)
+	{
+		wchar_t aChar;
+		int aConsumed = GetNextUTF8CharFromStream(&aData, aDataSizeBytes, &aChar);
+		if (aConsumed == 0)
+			break;
+		aDataSizeBytes -= aConsumed;
+		mReadBitPos += 8 * aConsumed;
+
+		if (aChar == '\n')
+			break;
+		aString += aChar;
+	}
+
 	return aString;
 }
 
@@ -342,6 +466,21 @@ float Buffer::ReadFloat() const
 	return *(float*)&aInt;
 }
 
+SexyTransform2D Buffer::ReadTransform2D() const
+{
+	SexyTransform2D aTrans;
+	aTrans.m00 = ReadFloat();
+	aTrans.m01 = ReadFloat();
+	aTrans.m02 = ReadFloat();
+	aTrans.m10 = ReadFloat();
+	aTrans.m11 = ReadFloat();
+	aTrans.m12 = ReadFloat();
+	aTrans.m20 = ReadFloat();
+	aTrans.m21 = ReadFloat();
+	aTrans.m22 = ReadFloat();
+	return aTrans;
+}
+
 double Buffer::ReadDouble() const
 {
 	int64 aLong = ReadByte();
@@ -426,6 +565,53 @@ void Buffer::WriteFloat(float theFloat)
 	WriteByte(aInt >> 24);
 }
 
+void Buffer::WriteTransform2D(SexyTransform2D theTrans)
+{
+	WriteFloat(theTrans.m00);
+	WriteFloat(theTrans.m01);
+	WriteFloat(theTrans.m02);
+	WriteFloat(theTrans.m10);
+	WriteFloat(theTrans.m11);
+	WriteFloat(theTrans.m12);
+	WriteFloat(theTrans.m20);
+	WriteFloat(theTrans.m21);
+	WriteFloat(theTrans.m22);
+}
+
+void Buffer::WriteUTF8String(const std::wstring& theString)
+{
+	if ((mWriteBitPos & 7) != 0)
+		mWriteBitPos = (mWriteBitPos + 8) & ~7;
+
+	WriteShort((short) theString.length());
+	for (int i = 0; i < (int)theString.length(); ++i)
+	{
+		const unsigned int c = (unsigned int)theString[i];
+		if (c < 0x80)
+		{
+			WriteByte((uchar)c);
+		}
+		else if (c < 0x800) 
+		{
+			WriteByte((uchar)(0xC0 | (c>>6)));
+			WriteByte((uchar)(0x80 | (c & 0x3F)));
+		}
+		else if (c < 0x10000) 
+		{
+			WriteByte((uchar)(0xE0 | c>>12));
+			WriteByte((uchar)(0x80 | ((c>>6) & 0x3F)));
+			WriteByte((uchar)(0x80 | (c & 0x3F)));
+		}
+		else if (c < 0x110000) 
+		{
+			WriteByte((uchar)(0xF0 | (c>>18)));
+			WriteByte((uchar)(0x80 | ((c>>12) & 0x3F)));
+			WriteByte((uchar)(0x80 | ((c>>6) & 0x3F)));
+			WriteByte((uchar)(0x80 | (c & 0x3F)));
+		}
+	}
+}
+
 void Buffer::WriteDouble(double theDouble)
 {
 	int64 aLong = *(int64*)&theDouble;
@@ -454,6 +640,67 @@ void Buffer::WriteSexyString(const SexyString& theString)
 void Buffer::WriteBuffer(const Buffer& theBuffer)
 {
 	WriteBuffer(theBuffer.mData);
+}
+
+/////////////// Web strings ///////////////
+
+std::string Buffer::ToWebString() const
+{
+	std::string aString;
+	int aSizeBits = mWriteBitPos;
+
+	int anOldReadBitPos = mReadBitPos;
+	mReadBitPos = 0;
+
+	char aStr[256];
+	sprintf(aStr, "%08X", aSizeBits);
+	aString += aStr;
+
+	int aNumChars = (aSizeBits + 5) / 6;
+	for (int aCharNum = 0; aCharNum < aNumChars; aCharNum++)
+		aString += gWebEncodeMap[ReadNumBits(6, false)];
+
+	mReadBitPos = anOldReadBitPos;
+
+	return aString;
+}
+
+void Buffer::FromWebString(const std::string& theString)
+{
+	Clear();
+
+	if (theString.size() < 4)
+		return;
+
+	int aSizeBits = 0;
+
+	for (int aDigitNum = 0; aDigitNum < 8; aDigitNum++)
+	{
+		char aChar = theString[aDigitNum];
+		int aVal = 0;
+
+		if ((aChar >= '0') && (aChar <= '9'))
+			aVal = aChar - '0';
+		else if ((aChar >= 'A') && (aChar <= 'F'))
+			aVal = (aChar - 'A') + 10;
+		else if ((aChar >= 'a') && (aChar <= 'f'))
+			aVal = (aChar - 'f') + 10;
+
+		aSizeBits += (aVal << ((7 - aDigitNum) * 4));
+	}
+
+	int aCharIdx = 8;
+	int aNumBitsLeft = aSizeBits;
+	while (aNumBitsLeft > 0)
+	{
+		uchar aChar = theString[aCharIdx++];
+		int aVal = gWebDecodeMap[aChar];
+		int aNumBits = eastl::min_alt((int)aNumBitsLeft, 6);
+		WriteNumBits(aVal, aNumBits);
+		aNumBitsLeft -= aNumBits;
+	}
+
+	SeekFront();
 }
 
 /////////////// Bits ///////////////

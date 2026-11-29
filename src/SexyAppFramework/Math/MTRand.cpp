@@ -36,42 +36,6 @@ MTRand::MTRand()
 
 /////////////// Seeding ///////////////
 
-void MTRand::SRand(const std::string& theSerialData)
-{
-	std::string aString = theSerialData;
-
-	int aPos = aString.find(' ');
-	if (aPos != -1)
-	{
-		size_t aSeed = atoi(aString.substr(0, aPos).c_str());
-		aString = aString.substr(aPos + 1, aString.size());
-
-		int aPos2 = aString.find(' ');
-		if (__builtin_expect(!!(aPos2 != -1), 1))
-		{
-			size_t aWrapCount = atoi(aString.substr(0, aPos2).c_str());
-			aString = aString.substr(aPos2 + 1, aString.size());
-
-			if (aString.size() != 0)
-			{
-				int anIndex = atoi(aString.c_str());
-
-				SRand(aSeed);
-				for (size_t i = 0; i != aWrapCount; i++)
-				{
-					mti = MTRAND_N;
-					NextNoAssert();
-				}
-				mti = anIndex;
-				goto done;
-			}
-		}
-	}
-
-	SRand(4357);
-done:;
-}
-
 void MTRand::SRand(unsigned long seed)
 {
 	if (seed != 0)

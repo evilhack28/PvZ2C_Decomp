@@ -264,14 +264,6 @@ void Widget::SetColor(int theIdx, const Color& theColor)
 	MarkDirty();
 }
 
-const Color& Widget::GetColor(int theIdx)
-{
-	static Color sDefaultColor;
-	if (theIdx < (int)mColors.size())
-		return mColors[theIdx];
-	return sDefaultColor;
-}
-
 Color Widget::GetColor(int theIdx, const Color& theDefaultColor)
 {
 	if (theIdx < (int)mColors.size())

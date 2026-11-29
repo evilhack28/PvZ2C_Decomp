@@ -11,12 +11,44 @@
 
 using namespace Sexy;
 
-void WidgetManager::FreeResources() {}
+/////////////// Lifecycle ///////////////
 
-void WidgetManager::AddBaseModal(Widget* theWidget)
+WidgetManager::~WidgetManager()
 {
-	AddBaseModal(theWidget, mDefaultBelowModalFlagsMod);
+	FreeResources();
 }
+
+WidgetManager::WidgetManager(SexyAppBase* theApplet)
+{
+	mWidgetManager = this;
+	mMinDeferredOverlayPriority = 0x7FFFFFFF;
+	mApp = theApplet;
+	mDefaultBelowModalFlagsMod.mRemoveFlags = WIDGETFLAGS_ALLOW_MOUSE | WIDGETFLAGS_ALLOW_FOCUS;
+	mMouseIn = false;
+	mHasFocus = true;
+	mDefaultTab = NULL;
+	mImage = NULL;
+	mLastHadTransients = false;
+	mPopupCommandWidget = NULL;
+	mFocusWidget = NULL;
+	mLastDownWidget = NULL;
+	mOverWidget = NULL;
+	mBaseModalWidget = NULL;
+	mGamepadSelectionWidget = NULL;
+	mWidth = 0;
+	mHeight = 0;
+	mUpdateCnt = 0;
+	mLastDownButtonId = 0;
+	mDownButtons = 0;
+	mActualDownButtons = 0;
+	mTouches = 0;
+	mWidgetFlags = WIDGETFLAGS_UPDATE | WIDGETFLAGS_DRAW | WIDGETFLAGS_CLIP |
+		WIDGETFLAGS_ALLOW_MOUSE | WIDGETFLAGS_ALLOW_FOCUS;
+	for (int i = 0; i < 0xFF; i++)
+		mKeyDown[i] = false;
+}
+
+/////////////// Accessors ///////////////
 
 bool WidgetManager::IsLeftButtonDown()
 {
@@ -47,6 +79,23 @@ void WidgetManager::SetPopupCommandWidget(Widget* theList)
 	AddWidget(theList);
 }
 
+Widget* WidgetManager::GetAnyWidgetAt(int x, int y, int* theWidgetX, int* theWidgetY)
+{
+	bool aFound;
+	return GetWidgetAtHelper(x, y, GetWidgetFlags(), &aFound, theWidgetX, theWidgetY);
+}
+
+/////////////// Logic ///////////////
+
+using namespace Sexy;
+
+void WidgetManager::FreeResources() {}
+
+void WidgetManager::AddBaseModal(Widget* theWidget)
+{
+	AddBaseModal(theWidget, mDefaultBelowModalFlagsMod);
+}
+
 void WidgetManager::RemovePopupCommandWidget()
 {
 	if (mPopupCommandWidget != NULL)
@@ -55,12 +104,6 @@ void WidgetManager::RemovePopupCommandWidget()
 		mPopupCommandWidget = NULL;
 		RemoveWidget(aWidget);
 	}
-}
-
-Widget* WidgetManager::GetAnyWidgetAt(int x, int y, int* theWidgetX, int* theWidgetY)
-{
-	bool aFound;
-	return GetWidgetAtHelper(x, y, GetWidgetFlags(), &aFound, theWidgetX, theWidgetY);
 }
 
 Widget* WidgetManager::GetWidgetAt(int x, int y, int* theWidgetX, int* theWidgetY)
@@ -556,32 +599,33 @@ bool WidgetManager::MouseUp(int x, int y, int theClickCount)
 {
 	mLastInputUpdateCnt = mUpdateCnt;
 
-	int aDownCode;
+	int aMask;
+
 	if (theClickCount < 0)
-		aDownCode = 2;
+		aMask = 0x02;
 	else if (theClickCount == 3)
-		aDownCode = 4;
+		aMask = 0x04;
 	else
-		aDownCode = 1;
+		aMask = 0x01;
 
-	mActualDownButtons &= ~aDownCode;
-
-	Widget* aLastDownWidget = mLastDownWidget;
-	int anOldDownButtons = mDownButtons;
-
-	mDownButtons &= ~aDownCode;
-
-	if (aLastDownWidget != NULL && (aDownCode & anOldDownButtons) != 0)
+	mActualDownButtons &= ~aMask;
+	if ((mLastDownWidget != NULL) && ((mDownButtons & aMask) != 0))
 	{
-		if (__builtin_expect(mDownButtons == 0, 1))
+		Widget* aLastDownWidget = mLastDownWidget;
+
+		mDownButtons &= ~aMask;
+		if (mDownButtons == 0)
 			mLastDownWidget = NULL;
 
 		aLastDownWidget->mIsDown = false;
-		Point aPos = aLastDownWidget->GetAbsPos();
-		aLastDownWidget->MouseUp(x - aPos.mX, y - aPos.mY, theClickCount);
+		Point anAbsPos = aLastDownWidget->GetAbsPos();
+		aLastDownWidget->MouseUp(x - anAbsPos.mX, y - anAbsPos.mY, theClickCount);
 	}
+	else
+		mDownButtons &= ~aMask;
 
 	MousePosition(x, y);
+
 	return true;
 }
 
@@ -648,38 +692,42 @@ bool WidgetManager::MouseMove(int x, int y)
 
 bool WidgetManager::MouseDrag(int x, int y)
 {
-	Widget* anOverWidget = mOverWidget;
-
 	mLastInputUpdateCnt = mUpdateCnt;
-	mLastMouseX = x;
+
 	mMouseIn = true;
+	mLastMouseX = x;
 	mLastMouseY = y;
 
-	if (anOverWidget != NULL && mLastDownWidget != anOverWidget)
+	if ((mOverWidget != NULL) && (mOverWidget != mLastDownWidget))
 	{
+		Widget* anOverWidget = mOverWidget;
 		mOverWidget = NULL;
 		MouseLeave(anOverWidget);
 	}
 
 	if (mLastDownWidget != NULL)
 	{
-		Point aPos = mLastDownWidget->GetAbsPos();
-		mLastDownWidget->MouseDrag(x - aPos.mX, y - aPos.mY);
+		Point anAbsPos = mLastDownWidget->GetAbsPos();
+		mLastDownWidget->MouseDrag(x - anAbsPos.mX, y - anAbsPos.mY);
 
-		Widget* aWidget = GetWidgetAt(x, y, NULL, NULL);
-		if (aWidget == mLastDownWidget && aWidget != NULL)
+		Widget* aWidgetOver = GetWidgetAt(x, y, NULL, NULL);
+
+		if ((aWidgetOver == mLastDownWidget) && (aWidgetOver != NULL))
 		{
 			if (mOverWidget == NULL)
 			{
 				mOverWidget = mLastDownWidget;
-				MouseEnter(mLastDownWidget);
+				MouseEnter(mOverWidget);
 			}
 		}
-		else if (mOverWidget != NULL)
+		else
 		{
-			Widget* anOldOver = mOverWidget;
-			mOverWidget = NULL;
-			MouseLeave(anOldOver);
+			if (mOverWidget != NULL)
+			{
+				Widget* anOverWidget = mOverWidget;
+				mOverWidget = NULL;
+				MouseLeave(anOverWidget);
+			}
 		}
 	}
 
@@ -885,39 +933,4 @@ void WidgetManager::SetBaseModal(Widget* theWidget, const FlagsMod& theBelowFlag
 		mFocusWidget = NULL;
 		anOldFocusWidget->LostFocus();
 	}
-}
-
-WidgetManager::~WidgetManager()
-{
-	FreeResources();
-}
-
-WidgetManager::WidgetManager(SexyAppBase* theApplet)
-{
-	mWidgetManager = this;
-	mMinDeferredOverlayPriority = 0x7FFFFFFF;
-	mApp = theApplet;
-	mDefaultBelowModalFlagsMod.mRemoveFlags = WIDGETFLAGS_ALLOW_MOUSE | WIDGETFLAGS_ALLOW_FOCUS;
-	mMouseIn = false;
-	mHasFocus = true;
-	mDefaultTab = NULL;
-	mImage = NULL;
-	mLastHadTransients = false;
-	mPopupCommandWidget = NULL;
-	mFocusWidget = NULL;
-	mLastDownWidget = NULL;
-	mOverWidget = NULL;
-	mBaseModalWidget = NULL;
-	mGamepadSelectionWidget = NULL;
-	mWidth = 0;
-	mHeight = 0;
-	mUpdateCnt = 0;
-	mLastDownButtonId = 0;
-	mDownButtons = 0;
-	mActualDownButtons = 0;
-	mTouches = 0;
-	mWidgetFlags = WIDGETFLAGS_UPDATE | WIDGETFLAGS_DRAW | WIDGETFLAGS_CLIP |
-		WIDGETFLAGS_ALLOW_MOUSE | WIDGETFLAGS_ALLOW_FOCUS;
-	for (int i = 0; i < 0xFF; i++)
-		mKeyDown[i] = false;
 }

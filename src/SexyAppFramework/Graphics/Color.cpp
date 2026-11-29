@@ -240,3 +240,8 @@ Color Color::operator*(const Color& theColor) const
 {
 	return Color(mRed * theColor.mRed / 255, mGreen * theColor.mGreen / 255, mBlue * theColor.mBlue / 255, mAlpha * theColor.mAlpha / 255);
 }
+
+Color Color::operator*(float theAlphaPct) const
+{
+	return Color(mRed, mGreen, mBlue, (int)(mAlpha * theAlphaPct));
+}
