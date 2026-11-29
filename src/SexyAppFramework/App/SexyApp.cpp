@@ -131,6 +131,53 @@ void SexyApp::WriteToRegistry()
 	WriteRegistrationInfo(mRegUserName, mRegCode, mTimesPlayed, mTimesExecuted);
 }
 
+bool SexyApp::Validate(const std::string& theUserName, const std::string& theRegCode)
+{
+	BigInt n("42BF94023BBA6D040C8B81D9");
+	BigInt e("11");
+
+	ulong i;
+	std::string aDataString;
+	bool space = false;
+	for (i = 0; i < theUserName.size(); i++)
+	{
+		if (theUserName[i] == ' ')
+		{
+			if (aDataString.length() > 0)
+				space = true;
+		}
+		else
+		{
+			if (space)
+			{
+				aDataString += " ";
+				space = false;
+			}
+
+			char aChar = theUserName[i];
+			for (int j = 0; gRegKeyTranslationTable[j][0] != 0; j++)
+				if (gRegKeyTranslationTable[j][0] == aChar)
+					aChar = gRegKeyTranslationTable[j][1];
+
+			aDataString += toupper(aChar);
+		}
+	}
+
+	std::string aProduct;
+	aProduct = mProdName;
+	for (i = 0; i < aProduct.length(); i++)
+		aProduct[i] = toupper(aProduct[i]);
+
+	aDataString += "\n";
+	aDataString += aProduct;
+	BigInt aHash = HashString(aDataString, 94);
+
+	BigInt aSignature = KeyToInt(theRegCode);
+	BigInt aHashTest = aSignature.ModPow(e, n);
+
+	return aHashTest == aHash;
+}
+
 bool SexyApp::OpenRegisterPage()
 {
 	DefinesMap aDefinesMap;

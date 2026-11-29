@@ -140,6 +140,11 @@ DIR_FLAGS = {
     'src/SexyAppFramework/EATech/': ['-ffinite-math-only'],
     'src/SexyAppFramework/Widgets/ButtonWidget.cpp': ['-ffast-math'],
     'src/SexyAppFramework/Widgets/DialogButton.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Font/Font.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Graphics/Color.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Math/CurvedVal.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Font/ImageFont.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/App/SexyAppBase.cpp': ['-ffast-math'],
 }
 
 

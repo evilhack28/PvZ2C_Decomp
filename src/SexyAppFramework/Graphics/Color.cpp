@@ -165,6 +165,34 @@ Color Color::FromInt(ulong theColor)
 	return Color((theColor >> 16) & 0xFF, (theColor >> 8) & 0xFF, theColor & 0xFF, (theColor >> 24) & 0xFF);
 }
 
+Color Color::FromHSV(float i_h, float i_s, float i_v)
+{
+	float r, g, b;
+	if (i_s == 0.0f)
+	{
+		r = g = b = i_v;
+	}
+	else
+	{
+		float h = i_h * 360.0f / 60.0f;
+		int i = (int)floorf(h);
+		float f = h - i;
+		float p = i_v * (1.0f - i_s);
+		float q = i_v * (1.0f - i_s * f);
+		float t = i_v * (1.0f - i_s * (1.0f - f));
+		switch (i)
+		{
+		case 0: r = i_v; g = t; b = p; break;
+		case 1: r = q; g = i_v; b = p; break;
+		case 2: r = p; g = i_v; b = t; break;
+		case 3: r = p; g = q; b = i_v; break;
+		case 4: r = t; g = p; b = i_v; break;
+		default: r = i_v; g = p; b = q; break;
+		}
+	}
+	return Color((int)(r * 255.0f), (int)(g * 255.0f), (int)(b * 255.0f), 255);
+}
+
 Color Color::FAlpha(float theAlpha)
 {
 	return Color(255, 255, 255, (int)(theAlpha * 255));

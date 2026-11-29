@@ -262,4 +262,109 @@ void CurvedVal::Intercept(const std::string& theData, CurvedVal* theInterceptCv,
 	SetInVal(FindClosestInToOutVal(aCurOutVal, theCheckInIncrPct, 0.0, 1.0, theStopAtLocalMin), true);
 }
 
+double CurvedVal::FindClosestInToOutVal(double theTargetOutVal, double theCheckInIncrPct, double theCheckInRangeMinPct, double theCheckInRangeMaxPct, bool theStopAtLocalMin)
+{
+	double aDelta = mInMax - mInMin;
+	double aToVal = mInMin + theCheckInRangeMaxPct * aDelta;
+	double aBestOutVal = 0;
+	double aBestInVal = -1.0;
+	for (double aCheckInVal = mInMin + theCheckInRangeMinPct * aDelta; aCheckInVal <= aToVal; aCheckInVal += theCheckInIncrPct * aDelta)
+	{
+		double aCurDelta = abs(theTargetOutVal - GetOutVal(aCheckInVal));
+		if (aBestInVal < 0.0 || aCurDelta < aBestOutVal)
+		{
+			aBestOutVal = aCurDelta;
+			aBestInVal = aCheckInVal;
+		}
+		else if (theStopAtLocalMin)
+			return aBestInVal;
+	}
+	return aBestInVal;
+}
+
+bool CurvedVal::CheckClamping()
+{
+	CheckCurveChange();
+	if (mMode == MODE_CLAMP)
+	{
+		if (mInVal < mInMin)
+		{
+			mInVal = mInMin;
+			return false;
+		}
+		if (mInVal > mInMax)
+		{
+			mInVal = mInMax;
+			return false;
+		}
+	}
+	else if ((mMode == MODE_REPEAT) || (mMode == MODE_PING_PONG))
+	{
+		double aRangeSpan = mInMax - mInMin;
+		if (mInVal > mInMax || mInVal < mInMin)
+			mInVal = mInMin + fmod(mInVal - mInMin + aRangeSpan, aRangeSpan);
+	}
+	return true;
+}
+
+void CurvedVal::InitVarDefaults()
+{
+	mMode = MODE_CLAMP;
+	mRamp = RAMP_NONE;
+	mCurveCacheRecord = NULL;
+	mSingleTrigger = false;
+	mNoClip = false;
+	mOutputSync = false;
+	mTriggered = false;
+	mIsHermite = false;
+	mAutoInc = false;
+	mInitAppUpdateCount = 0;
+	mAppUpdateCountSrc = gSexyAppBase ? &gSexyAppBase->mUpdateCount : 0;
+	mOutMin = 0.0;
+	mOutMax = 1.0;
+	mInMin = 0.0;
+	mInMax = 1.0;
+	mLinkedVal = NULL;
+	mCurOutVal = 0.0;
+	mInVal = 0.0;
+	mPrevInVal = 0.0;
+	mIncRate = 0;
+	mPrevOutVal = 0;
+	mDataP = NULL;
+	mCurDataPStr = NULL;
+}
+
+double CurvedVal::GetInVal()
+{
+	double anInVal = mInVal;
+	if (mLinkedVal != NULL)
+	{
+		if (mLinkedVal->mOutputSync)
+			anInVal = mLinkedVal->GetOutVal();
+		else
+			anInVal = mLinkedVal->GetInVal();
+	}
+	else if (mAutoInc)
+	{
+		if (mAppUpdateCountSrc != NULL)
+			anInVal = mInMin + (*mAppUpdateCountSrc - mInitAppUpdateCount) * mIncRate;
+		if (mMode == MODE_REPEAT || mMode == MODE_PING_PONG)
+			anInVal = fmod(anInVal - mInMin, mInMax - mInMin) + mInMin;
+		else
+			anInVal = std::min(anInVal, mInMax);
+	}
+	if (mMode == MODE_PING_PONG)
+	{
+		double aCheckInVal = (float)((anInVal - mInMin) / (mInMax - mInMin));
+		if (aCheckInVal > 0.5)
+			return mInMin + (1.0 - aCheckInVal) * 2 * (mInMax - mInMin);
+		else
+			return mInMin + aCheckInVal * 2 * (mInMax - mInMin);
+	}
+	else
+		return anInVal;
+}
+
+// GetOutVal(double) draft, 150/269 with SEXYMATH_PI; game uses 3.14159 literal
+
 }

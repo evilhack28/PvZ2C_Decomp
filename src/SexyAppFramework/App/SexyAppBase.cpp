@@ -1320,6 +1320,172 @@ void SexyAppBase::DeleteNativeImageData()
 	}
 }
 
+void SexyAppBase::RotateImageHue(Sexy::MemoryImage *theImage, int theDelta)
+{
+	while (theDelta < 0)
+		theDelta += 256;
+
+	int aSize = theImage->mWidth * theImage->mHeight;
+	uint32 *aPtr = theImage->GetBits();
+	for (int i=0; i<aSize; i++)
+	{
+		uint32 aPixel = *aPtr;
+		int alpha = aPixel&0xff000000;
+		int r = (aPixel>>16)&0xff;
+		int g = (aPixel>>8) &0xff;
+		int b = aPixel&0xff;
+
+		int maxval = std::max(r, std::max(g, b));
+		int minval = std::min(r, std::min(g, b));
+		int h = 0;
+		int s = 0;
+		int l = (minval+maxval)/2;
+		int delta = maxval - minval;
+
+		if (delta != 0)
+		{
+			s = (delta * 256) / ((l <= 128) ? (minval + maxval) : (512 - maxval - minval));
+
+			if (r == maxval)
+				h = (g == minval ? 1280 + (((maxval-b) * 256) / delta) :  256 - (((maxval - g) * 256) / delta));
+			else if (g == maxval)
+				h = (b == minval ?  256 + (((maxval-r) * 256) / delta) :  768 - (((maxval - b) * 256) / delta));
+			else
+				h = (r == minval ?  768 + (((maxval-g) * 256) / delta) : 1280 - (((maxval - r) * 256) / delta));
+
+			h /= 6;
+		}
+
+		h += theDelta;
+		if (h >= 256)
+			h -= 256;
+
+		double v= (l < 128) ? (l * (255+s))/255 :
+				(l+s-l*s/255);
+
+		int y = (int) (2*l-v);
+
+		int aColorDiv = (6 * h) / 256;
+		int x = (int)(y+(v-y)*((h - (aColorDiv * 256 / 6)) * 6)/255);
+		if (x > 255)
+			x = 255;
+
+		int z = (int) (v-(v-y)*((h - (aColorDiv * 256 / 6)) * 6)/255);
+		if (z < 0)
+			z = 0;
+
+		switch (aColorDiv)
+		{
+			case 0: r = (int) v; g = x; b = y; break;
+			case 1: r = z; g= (int) v; b = y; break;
+			case 2: r = y; g= (int) v; b = x; break;
+			case 3: r = y; g = z; b = (int) v; break;
+			case 4: r = x; g = y; b = (int) v; break;
+			case 5: r = (int) v; g = y; b = z; break;
+			default: r = (int) v; g = x; b = y; break;
+		}
+
+		*aPtr++ = alpha | (r<<16) | (g << 8) | (b);
+	}
+
+	theImage->BitsChanged();
+}
+
+ulong SexyAppBase::HSLToRGB(int h, int s, int l)
+{
+	int r;
+	int g;
+	int b;
+
+	double v= (l < 128) ? (l * (255+s))/255 :
+			(l+s-l*s/255);
+
+	int y = (int) (2*l-v);
+
+	int aColorDiv = (6 * h) / 256;
+	int x = (int)(y+(v-y)*((h - (aColorDiv * 256 / 6)) * 6)/255);
+	if (x > 255)
+		x = 255;
+
+	int z = (int) (v-(v-y)*((h - (aColorDiv * 256 / 6)) * 6)/255);
+	if (z < 0)
+		z = 0;
+
+	switch (aColorDiv)
+	{
+		case 0: r = (int) v; g = x; b = y; break;
+		case 1: r = z; g= (int) v; b = y; break;
+		case 2: r = y; g= (int) v; b = x; break;
+		case 3: r = y; g = z; b = (int) v; break;
+		case 4: r = x; g = y; b = (int) v; break;
+		case 5: r = (int) v; g = y; b = z; break;
+		default: r = (int) v; g = x; b = y; break;
+	}
+
+	return 0xFF000000 | (r << 16) | (g << 8) | (b);
+}
+
+DeviceImage* SexyAppBase::CreateCrossfadeImage(Image* theImage1, const Rect& theRect1, Image* theImage2, const Rect& theRect2, double theFadeFactor)
+{
+	MemoryImage* aMemoryImage1 = theImage1 ? theImage1->AsMemoryImage() : NULL;
+	MemoryImage* aMemoryImage2 = theImage2 ? theImage2->AsMemoryImage() : NULL;
+
+	if ((aMemoryImage1 == NULL) || (aMemoryImage2 == NULL))
+		return NULL;
+
+	if ((theRect1.mX < 0) || (theRect1.mY < 0) ||
+		(theRect1.mX + theRect1.mWidth > theImage1->GetWidth()) ||
+		(theRect1.mY + theRect1.mHeight > theImage1->GetHeight()))
+	{
+		return NULL;
+	}
+
+	if ((theRect2.mX < 0) || (theRect2.mY < 0) ||
+		(theRect2.mX + theRect2.mWidth > theImage2->GetWidth()) ||
+		(theRect2.mY + theRect2.mHeight > theImage2->GetHeight()))
+	{
+		return NULL;
+	}
+
+	int aWidth = theRect1.mWidth;
+	int aHeight = theRect1.mHeight;
+
+	DeviceImage* anImage = new DeviceImage(this);
+	anImage->Create(aWidth, aHeight);
+
+	uint32* aDestBits = anImage->GetBits();
+	uint32* aSrcBits1 = aMemoryImage1->GetBits();
+	uint32* aSrcBits2 = aMemoryImage2->GetBits();
+
+	int aSrc1Width = aMemoryImage1->GetWidth();
+	int aSrc2Width = aMemoryImage2->GetWidth();
+	ulong aMult = (int) (theFadeFactor*256);
+	ulong aOMM = (256 - aMult);
+
+	for (int y = 0; y < aHeight; y++)
+	{
+		uint32* s1 = &aSrcBits1[(y+theRect1.mY)*aSrc1Width+theRect1.mX];
+		uint32* s2 = &aSrcBits2[(y+theRect2.mY)*aSrc2Width+theRect2.mX];
+		uint32* d = &aDestBits[y*aWidth];
+
+		for (int x = 0; x < aWidth; x++)
+		{
+			ulong p1 = *s1++;
+			ulong p2 = *s2++;
+
+			*d++ =
+				((((p1 & 0x000000FF)*aOMM + (p2 & 0x000000FF)*aMult)>>8) & 0x000000FF) |
+				((((p1 & 0x0000FF00)*aOMM + (p2 & 0x0000FF00)*aMult)>>8) & 0x0000FF00) |
+				((((p1 & 0x00FF0000)*aOMM + (p2 & 0x00FF0000)*aMult)>>8) & 0x00FF0000) |
+				((((p1 >> 24)*aOMM + (p2 >> 24)*aMult)<<16) & 0xFF000000);
+		}
+	}
+
+	anImage->BitsChanged();
+
+	return anImage;
+}
+
 void SexyAppBase::FlipImage(Image* theImage)
 {
 	MemoryImage* aMemoryImage = theImage ? theImage->AsMemoryImage() : NULL;

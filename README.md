@@ -19,9 +19,9 @@ modified.
 | | Code matched | Functions matched |
 |---|---|---|
 | PvZ2 | ![PvZ2 13.49%](https://img.shields.io/badge/PvZ2-13.49%25-orange) | 37,500 / 135,668 (27.64%) |
-| SexyAppFramework | ![SexyAppFramework 30.57%](https://img.shields.io/badge/SexyAppFramework-30.57%25-yellow) | 4,541 / 8,954 (50.71%) |
+| SexyAppFramework | ![SexyAppFramework 33.31%](https://img.shields.io/badge/SexyAppFramework-33.31%25-yellow) | 4,788 / 8,990 (53.26%) |
 | Third party | ![Third party 2.02%](https://img.shields.io/badge/Third%20party-2.02%25-red) | 164 / 9,899 (1.66%) |
-| Total | ![Total 14.36%](https://img.shields.io/badge/Total-14.36%25-orange) | 42,205 / 154,521 (27.31%) |
+| Total | ![Total 14.55%](https://img.shields.io/badge/Total-14.55%25-orange) | 42,452 / 154,557 (27.47%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->

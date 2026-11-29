@@ -96,4 +96,17 @@ uint8* CompiledMap::FindFast(const char_t* word)
 	return NULL;
 }
 
+void CompiledMap::DebugPrint(std::string& o_str)
+{
+	OutputDebugStrF("==== DebugPrint Begin =====\n");
+	std::vector<char> aBuffer;
+	std::vector<char> aPrefix;
+	DebugPrint_rescurive(mNodes, aPrefix, aBuffer);
+	aBuffer.push_back(0);
+	o_str = StrFormat("(mNumNodes=%d)", mNumNodes);
+	o_str += aBuffer.data();
+	OutputDebugStrF("%s\n", o_str.c_str());
+	OutputDebugStrF("==== DebugPrint End =====\n");
+}
+
 } // namespace Sexy

@@ -528,3 +528,17 @@ int64 Buffer::ReadBase128VarIntS64() const
 	uint64 aValue = ReadBase128VarIntU64();
 	return (aValue >> 1) ^ -(int64)(aValue & 1);
 }
+
+void Buffer::WriteBase128VarIntU32(int32 inX)
+{
+	uint32 x = (uint32)inX;
+	do
+	{
+		uint8 aByte = x & 0x7f;
+		x >>= 7;
+		if (x)
+			aByte |= 0x80;
+		WriteByte(aByte);
+	}
+	while (x);
+}
