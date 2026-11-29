@@ -104,7 +104,9 @@ def listing(elf, name, symbolise=True):
                         # the game's GOT slot for a TU-local .bss object is a nameless '.bss'
                         sec = elf.section_of(rel[0]) if not rel[0].startswith('.') else None
                         lbl = f'.bss|{rel[0]}' if sec and sec.startswith('.bss') else rel[0]
-                        ops = f'{dst}, <got:{lbl}{_tail(rel[2])}>'
+                        # the game side names any .bss slot just '.bss' (no offset); drop ours to match
+                        tail = '' if rel[0] == '.bss' else _tail(rel[2])
+                        ops = f'{dst}, <got:{lbl}{tail}>'
                 elif kind == 'abs':
                     slot = value + ((_imm(parts[1]) or 0) if len(parts) > 1 else 0)
                     if scalar:
@@ -294,7 +296,8 @@ def _reloc_label(elf, rel):
     name, _rtype, addend = rel
     if name.startswith('.text'):
         return 'localfn'
-    if name in ('.bss', '.data') or name.startswith(('.bss.', '.data.')):
+    if name in ('.bss', '.data', '__dso_handle') or name.startswith(('.bss.', '.data.')):
+        # __dso_handle is hidden in the shipped library: its address there reads as localdata
         return 'localdata'
     if name.startswith(('.rodata', '.data.rel.ro')):
         raw = elf.section_read(name, addend, _STR_MAX + 1)
