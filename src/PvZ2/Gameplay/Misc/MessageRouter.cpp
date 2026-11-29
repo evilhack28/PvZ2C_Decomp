@@ -158,3 +158,32 @@ void MessageRouter::remove(void *message, void *listener)
 	std::vector<Sexy::Delegate0> &aTable = m_routingTable[message];
 	aTable.erase(std::remove_if(std::begin(aTable), std::end(aTable), [listener](const Sexy::Delegate0 &d) { return d.GetInstanceContext() == listener; }), std::end(aTable));
 }
+
+/////////////// Tables ///////////////
+
+const std::vector<Sexy::Delegate0> &MessageRouter::getTableForTarget(RtWeakPtr<RtObject> object, void *message) const
+{
+	if (object)
+	{
+		std::map<void*, RoutingTable>::const_iterator aTargetIt = m_targettedRoutingTables.find(object.operator->());
+		if (aTargetIt != m_targettedRoutingTables.end())
+		{
+			RoutingTable::const_iterator anIt = aTargetIt->second.find((void*)message);
+			if (anIt != aTargetIt->second.end())
+				return anIt->second;
+		}
+	}
+
+	static std::vector<Sexy::Delegate0> sEmptyTable;
+	return sEmptyTable;
+}
+
+const std::vector<Sexy::Delegate0> &MessageRouter::getTable(void *message) const
+{
+	RoutingTable::const_iterator anIt = m_routingTable.find(message);
+	if (anIt != m_routingTable.end())
+		return anIt->second;
+
+	static std::vector<Sexy::Delegate0> sEmptyTable;
+	return sEmptyTable;
+}
