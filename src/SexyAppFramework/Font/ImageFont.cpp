@@ -16,6 +16,7 @@
 #include "Buffer.h"
 #include "ResStreamsManager.h"
 #include "Crypt/md5.h"
+#include "Endian.h"
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ImageFont);
@@ -450,6 +451,190 @@ bool ImageFont::SerializeRead(void* thePtr, int theSize)
 		mTagVector.push_back(aStr);
 	}
 	SMemR(&p, &mScale, 8);
+	SMemR(&p, &mForceScaledImagesWhite, 1);
+	SMemR(&p, &mActivateAllLayers, 1);
+	mActiveListValid = false;
+	return !failed;
+}
+
+static void SMemRStrEndian(void** theDest, std::string* theStr)
+{
+	int aLen;
+	SMemR(theDest, &aLen, 4);
+	aLen = EndianInt(aLen);
+	theStr->resize(aLen);
+	SMemR(theDest, (void*)theStr->c_str(), aLen);
+}
+
+bool ImageFont::SerializeReadEndian(void* thePtr, int theSize)
+{
+	if (thePtr == NULL)
+		return false;
+
+	bool failed = false;
+	void* p = thePtr;
+	SMemR(&p, &mAscent, 4);
+	mAscent = EndianInt(mAscent);
+	SMemR(&p, &mAscentPadding, 4);
+	mAscentPadding = EndianInt(mAscentPadding);
+	SMemR(&p, &mHeight, 4);
+	mHeight = EndianInt(mHeight);
+	SMemR(&p, &mLineSpacingOffset, 4);
+	mLineSpacingOffset = EndianInt(mLineSpacingOffset);
+	mFontData->mApp = gSexyAppBase;
+	SMemR(&p, &mFontData->mInitialized, 1);
+	SMemR(&p, &mFontData->mDefaultPointSize, 4);
+	mFontData->mDefaultPointSize = EndianInt(mFontData->mDefaultPointSize);
+	int aCharMapSize;
+	SMemR(&p, &aCharMapSize, 4);
+	aCharMapSize = EndianInt(aCharMapSize);
+	for (int i = 0; i < aCharMapSize; i++)
+	{
+		ushort aCharFrom;
+		ushort aCharTo;
+		SMemR(&p, &aCharFrom, 2);
+		aCharFrom = EndianWORD(aCharFrom);
+		SMemR(&p, &aCharTo, 2);
+		aCharTo = EndianWORD(aCharTo);
+		mFontData->mCharMap.insert(SexyCharToSexyCharMap::value_type((SexyChar)aCharFrom, (SexyChar)aCharTo));
+	}
+
+	int aNumFontLayers;
+	SMemR(&p, &aNumFontLayers, 4);
+	aNumFontLayers = EndianInt(aNumFontLayers);
+	for (int aLayerIdx = 0; aLayerIdx < aNumFontLayers; aLayerIdx++)
+	{
+		mFontData->mFontLayerList.push_back(FontLayer(mFontData));
+		FontLayer* aFontLayer = &mFontData->mFontLayerList.back();
+		SMemRStrEndian(&p, &aFontLayer->mLayerName);
+		mFontData->mFontLayerMap.insert(FontLayerMap::value_type(aFontLayer->mLayerName, aFontLayer));
+
+		int aNumTags;
+		SMemR(&p, &aNumTags, 4);
+		aNumTags = EndianInt(aNumTags);
+		for (int i = 0; i < aNumTags; i++)
+		{
+			std::string aStr;
+			SMemRStrEndian(&p, &aStr);
+			aFontLayer->mRequiredTags.push_back(aStr);
+		}
+		SMemR(&p, &aNumTags, 4);
+		aNumTags = EndianInt(aNumTags);
+		for (int i = 0; i < aNumTags; i++)
+		{
+			std::string aStr;
+			SMemRStrEndian(&p, &aStr);
+			aFontLayer->mExcludedTags.push_back(aStr);
+		}
+
+		int aKerningDataSize;
+		SMemR(&p, &aKerningDataSize, 4);
+		aKerningDataSize = EndianInt(aKerningDataSize);
+		if (aKerningDataSize != 0)
+		{
+			aFontLayer->mKerningData.resize(aKerningDataSize);
+			SMemR(&p, &aFontLayer->mKerningData[0], aKerningDataSize * sizeof(int));
+			for (int i = 0; i < aKerningDataSize; i++)
+				aFontLayer->mKerningData[i] = EndianInt(aFontLayer->mKerningData[i]);
+		}
+
+		int aCharDataSize;
+		SMemR(&p, &aCharDataSize, 4);
+		aCharDataSize = EndianInt(aCharDataSize);
+		for (int i = 0; i < aCharDataSize; i++)
+		{
+			ushort aChar;
+			SMemR(&p, &aChar, 2);
+			aChar = EndianWORD(aChar);
+			CharData* aCharData = aFontLayer->mCharDataHashTable.GetCharData(aChar, true);
+			SMemR(&p, &aCharData->mImageRect, 16);
+			aCharData->mImageRect.mX = EndianInt(aCharData->mImageRect.mX);
+			aCharData->mImageRect.mY = EndianInt(aCharData->mImageRect.mY);
+			aCharData->mImageRect.mWidth = EndianInt(aCharData->mImageRect.mWidth);
+			aCharData->mImageRect.mHeight = EndianInt(aCharData->mImageRect.mHeight);
+			SMemR(&p, &aCharData->mOffset, 8);
+			aCharData->mOffset.mX = EndianInt(aCharData->mOffset.mX);
+			aCharData->mOffset.mY = EndianInt(aCharData->mOffset.mY);
+			SMemR(&p, &aCharData->mKerningFirst, 2);
+			aCharData->mKerningFirst = EndianWORD(aCharData->mKerningFirst);
+			SMemR(&p, &aCharData->mKerningCount, 2);
+			aCharData->mKerningCount = EndianWORD(aCharData->mKerningCount);
+			SMemR(&p, &aCharData->mWidth, 4);
+			aCharData->mWidth = EndianInt(aCharData->mWidth);
+			SMemR(&p, &aCharData->mOrder, 4);
+			aCharData->mOrder = EndianInt(aCharData->mOrder);
+		}
+
+		SMemR(&p, &aFontLayer->mColorMult, 16);
+		aFontLayer->mColorMult.mRed = EndianInt(aFontLayer->mColorMult.mRed);
+		aFontLayer->mColorMult.mGreen = EndianInt(aFontLayer->mColorMult.mGreen);
+		aFontLayer->mColorMult.mBlue = EndianInt(aFontLayer->mColorMult.mBlue);
+		aFontLayer->mColorMult.mAlpha = EndianInt(aFontLayer->mColorMult.mAlpha);
+		SMemR(&p, &aFontLayer->mColorAdd, 16);
+		aFontLayer->mColorAdd.mRed = EndianInt(aFontLayer->mColorAdd.mRed);
+		aFontLayer->mColorAdd.mGreen = EndianInt(aFontLayer->mColorAdd.mGreen);
+		aFontLayer->mColorAdd.mBlue = EndianInt(aFontLayer->mColorAdd.mBlue);
+		aFontLayer->mColorAdd.mAlpha = EndianInt(aFontLayer->mColorAdd.mAlpha);
+		SMemRStrEndian(&p, &aFontLayer->mImageFileName);
+
+		ResourceInfoTypes::ImageRes* anImageRes = NULL;
+		if (mFontData->mImagePathPrefix.empty())
+			anImageRes = gSexyAppBase->mResourceManager->GetResInfoForPathT<Image>(aFontLayer->mImageFileName);
+		if (anImageRes != NULL)
+			aFontLayer->mImage = anImageRes->GetImage();
+		if (anImageRes == NULL || (Image*)aFontLayer->mImage == NULL)
+			gSexyAppBase->mResourceManager->GetImage(aFontLayer->mImage, mFontData->mImagePathPrefix + aFontLayer->mImageFileName);
+
+		DeviceImage* aDeviceImage = aFontLayer->mImage->Cast<DeviceImage>();
+		if (aDeviceImage != NULL)
+			aDeviceImage->mPurgeBits = true;
+		else
+			failed = true;
+
+		SMemR(&p, &aFontLayer->mDrawMode, 4);
+		aFontLayer->mDrawMode = EndianInt(aFontLayer->mDrawMode);
+		SMemR(&p, &aFontLayer->mOffset, 8);
+		aFontLayer->mOffset.mX = EndianInt(aFontLayer->mOffset.mX);
+		aFontLayer->mOffset.mY = EndianInt(aFontLayer->mOffset.mY);
+		SMemR(&p, &aFontLayer->mSpacing, 4);
+		aFontLayer->mSpacing = EndianInt(aFontLayer->mSpacing);
+		SMemR(&p, &aFontLayer->mMinPointSize, 4);
+		aFontLayer->mMinPointSize = EndianInt(aFontLayer->mMinPointSize);
+		SMemR(&p, &aFontLayer->mMaxPointSize, 4);
+		aFontLayer->mMaxPointSize = EndianInt(aFontLayer->mMaxPointSize);
+		SMemR(&p, &aFontLayer->mPointSize, 4);
+		aFontLayer->mPointSize = EndianInt(aFontLayer->mPointSize);
+		SMemR(&p, &aFontLayer->mAscent, 4);
+		aFontLayer->mAscent = EndianInt(aFontLayer->mAscent);
+		SMemR(&p, &aFontLayer->mAscentPadding, 4);
+		aFontLayer->mAscentPadding = EndianInt(aFontLayer->mAscentPadding);
+		SMemR(&p, &aFontLayer->mHeight, 4);
+		aFontLayer->mHeight = EndianInt(aFontLayer->mHeight);
+		SMemR(&p, &aFontLayer->mDefaultHeight, 4);
+		aFontLayer->mDefaultHeight = EndianInt(aFontLayer->mDefaultHeight);
+		SMemR(&p, &aFontLayer->mLineSpacingOffset, 4);
+		aFontLayer->mLineSpacingOffset = EndianInt(aFontLayer->mLineSpacingOffset);
+		SMemR(&p, &aFontLayer->mBaseOrder, 4);
+		aFontLayer->mBaseOrder = EndianInt(aFontLayer->mBaseOrder);
+	}
+
+	SMemRStrEndian(&p, &mFontData->mSourceFile);
+	std::string aFontErrorHeader;
+	SMemRStrEndian(&p, &aFontErrorHeader);
+	mFontData->mFontErrorHeader = ToSexyString(aFontErrorHeader);
+	SMemR(&p, &mPointSize, 4);
+	mPointSize = EndianInt(mPointSize);
+	int aNumTags;
+	SMemR(&p, &aNumTags, 4);
+	aNumTags = EndianInt(aNumTags);
+	for (int i = 0; i < aNumTags; i++)
+	{
+		std::string aStr;
+		SMemRStrEndian(&p, &aStr);
+		mTagVector.push_back(aStr);
+	}
+	SMemR(&p, &mScale, 8);
+	mScale = EndianDouble(mScale);
 	SMemR(&p, &mForceScaledImagesWhite, 1);
 	SMemR(&p, &mActivateAllLayers, 1);
 	mActiveListValid = false;

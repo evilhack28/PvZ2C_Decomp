@@ -1,18 +1,18 @@
 {
-  "generated": "2026-11-29T01:40:06+00:00",
+  "generated": "2026-11-30T15:02:42+00:00",
   "measures": {
-    "total_functions": 154557,
-    "matched_functions": 42452,
-    "matched_functions_percent": 27.47,
-    "total_code": 23533224,
-    "matched_code": 3423656,
-    "matched_code_percent": 14.55,
-    "fuzzy_match_percent": 15.48,
-    "started_units": 2792,
+    "total_functions": 154580,
+    "matched_functions": 42697,
+    "matched_functions_percent": 27.62,
+    "total_code": 23536976,
+    "matched_code": 3515092,
+    "matched_code_percent": 14.93,
+    "fuzzy_match_percent": 15.85,
+    "started_units": 2793,
     "total_units": 8277,
-    "started_code": 11858872,
-    "started_matched_code": 3423656,
-    "started_percent": 28.87,
+    "started_code": 11871832,
+    "started_matched_code": 3515092,
+    "started_percent": 29.61,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -933651,12 +933651,12 @@
     {
       "name": "src/SexyAppFramework/Font/ImageFont.cpp",
       "total_code": 21376,
-      "matched_code": 8676,
-      "matched_code_percent": 40.59,
+      "matched_code": 11236,
+      "matched_code_percent": 52.56,
       "total_functions": 45,
-      "matched_functions": 39,
-      "matched_functions_percent": 86.67,
-      "fuzzy_match_percent": 40.59,
+      "matched_functions": 40,
+      "matched_functions_percent": 88.89,
+      "fuzzy_match_percent": 52.56,
       "functions": [
         {
           "name": "Sexy::ImageFont::DrawStringEx",
@@ -933673,8 +933673,8 @@
         {
           "name": "Sexy::ImageFont::SerializeReadEndian",
           "size": 2560,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ImageFont::SerializeWrite",
@@ -933933,12 +933933,12 @@
     {
       "name": "src/SexyAppFramework/Font/SysFont.cpp",
       "total_code": 1032,
-      "matched_code": 420,
-      "matched_code_percent": 40.7,
+      "matched_code": 732,
+      "matched_code_percent": 70.93,
       "total_functions": 19,
-      "matched_functions": 9,
-      "matched_functions_percent": 47.37,
-      "fuzzy_match_percent": 40.7,
+      "matched_functions": 15,
+      "matched_functions_percent": 78.95,
+      "fuzzy_match_percent": 70.93,
       "functions": [
         {
           "name": "Sexy::SysFont::StaticNew",
@@ -933979,38 +933979,38 @@
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::SysFont",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SysFont::ReInit",
@@ -934059,12 +934059,12 @@
     {
       "name": "src/SexyAppFramework/Graphics/Color.cpp",
       "total_code": 2140,
-      "matched_code": 2072,
-      "matched_code_percent": 96.82,
+      "matched_code": 2140,
+      "matched_code_percent": 100.0,
       "total_functions": 34,
-      "matched_functions": 33,
-      "matched_functions_percent": 97.06,
-      "fuzzy_match_percent": 96.82,
+      "matched_functions": 34,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::Color::Color",
@@ -934105,8 +934105,8 @@
         {
           "name": "Sexy::Color",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Color",
@@ -935486,43 +935486,43 @@
     },
     {
       "name": "src/SexyAppFramework/Graphics/MemoryImage.cpp",
-      "total_code": 48600,
-      "matched_code": 1040,
-      "matched_code_percent": 2.14,
-      "total_functions": 109,
-      "matched_functions": 24,
-      "matched_functions_percent": 22.02,
-      "fuzzy_match_percent": 2.14,
+      "total_code": 52180,
+      "matched_code": 48108,
+      "matched_code_percent": 92.2,
+      "total_functions": 128,
+      "matched_functions": 108,
+      "matched_functions_percent": 84.38,
+      "fuzzy_match_percent": 92.2,
       "functions": [
         {
           "name": "Sexy::MemoryImage::BltRotated",
           "size": 10040,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::SlowStretchBlt",
           "size": 8456,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::NormalBlt",
           "size": 3772,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::NormalDrawLineAA",
           "size": 3288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::AdditiveBlt",
           "size": 2292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::NormalDrawLine",
@@ -935533,102 +935533,126 @@
         {
           "name": "Sexy::MemoryImage::GetRLAlphaData",
           "size": 1648,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::GetRLAdditiveData",
           "size": 1608,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::GetNativeAlphaData",
           "size": 1376,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::TriangulatePointGroups",
+          "size": 1236,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::MemoryImage::AdditiveDrawLine",
           "size": 1144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::GeneratePointGroups",
+          "size": 1104,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::GetBits",
           "size": 876,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 744,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 744,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::FastStretchBlt",
           "size": 696,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltMatrixHelper",
           "size": 568,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltRotatedClipHelper",
           "size": 500,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::FillRect",
           "size": 464,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltTrianglesTexHelper",
           "size": 452,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::GroupMonotoneSpans",
+          "size": 448,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::FillScanLinesWithCoverage",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::DrawLine",
           "size": 428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::StretchBltMirrorClipHelper",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::StretchBltClipHelper",
           "size": 380,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::DrawRect",
           "size": 352,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::InitFromCoverageGrid",
+          "size": 328,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -935641,62 +935665,62 @@
         {
           "name": "Sexy::MemoryImage::SetBits",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::CommitBits",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltStretched",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltTriangles",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::Palletize",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltMatrix",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::GetRegionTrisPtr",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::DeleteSWBuffers",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::GetRegionTris",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::PurgeBits",
           "size": 200,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::FillScanLines",
@@ -935707,38 +935731,50 @@
         {
           "name": "Sexy::MemoryImage::ClearRect",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::IsRangeOpen",
+          "size": 168,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BuildTriReps",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::~MemoryImage",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::~MemoryImage",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::GetLevelForScreenSpaceUsage",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::Clear",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::ConvertToTris",
+          "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::StaticGetClass",
@@ -935749,44 +935785,44 @@
         {
           "name": "Sexy::MemoryImage::BitsChanged",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::DeleteNativeData",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::Create",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::MemoryImage",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::CreateContext",
@@ -935809,14 +935845,14 @@
         {
           "name": "Sexy::MemoryImage::ReInit",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::DeleteExtraBuffers",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::Level",
@@ -935833,8 +935869,8 @@
         {
           "name": "Sexy::MemoryImage::BltF",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::StaticNew",
@@ -935881,20 +935917,32 @@
         {
           "name": "Sexy::MemoryImage::~MemoryImage",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::SpanSet",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::SpanSet",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::Blt",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::BltMatrix2",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Tri::Tri",
@@ -935907,6 +935955,12 @@
           "size": 28,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::GetWinding",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HRenderContext",
@@ -935917,20 +935971,32 @@
         {
           "name": "Sexy::MemoryImage::SetImageMode",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::RenderDevice",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::RenderDevice",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::Span::Span",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::Span::Span",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HRenderContext::IsValid",
@@ -935953,8 +936019,8 @@
         {
           "name": "Sexy::MemoryImage::Delete3DBuffers",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::HRenderContext::GetPointer",
@@ -935995,8 +936061,8 @@
         {
           "name": "Sexy::MemoryImage::SetVolatile",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::Level",
@@ -936013,26 +936079,26 @@
         {
           "name": "Sexy::MemoryImage::TriRep::Level::Region::~Region",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::Region::~Region",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::~Level",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::Level::~Level",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::AdditiveDrawLineAA",
@@ -936103,26 +936169,26 @@
         {
           "name": "Sexy::MemoryImage::TriRep::TriRep",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::TriRep",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::~TriRep",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MemoryImage::TriRep::~TriRep",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::BltMatrixOptimized",
@@ -936133,20 +936199,68 @@
         {
           "name": "Sexy::RenderDevice::~RenderDevice",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::~RenderDevice",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RenderDevice::~RenderDevice",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::~SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanRow::~SpanRow",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::~SpanSet",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TriRepGenerator::SpanSet::~SpanSet",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -938378,13 +938492,13 @@
       "total_functions": 24,
       "matched_functions": 21,
       "matched_functions_percent": 87.5,
-      "fuzzy_match_percent": 89.43,
+      "fuzzy_match_percent": 61.13,
       "functions": [
         {
           "name": "Sexy::Bezier::SegmentArcLength",
           "size": 1248,
           "matched": false,
-          "fuzzy_match_percent": 46.01
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::Bezier::Evaluate",
@@ -938402,7 +938516,7 @@
           "name": "Sexy::Bezier::Velocity",
           "size": 892,
           "matched": false,
-          "fuzzy_match_percent": 95.52
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::Bezier::Acceleration",
@@ -938414,7 +938528,7 @@
           "name": "Sexy::Bezier::ArcLength",
           "size": 648,
           "matched": false,
-          "fuzzy_match_percent": 93.21
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::Bezier::SubdivideLength",
@@ -938529,18 +938643,18 @@
     {
       "name": "src/SexyAppFramework/Math/CurvedVal.cpp",
       "total_code": 7700,
-      "matched_code": 3836,
-      "matched_code_percent": 49.82,
+      "matched_code": 6648,
+      "matched_code_percent": 86.34,
       "total_functions": 63,
-      "matched_functions": 52,
-      "matched_functions_percent": 82.54,
-      "fuzzy_match_percent": 49.82,
+      "matched_functions": 62,
+      "matched_functions_percent": 98.41,
+      "fuzzy_match_percent": 86.34,
       "functions": [
         {
           "name": "Sexy::CurvedVal::ParseDataString",
           "size": 1432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::GetOutVal",
@@ -938551,8 +938665,8 @@
         {
           "name": "Sexy::CurvedVal::GenerateTable",
           "size": 988,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::GetInVal",
@@ -938689,14 +938803,14 @@
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::CurveCacheRecord",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::CurveCacheRecord",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::IsDoingCurve",
@@ -938713,14 +938827,14 @@
         {
           "name": "Sexy::SexyMathHermite::SexyMathHermite",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SexyMathHermite::SexyMathHermite",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::GetLengthInUpdates",
@@ -938755,26 +938869,26 @@
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::CurveCacheRecord",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::CurveCacheRecord",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::~CurveCacheRecord",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CurveCacheRecord::~CurveCacheRecord",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::CurvedVal::CurvedVal",
@@ -939128,13 +939242,13 @@
       "total_functions": 18,
       "matched_functions": 17,
       "matched_functions_percent": 94.44,
-      "fuzzy_match_percent": 98.33,
+      "fuzzy_match_percent": 61.15,
       "functions": [
         {
           "name": "Sexy::MTRand::SRand",
           "size": 460,
           "matched": false,
-          "fuzzy_match_percent": 95.69
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::MTRand::NextNoAssert",
@@ -941534,13 +941648,13 @@
     },
     {
       "name": "src/SexyAppFramework/PI/PIEffect/PIEffect.cpp",
-      "total_code": 95900,
-      "matched_code": 10240,
-      "matched_code_percent": 10.68,
-      "total_functions": 172,
-      "matched_functions": 83,
-      "matched_functions_percent": 48.26,
-      "fuzzy_match_percent": 10.68,
+      "total_code": 96020,
+      "matched_code": 24272,
+      "matched_code_percent": 25.28,
+      "total_functions": 174,
+      "matched_functions": 117,
+      "matched_functions_percent": 67.24,
+      "fuzzy_match_percent": 25.28,
       "functions": [
         {
           "name": "Sexy::PIEffect::LoadEffect",
@@ -941623,14 +941737,14 @@
         {
           "name": "Sexy::PIEffect::LoadState",
           "size": 1804,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::SaveState",
           "size": 1644,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::ReadValue",
@@ -941641,8 +941755,8 @@
         {
           "name": "Sexy::PIEffect::WriteEmitterType",
           "size": 1268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIValue::GetValueAt",
@@ -941659,38 +941773,38 @@
         {
           "name": "Sexy::PIEffect::DetermineGroupFlags",
           "size": 952,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::PIEffect",
           "size": 944,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::PIEffect",
           "size": 944,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::LoadParticle",
           "size": 932,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::SaveParticle",
           "size": 840,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::WriteValue",
           "size": 780,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::Draw",
@@ -941701,8 +941815,8 @@
         {
           "name": "Sexy::PIValue::QuantizeCurve",
           "size": 640,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::ResetAnim",
@@ -941713,8 +941827,8 @@
         {
           "name": "Sexy::PIEffect::CalcParticleTransformSimple",
           "size": 564,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::PIEffect",
@@ -941737,8 +941851,8 @@
         {
           "name": "Sexy::PIInterpolator::GetValueAt",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIParticleDef::PIParticleDef",
@@ -941839,14 +941953,14 @@
         {
           "name": "Sexy::PIEmitterInstance::PIEmitterInstance",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEmitterInstance::PIEmitterInstance",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::GetImage",
@@ -941893,26 +942007,26 @@
         {
           "name": "Sexy::PIEmitterInstance::PIEmitterInstance",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEmitterInstance::PIEmitterInstance",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIParticleInstance::PIParticleInstance",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIParticleInstance::PIParticleInstance",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::CheckCache",
@@ -941935,20 +942049,20 @@
         {
           "name": "Sexy::PIValue::GetLastKeyframe",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIValue::GetLastKeyframeTime",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIValue::GetNextKeyframeIdx",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::Clear",
@@ -941995,8 +942109,8 @@
         {
           "name": "Sexy::PIValue::GetNextKeyframeTime",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::WriteString",
@@ -942151,14 +942265,14 @@
         {
           "name": "Sexy::PIInterpolator::GetKeyframeNum",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIInterpolator::GetKeyframeTime",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::SaveParticleDefInstance",
@@ -942259,14 +942373,26 @@
         {
           "name": "Sexy::PIEmitterBase::PIEmitterBase",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEmitterBase::PIEmitterBase",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::PIParticleGroup::PIParticleGroup",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::PIParticleGroup::PIParticleGroup",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::GetVariationScalar",
@@ -942325,14 +942451,14 @@
         {
           "name": "Sexy::PIFreeEmitterInstance::PIFreeEmitterInstance",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIFreeEmitterInstance::PIFreeEmitterInstance",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIValue::~PIValue",
@@ -942409,14 +942535,14 @@
         {
           "name": "Sexy::PIEmitterBase::PIEmitterBase",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEmitterBase::PIEmitterBase",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIInterpolator::operator=",
@@ -942565,14 +942691,14 @@
         {
           "name": "Sexy::PIParticleDefInstance::PIParticleDefInstance",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIParticleDefInstance::PIParticleDefInstance",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -942986,427 +943112,403 @@
     },
     {
       "name": "src/SexyAppFramework/PakLib/PakInterface.cpp",
-      "total_code": 9208,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 69,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 9192,
+      "matched_code": 9192,
+      "matched_code_percent": 100.0,
+      "total_functions": 65,
+      "matched_functions": 65,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PakInterface::AddPakFile",
           "size": 1500,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::DecryptFRead",
           "size": 820,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::PFindNext",
           "size": 764,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FGetBuffer_Pak",
           "size": 492,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FOpen_File",
           "size": 456,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FOpen_File",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FOpen_Pak",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::PreparePakFile",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FRead",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::GetFileTime_File",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::AddPakFile",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FGetBuffer",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::GetFileTime_Pak",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FGetS",
           "size": 196,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FindFirstFile",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::GetFileTime",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FSeek",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FOpen",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::PakInterface",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::PakInterface",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::UnGetC",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FGetC",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::Cleanup",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FGetBuffer_File",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PFindData::PFindData",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PFindData::PFindData",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FindNextFile",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::PakRecord",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::PakRecord",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PFindData::~PFindData",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PFindData::~PFindData",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::HasPakFileFailed",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::~PakInterface",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::~PakInterface",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::ClosePakFile",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FindClose",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::IsPakFileLoaded",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PFindData::~PFindData",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::~PakInterface",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FClose",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FEof",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::IFileSearch::IFileSearch",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::IFileSearch::IFileSearch",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::PakInterfaceBase",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::PakInterfaceBase",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FTell",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::FOpen",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::GetFileSearchOrder",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::SetFileSearchOrder",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterface::SetPassCode",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::FGetS",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::PakRecord",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::PakRecord",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::~PakRecord",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakRecord::~PakRecord",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakFileDesc::PakFileDesc",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakFileDesc::PakFileDesc",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakFileDesc::~PakFileDesc",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakFileDesc::~PakFileDesc",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::~PakInterfaceBase",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::~PakInterfaceBase",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PakInterfaceBase::~PakInterfaceBase",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FileSearchInfo::FileSearchInfo",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FileSearchInfo::FileSearchInfo",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FileSearchInfo::~FileSearchInfo",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FileSearchInfo::~FileSearchInfo",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::IFileSearch::~IFileSearch",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::IFileSearch::~IFileSearch",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::IFileSearch::~IFileSearch",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -943509,30 +943611,30 @@
     {
       "name": "src/SexyAppFramework/Parsing/Buffer.cpp",
       "total_code": 8400,
-      "matched_code": 5044,
-      "matched_code_percent": 60.05,
+      "matched_code": 7700,
+      "matched_code_percent": 91.67,
       "total_functions": 77,
-      "matched_functions": 63,
-      "matched_functions_percent": 81.82,
-      "fuzzy_match_percent": 60.05,
+      "matched_functions": 71,
+      "matched_functions_percent": 92.21,
+      "fuzzy_match_percent": 91.67,
       "functions": [
         {
           "name": "Sexy::Buffer::FromWebString",
           "size": 1056,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::ReadUTF8String",
           "size": 380,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::WriteUTF8String",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::ReadNumBits",
@@ -943549,8 +943651,8 @@
         {
           "name": "Sexy::Buffer::ReadUTF8Line",
           "size": 268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::ReadByte",
@@ -943567,8 +943669,8 @@
         {
           "name": "Sexy::Buffer::ToWebString",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::UTF8ToWideString",
@@ -943609,8 +943711,8 @@
         {
           "name": "Sexy::Buffer::ReadTransform2D",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::WriteLine",
@@ -943621,8 +943723,8 @@
         {
           "name": "Sexy::Buffer::WriteTransform2D",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::WriteBuffer",
@@ -943663,8 +943765,8 @@
         {
           "name": "Sexy::Buffer::GetCRC32",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::ReadLine",
@@ -948980,12 +949082,12 @@
     {
       "name": "src/SexyAppFramework/Res/Resource/ResourceManager.cpp",
       "total_code": 24644,
-      "matched_code": 12552,
-      "matched_code_percent": 50.93,
+      "matched_code": 13800,
+      "matched_code_percent": 56.0,
       "total_functions": 63,
-      "matched_functions": 50,
-      "matched_functions_percent": 79.37,
-      "fuzzy_match_percent": 67.11,
+      "matched_functions": 49,
+      "matched_functions_percent": 77.78,
+      "fuzzy_match_percent": 64.36,
       "functions": [
         {
           "name": "Sexy::ResourceManager::ParseResourcesFile",
@@ -948997,13 +949099,13 @@
           "name": "Sexy::ResourceManager::GetResInfoForStringId",
           "size": 2488,
           "matched": false,
-          "fuzzy_match_percent": 30.71
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::ResourceManager::ParseCommonResource",
           "size": 1312,
-          "matched": false,
-          "fuzzy_match_percent": 62.2
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResourceManager::GetImage",
@@ -949015,7 +949117,7 @@
           "name": "Sexy::ResourceManager::ParseGroupResources",
           "size": 952,
           "matched": false,
-          "fuzzy_match_percent": 36.4
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::ResourceManager::ResetTables",
@@ -949326,14 +949428,14 @@
         {
           "name": "Sexy::ResourceManager::GetInfoClassCount",
           "size": 32,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::ResourceManager::GetInfoClassIndexed",
           "size": 32,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::ResourceManager::HadError",
@@ -957423,67 +957525,67 @@
     },
     {
       "name": "src/SexyAppFramework/Widgets/EditWidget.cpp",
-      "total_code": 12188,
-      "matched_code": 800,
-      "matched_code_percent": 6.56,
-      "total_functions": 46,
-      "matched_functions": 13,
-      "matched_functions_percent": 28.26,
-      "fuzzy_match_percent": 6.56,
+      "total_code": 12256,
+      "matched_code": 11720,
+      "matched_code_percent": 95.63,
+      "total_functions": 52,
+      "matched_functions": 48,
+      "matched_functions_percent": 92.31,
+      "fuzzy_match_percent": 95.63,
       "functions": [
         {
           "name": "Sexy::EditWidget::ProcessKey",
           "size": 3436,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::DrawWithFont",
           "size": 1300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::DrawWithPrimeFont",
           "size": 1224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::FocusCursor",
           "size": 752,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::EnforceMaxPixels",
           "size": 696,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::GetCharAt",
           "size": 436,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::Update",
           "size": 324,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseUp",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::HiliteWord",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::EditWidget",
@@ -957500,20 +957602,20 @@
         {
           "name": "Sexy::EditWidget::AttachIME",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::GetDisplayString",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseDown",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::ClearWidthCheckFonts",
@@ -957524,32 +957626,32 @@
         {
           "name": "Sexy::EditWidget::KeyDown",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::SetText",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::AddWidthCheckFont",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseDrag",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::AddWidthCheckFont",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::SetFont",
@@ -957560,32 +957662,32 @@
         {
           "name": "Sexy::EditWidget::~EditWidget",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::~EditWidget",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::Draw",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::setText",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::ShowKeyboard",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::SetFont",
@@ -957596,8 +957698,8 @@
         {
           "name": "Sexy::EditWidget::MarkDirty",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::GotFocus",
@@ -957626,8 +957728,8 @@
         {
           "name": "Sexy::EditWidget::SetEditWidgetActive",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::Resize",
@@ -957638,14 +957740,14 @@
         {
           "name": "Sexy::EditWidget::DetachIME",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::HideKeyboard",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseEnter",
@@ -957662,18 +957764,48 @@
         {
           "name": "Sexy::EditWidget::getText",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::~EditWidget",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::TouchBegan",
           "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::EditListener::EditListener",
+          "size": 20,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::EditListener::EditListener",
+          "size": 20,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "Sexy::EditListener::AllowChar",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::EditListener::AllowKey",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::EditListener::AllowText",
+          "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -957684,22 +957816,28 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "Sexy::EditListener::EditWidgetText",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::EditWidget::MouseDown",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseUp",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::MouseUp",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::EditWidget::UpdateCaretPos",
@@ -958305,7 +958443,7 @@
       "total_functions": 72,
       "matched_functions": 71,
       "matched_functions_percent": 98.61,
-      "fuzzy_match_percent": 99.94,
+      "fuzzy_match_percent": 97.86,
       "functions": [
         {
           "name": "Sexy::Widget::Layout",
@@ -958401,7 +958539,7 @@
           "name": "Sexy::Widget::GetColor",
           "size": 148,
           "matched": false,
-          "fuzzy_match_percent": 97.3
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::Widget::Widget",
@@ -959068,12 +959206,12 @@
     {
       "name": "src/SexyAppFramework/Widgets/WidgetManager.cpp",
       "total_code": 8844,
-      "matched_code": 8276,
-      "matched_code_percent": 93.58,
+      "matched_code": 8844,
+      "matched_code_percent": 100.0,
       "total_functions": 57,
-      "matched_functions": 55,
-      "matched_functions_percent": 96.49,
-      "fuzzy_match_percent": 99.59,
+      "matched_functions": 57,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::WidgetManager::DrawScreen",
@@ -959132,8 +959270,8 @@
         {
           "name": "Sexy::WidgetManager::MouseDrag",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 95.89
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::WidgetManager::RemoveBaseModal",
@@ -959144,8 +959282,8 @@
         {
           "name": "Sexy::WidgetManager::MouseUp",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 91.3
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::WidgetManager::DoMouseUps",

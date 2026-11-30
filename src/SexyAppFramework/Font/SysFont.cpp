@@ -14,6 +14,21 @@ RT_CLASS_IMPLEMENT(SysFont);
 
 /////////////// Lifecycle ///////////////
 
+SysFont::SysFont(const std::string& theFace, int thePointSize, bool bold, bool italics, bool underline)
+{
+	ReInit();
+}
+
+SysFont::SysFont(SexyAppBase* theApp, const std::string& theFace, int thePointSize, int theScript, bool bold, bool italics, bool underline)
+{
+	ReInit();
+}
+
+SysFont::SysFont(const SysFont& theSysFont)
+{
+	ReInit();
+}
+
 SysFont::~SysFont()
 {
 }

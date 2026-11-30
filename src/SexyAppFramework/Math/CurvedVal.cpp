@@ -8,9 +8,35 @@
 #include "SexyAppFramework/Common.h"
 #include "CurvedVal.h"
 #include "SexyAppBase.h"
+#include "BSpline.h"
 
 namespace Sexy
 {
+
+static float CVCharToFloat(char theChar)
+{
+    if (theChar >= '\\')
+        theChar--;
+    return (float)((theChar - '#') / 90.0);
+}
+
+static int CVCharToInt(char theChar)
+{
+    if (theChar >= '\\')
+        theChar--;
+    return theChar - '#';
+}
+
+static float CVStrToAngle(const std::string& theStr)
+{
+    int aAngleInt = 0;
+    aAngleInt += CVCharToInt(theStr[0]);
+    aAngleInt *= 90;
+    aAngleInt += CVCharToInt(theStr[1]);
+    aAngleInt *= 90;
+    aAngleInt += CVCharToInt(theStr[2]);
+    return (float)(aAngleInt * 360.0 / (90.0 * 90.0 * 90.0));
+}
 
 /////////////// Lifecycle ///////////////
 
@@ -244,6 +270,188 @@ bool CurvedVal::CheckCurveChange()
 		return true;
 	}
 	return false;
+}
+
+void CurvedVal::GenerateTable(DataPointVector* theDataPointVector, float* theBuffer, int theSize)
+{
+    BSpline aSpline;
+    for (int i = 0; i < (int)theDataPointVector->size(); i++)
+    {
+        DataPoint* aPoint = &(*theDataPointVector)[i];
+        aSpline.AddPoint(aPoint->mX, aPoint->mY);
+    }
+    aSpline.CalculateSpline();
+
+    bool first = true;
+    int aLastGX = 0;
+    float aLastY;
+    for (int i = 1; i < (int)theDataPointVector->size(); i++)
+    {
+        DataPoint* aPrevPoint = &(*theDataPointVector)[i - 1];
+        DataPoint* aPoint = &(*theDataPointVector)[i];
+        int aStartX = (int)((theSize - 1) * aPrevPoint->mX + 0.5);
+        int anEndX = (int)((theSize - 1) * aPoint->mX + 0.5);
+        for (int aCheckX = aStartX; aCheckX <= anEndX; ++aCheckX)
+        {
+            float aT = (float)(i - 1) + (float)(aCheckX - aStartX) / (float)(anEndX - aStartX);
+            float aSY = aSpline.GetYPoint(aT);
+            float aSX = aSpline.GetXPoint(aT);
+            int aGX = (int)((theSize - 1) * aSX + 0.5);
+            if (aGX >= aLastGX && aGX <= anEndX)
+            {
+                if (!first)
+                {
+                    if (aGX > aLastGX + 1)
+                    {
+                        for (int j = aLastGX; j <= aGX; j++)
+                        {
+                            float aDist = (float)(j - aLastGX) / (float)(aGX - aLastGX);
+                            float aVal = aDist * aSY + (1 - aDist) * aLastY;
+                            if (!mNoClip)
+                                aVal = std::min(std::max(aVal, 0.0f), 1.0f);
+                            theBuffer[j] = aVal;
+                        }
+                    }
+                    else
+                    {
+                        float aVal = aSY;
+                        if (!mNoClip)
+                            aVal = std::min(std::max(aVal, 0.0f), 1.0f);
+                        theBuffer[aGX] = aVal;
+                    }
+                }
+                aLastGX = aGX;
+                aLastY = aSY;
+                first = false;
+            }
+        }
+    }
+
+    for (int i = 0; i < (int)theDataPointVector->size(); i++)
+    {
+        DataPoint* aPoint = &(*theDataPointVector)[i];
+        theBuffer[(int)((theSize - 1) * aPoint->mX + 0.5)] = aPoint->mY;
+    }
+}
+
+void CurvedVal::ParseDataString(const std::string& theString)
+{
+    mDataStr = theString;
+    mIncRate = 0.0;
+    mOutMin = 0.0;
+    mOutMax = 1.0;
+    mSingleTrigger = false;
+    mNoClip = false;
+    mOutputSync = false;
+    mIsHermite = false;
+    mAutoInc = false;
+
+    int anIdx = 0;
+    int aVersion = 0;
+    if (theString[0] >= 'a' && theString[0] <= 'b')
+        aVersion = theString[0] - 'a';
+    anIdx++;
+
+    if (aVersion >= 1)
+    {
+        int aFlags = CVCharToInt(theString[anIdx++]);
+        mNoClip = (aFlags & DFLAG_NOCLIP) != 0;
+        mSingleTrigger = (aFlags & DFLAG_SINGLETRIGGER) != 0;
+        mOutputSync = (aFlags & DFLAG_OUTPUTSYNC) != 0;
+        mIsHermite = (aFlags & DFLAG_HERMITE) != 0;
+        mAutoInc = (aFlags & DFLAG_AUTOINC) != 0;
+    }
+
+    int aCommaPos = theString.find(',', anIdx);
+    if (aCommaPos == -1)
+    {
+        mIsHermite = true;
+        return;
+    }
+
+    double aVal = 0.0;
+    StringToDouble(theString.substr(anIdx, aCommaPos - anIdx), &aVal);
+    mOutMin = (float)aVal;
+    anIdx = aCommaPos + 1;
+    aCommaPos = theString.find(',', anIdx);
+    if (aCommaPos == -1)
+        return;
+
+    aVal = 0.0;
+    StringToDouble(theString.substr(anIdx, aCommaPos - anIdx), &aVal);
+    mOutMax = (float)aVal;
+    anIdx = aCommaPos + 1;
+    aCommaPos = theString.find(',', anIdx);
+    if (aCommaPos == -1)
+        return;
+
+    aVal = 0.0;
+    StringToDouble(theString.substr(anIdx, aCommaPos - anIdx), &aVal);
+    mIncRate = (float)aVal;
+    anIdx = aCommaPos + 1;
+
+    if (aVersion >= 1)
+    {
+        aCommaPos = theString.find(',', anIdx);
+        if (aCommaPos == -1)
+            return;
+
+        aVal = 0.0;
+        StringToDouble(theString.substr(anIdx, aCommaPos - anIdx), &aVal);
+        mInMax = (float)aVal;
+        anIdx = aCommaPos + 1;
+    }
+
+    std::string aCurveString = theString.substr(anIdx);
+    CurveCacheMap::iterator anItr = mCurveCacheMap.find(aCurveString);
+    if (anItr == mCurveCacheMap.end())
+    {
+        anItr = mCurveCacheMap.insert(CurveCacheMap::value_type(aCurveString, CurveCacheRecord())).first;
+        mCurveCacheRecord = &anItr->second;
+
+        DataPointVector aDataPointVector;
+        float aCurTime = 0;
+        while (anIdx < (int)theString.length())
+        {
+            char aChar = theString[anIdx++];
+            DataPoint aDataPoint;
+            aDataPoint.mX = aCurTime;
+            aDataPoint.mY = CVCharToFloat(aChar);
+            if (mIsHermite)
+            {
+                aDataPoint.mAngleDeg = CVStrToAngle(theString.substr(anIdx, 3));
+                anIdx += 3;
+            }
+            else
+                aDataPoint.mAngleDeg = 0;
+            aDataPointVector.push_back(aDataPoint);
+
+            while (anIdx < (int)theString.length())
+            {
+                aChar = theString[anIdx++];
+                if (aChar == ' ')
+                {
+                    aCurTime += 0.1f;
+                    continue;
+                }
+                aCurTime = std::min(aCurTime + CVCharToFloat(aChar) * 0.1f, 1.0f);
+                break;
+            }
+        }
+
+        GenerateTable(&aDataPointVector, mCurveCacheRecord->mTable, CV_NUM_SPLINE_POINTS);
+        mCurveCacheRecord->mDataStr = theString;
+        mCurveCacheRecord->mHermiteCurve.mPoints.clear();
+        for (int i = 0; i < (int)aDataPointVector.size(); i++)
+        {
+            DataPoint* aPoint = &aDataPointVector[i];
+            float aSlope = tanf(SexyMath::DegToRad(aPoint->mAngleDeg));
+            mCurveCacheRecord->mHermiteCurve.mPoints.push_back(SexyMathHermite::SPoint(aPoint->mX, aPoint->mY, aSlope));
+        }
+        mCurveCacheRecord->mHermiteCurve.Rebuild();
+    }
+    else
+        mCurveCacheRecord = &anItr->second;
 }
 
 /////////////// Intercept ///////////////

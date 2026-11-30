@@ -145,6 +145,7 @@ DIR_FLAGS = {
     'src/SexyAppFramework/Math/CurvedVal.cpp': ['-ffast-math'],
     'src/SexyAppFramework/Font/ImageFont.cpp': ['-ffast-math'],
     'src/SexyAppFramework/App/SexyAppBase.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/Graphics/MemoryImage.cpp': ['-ffast-math', '-ftree-vectorize', '-ffunction-sections'],
     'src/SexyAppFramework/PI/PIEffect/PIEffect.cpp': ['-ffinite-math-only', '-fno-trapping-math'],
 }
 

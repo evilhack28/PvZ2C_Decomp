@@ -67,134 +67,6 @@ ResourceGroup* ResourceManager::CreateResourceGroup(const RtName& inName, bool i
 	return aGroup;
 }
 
-ResourceInfo* ResourceManager::GetResInfoForStringId(ResourceInfoClass* theType, const std::string& theId)
-{
-	if (mCurArtResKey.empty() || mCurArtRes != mCurArtResCached)
-	{
-		mCurArtResCached = mCurArtRes;
-		mCurArtResKey = StrFormat("|%d", mCurArtRes);
-		mCurLocSetKey = StrFormat("||%8x", mCurLocSet);
-		mCurArtResAndLocSetKey = StrFormat("|%d||%8x", mCurArtRes, mCurLocSet);
-	}
-
-	std::string aDlcId = "CFDLC_" + theId;
-
-	if (theType != NULL)
-	{
-		ResourceInfoClass::ResMap& aMap = theType->mResMap;
-
-		ResourceInfoClass::ResMap::iterator anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurArtResAndLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurArtResKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC(aDlcId.c_str()));
-
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((theId + mCurArtResAndLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((theId + mCurArtResKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((theId + mCurLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC(theId.c_str()));
-
-		if (anItr != aMap.end())
-			return anItr->second;
-
-		return NULL;
-	}
-
-	uint32 aCount = GetInfoClassCount();
-	for (uint32 i = 0; i < aCount; i++)
-	{
-		ResourceInfoClass::ResMap& aMap = GetInfoClassIndexed(i)->mResMap;
-
-		ResourceInfoClass::ResMap::iterator anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurArtResAndLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurArtResKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((aDlcId + mCurLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC(aDlcId.c_str()));
-
-		if (anItr != aMap.end())
-			return anItr->second;
-
-		anItr = aMap.find(RES_HASH_FUNC((theId + mCurArtResAndLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((theId + mCurArtResKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC((theId + mCurLocSetKey).c_str()));
-		if (anItr == aMap.end())
-			anItr = aMap.find(RES_HASH_FUNC(theId.c_str()));
-
-		if (anItr != aMap.end())
-			return anItr->second;
-	}
-
-	return NULL;
-}
-
-bool ResourceManager::ParseGroupResources(ResourceGroup* theGroup, uint32 uBaseIndex)
-{
-	uint32 aCount = 0;
-	if (!mRtonReader->BeginArray("resources", aCount))
-		return Fail("Missing resources array");
-
-	for (uint32 i = 0; i < aCount; i++)
-	{
-		mRtonReader->BeginObject(NULL);
-
-		const char* aTypeName = mRtonReader->ReadStringDirect("type");
-		if (aTypeName == NULL)
-			return Fail("No resource \"type\" found");
-
-		RtName aTypeRtName = StringToWString(aTypeName);
-		ManifestTypeNameToInfoClassMap::iterator aTypeItr = mManifestTypeNameToInfoClassMap.find(aTypeRtName);
-		if (aTypeItr == mManifestTypeNameToInfoClassMap.end())
-			return Fail(StrFormat("Unsupported resource type \"%s\"", aTypeName));
-
-		ResourceInfoClass* aResType = aTypeItr->second;
-
-		ResourceInfoClass::FPreCreateFilter aFilter = aResType->GetPreCreateFilterFunc();
-		if (aFilter != NULL && !aFilter(this))
-		{
-			mRtonReader->EndObject();
-			continue;
-		}
-
-		ResourceInfo* aResInfo = aResType->GetInstanceClass()->New()->Cast<ResourceInfo>();
-
-		int aSlot = mRtonReader->ReadInt32("slot", -1);
-
-		RtId anId;
-		if (aSlot >= 0)
-		{
-			anId = RtId(RtDb::SYSTEMTABLE_ResourceInfo, aSlot + uBaseIndex, true);
-			mInfoTable->ReplaceObjectForId(anId, aResInfo);
-			aResInfo->SetRtId(anId);
-		}
-		else
-		{
-			anId = mHiddenInfoTable->AllocId(aResInfo);
-			aResInfo->SetRtId(anId);
-		}
-
-		if (!ParseCommonResource(aResInfo, aResType, theGroup) || !aResInfo->IsResourceValid())
-			return false;
-
-		aResInfo->ApplyConfig();
-		aResInfo->mReloadIdx = mReloadIdx;
-
-		mRtonReader->EndObject();
-	}
-
-	mRtonReader->EndArray();
-	return true;
-}
-
 bool ResourceManager::ParseCommonResource(ResourceInfo*& ioRes, ResourceInfoClass* inResType, ResourceGroup* inGroup)
 {
 	ioRes->mManager = this;
@@ -233,7 +105,8 @@ bool ResourceManager::ParseCommonResource(ResourceInfo*& ioRes, ResourceInfoClas
 		mResFromPathMap[aPathHash] = ioRes;
 	}
 
-	std::string anId = mRtonReader->ReadString("id", "");
+	std::string anIdAttr = mRtonReader->ReadString("id", "");
+	std::string anId = anIdAttr;
 
 	if (anId.empty())
 		anId = GetFileName(ioRes->mPath, true);
@@ -250,16 +123,13 @@ bool ResourceManager::ParseCommonResource(ResourceInfo*& ioRes, ResourceInfoClas
 	ioRes->mArtRes = inGroup->mArtRes;
 	ioRes->mLocSet = inGroup->mLocSet;
 
-	RES_HASH_TYPE anIdHash = RES_HASH_FUNC(ioRes->mId);
+	RES_HASH_TYPE anIdHash = RES_HASH_FUNC(anId.c_str());
 	std::pair<ResourceInfoClass::ResMap::iterator, bool> aResult = inResType->mResMap.insert(std::pair<const RES_HASH_TYPE, ResourceInfo*>(anIdHash, ioRes));
 	if (!aResult.second)
 	{
-		bool aFailed = Fail(StrFormat("Resource already defined: %s", aPath.c_str()));
-
-		if (ioRes != NULL)
-			delete ioRes;
-
-		return aFailed;
+		std::string anError = StrFormat("Resource already defined: %s", aPath.c_str());
+		delete ioRes;
+		return Fail(anError);
 	}
 
 	inGroup->mResInfoVector.push_back(ioRes);
