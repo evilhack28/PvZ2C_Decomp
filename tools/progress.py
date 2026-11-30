@@ -1885,6 +1885,9 @@ NESTED_ELSEWHERE = {
     'RtSerialRtonReader.cpp': ('_ZN4Sexy18RtSerialRtonReader3Key',),
     'AndroidGraphicsDriver.cpp': ('_ZN4Sexy12MeshListener14MeshPreDeleted',),
     'SexyGraphics.cpp': ('_ZN4Sexy8GraphicsnwEm',),  # header-inline; emitted and scored in ScratchImage.cpp (units.json move, 2026-11-25)
+    # header-inline; emitted and scored in their callers' files (units.json moves, 2026-11-30)
+    'HashedDictionary.cpp': ('_ZNK11open_vcdiff16HashedDictionary6engineEv',),  # VCDiffStreamingEncoder.cpp
+    'VCDiffEncoder.cpp': ('_ZN11open_vcdiff13VCDiffEncoderC', '_ZN11open_vcdiff13VCDiffEncoderD'),  # RSBPatchGenerator.cpp
 }
 
 
@@ -1928,6 +1931,10 @@ def analyse(source, obj, game, game_syms, game_names, manifest_unit=None):
         if not owned:
             continue
         for name in _range(game_names, o.zn) + _range(game_names, o.znk):
+            scope[name] = game_syms[name][1]
+    # C functions (unmangled, no class to own them): the file's units.json entry is their scope
+    for name, _size in (manifest_unit or {}).get('funcs', []):
+        if not name.startswith('_Z') and name in game_syms:
             scope[name] = game_syms[name][1]
     for name in generated():
         scope.pop(name, None)

@@ -147,6 +147,35 @@ DIR_FLAGS = {
     'src/SexyAppFramework/App/SexyAppBase.cpp': ['-ffast-math'],
     'src/SexyAppFramework/Graphics/MemoryImage.cpp': ['-ffast-math', '-ftree-vectorize', '-ffunction-sections'],
     'src/SexyAppFramework/PI/PIEffect/PIEffect.cpp': ['-ffinite-math-only', '-fno-trapping-math'],
+    # libsupc++ (NDK prebuilt, its own build): inline helpers are inlined
+    # (exception_ptr::__cxa_exception_type inlines __get_exception_header_from_obj)
+    'src/ThirdParty/std/exception/': ['-finline', '-fno-stack-protector'],
+    'src/ThirdParty/cxxabi/': ['-finline', '-fno-stack-protector', '-fexceptions', '-fno-unswitch-loops', '-I', f'{HEADERS}/libsupc++'],
+    'src/ThirdParty/std/stdFunctions.cpp': ['-finline', '-fno-stack-protector', '-fexceptions'],
+    'src/ThirdParty/gnu_cxx/gnu_cxxFunctions.cpp': ['-finline', '-fno-stack-protector', '-fexceptions'],
+    'src/ThirdParty/eastl/': ['-fsection-anchors'],
+    # C libraries (libpng 1.0.5, IJG libjpeg 6b) from the ImageLib tree, compiled as C (-x c)
+    'src/ThirdParty/CLibraries/png/': ['-x', 'c', '-std=gnu99', '-ffast-math', '-I', f'{HEADERS}/libpng-1.0.5'],
+    'src/ThirdParty/CLibraries/jpeg/': ['-x', 'c', '-std=gnu99', '-ffast-math', '-DNO_GETENV', '-I', f'{HEADERS}/SexyAppFramework/ImageLib/jpeg'],
+    'src/ThirdParty/CLibraries/lua/': ['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/lua-5.1.4'],
+    # tolua++ (cocos2d-x), lua-cjson 2.1.0
+    'src/ThirdParty/CLibraries/tolua/': ['-x', 'c', '-std=gnu99', '-fsection-anchors', '-I', f'{HEADERS}/tolua', '-I', f'{HEADERS}/lua-5.1.4'],
+    'src/ThirdParty/CLibraries/cjson/': ['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/lua-cjson', '-I', f'{HEADERS}/lua-5.1.4'],
+    # libgcc (GCC 4.9, NDK builds it -Os): -DIN_LIBGCC2 -fbuilding-libgcc -fno-stack-protector, C89 default
+    'src/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector', '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-I', f'{HEADERS}/libgcc-4.9'],
+    # libgcc LIB2ADDEH (NDK libgcc.a producer string): -fexceptions, default section anchors
+    'src/ThirdParty/CLibraries/libgcc/unwind-dw2.cpp': ['-fexceptions', '-fsection-anchors'],
+    'src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
+    # EAText EATextSquish.cpp (EA source verbatim): EAText's float flags
+    'src/SexyAppFramework/EATech/EAText/1.09.07/include/EAText/internal/EATextSquish.cpp': ['-ffast-math'],
+    # libsupc++ default dialect is gnu++98 (throw() specs call __cxa_call_unexpected)
+    # libiberty cp-demangle.c, built into libsupc++ as C with -DIN_GLIBCPP_V3
+    'src/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/libiberty'],
+    'src/ThirdParty/cxxabi/new_opv.cpp': ['-std=gnu++98'],
+    'src/ThirdParty/cxxabi/eh_personality.cpp': ['-std=gnu++98'],
+    'src/ThirdParty/cxxabi/eh_globals.cpp': ['-std=gnu++98'],
+    # libsupc++ builds bad_array_length.cc as C++14 (the class is only declared there)
+    'src/ThirdParty/std/exception/bad_array_length.cpp': ['-std=gnu++1y'],
 }
 
 

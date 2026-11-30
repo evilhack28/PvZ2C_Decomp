@@ -64,6 +64,10 @@ def resolve(token, method=None, source=None):
     """(mangled symbol, source path). `token` is a mangled name or a class (`A::B` if nested); `source` skips the file search."""
     units = _units()
 
+    # a C function (extern "C", unmangled) is its own symbol
+    if method is None and not token.startswith('_Z') and token in _game_funcs():
+        return token, source or _search_objdefs(token)
+
     if method is None and token.startswith('_Z'):
         if token not in _game_funcs():
             sys.exit(f'{token}: not a game function (check the <length><name> counts)')

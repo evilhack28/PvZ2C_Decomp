@@ -18,10 +18,10 @@ modified.
 <!-- status -->
 | | Code matched | Functions matched |
 |---|---|---|
-| PvZ2 | ![PvZ2 13.49%](https://img.shields.io/badge/PvZ2-13.49%25-orange) | 37,500 / 135,668 (27.64%) |
-| SexyAppFramework | ![SexyAppFramework 38.93%](https://img.shields.io/badge/SexyAppFramework-38.93%25-yellow) | 5,033 / 9,013 (55.84%) |
-| Third party | ![Third party 2.02%](https://img.shields.io/badge/Third%20party-2.02%25-red) | 164 / 9,899 (1.66%) |
-| Total | ![Total 14.93%](https://img.shields.io/badge/Total-14.93%25-orange) | 42,697 / 154,580 (27.62%) |
+| PvZ2 | ![PvZ2 13.49%](https://img.shields.io/badge/PvZ2-13.49%25-orange) | 37,500 / 135,667 (27.64%) |
+| SexyAppFramework | ![SexyAppFramework 39.93%](https://img.shields.io/badge/SexyAppFramework-39.93%25-yellow) | 5,073 / 9,013 (56.29%) |
+| Third party | ![Third party 30.48%](https://img.shields.io/badge/Third%20party-30.48%25-yellow) | 811 / 9,601 (8.45%) |
+| Total | ![Total 15.69%](https://img.shields.io/badge/Total-15.69%25-orange) | 43,384 / 154,281 (28.12%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->
@@ -49,3 +49,11 @@ python tools/wd.py <sym> | <Class> <method>   # game vs ours, only what differs
 
 - [LolHacksRule/Prime](https://github.com/LolHacksRule/Prime) (MIT): reference for `src/SexyAppFramework/`.
 - [DOCaCola/EAWebKit-DC](https://github.com/DOCaCola/EAWebKit-DC): EA packages in `src/SexyAppFramework/EATech/` (BSD-3).
+- C libraries in `src/ThirdParty/CLibraries/`, original sources compiled as C: libpng 1.0.5 (libpng license),
+  IJG libjpeg 6b (IJG license), [Lua 5.1.4](https://www.lua.org) (MIT),
+  [lua-cjson 2.1.0](https://github.com/mpx/lua-cjson) (MIT), tolua++ and toluafix from
+  [cocos2d-x](https://github.com/cocos2d/cocos2d-x) (MIT).
+- GCC 4.9 runtime as shipped in Android NDK r10e
+  ([AOSP toolchain/gcc](https://android.googlesource.com/toolchain/gcc)): libgcc (soft-fp, DWARF unwinder) in
+  `src/ThirdParty/CLibraries/libgcc/`, libsupc++ and libiberty `cp-demangle.c` in `src/ThirdParty/cxxabi/` and
+  `src/ThirdParty/std/` (GPL v3 with the GCC Runtime Library Exception).

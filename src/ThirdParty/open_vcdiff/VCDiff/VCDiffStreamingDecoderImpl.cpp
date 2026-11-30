@@ -19,7 +19,7 @@
 #include "open_vcdiff/headerparser.h"
 #include "open_vcdiff/logging.h"
 #include "open_vcdiff/google/output_string.h"
-#include "open_vcdiff/unique_ptr.h" // auto_ptr, unique_ptr
+#include <memory>  // auto_ptr
 #include "open_vcdiff/varint_bigendian.h"
 #include "open_vcdiff/vcdiff_defs.h"
 

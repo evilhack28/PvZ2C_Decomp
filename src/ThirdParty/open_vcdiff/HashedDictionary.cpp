@@ -13,7 +13,7 @@
 #include "open_vcdiff/google/vcencoder.h"
 #include "open_vcdiff/jsonwriter.h"
 #include "open_vcdiff/logging.h"
-#include "open_vcdiff/unique_ptr.h" // auto_ptr, unique_ptr
+#include <memory>  // auto_ptr
 #include "open_vcdiff/vcdiffengine.h"
 #include "open_vcdiff/vcencoder_impl.h"
 
