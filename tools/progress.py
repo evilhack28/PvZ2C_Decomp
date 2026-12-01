@@ -378,6 +378,8 @@ OWNED_BY = {
     '_ZN11_NetWorkMsg': 'NetworkMsgProcess.cpp',
     '_ZN11open_vcdiff15RollingHashUtil': 'open_vcdiff.cpp',
     '_ZN11open_vcdiff18DeltaWindowSection': 'vcdecoder.cpp',
+    # EAIO EAFileUtil is one game TU: File and Directory live in IO.cpp.
+    '_ZN2EA2IO4File': 'IO.cpp', '_ZN2EA2IO9Directory': 'IO.cpp',
     '_ZN11open_vcdiff21OutputStringInterface': 'open_vcdiff.cpp',
     '_ZN11open_vcdiff24CodeTableWriterInterface': 'VCDiffCodeTableWriter.cpp',
     '_ZN11open_vcdiff9BlockHash5Match': 'BlockHash.cpp',
@@ -1600,7 +1602,7 @@ OWNED_BY = {
     '_ZN43AndroidApplicationWillBecomeForegroundEvent': 'AndroidAppDriver.cpp',
     '_ZN4EBox': 'EffectAnimRig_EndLevelBox.cpp',
     '_ZN4Sexy10FileWriter': 'RSBPatchGenerator.cpp',
-    '_ZN4Sexy10Graphics3D': 'Graphics.cpp',
+    '_ZN4Sexy10Graphics3D': 'Graphics3D.cpp',
     '_ZN4Sexy10Graphics3D11LightColors': 'Graphics3D.cpp',
     '_ZN4Sexy10ModalFlags': 'WidgetContainer.cpp',
     '_ZN4Sexy10PILayerDef': 'PILayer.cpp',

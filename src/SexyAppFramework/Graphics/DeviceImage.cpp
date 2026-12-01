@@ -12,7 +12,7 @@
 #include "IGraphicsDriver.h"
 #include "ReflectionBuilder.h"
 
-RT_CLASS_IMPLEMENT(DeviceImage);
+/////////////// Logic ///////////////
 
 void DeviceImage::AdditiveDrawLineAA(double i_arg0, double i_arg1, double i_arg2, double i_arg3, const Color& i_arg4)
 {
@@ -36,3 +36,12 @@ void DeviceImage::Init()
 	mLockCount = 0;
 	mScalePercent = 1.0f;
 }
+
+void DeviceImage::BltMatrix2(Image* theImage, float x, float y, const SexyMatrix3 & theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect & theSrcRect, bool blend, bool center)
+{
+	BltMatrix(theImage, x, y, theMatrix, theClipRect, theColor, theDrawMode, theSrcRect, blend);
+}
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(DeviceImage);
