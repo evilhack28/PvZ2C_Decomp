@@ -127,6 +127,21 @@ inline void VCDiffEngine::AddUnmatchedRemainder(
   }
 }
 
+// This helper function tells the coder to finish the encoding and write
+// the results into the output string "diff".
+inline void VCDiffEngine::FinishEncoding(
+    size_t target_size,
+    OutputStringInterface* diff,
+    CodeTableWriterInterface* coder) const {
+  if (target_size != static_cast<size_t>(coder->target_length())) {
+    VCD_DFATAL << "Internal error in VCDiffEngine::Encode: "
+                  "original target size (" << target_size
+               << ") does not match number of bytes processed ("
+               << coder->target_length() << ")" << VCD_ENDL;
+  }
+  coder->Output(diff);
+}
+
 template<bool look_for_target_matches>
 void VCDiffEngine::EncodeInternal(const char* target_data,
                                   size_t target_size,
@@ -143,7 +158,7 @@ void VCDiffEngine::EncodeInternal(const char* target_data,
   // Special case for really small input
   if (target_size < static_cast<size_t>(BlockHash::kBlockSize)) {
     AddUnmatchedRemainder(target_data, target_size, coder);
-    coder->Output(diff);
+    FinishEncoding(target_size, diff, coder);
     return;
   }
   RollingHash<BlockHash::kBlockSize> hasher;
@@ -209,7 +224,7 @@ void VCDiffEngine::EncodeInternal(const char* target_data,
     }
   }
   AddUnmatchedRemainder(next_encode, target_end - next_encode, coder);
-  coder->Output(diff);
+  FinishEncoding(target_size, diff, coder);
   delete target_hash;
 }
 

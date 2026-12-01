@@ -388,18 +388,4 @@ void VCDiffCodeTableWriter::Output(OutputStringInterface* out) {
   }
 }
 
-// Verifies dictionary is compatible with writer.
-bool VCDiffCodeTableWriter::VerifyDictionary(const char * /*dictionary*/,
-                                             size_t /*size*/) const {
-  // Arbitrary dictionaries are allowed.
-  return true;
-}
-
-// Verifies target chunk is compatible with writer.
-bool VCDiffCodeTableWriter::VerifyChunk(const char * /*chunk*/,
-                                        size_t /*size*/) const {
-  // Arbitrary targets are allowed.
-  return true;
-}
-
 }
