@@ -41,23 +41,25 @@ SHA256  12bbf37af8c9d6201d00c8267fef30f735f26ba5753e540e043d1ed849695377
 size    110723808
 ```
 
-The APK is at <https://archive.org/details/com.popcap.pvz2cthdxy51>
-(`com.popcap.pvz2cthdxy51.zip`). Pull the library out and put it at
-`./reference/libSrc.so`:
+It comes from <https://archive.org/details/com.popcap.pvz2cthdxy51>. That item's
+`com.popcap.pvz2cthdxy51.zip` is a dump of the installed app. The game APK is
+inside it at `com.popcap.pvz2cthdxy51/files/dex_native_game.apk` (1,300,062,365 B),
+and the library is that APK's `lib/arm64-v8a/libSrc.so`. The loose
+`app_ndk/libSrc.so` in the zip (81,821,840 B) is the 32-bit build and will not
+match. The `.apk` at the item's top level is only a small launcher.
 
 ```
-python tools/setup.py extract <path or url to the apk/zip>
+python tools/setup.py extract              # downloads only dex_native_game.apk, writes reference/libSrc.so
+python tools/setup.py extract <apk|zip|.so> # or from a local copy
 ```
 
-`extract.py` handles a plain APK or a zip-wrapped one, and verifies the
-SHA256. Or place any copy at `./reference/libSrc.so` yourself, or set
-`PVZ2C_TARGET_LIB`.
+It verifies the SHA256. Or place a copy at `./reference/libSrc.so` yourself, or
+set `PVZ2C_TARGET_LIB`.
 
 ## 4. Configure
 
 ```
 python tools/setup.py configure       # writes tools/config_local.py (git-ignored)
-python tools/setup.py scaffold        # regenerate the src/ stubs + units.json
 python tools/progress.py        # should now compile src/ and print a percentage
 ```
 

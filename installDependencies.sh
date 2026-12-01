@@ -56,9 +56,17 @@ else
     rm -rf "$tmp"
 fi
 
+echo ">> libSrc.so"
+if [ -n "${PVZ2C_TARGET_LIB:-}" ]; then
+    echo "   $PVZ2C_TARGET_LIB"
+else
+    # No-op when reference/libSrc.so is already right; else fetches the APK (~1.3 GB).
+    $PY tools/setup.py extract || {
+        echo "   or: $PY tools/setup.py extract <3.5.7 apk/zip>   (see INSTALL.md)"
+        exit 1
+    }
+fi
+
 echo ">> configure"
-$PY tools/setup.py configure || {
-    echo "   get libSrc.so:  py -3 tools/setup.py extract <3.5.7 apk/zip>   (see INSTALL.md)"
-    exit 1
-}
+$PY tools/setup.py configure || exit 1
 echo "   done -- try: make progress"

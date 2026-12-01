@@ -103,3 +103,20 @@ void CLuaEngine::RemoveScriptHandler(int i_handler)
 {
 	toluafix_remove_function_by_refid(m_luaState, i_handler);
 }
+
+void CLuaEngine::Initialize()
+{
+}
+
+void CLuaEngine::ScrollTargetReached(Sexy::ScrollWidget* i_arg)
+{
+}
+
+void CLuaEngine::ScrollTargetInterrupted(Sexy::ScrollWidget* i_arg)
+{
+}
+
+std::string CLuaEngine::GetDefineId()
+{
+	return "CLuaEngine";
+}
