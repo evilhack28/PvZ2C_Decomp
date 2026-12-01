@@ -303,6 +303,93 @@ bool LoadPNGToTextureAlpha(PFILE* fp, int expected_width, int expected_height, u
 
 /////////////// JPEG ///////////////
 
+typedef struct {
+	struct jpeg_source_mgr pub;
+
+	PFILE* infile;
+	JOCTET* buffer;
+	boolean start_of_file;
+} pak_source_mgr;
+
+typedef pak_source_mgr* pak_src_ptr;
+
+#define INPUT_BUF_SIZE 4096
+
+static void init_source(j_decompress_ptr cinfo)
+{
+	pak_src_ptr src = (pak_src_ptr)cinfo->src;
+	src->start_of_file = TRUE;
+}
+
+static boolean fill_input_buffer(j_decompress_ptr cinfo)
+{
+	pak_src_ptr src = (pak_src_ptr)cinfo->src;
+	size_t nbytes = p_fread(src->buffer, 1, INPUT_BUF_SIZE, src->infile);
+
+	if (nbytes <= 0)
+	{
+		if (src->start_of_file)
+			ERREXIT(cinfo, JERR_INPUT_EMPTY);
+		WARNMS(cinfo, JWRN_JPEG_EOF);
+		src->buffer[0] = (JOCTET)0xFF;
+		src->buffer[1] = (JOCTET)JPEG_EOI;
+		nbytes = 2;
+	}
+
+	src->pub.next_input_byte = src->buffer;
+	src->pub.bytes_in_buffer = nbytes;
+	src->start_of_file = FALSE;
+
+	return TRUE;
+}
+
+static void skip_input_data(j_decompress_ptr cinfo, long num_bytes)
+{
+	pak_src_ptr src = (pak_src_ptr)cinfo->src;
+
+	if (num_bytes > 0)
+	{
+		while (num_bytes > (long)src->pub.bytes_in_buffer)
+		{
+			num_bytes -= (long)src->pub.bytes_in_buffer;
+			fill_input_buffer(cinfo);
+		}
+		src->pub.next_input_byte += (size_t)num_bytes;
+		src->pub.bytes_in_buffer -= (size_t)num_bytes;
+	}
+}
+
+static void term_source(j_decompress_ptr cinfo)
+{
+}
+
+namespace ImageLib
+{
+
+void jpeg_pak_src(j_decompress_ptr cinfo, PFILE* infile)
+{
+	pak_src_ptr src;
+
+	if (cinfo->src == NULL)
+	{
+		cinfo->src = (struct jpeg_source_mgr*)(*cinfo->mem->alloc_small)((j_common_ptr)cinfo, JPOOL_PERMANENT, sizeof(pak_source_mgr));
+		src = (pak_src_ptr)cinfo->src;
+		src->buffer = (JOCTET*)(*cinfo->mem->alloc_small)((j_common_ptr)cinfo, JPOOL_PERMANENT, INPUT_BUF_SIZE * sizeof(JOCTET));
+	}
+
+	src = (pak_src_ptr)cinfo->src;
+	src->pub.init_source = init_source;
+	src->pub.fill_input_buffer = fill_input_buffer;
+	src->pub.skip_input_data = skip_input_data;
+	src->pub.resync_to_restart = jpeg_resync_to_restart;
+	src->pub.term_source = term_source;
+	src->infile = infile;
+	src->pub.bytes_in_buffer = 0;
+	src->pub.next_input_byte = NULL;
+}
+
+}
+
 static bool ReadJPEGImage(Image* theImage, jpeg_decompress_struct* cinfo)
 {
 	jpeg_read_header(cinfo, TRUE);

@@ -11,6 +11,47 @@
 
 using namespace Sexy;
 
+static int gScrollbarWidgetWidgetColors[][3] = {
+	{232, 232, 232},
+	{48, 48, 48},
+	{212, 212, 212},
+	{0, 0, 0},
+	{132, 132, 132},
+	{255, 255, 255}};
+
+ScrollbarWidget::ScrollbarWidget(int theId, ScrollListener* theScrollListener)
+{
+	mId = theId;
+	mScrollListener = theScrollListener;
+
+	SetDisabled(true);
+
+	mUpButton = new ScrollbuttonWidget(0, this);
+	mUpButton->SetDisabled(true);
+
+	mDownButton = new ScrollbuttonWidget(1, this);
+	mDownButton->SetDisabled(true);
+
+	mInvisIfNoScroll = false;
+	mPressedOnThumb = false;
+	mValue = 0;
+	mMaxValue = 0;
+	mPageSize = 0;
+	mUpdateAcc = 0;
+	mButtonAcc = 0;
+	mUpdateMode = 0;
+	mHorizontal = false;
+	mThumbImage = NULL;
+	mBarImage = NULL;
+	mPagingImage = NULL;
+	mButtonLength = 0;
+
+	AddWidget(mUpButton);
+	AddWidget(mDownButton);
+
+	SetColors(gScrollbarWidgetWidgetColors, NUM_COLORS);
+}
+
 ScrollbarWidget::~ScrollbarWidget()
 {
     if (mUpButton)

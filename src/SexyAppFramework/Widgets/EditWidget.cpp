@@ -17,6 +17,45 @@ using namespace Sexy;
 
 /////////////// Lifecycle ///////////////
 
+static int gEditWidgetColors[][3] =
+{{255, 255, 255},
+{0, 0, 0},
+{0, 0, 0},
+{0, 0, 0},
+{255, 255, 255}};
+
+EditWidget::EditWidget(int theId, EditListener* theEditListener)
+{
+    mId = theId;
+    mEditListener = theEditListener;
+    mFont = NULL;
+    mPrimeFont = NULL;
+
+    mClearStringOnFocus = false;
+    mIsEditWidgetActive = false;
+    mHadDoubleClick = false;
+    mHilitePos = -1;
+    mLastModifyIdx = -1;
+    mLeftPos = 0;
+    mUndoCursor = 0;
+    mUndoHilitePos = 0;
+    mLastModifyIdx = 0;
+    mBlinkAcc = 0;
+    mCursorPos = 0;
+    mShowingCursor = false;
+    mDrawSelOverride = false;
+    mMaxChars = -1;
+    mMaxPixels = -1;
+    mPasswordChar = 0;
+    mBlinkDelay = 40;
+    mClipInset = 4;
+    mTextInset = 4;
+    mCursorOffset = 0;
+    mHiliteWidthAdd = 0;
+
+    SetColors(gEditWidgetColors, NUM_COLORS);
+}
+
 EditWidget::~EditWidget()
 {
     delete mFont;

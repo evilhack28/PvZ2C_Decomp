@@ -160,7 +160,9 @@ DIR_FLAGS = {
     'src/ThirdParty/CLibraries/lua/': ['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/lua-5.1.4'],
     # tolua++ (cocos2d-x), lua-cjson 2.1.0
     'src/ThirdParty/CLibraries/tolua/': ['-x', 'c', '-std=gnu99', '-fsection-anchors', '-I', f'{HEADERS}/tolua', '-I', f'{HEADERS}/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/cjson/': ['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/lua-cjson', '-I', f'{HEADERS}/lua-5.1.4'],
+    # Bitstream FontFusion 4.5a.06 (EATech copy), C files built against its ff_user.h options
+    'src/ThirdParty/CLibraries/fontfusion/': ['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/SexyAppFramework/EATech/FontFusion/4.5a.06/core'],
+    'src/ThirdParty/CLibraries/cjson/':['-x', 'c', '-std=gnu99', '-I', f'{HEADERS}/lua-cjson', '-I', f'{HEADERS}/lua-5.1.4'],
     # libgcc (GCC 4.9, NDK builds it -Os): -DIN_LIBGCC2 -fbuilding-libgcc -fno-stack-protector, C89 default
     'src/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector', '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-I', f'{HEADERS}/libgcc-4.9'],
     # libgcc LIB2ADDEH (NDK libgcc.a producer string): -fexceptions, default section anchors
@@ -174,6 +176,8 @@ DIR_FLAGS = {
     'src/ThirdParty/cxxabi/new_opv.cpp': ['-std=gnu++98'],
     'src/ThirdParty/cxxabi/eh_personality.cpp': ['-std=gnu++98'],
     'src/ThirdParty/cxxabi/eh_globals.cpp': ['-std=gnu++98'],
+    # eh_alloc.cc: emergency pool statics are addressed off a section anchor
+    'src/ThirdParty/cxxabi/eh_alloc.cpp': ['-std=gnu++98', '-fdata-sections', '-fsection-anchors'],
     # libsupc++ builds bad_array_length.cc as C++14 (the class is only declared there)
     'src/ThirdParty/std/exception/bad_array_length.cpp': ['-std=gnu++1y'],
 }

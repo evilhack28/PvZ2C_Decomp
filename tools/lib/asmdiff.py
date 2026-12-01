@@ -102,8 +102,9 @@ def listing(elf, name, symbolise=True):
                         ops = f'{dst}, <{_reloc_label(elf, rel)}>'
                     else:
                         # the game's GOT slot for a TU-local .bss object is a nameless '.bss'
-                        sec = elf.section_of(rel[0]) if not rel[0].startswith('.') else None
-                        lbl = f'.bss|{rel[0]}' if sec and sec.startswith('.bss') else rel[0]
+                        # (named symbol, or the section itself: `.bss+152`, `.bss._ZL14emergency_used`)
+                        sec = elf.section_of(rel[0]) if not rel[0].startswith('.') else rel[0]
+                        lbl = f'.bss|{rel[0]}' if sec and (sec == '.bss' or sec.startswith('.bss.')) else rel[0]
                         ops = f'{dst}, <got:{lbl}{_tail(rel[2])}>'
                 elif kind == 'abs':
                     slot = value + ((_imm(parts[1]) or 0) if len(parts) > 1 else 0)
@@ -176,6 +177,9 @@ def listing(elf, name, symbolise=True):
                 ops = _IMM.sub(f'<{rel[0]}{_tail(rel[2])}>', ops, count=1)
             pages.pop(dst.split(',')[0].strip(), None)
 
+        elif _page_copy(m, ops, pages):
+            pass
+
         else:
             if rel:
                 ops = _IMM.sub(f'<{rel[0]}{_tail(rel[2])}>', ops, count=1)
@@ -191,12 +195,27 @@ _NO_WRITE = ('st', 'cmp', 'cmn', 'tst', 'fcmp', 'fccmp', 'ccmp', 'ccmn', 'prfm',
              'cbz', 'cbnz', 'tbz', 'tbnz', 'ret', 'nop')
 
 
+def _page_copy(m, ops, pages):
+    """`mov`/`fmov` of a 64-bit register that holds an adrp page: the copy holds it too.
+    Under register pressure the game parks a GOT page in a d register
+    (`fmov d0, x5` ... `fmov x0, d0`) and loads the slot from the copy."""
+    if m not in ('mov', 'fmov'):
+        return False
+    p = [x.strip() for x in ops.split(',')]
+    if len(p) != 2 or p[0][:1] not in 'xd' or p[1][:1] not in 'xd' or p[1] not in pages:
+        return False
+    pages[p[0]] = pages[p[1]]
+    return True
+
+
 def _page_step(ins, rel, pages):
     """The adrp-page effect of one instruction, as listing() applies it."""
     m, ops = ins.mnemonic, ins.op_str
     if m == 'adrp':
         reg, imm = [x.strip() for x in ops.split(',')]
         pages[reg] = ('sym', rel[0], rel[2]) if rel else ('abs', _imm(imm) or 0, 0)
+    elif _page_copy(m, ops, pages):
+        pass
     elif (m.startswith(_NO_WRITE) and 'xr' not in m) or m.startswith('b.') or m in ('b', 'bl', 'br', 'blr'):
         pass
     elif m in ('ldp', 'ldpsw', 'ldnp'):
@@ -288,6 +307,13 @@ def _page_flow(elf, insns, relocs, lo, hi):
     return {insns[i].address: s for i, s in state.items()}
 
 
+def _is_str(text):
+    """A string literal: printable, valid UTF-8 (no U+FFFD from a bad byte).
+    A switch jump table's bytes (f6 f6 c7 ...) decode as '????' only when a
+    NUL happens to follow them, which in a .o it does and in the game it need not."""
+    return bool(text) and text.isprintable() and '\ufffd' not in text and 0 < len(text) < _STR_MAX
+
+
 def _reloc_label(elf, rel):
     """What a relocation points at. One against a section resolves to
     the string literal at that offset."""
@@ -301,7 +327,7 @@ def _reloc_label(elf, rel):
         if raw:
             end = raw.find(b'\0')
             text = raw[:end if end >= 0 else len(raw)].decode("utf-8", "replace")
-            if text and text.isprintable() and 0 < len(text) < _STR_MAX:
+            if _is_str(text):
                 return f'str:{text}'
         if name == '.rodata' or name.startswith('.rodata.'):
             # non-string .rodata reached via a reloc: a compiler switch jump
@@ -402,10 +428,26 @@ def _any_sym_at(elf, addr):
     return _addr_table(elf, '_asmdiff_objs', (1, 2)).get(addr, set())
 
 
+def _in_section(elf, addr, names):
+    for nm in names:
+        s = elf.section(nm)
+        if s and s[2] and s[2] <= addr < s[2] + s[4]:
+            return True
+    return False
+
+
+# Sections a string literal never lives in, as _reloc_label sees them: code
+# is 'localfn', writable data and .data.rel.ro are 'localdata' whatever their
+# bytes are. Reading these as C strings labelled a function or table whose
+# first bytes happen to be printable + NUL as 'str:?', on the game side only.
+_NO_STR = ('.text', '.bss', '.data', '.data.rel.ro', '.data.rel.ro.local')
+
+
 def _name(elf, addr):
-    text = elf.cstr(addr)
-    if text and text.isprintable() and 0 < len(text) < _STR_MAX:
-        return f'str:{text}'
+    if not _in_section(elf, addr, _NO_STR):
+        text = elf.cstr(addr)
+        if _is_str(text):
+            return f'str:{text}'
     names = _any_sym_at(elf, addr)
     if names:
         return '|'.join(sorted(names))
@@ -420,11 +462,10 @@ def _name(elf, addr):
     # name at all, while our object names it (or its section). Both sides
     # know only that it is a TU-local static -- the parallel of localfn. It
     # is the one place a data reference is accepted without proof; it only
-    # ever covers a static the linker itself stripped.
-    for nm in ('.bss', '.data'):
-        s = elf.section(nm)
-        if s and s[2] and s[2] <= addr < s[2] + s[4]:
-            return 'localdata'
+    # ever covers a static the linker itself stripped. `.data.rel.ro` (a
+    # const table of pointers) is the same: _reloc_label gives it 'localdata'.
+    if _in_section(elf, addr, _NO_STR[1:]):
+        return 'localdata'
     # A non-string address the code reaches via adrp/add with nothing but
     # `.rodata` under it is a compiler-emitted switch jump table -- TU-local,
     # unnameable in the stripped library. The parallel of localfn/localdata.
@@ -432,6 +473,15 @@ def _name(elf, addr):
     if s and s[2] and s[2] <= addr < s[2] + s[4]:
         return 'localdata'
     return 'data'
+
+
+# Statically linked libstdc++ objects the stripped game gives no name, each
+# checked against the NDK r10e libgnustl_static.a copy: every byte equal except
+# the words the .o relocates (std::endl<char>: 124 B, 6 reloc words, 2026-12-01).
+_STRIPPED_STL = {
+    0x535fdc8: '_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_',
+    0x6b49ed0: '_ZSt4cerr',
+}
 
 
 def _pointee(elf, slot):
@@ -445,7 +495,7 @@ def _pointee(elf, slot):
         names = _any_sym_at(elf, addend)
         if names:
             return '|'.join(sorted(names))
-        return f'{addend:#x}'
+        return _STRIPPED_STL.get(addend, f'{addend:#x}')
     raw = elf.read_at(slot, 8)
     if not raw or len(raw) < 8:
         bss = elf.section('.bss')

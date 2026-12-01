@@ -13,6 +13,35 @@
 
 using namespace Sexy;
 
+static int gDialogButtonColors[][3] = {
+	{255, 255, 255},
+	{255, 255, 255},
+	{0, 0, 0},
+	{255, 255, 255},
+	{132, 132, 132},
+	{212, 212, 212}};
+
+/////////////// Lifecycle ///////////////
+
+DialogButton::DialogButton(Image* theComponentImage, int theId, ButtonListener* theListener) :
+	ButtonWidget(theId, theListener)
+{
+	mComponentImage = theComponentImage;
+
+	if (mComponentImage && mComponentImage->GetCelCount() == 3)
+	{
+		mNormalRect = mComponentImage->GetCelRect(0);
+		mOverRect = mComponentImage->GetCelRect(1);
+		mDownRect = mComponentImage->GetCelRect(2);
+	}
+
+	mTextOffsetX = mTextOffsetY = 0;
+	mTranslateX = mTranslateY = 1;
+	mDoFinger = true;
+
+	SetColors(gDialogButtonColors, NUM_COLORS);
+}
+
 /////////////// Drawing ///////////////
 
 void DialogButton::Draw(Graphics* g)

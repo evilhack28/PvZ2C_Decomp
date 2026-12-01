@@ -18,10 +18,10 @@ modified.
 <!-- status -->
 | | Code matched | Functions matched |
 |---|---|---|
-| PvZ2 | ![PvZ2 13.47%](https://img.shields.io/badge/PvZ2-13.47%25-orange) | 37,500 / 139,331 (26.91%) |
-| SexyAppFramework | ![SexyAppFramework 39.93%](https://img.shields.io/badge/SexyAppFramework-39.93%25-yellow) | 5,073 / 9,016 (56.27%) |
-| Third party | ![Third party 58.38%](https://img.shields.io/badge/Third%20party-58.38%25-green) | 1,497 / 2,357 (63.51%) |
-| Total | ![Total 16.22%](https://img.shields.io/badge/Total-16.22%25-orange) | 44,070 / 150,704 (29.24%) |
+| PvZ2 | ![PvZ2 13.50%](https://img.shields.io/badge/PvZ2-13.50%25-orange) | 37,511 / 139,331 (26.92%) |
+| SexyAppFramework | ![SexyAppFramework 40.05%](https://img.shields.io/badge/SexyAppFramework-40.05%25-yellow) | 5,084 / 9,016 (56.39%) |
+| Third party | ![Third party 71.64%](https://img.shields.io/badge/Third%20party-71.64%25-green) | 1,806 / 2,352 (76.79%) |
+| Total | ![Total 16.53%](https://img.shields.io/badge/Total-16.53%25-orange) | 44,401 / 150,699 (29.46%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->
