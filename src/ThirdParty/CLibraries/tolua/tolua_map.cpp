@@ -294,6 +294,86 @@ static int tolua_bnd_getpeer(lua_State* L) {
 
 /* static int class_gc_event (lua_State* L); */
 
+TOLUA_API void tolua_open (lua_State* L)
+{
+    int top = lua_gettop(L);
+    lua_pushstring(L,"tolua_opened");
+    lua_rawget(L,LUA_REGISTRYINDEX);
+    if (!lua_isboolean(L,-1))
+    {
+        lua_pushstring(L,"tolua_opened");
+        lua_pushboolean(L,1);
+        lua_rawset(L,LUA_REGISTRYINDEX);
+
+        // create value root table
+        lua_pushstring(L, TOLUA_VALUE_ROOT);
+        lua_newtable(L);
+        lua_rawset(L, LUA_REGISTRYINDEX);
+
+#ifndef LUA_VERSION_NUM /* only prior to lua 5.1 */
+        /* create peer object table */
+        lua_pushstring(L, "tolua_peers");
+        lua_newtable(L);
+        /* make weak key metatable for peers indexed by userdata object */
+        lua_newtable(L);
+        lua_pushliteral(L, "__mode");
+        lua_pushliteral(L, "k");
+        lua_rawset(L, -3);                /* stack: string peers mt */
+        lua_setmetatable(L, -2);   /* stack: string peers */
+        lua_rawset(L,LUA_REGISTRYINDEX);
+#endif
+
+        /* create object ptr -> udata mapping table */
+        lua_pushstring(L,"tolua_ubox");
+        lua_newtable(L);
+        /* make weak value metatable for ubox table to allow userdata to be
+           garbage-collected */
+        lua_newtable(L);
+        lua_pushliteral(L, "__mode");
+        lua_pushliteral(L, "v");
+        lua_rawset(L, -3);               /* stack: string ubox mt */
+        lua_setmetatable(L, -2);  /* stack: string ubox */
+        lua_rawset(L,LUA_REGISTRYINDEX);
+
+        lua_pushstring(L,"tolua_super");
+        lua_newtable(L);
+        lua_rawset(L,LUA_REGISTRYINDEX);
+        lua_pushstring(L,"tolua_gc");
+        lua_newtable(L);
+        lua_rawset(L,LUA_REGISTRYINDEX);
+
+        /* create gc_event closure */
+        lua_pushstring(L, "tolua_gc_event");
+        lua_pushstring(L, "tolua_gc");
+        lua_rawget(L, LUA_REGISTRYINDEX);
+        lua_pushstring(L, "tolua_super");
+        lua_rawget(L, LUA_REGISTRYINDEX);
+        lua_pushcclosure(L, class_gc_event, 2);
+        lua_rawset(L, LUA_REGISTRYINDEX);
+
+        tolua_newmetatable(L,"tolua_commonclass");
+
+        tolua_module(L,NULL,0);
+        tolua_beginmodule(L,NULL);
+        tolua_module(L,"tolua",0);
+        tolua_beginmodule(L,"tolua");
+        tolua_function(L,"type",tolua_bnd_type);
+        tolua_function(L,"takeownership",tolua_bnd_takeownership);
+        tolua_function(L,"releaseownership",tolua_bnd_releaseownership);
+        tolua_function(L,"cast",tolua_bnd_cast);
+        tolua_function(L,"isnull",tolua_bnd_isnulluserdata);
+        tolua_function(L,"inherit", tolua_bnd_inherit);
+#ifdef LUA_VERSION_NUM /* lua 5.1 */
+        tolua_function(L, "setpeer", tolua_bnd_setpeer);
+        tolua_function(L, "getpeer", tolua_bnd_getpeer);
+#endif
+
+        tolua_endmodule(L);
+        tolua_endmodule(L);
+    }
+    lua_settop(L,top);
+}
+
 
 /* Copy a C object
 */
@@ -617,7 +697,34 @@ static int const_array (lua_State* L)
 /* Map an array
     * It assigns an array into the current module (or class)
 */
+TOLUA_API void tolua_array (lua_State* L, const char* name, lua_CFunction get, lua_CFunction set)
+{
+    lua_pushstring(L,".get");
+    lua_rawget(L,-2);
+    if (!lua_istable(L,-1))
+    {
+        /* create .get table, leaving it at the top */
+        lua_pop(L,1);
+        lua_newtable(L);
+        lua_pushstring(L,".get");
+        lua_pushvalue(L,-2);
+        lua_rawset(L,-4);
+    }
+    lua_pushstring(L,name);
 
+    lua_newtable(L);           /* create array metatable */
+    lua_pushvalue(L,-1);
+    lua_setmetatable(L,-2);    /* set the own table as metatable (for modules) */
+    lua_pushstring(L,"__index");
+    lua_pushcfunction(L,get);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__newindex");
+    lua_pushcfunction(L,set?set:const_array);
+    lua_rawset(L,-3);
+
+    lua_rawset(L,-3);                  /* store variable */
+    lua_pop(L,1);                      /* pop .get table */
+}
 
 TOLUA_API void tolua_dobuffer(lua_State* L, char* B, unsigned int size, const char* name) {
 

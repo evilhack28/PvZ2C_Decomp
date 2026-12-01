@@ -44,32 +44,6 @@ void JSONCodeTableWriter::FinishEncoding(OutputStringInterface* out) {
   }
 }
 
-void JSONCodeTableWriter::JSONEscape(const char* data,
-                                     size_t size,
-                                     string* out) {
-  for (size_t i = 0; i < size; ++i) {
-    const char c = data[i];
-    switch (c) {
-      case '"': out->append("\\\"", 2); break;
-      case '\\': out->append("\\\\", 2); break;
-      case '\b': out->append("\\b", 2); break;
-      case '\f': out->append("\\f", 2); break;
-      case '\n': out->append("\\n", 2); break;
-      case '\r': out->append("\\r", 2); break;
-      case '\t': out->append("\\t", 2); break;
-      default:
-        // encode zero as unicode, also all control codes.
-        if (c < 32 || c >= 127) {
-          char unicode_code[8] = "";
-          snprintf(unicode_code, sizeof(unicode_code), "\\u%04x", c);
-          out->append(unicode_code, strlen(unicode_code));
-        } else {
-          out->push_back(c);
-        }
-    }
-  }
-}
-
 void JSONCodeTableWriter::Add(const char* data, size_t size) {
   output_.push_back('\"');
   JSONEscape(data, size, &output_);

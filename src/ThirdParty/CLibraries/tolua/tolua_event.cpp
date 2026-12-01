@@ -463,11 +463,73 @@ TOLUA_API int class_gc_event (lua_State* L)
 /* Register module events
     * It expects the metatable on the top of the stack
 */
+TOLUA_API void tolua_moduleevents (lua_State* L)
+{
+    lua_pushstring(L,"__index");
+    lua_pushcfunction(L,module_index_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__newindex");
+    lua_pushcfunction(L,module_newindex_event);
+    lua_rawset(L,-3);
+}
 
 /* Check if the object on the top has a module metatable
 */
+TOLUA_API int tolua_ismodulemetatable (lua_State* L)
+{
+    int r = 0;
+    if (lua_getmetatable(L,-1))
+    {
+        lua_pushstring(L,"__index");
+        lua_rawget(L,-2);
+        r = (lua_tocfunction(L,-1) == module_index_event);
+        lua_pop(L,2);
+    }
+    return r;
+}
 
 /* Register class events
     * It expects the metatable on the top of the stack
 */
+TOLUA_API void tolua_classevents (lua_State* L)
+{
+    lua_pushstring(L,"__index");
+    lua_pushcfunction(L,class_index_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__newindex");
+    lua_pushcfunction(L,class_newindex_event);
+    lua_rawset(L,-3);
 
+    lua_pushstring(L,"__add");
+    lua_pushcfunction(L,class_add_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__sub");
+    lua_pushcfunction(L,class_sub_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__mul");
+    lua_pushcfunction(L,class_mul_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__div");
+    lua_pushcfunction(L,class_div_event);
+    lua_rawset(L,-3);
+
+    lua_pushstring(L,"__lt");
+    lua_pushcfunction(L,class_lt_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__le");
+    lua_pushcfunction(L,class_le_event);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"__eq");
+    lua_pushcfunction(L,class_eq_event);
+    lua_rawset(L,-3);
+
+    lua_pushstring(L,"__call");
+    lua_pushcfunction(L,class_call_event);
+    lua_rawset(L,-3);
+
+    lua_pushstring(L,"__gc");
+    lua_pushstring(L, "tolua_gc_event");
+    lua_rawget(L, LUA_REGISTRYINDEX);
+    /*lua_pushcfunction(L,class_gc_event);*/
+    lua_rawset(L,-3);
+}

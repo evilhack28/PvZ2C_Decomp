@@ -36,6 +36,8 @@
  *       difficult to know object/array sizes ahead of time.
  */
 
+#define ENABLE_CJSON_GLOBAL  /* the game registers the global "cjson" table */
+
 #include <assert.h>
 #include <string.h>
 #include <math.h>
@@ -1399,6 +1401,20 @@ static int lua_cjson_safe_new(lua_State *l)
     return 1;
 }
 
+
+int luaopen_cjson(lua_State *l)
+{
+    lua_cjson_new(l);
+
+#ifdef ENABLE_CJSON_GLOBAL
+    /* Register a global "cjson" table. */
+    lua_pushvalue(l, -1);
+    lua_setglobal(l, CJSON_MODNAME);
+#endif
+
+    /* Return cjson table */
+    return 1;
+}
 
 int luaopen_cjson_safe(lua_State *l)
 {
