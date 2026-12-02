@@ -16,3 +16,6 @@
 // TODO      4 B  EA::IO::DirectoryIterator::ReadRecursive             _ZN2EA2IO17DirectoryIterator13ReadRecursiveEPKcRN5eastl4listINS1_5EntryENS_9Allocator22EAIOEASTLCoreAllocatorEEES3_ibbmb
 // TODO      4 B  EA::IO::DirectoryIterator::ReadRecursive             _ZN2EA2IO17DirectoryIterator13ReadRecursiveEPKDsRN5eastl4listINS1_5EntryENS_9Allocator22EAIOEASTLCoreAllocatorEEES3_ibbmb
 // TODO      4 B  EA::IO::DirectoryIterator::ReadRecursive             _ZN2EA2IO17DirectoryIterator13ReadRecursiveEPKDiRN5eastl4listINS1_5EntryENS_9Allocator22EAIOEASTLCoreAllocatorEEES3_ibbmb
+
+#include "SexyAppFramework/Common.h"
+#include <EAIO/EAFileDirectory.h>

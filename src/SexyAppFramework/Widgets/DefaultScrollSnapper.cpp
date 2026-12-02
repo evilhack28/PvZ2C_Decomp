@@ -11,3 +11,6 @@
 // TODO      4 B  Sexy::DefaultScrollSnapper::~DefaultScrollSnapper    _ZN4Sexy20DefaultScrollSnapperD2Ev
 // TODO      4 B  Sexy::DefaultScrollSnapper::~DefaultScrollSnapper    _ZN4Sexy20DefaultScrollSnapperD1Ev
 // TODO      4 B  Sexy::DefaultScrollSnapper::~DefaultScrollSnapper    _ZN4Sexy20DefaultScrollSnapperD0Ev
+
+#include "SexyAppFramework/Common.h"
+#include "SexyAppFramework/drivers/misc/iphoneos/ScrollWidget.h"

@@ -29,3 +29,7 @@
 // TODO     52 B  EA::StdC::SprintfLocal::FILEWriter32                 _ZN2EA4StdC12SprintfLocal12FILEWriter32EPKDimPvNS0_18WriteFunctionStateE
 // TODO     36 B  EA::StdC::SprintfLocal::EASprintfShutdown            _ZN2EA4StdC12SprintfLocal17EASprintfShutdownEv
 // TODO      8 B  EA::StdC::SprintfLocal::EASprintfInit                _ZN2EA4StdC12SprintfLocal13EASprintfInitEv
+
+#include "SexyAppFramework/Common.h"
+#include <EAStdC/EAScanf.h>
+#include <EAStdC/internal/ScanfCore.h>

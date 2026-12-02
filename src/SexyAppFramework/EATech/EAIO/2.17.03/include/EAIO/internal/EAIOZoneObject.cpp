@@ -12,3 +12,6 @@
 // TODO      4 B  EA::Allocator::EAIOZoneObject::~EAIOZoneObject       _ZN2EA9Allocator14EAIOZoneObjectD2Ev
 // TODO      4 B  EA::Allocator::EAIOZoneObject::~EAIOZoneObject       _ZN2EA9Allocator14EAIOZoneObjectD1Ev
 // TODO      4 B  EA::Allocator::EAIOZoneObject::~EAIOZoneObject       _ZN2EA9Allocator14EAIOZoneObjectD0Ev
+
+#include "SexyAppFramework/Common.h"
+#include <EAIO/internal/EAIOZoneObject.h>

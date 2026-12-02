@@ -14,3 +14,6 @@
 // TODO    116 B  EA::Thread::Semaphore::Semaphore                     _ZN2EA6Thread9SemaphoreC1Ei
 // TODO      4 B  EA::Thread::Semaphore::~Semaphore                    _ZN2EA6Thread9SemaphoreD1Ev
 // TODO      4 B  EA::Thread::Semaphore::~Semaphore                    _ZN2EA6Thread9SemaphoreD2Ev
+
+#include "SexyAppFramework/Common.h"
+#include <eathread/eathread_semaphore.h>

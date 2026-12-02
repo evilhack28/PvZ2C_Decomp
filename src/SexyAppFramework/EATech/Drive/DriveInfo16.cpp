@@ -7,3 +7,6 @@
 //
 // TODO     68 B  EA::IO::DriveInfo16::DriveInfo16                     _ZN2EA2IO11DriveInfo16C2EPKDsNS0_9DriveTypeE
 // TODO     68 B  EA::IO::DriveInfo16::DriveInfo16                     _ZN2EA2IO11DriveInfo16C1EPKDsNS0_9DriveTypeE
+
+#include "SexyAppFramework/Common.h"
+#include <EAIO/EAFileUtil.h>

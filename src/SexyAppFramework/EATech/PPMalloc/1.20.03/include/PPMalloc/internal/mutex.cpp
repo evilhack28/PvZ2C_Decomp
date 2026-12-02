@@ -18,3 +18,6 @@
 // TODO     12 B  EA::Thread::ThreadTime::ThreadTime                   _ZN2EA6Thread10ThreadTimeC1Ev
 // TODO      4 B  EA::Thread::Mutex::~Mutex                            _ZN2EA6Thread5MutexD2Ev
 // TODO      4 B  EA::Thread::Mutex::~Mutex                            _ZN2EA6Thread5MutexD1Ev
+
+#include "SexyAppFramework/Common.h"
+#include <eathread/eathread_mutex.h>

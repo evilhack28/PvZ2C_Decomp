@@ -23,3 +23,7 @@
 // TODO    116 B  EA::StdC::ScanfLocal::StringReader32                 _ZN2EA4StdC10ScanfLocal14StringReader32ENS0_10ReadActionEiPv
 // TODO      4 B  EA::StdC::ScanfLocal::FILEReader16                   _ZN2EA4StdC10ScanfLocal12FILEReader16ENS0_10ReadActionEiPv
 // TODO      4 B  EA::StdC::ScanfLocal::FILEReader32                   _ZN2EA4StdC10ScanfLocal12FILEReader32ENS0_10ReadActionEiPv
+
+#include "SexyAppFramework/Common.h"
+#include <EAStdC/EAScanf.h>
+#include <EAStdC/internal/ScanfCore.h>

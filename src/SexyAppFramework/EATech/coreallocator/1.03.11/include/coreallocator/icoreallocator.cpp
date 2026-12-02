@@ -13,3 +13,6 @@
 // TODO      4 B  EA::Allocator::ICoreAllocator::~ICoreAllocator       _ZN2EA9Allocator14ICoreAllocatorD2Ev
 // TODO      4 B  EA::Allocator::ICoreAllocator::~ICoreAllocator       _ZN2EA9Allocator14ICoreAllocatorD1Ev
 // TODO      4 B  EA::Allocator::ICoreAllocator::~ICoreAllocator       _ZN2EA9Allocator14ICoreAllocatorD0Ev
+
+#include "SexyAppFramework/Common.h"
+#include <coreallocator/icoreallocator_interface.h>

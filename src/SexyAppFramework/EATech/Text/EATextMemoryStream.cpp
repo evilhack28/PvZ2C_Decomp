@@ -11,3 +11,6 @@
 // TODO     36 B  EA::IO::EATextMemoryStream::~EATextMemoryStream      _ZN2EA2IO18EATextMemoryStreamD0Ev
 // TODO     20 B  EA::IO::EATextMemoryStream::~EATextMemoryStream      _ZN2EA2IO18EATextMemoryStreamD2Ev
 // TODO     20 B  EA::IO::EATextMemoryStream::~EATextMemoryStream      _ZN2EA2IO18EATextMemoryStreamD1Ev
+
+#include "SexyAppFramework/Common.h"
+#include <EAText/internal/EATextStream.h>

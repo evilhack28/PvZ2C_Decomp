@@ -11,3 +11,6 @@
 // TODO     40 B  EA::Allocator::EAIOEASTLCoreAllocator::EAIOEASTLCoreAllocator _ZN2EA9Allocator22EAIOEASTLCoreAllocatorC1EPKc
 // TODO     20 B  EA::Allocator::EAIOEASTLCoreAllocator::EAIOEASTLCoreAllocator _ZN2EA9Allocator22EAIOEASTLCoreAllocatorC2ERKS1_
 // TODO     20 B  EA::Allocator::EAIOEASTLCoreAllocator::EAIOEASTLCoreAllocator _ZN2EA9Allocator22EAIOEASTLCoreAllocatorC1ERKS1_
+
+#include "SexyAppFramework/Common.h"
+#include <EAIO/EAFileUtil.h>

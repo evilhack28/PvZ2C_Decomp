@@ -17,3 +17,6 @@
 // TODO      4 B  EA::Allocator::EAIOZoneObject                        _ZN2EA9Allocator14EAIOZoneObjectdlEPvPNS0_14ICoreAllocatorE
 // TODO      4 B  EA::Allocator::EAIOZoneObject                        _ZN2EA9Allocator14EAIOZoneObjectdlEPvPNS0_14ICoreAllocatorEPKc
 // TODO      4 B  EA::Allocator::EAIOZoneObject                        _ZN2EA9Allocator14EAIOZoneObjectdlEPvPKciiS4_i
+
+#include "SexyAppFramework/Common.h"
+#include <eathread/eathread.h>

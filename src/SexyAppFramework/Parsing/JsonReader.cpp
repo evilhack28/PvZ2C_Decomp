@@ -12,6 +12,16 @@
 
 using namespace Sexy;
 
+static inline bool in(JsonReader::Char c, JsonReader::Char c1, JsonReader::Char c2, JsonReader::Char c3, JsonReader::Char c4)
+{
+	return c == c1 || c == c2 || c == c3 || c == c4;
+}
+
+static inline bool in(JsonReader::Char c, JsonReader::Char c1, JsonReader::Char c2, JsonReader::Char c3, JsonReader::Char c4, JsonReader::Char c5)
+{
+	return c == c1 || c == c2 || c == c3 || c == c4 || c == c5;
+}
+
 /////////////// Scanning ///////////////
 
 JsonReader::Char JsonReader::GetNextChar()
@@ -118,6 +128,16 @@ void JsonReader::ScanWhitespace()
 	}
 }
 
+void JsonReader::ScanNumber()
+{
+	while (mCurrent != mEnd)
+	{
+		if (!(*mCurrent >= '0' && *mCurrent <= '9') && !in(*mCurrent, '.', 'e', 'E', '+', '-'))
+			break;
+		++mCurrent;
+	}
+}
+
 bool JsonReader::ScanString()
 {
 	while (mCurrent != mEnd)
@@ -142,6 +162,94 @@ bool JsonReader::ReadString(Token& token, String name)
 	bool ok = DecodeString(token, decoded);
 	if (ok)
 		mData->AddString(name, decoded);
+	return ok;
+}
+
+bool JsonReader::ReadObject(Token& token)
+{
+	Token tokenName;
+	String name = NULL;
+	for (;;)
+	{
+		ScanToken(tokenName);
+		while (tokenName.type == tokenComment)
+			ScanToken(tokenName);
+		if (tokenName.type == tokenObjectEnd && name == NULL)
+			return true;
+		if (tokenName.type != tokenString)
+			break;
+		if (!DecodeString(tokenName, name))
+			return RecoverFromError(tokenObjectEnd);
+
+		Token colon;
+		ScanToken(colon);
+		if (colon.type != tokenMemberSeparator)
+			return AddErrorAndRecover("Missing ':' after object member name", colon, tokenObjectEnd);
+		bool ok = ReadValue(name);
+		if (!ok)
+			return RecoverFromError(tokenObjectEnd);
+
+		Token comma;
+		ScanToken(comma);
+		if (comma.type != tokenObjectEnd && comma.type != tokenArraySeparator && comma.type != tokenComment)
+			return AddErrorAndRecover("Missing ',' or '}' in object declaration", comma, tokenObjectEnd);
+		while (comma.type == tokenComment)
+			ScanToken(comma);
+		if (comma.type == tokenObjectEnd)
+			return true;
+	}
+	return AddErrorAndRecover("Missing '}' or object member name", tokenName, tokenObjectEnd);
+}
+
+bool JsonReader::ReadArray(Token& token)
+{
+	ScanWhitespace();
+	if (*mCurrent == ']')
+	{
+		Token endArray;
+		ScanToken(endArray);
+		return true;
+	}
+
+	for (;;)
+	{
+		bool ok = ReadValue(NULL);
+		if (!ok)
+			return RecoverFromError(tokenArrayEnd);
+
+		Token next;
+		ScanToken(next);
+		while (next.type == tokenComment)
+			ScanToken(next);
+		bool badTokenType = next.type == tokenArraySeparator && next.type == tokenArrayEnd;
+		if (badTokenType)
+			return AddErrorAndRecover("Missing ',' or ']' in array declaration", next, tokenArrayEnd);
+		if (next.type == tokenArrayEnd)
+			break;
+	}
+	return true;
+}
+
+bool JsonReader::Read(const std::string& path, StructuredData* data, StructuredData* errors)
+{
+	uint32 mark = 0;
+	if (errors)
+	{
+		mark = errors->Mark();
+		errors->AddString("filePath", path);
+	}
+
+	Buffer* buffer = data->GetBufferForTextRead();
+	bool ok = false;
+	if (gSexyAppBase->ReadBufferFromFile(path, buffer))
+		ok = Read(buffer, data, errors);
+	if (errors)
+	{
+		if (ok)
+			errors->Rewind(mark);
+		else
+			errors->AddNull("fileReadError");
+	}
 	return ok;
 }
 
@@ -356,6 +464,36 @@ bool JsonReader::ReadValue(String name)
 	default:
 		return AddError("Syntax error: value, object or array expected.", token);
 	}
+}
+
+bool JsonReader::DecodeNumber(Token& token, String name)
+{
+	bool isDouble = false;
+	for (Location inspect = token.start; inspect != token.end; ++inspect)
+		isDouble = isDouble || in(*inspect, '.', 'e', 'E', '+') || (*inspect == '-' && inspect != token.start);
+	if (isDouble)
+		return DecodeDouble(token, name);
+
+	Location current = token.start;
+	bool isNegative = *current == '-';
+	if (isNegative)
+		++current;
+	Unsigned threshold = (isNegative ? Unsigned(-LLONG_MIN) : Unsigned(LLONG_MAX)) / 10;
+	Unsigned value = 0;
+	while (current < token.end)
+	{
+		Char c = *current++;
+		if (c < '0' || c > '9')
+			return AddError("'" + std::string(token.start, token.end) + "' is not a number.", token);
+		if (value >= threshold)
+			return DecodeDouble(token, name);
+		value = value * 10 + (c - '0');
+	}
+	if (isNegative)
+		mData->AddInteger(name, -Integer(value));
+	else
+		mData->AddInteger(name, Integer(value));
+	return true;
 }
 
 bool JsonReader::AddError(const std::string& message, Token& token, Location extra)

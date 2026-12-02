@@ -194,6 +194,92 @@ float Bezier::SubdivideLength(const FPoint& P0, const FPoint& P1, const FPoint& 
 	return aSecond + aFirst;
 }
 
+float Bezier::ArcLength(float t1, float t2)
+{
+	(void)__builtin_frame_address(0);
+	if (t2 <= t1)
+		return 0;
+
+	if (t1 < mTimes[0])
+		t1 = mTimes[0];
+
+	if (t2 > mTimes[mCount - 1])
+		t2 = mTimes[mCount - 1];
+
+	int seg1;
+	for (seg1 = 0; seg1 < mCount - 1; ++seg1)
+	{
+		if (t1 < mTimes[seg1 + 1])
+		{
+			break;
+		}
+	}
+	float u1 = (t1 - mTimes[seg1]) / (mTimes[seg1 + 1] - mTimes[seg1]);
+
+	int seg2;
+	for (seg2 = 0; seg2 < mCount - 1; ++seg2)
+	{
+		if (t2 <= mTimes[seg2 + 1])
+		{
+			break;
+		}
+	}
+	float u2 = (t2 - mTimes[seg2]) / (mTimes[seg2 + 1] - mTimes[seg2]);
+
+	float result;
+	if (seg1 == seg2)
+	{
+		result = SegmentArcLength(seg1, u1, u2);
+	}
+	else
+	{
+		result = SegmentArcLength(seg1, u1, 1);
+		for (int i = seg1 + 1; i < seg2; ++i)
+			result += mLengths[i];
+		result += SegmentArcLength(seg2, 0, u2);
+	}
+
+	return result;
+}
+
+FPoint Bezier::Velocity(float t, bool clamp)
+{
+	(void)__builtin_frame_address(0);
+	if (mCount < 2)
+		return FPoint(0, 0);
+
+	if (t <= mTimes[0])
+	{
+		if (clamp)
+			return mPositions[0];
+		return FPoint(0, 0);
+	}
+	else if (t >= mTimes[mCount - 1])
+	{
+		if (clamp)
+			return mPositions[mCount - 1];
+		return FPoint(0, 0);
+	}
+
+	int i;
+	for (i = 0; i < mCount - 1; ++i)
+	{
+		if (t < mTimes[i + 1])
+		{
+			break;
+		}
+	}
+	float t0 = mTimes[i];
+	float t1 = mTimes[i + 1];
+	float u = (t - t0) / (t1 - t0);
+
+	FPoint A = mPositions[i + 1] - mControls[2 * i + 1] * 3.0f + mControls[2 * i] * 3.0f - mPositions[i];
+	FPoint B = mControls[2 * i + 1] * 6.0f - mControls[2 * i] * 12.0f + mPositions[i] * 6.0f;
+	FPoint C = mControls[2 * i] * 3.0f - mPositions[i] * 3.0f;
+
+	return C + (B + A * u * 3.0f) * u;
+}
+
 /////////////// Evaluation ///////////////
 
 FPoint Bezier::Evaluate(float t)

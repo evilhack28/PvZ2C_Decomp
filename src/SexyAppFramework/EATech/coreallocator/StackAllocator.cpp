@@ -21,3 +21,6 @@
 // TODO      4 B  EA::Allocator::StackAllocator::Reset                 _ZN2EA9Allocator14StackAllocator5ResetEv
 // TODO      4 B  EA::Allocator::StackAllocator::~StackAllocator       _ZN2EA9Allocator14StackAllocatorD1Ev
 // TODO      4 B  EA::Allocator::StackAllocator::~StackAllocator       _ZN2EA9Allocator14StackAllocatorD2Ev
+
+#include "SexyAppFramework/Common.h"
+#include <PPMalloc/EAStackAllocator.h>
