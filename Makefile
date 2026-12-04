@@ -25,7 +25,7 @@ setup:                        ## install Python deps, the NDK, and the reference
 	./installDependencies.sh
 
 extract:                      ## pull libSrc.so from the APK:  make extract APK=<path-or-url>
-	@test -n "$(APK)" || { echo "usage: make extract APK=<3.5.7 apk or zip>"; exit 2; }
+	@test -n "$(APK)" || { echo "usage: make extract APK=<3.5.7 apk>"; exit 2; }
 	$(PYTHON) tools/setup.py extract $(APK)
 
 configure:                    ## (re)detect the NDK and libSrc.so on this machine

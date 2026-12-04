@@ -1,11 +1,10 @@
 """Pull libSrc.so (arm64-v8a) out of the 3.5.7 APK into reference/libSrc.so.
 
-    py -3 tools/setup.py extract [apk / zip / .so, path or http(s) url]
+    py -3 tools/setup.py extract [apk / .so, path or http(s) url]
 
 With no argument it downloads the game APK from archive.org (~1.3 GB), unless
 reference/libSrc.so is already the right file. Takes
-a plain APK, the archive.org zip (game APK at files/dex_native_game.apk), or
-a libSrc.so. Its app_ndk/libSrc.so is the 32-bit build and is refused.
+the game APK or a libSrc.so. The 32-bit (armeabi-v7a) library is refused.
 Verifies the SHA256 before writing.
 """
 
@@ -23,11 +22,9 @@ from lib.setup_configure import TARGET_SHA256  # noqa: E402
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(HERE, 'reference', 'libSrc.so')
 WANT = 'lib/arm64-v8a/libSrc.so'
-# armeabi-v7a libSrc.so of the same APK (also app_ndk/libSrc.so in the archive.org zip).
+# armeabi-v7a libSrc.so of the same APK.
 ARM32_SHA256 = '23c4e2fb54f4d774838eeb3289fa46b70908ff07561525bccc209fd1a00dec26'
-DEFAULT_URL = ('https://archive.org/download/com.popcap.pvz2cthdxy51/'
-               'com.popcap.pvz2cthdxy51.zip/'
-               'com.popcap.pvz2cthdxy51%2Ffiles%2Fdex_native_game.apk')
+DEFAULT_URL = 'https://archive.org/download/pvz2c-all-tv-apk/pvz2c_TV_3.5.7_1612.apk'
 
 
 def sha256_of(path):
@@ -56,30 +53,12 @@ def download(url, tmpdir):
     return path
 
 
-def find_lib(zip_path, tmpdir, depth=0):
+def find_lib(apk_path, tmpdir):
     """Extract the arm64 libSrc.so to tmpdir; return its path, or None."""
-    with zipfile.ZipFile(zip_path) as zf:
-        names = zf.namelist()
-        for name in names:
-            if name.endswith(WANT):
-                print(f'  found {name}')
-                return zf.extract(name, os.path.join(tmpdir, f'out{depth}'))
-        if depth:
+    with zipfile.ZipFile(apk_path) as zf:
+        if WANT not in zf.namelist():
             return None
-        # The game APK first: the archive.org zip holds other, smaller APKs.
-        apks = sorted((n for n in names if n.lower().endswith('.apk')),
-                      key=lambda n: ('native_game' not in n, n))
-        for name in apks:
-            print(f'  looking inside {name}')
-            inner = zf.extract(name, os.path.join(tmpdir, 'apk'))
-            try:
-                found = find_lib(inner, tmpdir, depth + 1)
-            except zipfile.BadZipFile:
-                found = None
-            if found:
-                return found
-            os.unlink(inner)
-    return None
+        return zf.extract(WANT, tmpdir)
 
 
 def main():
@@ -100,15 +79,14 @@ def main():
             lib = find_lib(path, tmpdir)
             if not lib:
                 print(f'{WANT} not found in {src}.\n'
-                      f'  The archive.org zip has it inside files/dex_native_game.apk;'
-                      f' run this with no argument to download that APK alone.')
+                      f'  Run this with no argument to download the right APK.')
                 return 1
         else:
             lib = path
         h = sha256_of(lib)
         if h == ARM32_SHA256:
             print('that is the 32-bit (armeabi-v7a) libSrc.so; the repo needs the arm64-v8a one.\n'
-                  '  In the archive.org zip it is inside files/dex_native_game.apk, not app_ndk/.')
+                  '  The APK has it at lib/arm64-v8a/libSrc.so.')
             return 1
         if h != TARGET_SHA256:
             print(f'sha256 {h} != expected {TARGET_SHA256} -- wrong build, not writing')

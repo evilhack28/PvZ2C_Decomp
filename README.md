@@ -9,9 +9,9 @@ size    110723808
 ```
 
 The APK is archived at
-<https://archive.org/details/com.popcap.pvz2cthdxy51>. Pull the library out
-with `python tools/setup.py extract <apk-or-zip>`; it is read in place, never
-modified.
+<https://archive.org/details/pvz2c-all-tv-apk> (`pvz2c_TV_3.5.7_1612.apk`). Run
+`python tools/setup.py extract` to download it and pull the library out, or pass
+a local copy; that copy is read in place, never modified.
 
 ## Status
 

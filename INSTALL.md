@@ -41,16 +41,14 @@ SHA256  12bbf37af8c9d6201d00c8267fef30f735f26ba5753e540e043d1ed849695377
 size    110723808
 ```
 
-It comes from <https://archive.org/details/com.popcap.pvz2cthdxy51>. That item's
-`com.popcap.pvz2cthdxy51.zip` is a dump of the installed app. The game APK is
-inside it at `com.popcap.pvz2cthdxy51/files/dex_native_game.apk` (1,300,062,365 B),
-and the library is that APK's `lib/arm64-v8a/libSrc.so`. The loose
-`app_ndk/libSrc.so` in the zip (81,821,840 B) is the 32-bit build and will not
-match. The `.apk` at the item's top level is only a small launcher.
+It comes from <https://archive.org/details/pvz2c-all-tv-apk>, which holds every
+TV build. The one needed is `pvz2c_TV_3.5.7_1612.apk` (1,300,062,365 B), and the
+library is its `lib/arm64-v8a/libSrc.so`. The `armeabi-v7a` one is the 32-bit
+build and will not match.
 
 ```
-python tools/setup.py extract              # downloads only dex_native_game.apk, writes reference/libSrc.so
-python tools/setup.py extract <apk|zip|.so> # or from a local copy
+python tools/setup.py extract           # downloads the APK, writes reference/libSrc.so
+python tools/setup.py extract <apk|.so> # or from a local copy
 ```
 
 It verifies the SHA256. Or place a copy at `./reference/libSrc.so` yourself, or
