@@ -75,3 +75,73 @@ void WorldDataManager::RebuildWorldData()
 	}
 	RemapWorldMapEvents();
 }
+
+void WorldDataManager::RemapWorldMapEvents()
+{
+	std::string aName;
+	std::map<std::string, MapEventItem*> anEventMap;
+	for (size_t i = 0; i < m_worldDataList.size(); i++)
+	{
+		WorldData* aWorldData = m_worldDataList[i];
+		aWorldData->m_worldResourcesData = (WorldResourcesData*)&WorldMapUtils::GetWorldMapList()->GetMapListNodeByName(aWorldData->m_worldName)->WorldResources;
+		for (size_t j = 0; j < aWorldData->m_mapPieces.size(); j++)
+		{
+			MapEventItem* anEvent = &aWorldData->m_mapPieces[j];
+			anEvent->ResetPointers();
+			anEvent->SetWorldDataPtr(aWorldData);
+			anEventMap[anEvent->GetName()] = anEvent;
+		}
+		for (size_t j = 0; j < aWorldData->m_eventList.size(); j++)
+		{
+			MapEventItem* anEvent = &aWorldData->m_eventList[j];
+			anEvent->ResetPointers();
+			anEvent->SetWorldDataPtr(aWorldData);
+			anEventMap[anEvent->GetName()] = anEvent;
+		}
+	}
+
+	std::map<std::string, MapEventItem*>::iterator it = anEventMap.begin();
+	for (; it != anEventMap.end(); ++it)
+	{
+		MapEventItem* anEvent = (*it).second;
+		aName = anEvent->GetVisibleFrom();
+		if (aName.size() > 0)
+		{
+			if (anEventMap.find(aName) != anEventMap.end())
+				anEvent->SetVisibleFromPtr(anEventMap[aName]);
+			else
+				anEvent->SetVisibleFrom("");
+		}
+		aName = anEvent->GetUnlockedFrom();
+		if (aName.size() > 0)
+		{
+			if (anEventMap.find(aName) != anEventMap.end())
+				anEvent->SetUnlockedFromPtr(anEventMap[aName]);
+			else
+				anEvent->SetUnlockedFrom("");
+		}
+		aName = anEvent->GetParentEvent();
+		if (aName.size() > 0)
+		{
+			if (anEventMap.find(aName) != anEventMap.end())
+			{
+				anEvent->SetParentEventPtr(anEventMap[aName]);
+				if (anEvent->GetUnlockedFromPtr() == NULL)
+					anEvent->SetUnlockedFromPtr(anEvent->GetParentEventPtr());
+			}
+			else
+				anEvent->SetParentEvent("");
+		}
+	}
+
+	for (it = anEventMap.begin(); it != anEventMap.end(); ++it)
+	{
+		MapEventItem* anEvent = (*it).second;
+		MapEventItem* aParent = anEvent->GetParentEventPtr();
+		if (aParent)
+		{
+			if (anEvent->GetVisibleFromPtr() == NULL)
+				anEvent->SetVisibleFromPtr(aParent->GetUnlockedFromPtr());
+		}
+	}
+}

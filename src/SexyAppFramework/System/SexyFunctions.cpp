@@ -159,6 +159,109 @@ std::wstring AddTrailingSlash(const std::wstring& theDirectory, bool backSlash)
 		return L"";
 }
 
+template<typename StringType, typename ConvFunc>
+static StringType GetPathFrom_(const StringType& theRelPath, const StringType& theDir)
+{
+	StringType aDriveString;
+	StringType aNewPath = theDir;
+
+	if (theRelPath.length() >= 2 && theRelPath[1] == ConvFunc::Char(':'))
+		return theRelPath;
+
+	typename StringType::value_type aSlashChar = ConvFunc::Char('/');
+
+	if (theRelPath.find(ConvFunc::Char('\\')) != StringType::npos || theDir.find(ConvFunc::Char('\\')) != StringType::npos)
+		aSlashChar = ConvFunc::Char('\\');
+
+	if (aNewPath.length() >= 2 && aNewPath[1] == ':')
+	{
+		aDriveString = aNewPath.substr(0, 2);
+		aNewPath.erase(aNewPath.begin(), aNewPath.begin() + 2);
+	}
+
+	if (aNewPath.length() > 0 && aNewPath[aNewPath.length() - 1] != ConvFunc::Char('\\') && aNewPath[aNewPath.length() - 1] != ConvFunc::Char('/'))
+		aNewPath += aSlashChar;
+
+	StringType aTempRelPath = theRelPath;
+	StringType aSlashes = ConvFunc::Str("\\/");
+	StringType aDotDot = ConvFunc::Str("..");
+
+	for (;;)
+	{
+		if (aNewPath.length() == 0)
+			break;
+
+		size_t aFirstSlash = aTempRelPath.find_first_of(aSlashes);
+		if (aFirstSlash == StringType::npos)
+			break;
+
+		StringType aChDir = aTempRelPath.substr(0, aFirstSlash);
+		aTempRelPath.erase(aTempRelPath.begin(), aTempRelPath.begin() + aFirstSlash + 1);
+
+		if (aChDir.compare(ConvFunc::Str("..")) == 0)
+		{
+			size_t aLastDirStart = aNewPath.find_last_of(aSlashes, aNewPath.length() ? aNewPath.length() - 2 : StringType::npos);
+			aLastDirStart = (aLastDirStart == StringType::npos) ? 0 : aLastDirStart + 1;
+
+			StringType aLastDir = aNewPath.substr(aLastDirStart, aNewPath.length() - aLastDirStart - 1);
+			if (aLastDir.compare(aDotDot) == 0)
+			{
+				aNewPath += aDotDot;
+				aNewPath += aSlashChar;
+			}
+			else
+			{
+				aNewPath.erase(aNewPath.begin() + aLastDirStart, aNewPath.end());
+			}
+		}
+		else if (aChDir.compare(ConvFunc::Str("")) == 0)
+		{
+			aNewPath = aSlashChar;
+			break;
+		}
+		else if (aChDir.compare(ConvFunc::Str(".")) != 0)
+		{
+			aNewPath += aChDir + aSlashChar;
+			break;
+		}
+	}
+
+	aNewPath = aDriveString + aNewPath + aTempRelPath;
+
+	if (aSlashChar == ConvFunc::Char('/'))
+	{
+		for (;;)
+		{
+			int aSlashPos = aNewPath.find(ConvFunc::Char('\\'));
+			if (aSlashPos == -1)
+				break;
+			aNewPath[aSlashPos] = ConvFunc::Char('/');
+		}
+	}
+	else
+	{
+		for (;;)
+		{
+			int aSlashPos = aNewPath.find(ConvFunc::Char('/'));
+			if (aSlashPos == -1)
+				break;
+			aNewPath[aSlashPos] = ConvFunc::Char('\\');
+		}
+	}
+
+	return aNewPath;
+}
+
+std::string GetPathFrom(const std::string& theRelPath, const std::string& theDir)
+{
+	return GetPathFrom_<std::string, CharToCharFunc>(theRelPath, theDir);
+}
+
+std::wstring GetPathFrom(const std::wstring& theRelPath, const std::wstring& theDir)
+{
+	return GetPathFrom_<std::wstring, CharToWCharFunc>(theRelPath, theDir);
+}
+
 std::string GetFullPath(const std::string& theRelPath)
 {
 	return GetPathFrom(theRelPath, GetCurDir());

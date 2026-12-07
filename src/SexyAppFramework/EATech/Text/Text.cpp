@@ -13886,21 +13886,141 @@ EATEXT_API bool IsCharDigit(Char c, int& digit)
     return false;
 }
 
-EATEXT_API BidiClass GetBidiClass(Char c);
+EATEXT_API BidiClass GetBidiClass(Char c)
+{
+    // The information for this function is derived from the Unicode Standard
+    // "Derived Bidi Class.txt" document and the "Unicode Data.txt" document.
+    // The comparisons done here are not in order of Unicode value but are in
+    // order from most common to least common.
+
+    if(c < 256)
+        return (BidiClass)gBidiClassTable256[(uint16_t)c];
+
+    // Check CJ characters
     #if EATEXT_HAN_SCRIPT_SUPPORTED
+        if(((unsigned)c - 0x3400u) <= (0x9FBBu - 0x3400u))
+            return kBidiClassL;
     #endif
+
+    // Check Korean characters
     #if EATEXT_HANGUL_SCRIPT_SUPPORTED
+        if(((unsigned)c - 0xAC00u) <= (0xD7A3u - 0xAC00u))
+            return kBidiClassL;
     #endif
+
+    // Check for asian numerals
+    if(((unsigned)c - 0xFF10u) <= (0xFF19u - 0xFF10u)) // full width 0 - 9
+        return kBidiClassEN;
+
+    // Other numerals of possible interest.
+    //06F0..06F9    ; EN # Nd  [10] EXTENDED ARABIC-INDIC DIGIT ZERO..EXTENDED ARABIC-INDIC DIGIT NINE
+    //2070          ; EN # No       SUPERSCRIPT ZERO
+    //2074..2079    ; EN # No   [6] SUPERSCRIPT FOUR..SUPERSCRIPT NINE
+    //2080..2089    ; EN # No  [10] SUBSCRIPT ZERO..SUBSCRIPT NINE
+
+    // Check for uncommon whitespace
+    if(((unsigned)c - 0x2000u) <= (0x200Au - 0x2000u)) // A bunch of explicit space chars.
+        return kBidiClassWS;
+    if((c == 0x2028) || (c == 0x3000)) // LINE SEPARATOR, IDEOGRAPHIC SPACE
+        return kBidiClassWS;
+
+    // Check for non-spacing marks (usually diacriticals)
+    if(((unsigned)c - 0x0300u) <= (0x036Fu - 0x0300u)) // Latin diacritics (accents and what-not)
+        return kBidiClassNSM;
+
+    // Check for common number separators
+    if((c == 0x202F) || (c == 0x060C))
+        return kBidiClassCS;
+
+    // Check for European number terminator (currency symbols, actually)
+    if(((unsigned)c - 0x20A0u) <= (0x20CFu - 0x20A0u))
+        return kBidiClassET;
+
+    // Check for Thai non-spacing marks.
     #if EATEXT_THAI_SCRIPT_SUPPORTED
+        if(((unsigned)c - 0x0E34u) <= (0x0E3Au - 0x0E34u))
+            return kBidiClassNSM;
+        if(((unsigned)c - 0x0E47u) <= (0x0E4Eu - 0x0E47u))
+            return kBidiClassNSM;
+        if(c == 0x0E31)
+            return kBidiClassNSM;
     #endif
+
+    // Check for Hebrew
     #if EATEXT_HEBREW_SCRIPT_SUPPORTED
+        // Standard Hebrew alphabet.
+        if(EA_UNLIKELY(((unsigned)c - 0x0590u) <= (0x05FFu - 0x0590u))) // Faster way of saying (c >= 0x0590 && c <= 0x05FF)
+        {
+            if(c >= 0x05C5)
+                return kBidiClassR;
+            return kBidiClassNSM;
+        }
+
         #if (EATEXT_HEBREW_SCRIPT_SUPPORTED >= 2)
+            // Hebrew presentation forms.
+            if(EA_UNLIKELY(((unsigned)c - 0xFB1Du) <= (0xFB4Fu - 0xFB1Du)))
+            {
+                if(EA_UNLIKELY(c == 0xFB1E))
+                    return kBidiClassNSM;
+                return kBidiClassR;
+            }
         #endif
     #endif
+
     #if EATEXT_ARABIC_SCRIPT_SUPPORTED
+        // Arabic characters
+        if(((unsigned)c - 0x0600u) <= (0x06FFu - 0x0600u))
+            return (BidiClass)gArabicBidiClassTable256[c - 0x0600u];
     #endif
+
+    // Check for boundary-neutrals, which are mostly control chars and zero-width space.
+    if(c == 0xFEFF) // ZERO WIDTH NO-BREAK SPACE
+        return kBidiClassBN;
+    if(((unsigned)c - 0x200Bu) <= (0x200Du - 0x200Bu)) // ZERO WIDTH SPACE..ZERO WIDTH JOINER
+        return kBidiClassBN;
+    if(((unsigned)c - 0x2060u) <= (0x2063u - 0x2060u)) // WORD JOINER..INVISIBLE SEPARATOR
+        return kBidiClassBN;
+
+    // Check for other neutrals
+    if(((unsigned)c - 0x2018u) <= (0x201Du - 0x2018u))
+        return kBidiClassBN;
+
+    // Check for directional overrides, which we very rarely see.
+    if(((unsigned)c - 0x202Au) <= (0x202Eu - 0x202Au)) // Directional overrides.
+    {
+        switch (c) {
+            case 0x202A:
+                return kBidiClassLRE;
+            case 0x202B:
+                return kBidiClassRLE;
+            case 0x202C:
+                return kBidiClassPDF;
+            case 0x202D:
+                return kBidiClassLRO;
+            case 0x202E:
+                return kBidiClassRLO;
+        }
+    }
+
+    if(c == kCharLRM)
+        return kBidiClassL;
+    if(c == kCharRLM)
+        return kBidiClassR;
+
+    // Check for Lao non-spacing marks.
     #if EATEXT_LAO_SCRIPT_SUPPORTED
+        if(((unsigned)c - 0x0EB4u) <= (0x0EB9u - 0x0EB4u))
+            return kBidiClassNSM;
+        if(((unsigned)c - 0x0EBBu) <= (0x0EBCu - 0x0EBBu))
+            return kBidiClassNSM;
+        if(((unsigned)c - 0x0EC8u) <= (0x0ECDu - 0x0EC8u))
+            return kBidiClassNSM;
+        if(c == 0x0EB1)
+            return kBidiClassNSM;
     #endif
+
+    return kBidiClassL;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // IsCharSTerm

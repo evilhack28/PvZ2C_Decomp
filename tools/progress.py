@@ -104,7 +104,57 @@ _LOWERCASE_CLASSES = {
     'stExperPlantInfo', 'stSpringRewardInfo', 'st_resultInfo', 'stAward', 'stFirstChargeAward',
     'stMiniGameAward_Bonus', 'stMiniGame_Bonus', 'stThirdAward',
 }
-_NAMESPACES = {'Sexy', 'std', 'EA', 'eastl', '__gnu_cxx', 'EATech', '__cxxabiv1'}
+_NAMESPACES_FIXED = {'Sexy', 'std', 'EA', 'eastl', '__gnu_cxx', 'EATech', '__cxxabiv1'}
+_SRC_EXT = ('.h', '.hpp', '.cpp', '.inl')
+_NS_DEF = re.compile(rb'^\s*namespace\s+([A-Za-z_]\w*)\s*\{?\s*$', re.M)
+_CLS_DEF = re.compile(rb'^\s*(?:class|struct)\s+(?:\w+\s+)?([A-Za-z_]\w*)\s*(?:final\s*)?(?::[^;{]*)?\{', re.M)
+
+
+def _scan_namespaces():
+    """Namespaces declared in include/ and src/ that are never also a class/struct name; cached in build/."""
+    files = []
+
+    def walk(d):
+        for e in os.scandir(d):
+            if e.is_dir():
+                walk(e.path)
+            elif e.name.endswith(_SRC_EXT):
+                files.append(e)
+    for r in ('include', 'src'):
+        if os.path.isdir(os.path.join(config.HERE, r)):
+            walk(os.path.join(config.HERE, r))
+    sig = [len(files), max((e.stat().st_mtime_ns for e in files), default=0)]
+    cache = os.path.join(config.BUILD, 'namespaces.json')
+    try:
+        with open(cache) as f:
+            c = json.load(f)
+        if c['sig'] == sig:
+            return set(c['ns'])
+    except (OSError, ValueError, KeyError):
+        pass
+    ns, cls = set(), set()
+    for e in files:
+        with open(e.path, 'rb') as f:
+            b = f.read()
+        ns.update(m.decode() for m in _NS_DEF.findall(b))
+        cls.update(m.decode() for m in _CLS_DEF.findall(b))
+    found = sorted(ns - cls)
+    os.makedirs(config.BUILD, exist_ok=True)
+    with open(cache, 'w') as f:
+        json.dump({'sig': sig, 'ns': found}, f)
+    return set(found)
+
+
+_NAMESPACES = _NAMESPACES_FIXED
+_DECLARED_NS = None
+
+
+def declared_namespaces():
+    """Namespaces the code declares (cached scan); a namespace owner claims only its file's own functions."""
+    global _DECLARED_NS
+    if _DECLARED_NS is None:
+        _DECLARED_NS = _scan_namespaces()
+    return _DECLARED_NS
 
 
 def _components(sym):
@@ -123,11 +173,19 @@ def _components(sym):
     return out
 
 
-class Owner:
-    __slots__ = ('zn', 'znk', 'toplevel')
+def _in_declared_ns(sym):
+    """True if sym's first name past the fixed namespaces is a declared namespace."""
+    for c, _end in _components(sym):
+        if c not in _NAMESPACES_FIXED:
+            return c in declared_namespaces()
+    return False
 
-    def __init__(self, zn, znk, toplevel):
-        self.zn, self.znk, self.toplevel = zn, znk, toplevel
+
+class Owner:
+    __slots__ = ('zn', 'znk', 'toplevel', 'cls')
+
+    def __init__(self, zn, znk, toplevel, cls=None):
+        self.zn, self.znk, self.toplevel, self.cls = zn, znk, toplevel, cls
 
     @property
     def prefixes(self):
@@ -151,7 +209,7 @@ def owned_prefixes(sym):
         return None
     body = sym[3 if sym.startswith('_ZN') else 4:class_comps[-1][1]]
     toplevel = len(class_comps) == 1 or class_comps[0][0] not in _NAMESPACES
-    return Owner(f'_ZN{body}', f'_ZNK{body}', toplevel)
+    return Owner(f'_ZN{body}', f'_ZNK{body}', toplevel, cls)
 
 
 def _range(sorted_names, prefix):
@@ -1932,11 +1990,16 @@ def analyse(source, obj, game, game_syms, game_names, manifest_unit=None):
             continue
         if not owned:
             continue
-        for name in _range(game_names, o.zn) + _range(game_names, o.znk):
+        names = _range(game_names, o.zn) + _range(game_names, o.znk)
+        if o.cls in declared_namespaces():
+            # a namespace is not a class: claim only this file's units.json functions and what it compiles
+            mine_ns = {f for f, _ in (manifest_unit or {}).get('funcs', [])} | defined
+            names = [n for n in names if n in mine_ns]
+        for name in names:
             scope[name] = game_syms[name][1]
-    # C functions (unmangled, no class to own them): the file's units.json entry is their scope
+    # units.json list: C functions, and functions inside a declared namespace (a namespace owner no longer claims them)
     for name, _size in (manifest_unit or {}).get('funcs', []):
-        if not name.startswith('_Z') and name in game_syms:
+        if name in game_syms and (not name.startswith('_Z') or _in_declared_ns(name)):
             scope[name] = game_syms[name][1]
     for name in generated():
         scope.pop(name, None)

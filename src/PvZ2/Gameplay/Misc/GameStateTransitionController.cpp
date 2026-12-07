@@ -94,6 +94,35 @@ void GameStateTransitionController::doQueuedStateChange()
 	m_queuedStateChange = (GameState)-1;
 }
 
+void GameStateTransitionController::TransitionToState(GameState i_targetState, GameTransitionType i_out, GameTransitionType i_in)
+{
+	m_queuedStateChange = i_targetState;
+	m_outTransition = i_out;
+	m_inTransition = i_in;
+	m_coveringLoad = false;
+	if (i_out == GAMETRANSITION_None)
+	{
+		if (m_fullscreenTransitionType == FS_TRANSITION_Timewarp)
+			setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_WarpTunnel, TransitionWarpTunnel));
+		else if (m_fullscreenTransitionType == FS_TRANSITION_TimewarpPVZ1)
+			setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_WarpTunnelPVZ1, TransitionWarpTunnelPVZ1));
+		else
+		{
+			doQueuedStateChange();
+			if (m_inTransition != GAMETRANSITION_None)
+			{
+				setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_In, TransitionIn));
+				AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_Screen_Dissolve");
+			}
+		}
+	}
+	else
+	{
+		setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_Out, TransitionOut));
+		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_Screen_Dissolve");
+	}
+}
+
 void GameStateTransitionController::onExitState_TransitionIn(GameTransitionState i_oldState)
 {
 	gLawnApp->GetTransitionOverlay()->StopTransition();
