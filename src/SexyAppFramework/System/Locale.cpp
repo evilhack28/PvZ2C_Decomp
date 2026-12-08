@@ -83,6 +83,44 @@ bool isalnum(const wchar_t theChar)
 
 /////////////// Number formatting ///////////////
 
+SexyString UCommaSeparate64(uint64 theValue)
+{
+	if (theValue == 0)
+		return _S("0");
+
+	std::string aGrouping = SexyStringToString(gGrouping);
+	const unsigned char* aGroupingStr = (const unsigned char*)aGrouping.c_str();
+
+	wchar_t aBuffer[128];
+	wchar_t* anEnd = aBuffer + 128;
+	wchar_t* aPtr = anEnd;
+	if ((unsigned char)(*aGroupingStr - 1) < 0xFE)
+	{
+		wchar_t aSeparator = gThousandSep[0];
+		unsigned int aCount = 0;
+		do
+		{
+			*--aPtr = theValue % 10 + L'0';
+			theValue /= 10;
+			if (theValue && ++aCount == *aGroupingStr)
+			{
+				*--aPtr = aSeparator;
+				aCount = 0;
+				aGroupingStr += aGroupingStr[1] != 0;
+			}
+		} while (theValue);
+	}
+	else
+	{
+		do
+		{
+			*--aPtr = theValue % 10 + L'0';
+			theValue /= 10;
+		} while (theValue);
+	}
+	return SexyString(aPtr, anEnd - aPtr);
+}
+
 SexyString CommaSeparate(int theValue)
 {
 	if (theValue < 0)

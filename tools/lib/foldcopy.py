@@ -1,6 +1,7 @@
 """Candidates copied from already-written functions the game folded into the same code (used by autofill)."""
 
 import json
+import marshal
 import os
 import re
 import sys
@@ -12,7 +13,7 @@ import progress as P
 from lib.pvzelf import Elf
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir)
-CACHE = os.path.join(config.BUILD, 'src_defs.json')
+CACHE = os.path.join(config.BUILD, 'src_defs.marshal')
 DEF = re.compile(r'^(?P<ret>[^\n;{}=#/]*?)\b(?P<cls>\w+)::(?P<meth>\w+)\((?P<params>[^)]*)\)\s*(?P<const>const)?\s*\n\{', re.M)
 
 _FOLD = None
@@ -50,24 +51,53 @@ def src_defs():
     global _DEFS
     if _DEFS is not None:
         return _DEFS
-    defs = {}
+    # per-file parse results in build/, reused while a file's mtime and size are unchanged (~1 s -> ~0.3 s)
+    try:
+        with open(CACHE, 'rb') as fh:
+            old = marshal.load(fh)
+    except (OSError, EOFError, ValueError, TypeError):
+        old = {}
+    new, changed = {}, False
     for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
         for f in fs:
             if not f.endswith('.cpp'):
                 continue
+            path = os.path.join(d, f)
             try:
-                text = open(os.path.join(d, f), encoding='utf-8', errors='replace').read().replace('\r\n', '\n')
+                st = os.stat(path)
             except OSError:
                 continue
+            got = old.get(path)
+            if got and got[0] == st.st_mtime_ns and got[1] == st.st_size:
+                new[path] = got
+                continue
+            try:
+                text = open(path, encoding='utf-8', errors='replace').read().replace('\r\n', '\n')
+            except OSError:
+                continue
+            rows = []
             for m in DEF.finditer(text):
                 end = body_end(text, m.end() - 1)
-                if end is None:
-                    continue
-                key = (m.group('cls'), m.group('meth'))
-                if key in defs:
-                    defs[key] = None
-                else:
-                    defs[key] = (m.group('ret').strip(), m.group('params'), m.group('const') or '', text[m.end() - 1:end])
+                if end is not None:
+                    rows.append((m.group('cls'), m.group('meth'), m.group('ret').strip(), m.group('params'),
+                                 m.group('const') or '', text[m.end() - 1:end]))
+            new[path] = (st.st_mtime_ns, st.st_size, rows)
+            changed = True
+    if changed or len(new) != len(old):
+        try:
+            os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+            tmp = '%s.%d.tmp' % (CACHE, os.getpid())
+            with open(tmp, 'wb') as fh:
+                marshal.dump(new, fh)
+            os.replace(tmp, CACHE)
+        except OSError:
+            pass
+    defs = {}
+    # a (class, method) defined twice anywhere is ambiguous: None
+    for path in sorted(new):
+        for cls, meth, ret, params, const, body in new[path][2]:
+            key = (cls, meth)
+            defs[key] = None if key in defs else (ret, params, const, body)
     _DEFS = defs
     return defs
 

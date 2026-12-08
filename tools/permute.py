@@ -371,9 +371,9 @@ def find_fn(text, cls, method):
     pat = re.compile(rf'^(?:[^\s/#][^\n]*\b)?{re.escape(cls)}::{re.escape(method)}\s*\(', re.M)
     x = pat.search(text)
     if not x:
-        sys.exit(f'no definition of {cls}::{method} in the source')
-    end = re.compile(r'\n\}\r?\n').search(text, x.start()).end()
-    return x.start(), end
+        return None
+    end = re.compile(r'\n\}\r?\n').search(text, x.start())
+    return (x.start(), end.end()) if end else None
 
 
 def _skip(s, i):
@@ -557,16 +557,31 @@ def main():
     ap.add_argument('--file', help='source file, when units.json names a same-named stub')
     args = ap.parse_args()
 
-    mangled, source = wd.resolve(args.symbol or args.cls, None if args.symbol else args.method,
-                                 wd.find_source(args.file) if args.file else None)
-    text = open(source, encoding='utf-8', newline='').read()
+    if args.variants and not os.path.isfile(args.variants):
+        sys.exit(f'no variants file {args.variants} (in bash write C:/... with forward slashes)')
     # an overload is found by the variant's own first line
     head = open(args.variants, encoding='utf-8').read().split('\n', 1)[0].strip() if args.variants else ''
-    if head and head in text:
-        a = text.index(head)
-        b = re.compile(r'\n\}\r?\n').search(text, a).end()
+    mangled, source = wd.resolve(args.symbol or args.cls, None if args.symbol else args.method,
+                                 wd.find_source(args.file) if args.file else None, hint=head or None)
+    text = open(source, encoding='utf-8', newline='').read()
+    close = re.compile(r'\n\}\r?\n').search(text, text.index(head)) if head and head in text else None
+    if close:
+        a, b = text.index(head), close.end()
     else:
-        a, b = find_fn(text, args.cls, args.method)
+        found = find_fn(text, args.cls, args.method)
+        if found:
+            a, b = found
+        elif args.variants:
+            # body was removed after a miss: score the variants appended to the file
+            text += '' if text.endswith('\n') else '\n'
+            a = b = len(text)
+            # inside a file-wide `namespace X {`, before its closing brace
+            if re.search(r'^namespace\s+\w+\s*\{?\s*$', text, re.M):
+                last = list(re.finditer(r'^\}[^\n]*\n', text, re.M))
+                a = b = last[-1].start() if last else a
+            print(f'{args.cls}::{args.method} has no body in {os.path.relpath(source)}; variants are appended for scoring')
+        else:
+            sys.exit(f'no definition of {args.cls}::{args.method} in the source (--variants can score bodies that are not written yet)')
     crlf = '\r\n' in text
     orig = text[a:b].replace('\r\n', '\n')
     enc = (lambda t: t.replace('\n', '\r\n')) if crlf else (lambda t: t)
@@ -587,8 +602,16 @@ def main():
         parts = [v.strip('\n') + '\n' for v in open(args.variants, encoding='utf-8').read().split('\n=====\n')]
         with cf.ThreadPoolExecutor(args.jobs) as ex:
             res = list(ex.map(evaluate, [job(f'v{i}', v) for i, v in enumerate(parts)]))
-        for i, r in enumerate(res):
-            print(f'variant {i}: {rank(game, r)[0]}/{len(game)}')
+        scores = [rank(game, r) for r in res]
+        for i, sc in enumerate(scores):
+            full = '  <- full score, confirm with wd.py' if sc[0] == len(game) and sc[1] == 0 else ''
+            print(f'variant {i}: {sc[0]}/{len(game)}{full}')
+        i = max(range(len(parts)), key=lambda k: scores[k])
+        print(f'best: variant {i} ({scores[i][0]}/{len(game)}, baseline {base[0]})')
+        if args.apply and scores[i] > base:
+            sep = '\n' if a == b else ''
+            open(source, 'w', encoding='utf-8', newline='').write(text[:a] + enc(sep + parts[i]) + text[b:])
+            print('applied to', source)
         return
     fast = fast_ok(src_dir, stem, text, a, b, enc, orig, mangled, build_dir, ours)
     if fast:

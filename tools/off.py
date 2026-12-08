@@ -1,4 +1,4 @@
-"""Struct offsets from the headers: off.py <Class> [member ...] | --all (every field) | --game (vs the game's reflected offsets) [--hdr path]."""
+"""Struct offsets from the headers: off.py <Class> [member ...] | --all (every field) | --game [--all] (vs the game's reflected offsets: one line when all +0, else the rows around each change) [--hdr path]."""
 
 import os
 import re
@@ -8,14 +8,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import config
-from lib import fastcc, hdrindex
+from lib import fastcc, hdrindex, qname
 from tidy import strip_comments
 
 SKIP = re.compile(r'^\s*(typedef|using|static|friend|enum|class|struct|union|template|public|protected|private)\b')
 
 
 def header_for(cls, hdr=None):
-    hdr = hdr or hdrindex.header_of(cls)
+    hdr = hdr or hdrindex.header_of(qname.bare(cls))
     if hdr is None:
         sys.exit(f'no header defines {cls} -- pass --hdr <path under include/>')
     return re.sub(r'^include/', '', hdr)
@@ -24,7 +24,7 @@ def header_for(cls, hdr=None):
 def declared_members(cls, hdr):
     """Every non-static data member declared directly in cls's body, in order."""
     text = strip_comments(open(os.path.join(config.HEADERS, hdr), encoding='utf-8', errors='ignore').read())
-    m = re.search(r'\b(?:class|struct)\s+(?:\w+\s+)?' + re.escape(cls) + r'\s*(?:final\s*)?(?::[^;{]*)?\{', text)
+    m = re.search(r'\b(?:class|struct)\s+(?:\w+\s+)?' + re.escape(qname.bare(cls)) + r'\s*(?:final\s*)?(?::[^;{]*)?\{', text)
     if not m:
         return []
     out, depth, stmt = [], 1, ''
@@ -59,21 +59,28 @@ def declared_members(cls, hdr):
 def probe(cls, hdr, members):
     """{member: offset} (members that do not compile, e.g. bitfields, are left out) and sizeof."""
     offs, size = fastcc.memo(('off.probe', cls, hdr, list(dict.fromkeys(members))), lambda: _probe(cls, hdr, members))
+    for ext in ('.o', '.d'):  # per-process names: do not let them pile up
+        try:
+            os.remove(os.path.join(config.BUILD, 'probe', f'offprobe{os.getpid()}{ext}'))
+        except OSError:
+            pass
     return offs, size
 
 
 def _probe(cls, hdr, members):
-    src = os.path.join(config.BUILD, 'offprobe.cpp')
-    obj = os.path.join(config.BUILD, 'offprobe.o')
+    # per process: parallel off.py runs must not read each other's .o or depfile
+    src = os.path.join(config.BUILD, f'offprobe{os.getpid()}.cpp')
+    obj = os.path.join(config.BUILD, 'probe', f'offprobe{os.getpid()}.o')
     names = list(dict.fromkeys(members))
     for _ in range(len(names) + 2):
-        lines = ['#define private public', '#define protected public', f'#include "{hdr}"', '#include <cstddef>',
+        lines = ['#define private public', '#define protected public', '#include "SexyAppFramework/Common.h"', f'#include "{hdr}"', '#include <cstddef>',
                  f'char probe__size[sizeof({cls})] = {{}};']
+        first = len(lines) + 1  # 1-based line of the first member probe
         lines += [f'char probe_{n}[offsetof({cls}, {n}) + 1] = {{}};' for n in names]
-        ok, err = fastcc.compile_text(src, '\n'.join(lines) + '\n', obj)
+        ok, err = fastcc.compile_text(src, '\n'.join(lines) + '\n', obj, pch=False)
         if ok:
             break
-        bad = {int(m.group(1)) - 6 for m in re.finditer(r'offprobe\.cpp:(\d+):\d+: error', err)}
+        bad = {int(m.group(1)) - first for m in re.finditer(r'offprobe\d*\.cpp:(\d+):\d+: error', err)}
         if not bad or min(bad) < 0:
             sys.exit('\n'.join([l[:200] for l in err.splitlines() if ' error: ' in l][:8]))
         names = [n for i, n in enumerate(names) if i not in bad]
@@ -88,7 +95,7 @@ def game_fields(cls):
     from lib import fields
     from lib.pvzelf import Elf
     elf = Elf(config.TARGET_LIB)
-    found = elf.function(f'_ZN{len(cls)}{cls}15StaticClassInitEv')
+    found = elf.function(f'_ZN{qname.tag(cls)}15StaticClassInitEv')
     fn = found and fields._regfn(elf, found[0], found[1])
     return [(k, o) for k, o in fields.fields(elf, fn) if not k[0].isupper()] if fn else []
 
@@ -102,25 +109,41 @@ def main():
     flags = {x for x in a if x.startswith('--')}
     hdr = hdr or next((x for x in a if x.endswith('.h')), None)
     a = [x for x in a if not x.startswith('--') and not x.endswith('.h')]
-    if not a:
+    if not a or '-h' in sys.argv or '--help' in sys.argv:
         sys.exit(__doc__)
-    cls, hdr = a[0], header_for(a[0], hdr)
+    cls = qname.qualify(a[0])
+    hdr = header_for(cls, hdr)
     if '--game' in flags:
         want = game_fields(cls)
         if not want:
-            sys.exit(f'{cls}: the game registers no fields')
+            sys.exit(f'{cls}: the game registers no fields (no reflected StaticClassInit; check offsets against recon.py asm instead)')
         ours, size = probe(cls, hdr, [k for k, _ in want if re.fullmatch(r'\w+', k)])
         print(f'{cls}: sizeof {size:#x} in the headers ({hdr})\n')
+        if '--all' not in flags and all(ours.get(n) == off for n, off in want):
+            # the usual answer: one line, not a table of +0 rows
+            print(f'every delta +0: all {len(want)} reflected fields sit at the game offset (--all for the table)')
+            return
         print(f'{"field":<34} {"game":>7} {"headers":>8} {"delta":>7}')
-        last = None
+        last, rows = None, []
         for name, off in sorted(want, key=lambda x: x[1]):
             mine = ours.get(name)
             if mine is None:
-                print(f'{name:<34} {off:>7x} {"absent":>8}')
+                rows.append((True, f'{name:<34} {off:>7x} {"absent":>8}'))
                 continue
-            mark = '' if off - mine == last else '   <-- delta changes'
+            mark = '' if off - mine == (0 if last is None else last) else '   <-- delta changes'
             last = off - mine
-            print(f'{name:<34} {off:>7x} {mine:>8x} {off - mine:>+7d}{mark}')
+            rows.append((bool(mark) or off != mine, f'{name:<34} {off:>7x} {mine:>8x} {off - mine:>+7d}{mark}'))
+        # +0 rows far from any change are noise: keep two either side of each wrong row
+        keep = set(range(len(rows))) if '--all' in flags else {
+            j for i, (bad, _) in enumerate(rows) if bad for j in range(max(0, i - 2), min(len(rows), i + 3))}
+        prev = -1
+        for i in sorted(keep):
+            if i != prev + 1:
+                print('  ...')
+            print(rows[i][1])
+            prev = i
+        if prev != len(rows) - 1:
+            print(f'  ... ({len(rows)} fields, {len(rows) - len(keep)} more at +0; --all for every row)')
         return
     members = a[1:] or (declared_members(cls, hdr) if '--all' in flags else [])
     ours, size = probe(cls, hdr, members)

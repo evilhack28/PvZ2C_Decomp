@@ -1,4 +1,4 @@
-"""Clean a .cpp: args (i_arg -> header names), nums (enum literals -> names, byte-verified), layout (sections); tidy.py [args|nums|layout] [--dry] [--report] [file.cpp ...]."""
+"""Clean a .cpp: args (i_arg -> header names), nums (enum literals -> names, byte-verified), layout (sections); tidy.py [args|nums|layout] [--dry] [--report] <file.cpp ...> | --all."""
 import json
 import os
 import re
@@ -415,12 +415,20 @@ def tidy_layout(path, dry):
 
 def main():
     args = sys.argv[1:]
+    if not args or {'-h', '--help'} & set(args):
+        sys.exit(__doc__ + '\n  every file under src/ only with --all (it rewrites files; try --dry first)')
     mode = args.pop(0) if args and args[0] in ('args', 'nums', 'layout') else None
-    dry, report = '--dry' in args, '--report' in args
-    files = [os.path.abspath(a) for a in args if not a.startswith('--')]
+    dry, report, everything = '--dry' in args, '--report' in args, '--all' in args
+    bad = [a for a in args if a.startswith('-') and a not in ('--dry', '--report', '--all')]
+    if bad:
+        sys.exit(f'unknown option {bad[0]}\n' + __doc__)
+    import wd
+    files = [wd.find_source(a) for a in args if not a.startswith('--')]
     if not files:
         if mode == 'layout':
             sys.exit('layout needs files')
+        if not everything:
+            sys.exit('name a file (tidy.py [args|nums|layout] <file.cpp>), or --all for every file under src/')
         for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
             files += [os.path.join(d, f) for f in fs if f.endswith('.cpp')]
     tot = {'args': 0, 'nums': 0, 'layout': 0}

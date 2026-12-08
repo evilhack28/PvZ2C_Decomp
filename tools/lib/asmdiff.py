@@ -401,10 +401,16 @@ def _addr_table(elf, attr, types):
     one object file another's table once CPython reused the address."""
     table = getattr(elf, attr, None)
     if table is None:
-        table = {}
-        for n, v, s, shndx, t in elf.symbols():
-            if shndx and t in types:
-                table.setdefault(v, set()).add(n)
+        def build():
+            out = {}
+            for n, v, s, shndx, t in elf.symbols():
+                if shndx and t in types:
+                    out.setdefault(v, set()).add(n)
+            return out
+        # the game library is opened several times per run: one table per process for it
+        from lib import pvzelf
+        key = elf._big_key()
+        table = pvzelf._cached(key, attr + repr(types), build) if key else build()
         setattr(elf, attr, table)
     return table
 

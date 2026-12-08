@@ -469,7 +469,7 @@ void ScrollWidget::CheckClientWidget()
 	}
 }
 
-/////////////// Reflection ///////////////
+///////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(ScrollWidget);
 

@@ -184,7 +184,10 @@ def run(cmd, **kw):
             time.sleep(0.1 + 0.2 * random.random())
     try:
         _room()
-        return subprocess.run(cmd, **kw)
+        try:
+            return subprocess.run(cmd, **kw)
+        except FileNotFoundError:
+            sys.exit(f'compiler not found: {cmd[0]}\n  set the NDK path in tools/config_local.py (python tools/setup.py) or PVZ2C_NDK')
     finally:
         if held is not None:
             os.close(held)
@@ -198,6 +201,9 @@ def _fail(obj, dep, err):
 
 
 def _plain(source, obj):
+    done = _with_tier(source, obj)
+    if done is not None:
+        return done
     dep = obj[:-2] + '.d'
     began = time.time()
     r = run([config.GXX, *config.cxxflags(source), '-MMD', '-MT', 'o', '-MF', dep, '-c', source, '-o', obj],
@@ -330,6 +336,120 @@ def _with_pch(source, text, obj):
     return obj, r.stderr
 
 
+# Shared precompiled headers for the heavy header sets: a unit that already includes every header of a
+# tier is compiled with that tier's .gch read first (-include). ~90% of a compile is these headers'
+# template instantiation (Board.h 20 s, LawnApp.h 9 s, Zombie.h 3 s). Only the order those headers are
+# read in changes: progress.py rows were identical on every unit checked (2026-12-08); file-local
+# functions may sit at other .text offsets. PVZ2C_TIER_PCH=0 turns it off. Heaviest tier first.
+TIERS = [
+    ('board', ['SexyAppFramework/Common.h', 'PvZ/Board.h']),
+    ('lawnapp', ['SexyAppFramework/Common.h', 'PvZ/LawnApp.h']),
+    ('playerinfo', ['SexyAppFramework/Common.h', 'PvZ/PlayerInfo.h']),
+    ('zombie', ['SexyAppFramework/Common.h', 'PvZ/Zombie.h']),
+    ('plant', ['SexyAppFramework/Common.h', 'PvZ/Plant.h']),
+    ('griditem', ['SexyAppFramework/Common.h', 'PvZ/GridItem.h']),
+    ('projectile', ['SexyAppFramework/Common.h', 'PvZ/Projectile.h']),
+]
+TIER_DIR = os.path.join(config.BUILD, 'tierpch')
+_tier_files = {}
+
+
+def _norm(f):
+    return os.path.normcase(os.path.abspath(f))
+
+
+def _tier_gch(name, headers, flags, bdir):
+    """tier.h path with an up-to-date .gch for these flags, building it (once across processes); None if it cannot be built."""
+    work = os.path.join(TIER_DIR, name + '_' + hashlib.md5(repr(flags).encode()).hexdigest()[:8])
+    hdr = os.path.join(work, 'tier.h')
+    gch, hdep = hdr + '.gch', hdr + '.d'
+    text = ''.join(f'#include "{h}"\n' for h in headers)
+    ok = lambda: os.path.exists(hdr) and open(hdr, encoding='utf-8').read() == text and _fresh(gch, hdep)
+    if ok():
+        return hdr
+    os.makedirs(work, exist_ok=True)
+    _lock(gch)
+    try:
+        if ok():
+            return hdr
+        open(hdr, 'w', encoding='utf-8', newline='').write(text)
+        tmp = f'{gch}.{os.getpid()}'
+        began = time.time()
+        r = run([config.GXX, *flags, '-B', bdir, '-x', 'c++-header', hdr, '-o', tmp, '-MMD', '-MT', 'o', '-MF', hdep],
+                capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            _fail(tmp, hdep, '')
+            return None
+        os.replace(tmp, gch)
+        _stamp(gch, _deps(hdep) or [], began)
+        return hdr
+    finally:
+        try:
+            os.remove(gch + '.lock')
+        except OSError:
+            pass
+
+
+def _tier_for(source, obj, flags):
+    """(name, headers) of the heaviest tier whose headers this unit already includes, or None."""
+    if os.environ.get('PVZ2C_TIER_PCH', '1') == '0' or not source.endswith('.cpp'):
+        return None
+    dep = obj[:-2] + '.d'
+    # the unit's last depfile says what it includes; an edited source compiles plain once to refresh it
+    if not (os.path.exists(dep) and os.path.getmtime(source) <= os.path.getmtime(dep)):
+        return None
+    lines = open(source, encoding='utf-8', errors='replace').read().replace('\r\n', '\n').split('\n')
+    n = split_prefix(lines)
+    block = [l.strip() for l in lines[:n] if l.strip().startswith('#')]
+    # only #include lines, Common.h first: no macro set before a tier header could change it
+    if not block or block[0] != '#include "SexyAppFramework/Common.h"' or any(not re.match(r'#\s*include\b', l) for l in block):
+        return None
+    have = {_norm(f) for f in _deps(dep) or []}
+    for name, headers in TIERS:
+        key = (name, repr(flags))
+        files = _tier_files.get(key)
+        if files is None:
+            hdrs = [os.path.join(config.HEADERS, h) for h in headers]
+            if not all(os.path.exists(h) for h in hdrs):
+                continue
+            files = {_norm(h) for h in hdrs}
+            _tier_files[key] = files
+        if files <= have:
+            return name, headers
+    return None
+
+
+def _with_tier(source, obj):
+    """Compile source with a shared tier .gch; None = no tier applies or it failed (the caller compiles plain)."""
+    flags = config.cxxflags(source)
+    tier = _tier_for(source, obj, flags)
+    bdir = tier and _pch_compiler()
+    if not bdir:
+        return None
+    hdr = _tier_gch(tier[0], tier[1], flags, bdir)
+    if hdr is None:
+        return None
+    # the tier's full header list must still be a subset of what the unit includes
+    tfiles = {_norm(f) for f in _deps(hdr + '.d') or []} - {_norm(hdr)}
+    if not tfiles <= {_norm(f) for f in _deps(obj[:-2] + '.d') or []}:
+        return None
+    dep, udep = obj[:-2] + '.d', obj[:-2] + '.tier.d'
+    began = time.time()
+    r = run([config.GXX, *flags, '-B', bdir, '-include', hdr, '-MMD', '-MT', 'o', '-MF', udep, '-c', source, '-o', obj],
+            capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode != 0:
+        for f in (obj, udep):
+            if os.path.exists(f):
+                os.remove(f)
+        return None
+    skip = {_norm(hdr), _norm(hdr + '.gch')}
+    files = list(dict.fromkeys([source] + [f for f in (_deps(hdr + '.d') or []) + (_deps(udep) or []) if _norm(f) not in skip]))
+    open(dep, 'w', encoding='utf-8').write('o: ' + ' \\\n '.join(f.replace(' ', '\\ ') for f in files) + '\n')
+    os.remove(udep)
+    _stamp(obj, files, began)
+    return obj, r.stderr
+
+
 def _alive(pid):
     if os.name != 'nt':
         try:
@@ -401,11 +521,12 @@ def warm_pch(source):
     return bool(bdir and n and _gch_for(source, '\n'.join(lines[:n]) + '\n', bdir))
 
 
-def compile_text(source, text, obj):
-    """-> (obj or None, stderr) for `text` compiled in place of `source` (a variant of it); uses source's PCH."""
+def compile_text(source, text, obj, pch=True):
+    """-> (obj or None, stderr) for `text` compiled in place of `source` (a variant of it); uses source's PCH.
+    pch=False for a one-off probe: a new ~500 MB PCH costs 7.4 s against 4.4 s plain, and is rarely hit again."""
     source = os.path.abspath(source)
     os.makedirs(os.path.dirname(os.path.abspath(obj)), exist_ok=True)
-    if os.name == 'nt':
+    if os.name == 'nt' and pch:
         done = _with_pch(source, text, obj)
         if done is not None:
             return done
@@ -413,7 +534,9 @@ def compile_text(source, text, obj):
     os.makedirs(jobdir, exist_ok=True)
     path = os.path.join(jobdir, os.path.basename(source))
     open(path, 'w', encoding='utf-8', newline='').write(f'#line 1 "{source.replace(os.sep, "/")}"\n' + text)
-    r = run([config.GXX, *config.cxxflags(source), '-iquote', os.path.dirname(source), '-c', path, '-o', obj],
+    # -MMD: memo() keys a probe's cached answer on the headers listed in this depfile
+    r = run([config.GXX, *config.cxxflags(source), '-iquote', os.path.dirname(source),
+             '-MMD', '-MT', 'o', '-MF', obj[:-2] + '.d', '-c', path, '-o', obj],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     return (obj, r.stderr) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
 
@@ -431,7 +554,10 @@ def header_deps(source, text):
 
 def memo(key, run):
     """run() -> (value, obj or [dep files]); value is reused until one of those headers changes. JSON values only."""
-    path = os.path.join(config.BUILD, 'probe-cache', hashlib.md5(repr((key, config.CXXFLAGS)).encode()).hexdigest() + '.json')
+    # the calling tool's mtime is in the key: a fixed probe never returns the old answer
+    caller = sys._getframe(1).f_code.co_filename
+    stamp = os.path.getmtime(caller) if os.path.exists(caller) else 0
+    path = os.path.join(config.BUILD, 'probe-cache', hashlib.md5(repr((key, config.CXXFLAGS, stamp)).encode()).hexdigest() + '.json')
     try:
         saved = json.load(open(path, encoding='utf-8'))
         t = os.path.getmtime(path)

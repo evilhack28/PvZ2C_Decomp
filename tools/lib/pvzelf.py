@@ -10,7 +10,16 @@ import os
 import struct
 
 _SYMS = {}   # (path, size, mtime) -> decoded table of a big library, shared by every Elf of it
+_SHARED = {}  # (kind, path, size, mtime) -> function index / relocations of a big library
 _MAP_MIN = 8 << 20   # a big library is mapped, so parallel workers share its pages
+
+
+def _cached(key, kind, build):
+    """build() once per process for a big library, shared by every Elf of it (wd.py opens it several times)."""
+    mem = (kind,) + key
+    if mem not in _SHARED:
+        _SHARED[mem] = build()
+    return _SHARED[mem]
 
 
 class Elf:
@@ -97,11 +106,17 @@ class Elf:
         """Yields (name, value, size, shndx, type, bind); a big library is decoded once per process."""
         if len(self.data) < _MAP_MIN:
             return self._decode_symbols()
-        st = os.stat(self.path)
-        key = (os.path.abspath(self.path), st.st_size, st.st_mtime_ns)
+        key = self._big_key()
         if key not in _SYMS:
-            _SYMS[key] = list(self._decode_symbols())
+            _SYMS[key] = _cached(key, 'symbols', lambda: list(self._decode_symbols()))
         return iter(_SYMS[key])
+
+    def _big_key(self):
+        """(path, size, mtime) of a big library, None for a small file (a .o we rebuild)."""
+        if len(self.data) < _MAP_MIN:
+            return None
+        st = os.stat(self.path)
+        return (os.path.abspath(self.path), st.st_size, st.st_mtime_ns)
 
     def _decode_symbols(self):
         """Yields (name, value, size, shndx, type, bind).
@@ -110,19 +125,17 @@ class Elf:
         our objects is a template instantiation or an inline from a header,
         not code this translation unit set out to define."""
         sec, strs = self._symtab()
-        blob = self.data[sec[3]:sec[3] + sec[4]]
         step = 24 if self.is64 else 16
-        for i in range(len(blob) // step):
-            o = i * step
-            if self.is64:
-                nameoff, info, _other, shndx = struct.unpack('<IBBH', blob[o:o + 8])
-                value, size = struct.unpack('<QQ', blob[o + 8:o + 24])
-            else:
-                nameoff, value, size = struct.unpack('<III', blob[o:o + 12])
-                info, _other, shndx = struct.unpack('<BBH', blob[o + 12:o + 16])
-            end = strs.index(b'\0', nameoff)
-            yield (strs[nameoff:end].decode('utf-8', 'replace'),
-                   value, size, shndx, info & 0xF, info >> 4)
+        blob = self.data[sec[3]:sec[3] + sec[4] // step * step]
+        find = strs.index
+        if self.is64:
+            for nameoff, info, _other, shndx, value, size in struct.iter_unpack('<IBBHQQ', blob):
+                yield (strs[nameoff:find(b'\0', nameoff)].decode('utf-8', 'replace'),
+                       value, size, shndx, info & 0xF, info >> 4)
+        else:
+            for nameoff, value, size, info, _other, shndx in struct.iter_unpack('<IIIBBH', blob):
+                yield (strs[nameoff:find(b'\0', nameoff)].decode('utf-8', 'replace'),
+                       value, size, shndx, info & 0xF, info >> 4)
 
     _func_index = None
 
@@ -133,15 +146,19 @@ class Elf:
         linear scan of a 380k-symbol .dynsym each time is minutes of work
         across a whole-project run."""
         if self._func_index is None:
-            idx = {}
-            for nm, value, size, shndx, styp in self.symbols():
-                if shndx == 0 or not nm:
-                    continue
-                cur = idx.get(nm)
-                if cur is None or size > cur[1]:
-                    idx[nm] = (value, size, shndx)
-            self._func_index = idx
+            key = self._big_key()
+            self._func_index = _cached(key, 'funcindex', self._build_function_index) if key else self._build_function_index()
         return self._func_index
+
+    def _build_function_index(self):
+        idx = {}
+        for nm, value, size, shndx, styp in self.symbols():
+            if shndx == 0 or not nm:
+                continue
+            cur = idx.get(nm)
+            if cur is None or size > cur[1]:
+                idx[nm] = (value, size, shndx)
+        return idx
 
     def function(self, name):
         """(address, size, bytes) for a function symbol, or None."""
@@ -176,7 +193,9 @@ class Elf:
         """{offset: (symbol name, type, addend)} for one section, cached."""
         cache = self.__dict__.setdefault('_rel_cache', {})
         if section_name not in cache:
-            cache[section_name] = self._relocations(section_name)
+            key = self._big_key()
+            cache[section_name] = (_cached(key, 'rel' + section_name, lambda: self._relocations(section_name))
+                                   if key else self._relocations(section_name))
         return cache[section_name]
 
     def _relocations(self, section_name):
@@ -185,7 +204,15 @@ class Elf:
         symblob = self.data[sec[3]:sec[3] + sec[4]]
         step = 24 if self.is64 else 16
 
+        names = {}
+
         def symname(idx):
+            # most relocations share a handful of symbols (every RELATIVE one uses 0): look each up once
+            if idx not in names:
+                names[idx] = _symname(idx)
+            return names[idx]
+
+        def _symname(idx):
             o = idx * step
             nameoff, = struct.unpack('<I', symblob[o:o + 4])
             name = strs[nameoff:strs.index(b'\0', nameoff)].decode('utf-8', 'replace')
@@ -212,17 +239,11 @@ class Elf:
             blob = self.data[s[3]:s[3] + s[4]]
             has_addend = want.startswith('.rela')
             esize = (24 if has_addend else 16) if self.is64 else (12 if has_addend else 8)
-            for i in range(len(blob) // esize):
-                o = i * esize
-                if self.is64:
-                    off, info = struct.unpack('<QQ', blob[o:o + 16])
-                    addend = struct.unpack('<q', blob[o + 16:o + 24])[0] if has_addend else 0
-                    sym, rtype = info >> 32, info & 0xFFFFFFFF
-                else:
-                    off, info = struct.unpack('<II', blob[o:o + 8])
-                    addend = struct.unpack('<i', blob[o + 8:o + 12])[0] if has_addend else 0
-                    sym, rtype = info >> 8, info & 0xFF
-                out[off] = (symname(sym), rtype, addend)
+            blob = blob[:len(blob) // esize * esize]
+            fmt = ('<QQq' if has_addend else '<QQ') if self.is64 else ('<IIi' if has_addend else '<II')
+            shift, mask = (32, 0xFFFFFFFF) if self.is64 else (8, 0xFF)
+            for row in struct.iter_unpack(fmt, blob):
+                out[row[0]] = (symname(row[1] >> shift), row[1] & mask, row[2] if has_addend else 0)
         return out
 
     _dynrel = None

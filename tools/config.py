@@ -18,6 +18,17 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 
+def _exit(status=None, _real=sys.exit):
+    """sys.exit('message') prints to stdout, exit code 1: PowerShell 5.1 wraps any stderr line in NativeCommandError noise."""
+    if isinstance(status, str):
+        print(status, flush=True)
+        status = 1
+    _real(status)
+
+
+sys.exit = _exit
+
+
 @atexit.register
 def _closed_pipe():
     """`tool | head` closes stdout early: drop the rest instead of printing an error at exit."""
@@ -106,6 +117,8 @@ CXXFLAGS = [
     '-fno-section-anchors',
     '-funwind-tables', '-fstack-protector-strong', '-fno-math-errno',
     '-DANDROID', '-DNDEBUG', '-DRELEASEFINAL', '-DOPTIMIZE_ANIM_DRAW',
+    # the game ships with cheats compiled out: Board has no m_forceCannonLevelDone, no debug-draw overrides
+    '-DWANTS_CHEATS_DISABLED',
     '-DPRIME_FOR_PVZ2', '-DWANTS_PRIMETEXT', '-DWIDGETS_USE_PRIMETEXT',
     '-DSUPPORT_WWISE', '-DWANTS_WWISE_ENABLED',
     '-D_USE_WIDE_STRING',

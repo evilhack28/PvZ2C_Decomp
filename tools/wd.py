@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 
 from lib import asmdiff
 import config
-from lib import fastcc
+from lib import fastcc, qname
 from lib.pvzelf import Elf
 
 GREEN, RED, GREY, BOLD, OFF = config.colors(32, 31, 90, 1, 0)
@@ -60,9 +60,75 @@ def find_source(token):
     return os.path.normpath(hits[0])
 
 
-def resolve(token, method=None, source=None):
-    """(mangled symbol, source path). `token` is a mangled name or a class (`A::B` if nested); `source` skips the file search."""
+def _params(text):
+    """Parameter types of a declaration or demangled name, names and defaults dropped: ['unsigned int', 'Sexy::Graphics*']."""
+    a = text.find('(')
+    if a < 0:
+        return None
+    depth, b = 0, a
+    for b in range(a, len(text)):
+        depth += {'(': 1, ')': -1}.get(text[b], 0)
+        if depth == 0:
+            break
+    inner, out, depth, cur = text[a + 1:b], [], 0, ''
+    for ch in inner + ',':
+        if ch == ',' and depth == 0:
+            out.append(cur.split('=')[0].strip()); cur = ''
+            continue
+        depth += {'<': 1, '(': 1, '>': -1, ')': -1}.get(ch, 0)
+        cur += ch
+    return [p for p in out if p and p != 'void']
+
+
+def _type_words(p, named):
+    """Identifiers of one parameter's type; the trailing parameter name dropped when `named`."""
+    w = re.findall(r'[A-Za-z_]\w*', p.replace('::', ' '))
+    w = [x for x in w if x not in ('const', 'std', 'Sexy', 'struct', 'class')]
+    if named and len(w) > 1:
+        w = w[:-1]
+    alias = {'uint32_t': 'unsigned', 'uint32': 'unsigned', 'uint': 'unsigned', 'int32_t': 'int', 'int32': 'int',
+             'uint64_t': 'unsigned', 'uint64': 'unsigned', 'int64_t': 'long', 'int64': 'long', 'size_t': 'unsigned',
+             'string': 'basic_string', 'wstring': 'basic_string', 'SexyString': 'basic_string'}
+    # Rect/FRect/DRect are typedefs of TRect<int/float/double>
+    typedefs = {'Rect': ('TRect', 'int'), 'FRect': ('TRect', 'float'), 'DRect': ('TRect', 'double')}
+    out = set()
+    for x in w:
+        out.update(typedefs.get(x, (alias.get(x, x),)))
+    return out
+
+
+def pick_overload(syms, hint):
+    """The symbols whose parameter list fits the declaration line `hint` best (count first, then type words)."""
+    want = _params(hint)
+    if want is None:
+        return []
+    import subprocess
+    filt = os.path.join(os.path.dirname(config.GXX), 'aarch64-linux-android-c++filt' + ('.exe' if os.name == 'nt' else ''))
+    try:
+        dem = subprocess.run([filt], input='\n'.join(syms), capture_output=True, text=True,
+                             encoding='utf-8', errors='replace').stdout.splitlines()
+    except OSError:
+        return []
+    scored = []
+    for s, d in zip(syms, dem):
+        got = _params(d) or []
+        if len(got) != len(want):
+            continue
+        pairs = [(_type_words(w, True), _type_words(g, False)) for w, g in zip(want, got)]
+        scored.append((sum(len(a & b) - 0.5 * len(a ^ b) for a, b in pairs), s))
+    if not scored:
+        return []
+    best = max(sc for sc, _ in scored)
+    return [s for sc, s in scored if sc == best]
+
+
+def resolve(token, method=None, source=None, hint=None):
+    """(mangled symbol, source path). `token` is a mangled name or a class (`A::B` if nested); `source` skips the file search;
+    `hint`, a declaration line, picks among overloads."""
     units = _units()
+    token = qname.clean(token)
+    if not token:
+        sys.exit('empty function name (wd.py <file.cpp> <sym|Class::method>...)')
 
     # a C function (extern "C", unmangled) is its own symbol
     if method is None and not token.startswith('_Z') and token in _game_funcs():
@@ -70,7 +136,8 @@ def resolve(token, method=None, source=None):
 
     if method is None and token.startswith('_Z'):
         if token not in _game_funcs():
-            sys.exit(f'{token}: not a game function (check the <length><name> counts)')
+            sys.exit(f'{token}: not a game function (check the <length><name> counts)'
+                     + ''.join(f'\n    did you mean {n}' for n in qname.near(_game_funcs(), token)))
         if source:
             return token, source
         for rel, u in units.items():
@@ -104,15 +171,21 @@ def resolve(token, method=None, source=None):
         game_syms = sorted(n for n in _game_funcs() if match(n))
         game_syms = [n for n in game_syms if not re.search(r'[CD]2E', n)
                      or re.sub(r'([CD])2E', r'\g<1>1E', n, 1) not in game_syms]
+        if len(game_syms) > 1 and hint:
+            game_syms = pick_overload(game_syms, hint) or game_syms
         if len(game_syms) == 1:
             return game_syms[0], source or _search_objdefs(game_syms[0])
         if game_syms:
             sys.exit(f'{" ".join(parts)!r} matches several game symbols, pass one:\n  '
                      + '\n  '.join(game_syms[:12]))
-        sys.exit(f'no symbol contains {" + ".join(needles)}')
+        sys.exit(f'no symbol contains {" + ".join(needles)}'
+                 + ''.join(f'\n    did you mean {n}' for n in qname.near(_game_funcs(), parts[-1])))
     if source and len({h[0] for h in hits}) > 1:
         # a file was named: its own functions win over same-named ones elsewhere
         hits = [h for h in hits if os.path.normcase(h[1]) == os.path.normcase(source)] or hits
+    if len({h[0] for h in hits}) > 1 and hint:
+        keep = set(pick_overload(sorted({h[0] for h in hits}), hint))
+        hits = [h for h in hits if h[0] in keep] or hits
     if len({h[0] for h in hits}) > 1:
         listing = '\n'.join(f'  {s}   {r}' for s, r in hits[:12])
         sys.exit(f'{" ".join(parts)!r} is ambiguous:\n{listing}')
@@ -173,9 +246,19 @@ def build(source):
     obj, err = fastcc.compile_file(source, pch=True)
     if obj is None:
         # the include-order warnings are a wall of noise; keep only real errors
-        lines = [l for l in err.splitlines() if 'error:' in l]
-        print('\n'.join(lines[:40]) or err[:2000])
-        sys.exit(f'{RED}compile failed{OFF}')
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        lines = []
+        for l in err.splitlines():
+            if 'error:' not in l:
+                continue
+            for r in (root + os.sep, root.replace('\\', '/') + '/'):
+                l = l.replace(r, '')
+            if l not in lines:
+                lines.append(l)
+        print('\n'.join(lines[:25]) or err[:2000])
+        more = f' (+{len(lines) - 25} more)' if len(lines) > 25 else ''
+        first = f': {len(lines)} error(s){more}, first: {lines[0]}' if lines else ''
+        sys.exit(f'{RED}compile failed{OFF}{first}')
     return obj
 
 
@@ -235,7 +318,7 @@ def aligned(game_rows, our_rows):
     return rows
 
 
-def show(rows, context, show_all):
+def show(rows, context, show_all, limit=0):
     keep = [i for i, (_, _, ok) in enumerate(rows) if not ok]
     if not keep:
         return
@@ -246,8 +329,12 @@ def show(rows, context, show_all):
         for i in keep:
             wanted |= set(range(max(0, i - context), min(len(rows), i + context + 1)))
 
-    prev = -1
-    for i in sorted(wanted):
+    prev, printed, order = -1, 0, sorted(wanted)
+    for n, i in enumerate(order):
+        if limit and printed >= limit:
+            print(f'      {GREY}... {len(order) - n} more diff lines (-n 0 or -a for all){OFF}')
+            break
+        printed += 1
         if prev >= 0 and i != prev + 1:
             print(f'      {GREY}...{OFF}')
         g, o, ok = rows[i]
@@ -261,6 +348,9 @@ def show(rows, context, show_all):
             if o:
                 print(f'      {GREEN}+ {o}{OFF}')
         prev = i
+    if any('@empty' in str(rows[i][0]) + str(rows[i][1]) for i in order[:printed]):
+        print(f'      {GREY}(@empty: the callee is an empty function; the game folds them all to one address, so its name is lost.'
+              f' Two @empty calls are equal; "- <call@empty> + <Foo>" means ours calls a function whose game body is not just `ret`){OFF}')
 
 
 def _body_end(text, i):
@@ -369,6 +459,7 @@ def main():
     ap.add_argument('items', nargs='+', help='mangled names | Class method... | file.cpp sym...')
     ap.add_argument('-c', '--context', type=int, default=2, help='matching lines kept around each hunk (default 2)')
     ap.add_argument('-a', '--all', action='store_true', help='every line, folded-name noise included')
+    ap.add_argument('-n', '--lines', type=int, default=60, help='stop the diff after this many lines (0 = no limit)')
     ap.add_argument('--asm', action='store_true', help='a clean listing instead of a diff')
     ap.add_argument('--ours', action='store_true', help='with --asm, our listing not the game')
     ap.add_argument('--shape', action='store_true', help='mnemonics only: find added or missing instructions')
@@ -425,7 +516,7 @@ def main():
         elif args.shape:
             shape(game, ours)
         elif not ok:
-            show(aligned(game, ours), args.context, args.all)
+            show(aligned(game, ours), args.context, args.all, 0 if args.all else args.lines)
         rc = rc or (0 if ok else 1)
     return rc
 

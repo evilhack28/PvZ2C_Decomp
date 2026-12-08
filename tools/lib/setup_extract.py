@@ -65,7 +65,8 @@ def main():
     if len(sys.argv) > 2:
         print(__doc__)
         return 2
-    src = sys.argv[1] if len(sys.argv) == 2 else DEFAULT_URL
+    # a pasted path can carry quotes or a CR, which Windows rejects as "Invalid argument"
+    src = sys.argv[1].strip().strip('\'"') if len(sys.argv) == 2 else DEFAULT_URL
     if src == DEFAULT_URL and os.path.isfile(OUT) and sha256_of(OUT) == TARGET_SHA256:
         print(f'{os.path.relpath(OUT, HERE)} already present (sha256 ok)')
         return 0
@@ -98,6 +99,9 @@ def main():
         shutil.copyfile(lib, OUT)
         print(f'wrote {os.path.relpath(OUT, HERE)}  ({os.path.getsize(OUT)} bytes, sha256 ok)')
         return 0
+    except OSError as e:
+        print(f'{src}: {e.strerror or e} -- give the APK or libSrc.so path as C:/... with forward slashes')
+        return 2
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 

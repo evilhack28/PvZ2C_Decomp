@@ -64,16 +64,48 @@ def _ida(script, args):
     return out[out.index('\0') + 1:] if '\0' in out else out
 
 
+LOCK_STALE = 30 * 60
+
+
+def locked(script, args, cached=None):
+    """Run the backend with a cross-process lock: two headless runs on one project at once return empty output."""
+    import time
+    lock = os.path.join(config.BUILD, f'{backend()}-cache', '.lock')
+    os.makedirs(os.path.dirname(lock), exist_ok=True)
+    while True:
+        try:
+            os.mkdir(lock)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > LOCK_STALE:
+                    os.rmdir(lock)
+                    continue
+            except OSError:
+                continue
+            time.sleep(0.5)
+    try:
+        if cached and os.path.exists(cached) and os.path.getsize(cached):
+            return open(cached, encoding='utf-8', errors='replace').read()   # filled while we waited
+        return (_ghidra if backend() == 'ghidra' else _ida)(script, args)
+    finally:
+        try:
+            os.rmdir(lock)
+        except OSError:
+            pass
+
+
 def run(script, args=(), fresh=False):
     """Output of `script` over `args` on this machine's backend (cached in build/<backend>-cache)."""
     b = backend()
     key = hashlib.sha1('\0'.join([script + '.java'] + list(args)).encode()).hexdigest()[:16]
     cached = os.path.join(config.BUILD, f'{b}-cache', f'{key}.txt')
-    if not fresh and os.path.exists(cached):
+    if not fresh and os.path.exists(cached) and os.path.getsize(cached):
         return open(cached, encoding='utf-8', errors='replace').read()
-    text = (_ghidra if b == 'ghidra' else _ida)(script, args)
-    os.makedirs(os.path.dirname(cached), exist_ok=True)
-    open(cached, 'w', encoding='utf-8').write(text)
+    text = locked(script, args, cached)
+    if text.strip():   # never cache an empty run (lock clash, crash): it would hide the function for good
+        os.makedirs(os.path.dirname(cached), exist_ok=True)
+        open(cached, 'w', encoding='utf-8').write(text)
     return text
 
 

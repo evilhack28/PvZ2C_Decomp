@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 
 import config
-from lib import fastcc, hdrindex
+from lib import fastcc, hdrindex, qname
 from lib.pvzelf import Elf
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
@@ -20,7 +20,7 @@ MD = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
 
 def header_of(cls, hdr=None):
     """Include path (relative to include/) of the header defining cls."""
-    rel = hdr or hdrindex.header_of(cls)
+    rel = hdr or hdrindex.header_of(qname.bare(cls))
     if not rel:
         sys.exit(f'no header defines {cls} -- pass --hdr <path under include/>')
     return re.sub(r'^include/', '', rel)
@@ -65,18 +65,24 @@ def candidates_from(header):
 def probe(cls, header, methods):
     """[(offset, method)] for each no-argument virtual call that compiles."""
     found = fastcc.memo(('vt.probe', cls, header, sorted(methods)), lambda: _probe(cls, header, methods))
+    for ext in ('.o', '.d'):  # per-process names: do not let them pile up
+        try:
+            os.remove(os.path.join(config.BUILD, 'probe', f'slotprobe{os.getpid()}{ext}'))
+        except OSError:
+            pass
     return [tuple(x) for x in found]
 
 
 def _probe(cls, header, methods):
-    src = os.path.join(config.BUILD, 'slotprobe.cpp')
-    obj = os.path.join(config.BUILD, 'slotprobe.o')
+    # per process: parallel vt.py runs must not read each other's .o
+    src = os.path.join(config.BUILD, f'slotprobe{os.getpid()}.cpp')
+    obj = os.path.join(config.BUILD, 'probe', f'slotprobe{os.getpid()}.o')
     good = list(methods)
     # anything that does not compile is dropped and the rest retried
     for _round in range(6):
-        text = f'#define private public\n#define protected public\n#include "{header}"\n' + ''.join(
+        text = f'#define private public\n#define protected public\n#include "SexyAppFramework/Common.h"\n#include "{header}"\n' + ''.join(
             f'void probe_{i}_{m}({cls}* p) {{ p->{m}(); }}\n' for i, m in enumerate(good))
-        ok, err = fastcc.compile_text(src, text, obj)
+        ok, err = fastcc.compile_text(src, text, obj, pch=False)
         if ok:
             break
         bad = {int(m.group(1)) for m in re.finditer(r'probe_(\d+)_', err)}
@@ -90,7 +96,7 @@ def _probe(cls, header, methods):
         return [], None
     elf, out = Elf(obj), []
     for n, v, s, sh, t in elf.symbols():
-        m = re.search(r'probe_(\d+)_(\w+?)P\d', n) if sh and t == 2 and n.startswith('_Z') else None
+        m = re.search(r'probe_(\d+)_(\w+?)P[N\d]', n) if sh and t == 2 and n.startswith('_Z') else None
         off = m and _vptr_offset(elf, n)
         if off:
             out.append((off, m.group(2)))
@@ -98,11 +104,30 @@ def _probe(cls, header, methods):
 
 
 def cmd_slot(cls, header, rest):
-    want = next((int(a, 0) for a in rest if a.startswith('0x')), None)
+    try:
+        want = next((int(a, 0) for a in rest if a.startswith('0x')), None)
+    except ValueError:
+        sys.exit(f'not a hex offset: {next(a for a in rest if a.startswith("0x"))} (vt.py slot <Class> 0x<offset>)')
     methods = [a for a in rest if not a.startswith('0x')] or candidates_from(header)
+    shown = False
     for off, name in probe(cls, header, methods):
         if want is None or off == want:
             print(f'  {off:#06x}  {name}')
+            shown = True
+    if want is not None and not shown:
+        # only no-argument methods can be probed: read that slot from both tables instead
+        table, i = qname.vtable(cls), want // 8
+        game = game_entries(Elf(config.TARGET_LIB), table) or []
+        obj = our_object(cls, table)
+        ours = (our_entries(Elf(obj), table) if obj else None) or []
+        if i >= max(len(game), len(ours)):
+            sys.exit(f'{want:#x}: past the end of {table} ({len(game)} game slots, {len(ours)} ours)')
+        from progress import pretty as demangle
+        tag = qname.tag(cls)
+        g = sorted(n for n in (game[i] if i < len(game) else []) if tag in n) or (game[i][:1] if i < len(game) else [])
+        print(f'  {want:#06x}  ours: {demangle(ours[i][0]) if i < len(ours) else "-"}')
+        print(f'          game: {", ".join(demangle(n) for n in g[:3]) or "-"}'
+              + (f'  (+{len(game[i]) - len(g)} folded names)' if i < len(game) and len(game[i]) > len(g) else ''))
 
 
 # -- expr: the offset of a call with arguments --
@@ -115,9 +140,9 @@ def cmd_expr(args):
     if not headers:
         classes = {c for p, _ in pairs for c in re.findall(r'\b([A-Z]\w+)\s*[*&]', p)}
         headers = [header_of(c) for c in sorted(classes) if hdrindex.header_of(c)]
-    src = os.path.join(config.BUILD, 'exprprobe.cpp')
-    obj = os.path.join(config.BUILD, 'exprprobe.o')
-    text = '#define private public\n#define protected public\n' + ''.join(f'#include "{h}"\n' for h in headers) + ''.join(
+    src = os.path.join(config.BUILD, f'exprprobe{os.getpid()}.cpp')
+    obj = os.path.join(config.BUILD, 'probe', f'exprprobe{os.getpid()}.o')
+    text = '#define private public\n#define protected public\n#include "SexyAppFramework/Common.h"\n' + ''.join(f'#include "{h}"\n' for h in headers) + ''.join(
         f'void probe_{i}({p}) {{ (void)({c}); }}\n' for i, (p, c) in enumerate(pairs))
     ok, err = fastcc.compile_text(src, text, obj)
     if not ok:
@@ -136,7 +161,7 @@ def cmd_expr(args):
 
 def game_offsets(elf, cls):
     """{method: vptr-relative offset} for every method of cls placed exactly once in its own vtable."""
-    table = f'_ZTV{len(cls)}{cls}'
+    table = qname.vtable(cls)
     found = next(((v, s) for n, v, s, sh, t in elf.symbols() if n == table and sh), None)
     if found is None:
         return None
@@ -147,7 +172,7 @@ def game_offsets(elf, cls):
         if not raw:
             break
         rows.setdefault(int.from_bytes(raw, 'little'), []).append(off - 16)
-    out, tag = {}, f'{len(cls)}{cls}'
+    out, tag = {}, qname.tag(cls)
     for n, v, s, sh, t in elf.symbols():
         if not (sh and t == 2 and n.startswith('_Z') and tag in n) or len(rows.get(v, [])) != 1:
             continue
@@ -161,7 +186,7 @@ def game_offsets(elf, cls):
 def cmd_names(cls, header):
     game = game_offsets(Elf(config.TARGET_LIB), cls)
     if game is None:
-        print(f'_ZTV{len(cls)}{cls}: not in the game')
+        print(f'{qname.vtable(cls)}: not in the game')
         return
     ours = {name: off for off, name in probe(cls, header, candidates_from(header))}
     both = sorted((game[n], ours[n], n) for n in ours if n in game)
@@ -199,17 +224,26 @@ def game_entries(elf, table):
     found = next(((v, s) for n, v, s, sh, t in elf.symbols() if n == table and sh), None)
     if found is None:
         return None
-    names = {}
+    names, objs = {}, {}
     for n, v, s, sh, t in elf.symbols():
         if sh and t == 2:
             names.setdefault(v, set()).add(n)
+        elif sh and t == 1:
+            objs.setdefault(v, set()).add(n)
+    dyn = elf.dynamic_relocations()
     out = []
     for off in range(16, found[1], 8):
         raw = elf.read_at(found[0] + off, 8)
         if not raw:
             break
         e = int.from_bytes(raw, 'little')
-        out.append(sorted(names.get(e, {f'{e:#x}'})))
+        # typeinfo slots are 0 in the file; the dynamic relocation says what the loader writes there
+        rel = dyn.get(found[0] + off) if e == 0 else None
+        if rel and rel[0]:
+            out.append([rel[0]])
+            continue
+        e = rel[2] if rel else e
+        out.append(sorted(names.get(e) or objs.get(e) or {f'{e:#x}'}))
     return out
 
 
@@ -219,27 +253,39 @@ def our_entries(elf, table):
         return None
     addr, size, shndx = found
     relocs = elf.relocations(elf._sh[shndx][-1])
-    return [[relocs[addr + off][0]] if addr + off in relocs else ['(null)'] for off in range(16, size, 8)]
+    base = elf._sh[shndx][3]
+    # no relocation: a plain number (offset-to-top of a secondary table, or a null slot)
+    # the game is built -fno-rtti: its typeinfo slots are 0, ours point at _ZTI
+    return [[relocs[addr + off][0]] if addr + off in relocs and not relocs[addr + off][0].startswith('_ZTI')
+            else ['0x0'] if addr + off in relocs else [f'{int.from_bytes(elf.data[base + addr + off:base + addr + off + 8], "little"):#x}']
+            for off in range(16, size, 8)]
 
 
-def our_object(cls):
-    """Object of the unit that defines cls's methods (via units.json), compiled if needed."""
+def our_object(cls, table=None):
+    """Object of the unit that emits cls's vtable: units ranked by how many of cls's own methods they define, compiled if needed."""
     from lib import fastcc
     units = json.load(open(os.path.join(ROOT, 'units.json'))).get('units', {}) if os.path.exists(os.path.join(ROOT, 'units.json')) else {}
-    tag = f'N{len(cls)}{cls}'
-    for rel, u in units.items():
-        if any(tag in s for s, _ in u.get('funcs', [])) and os.path.exists(os.path.join(ROOT, rel)):
-            return fastcc.compile_file(os.path.join(ROOT, rel), pch=True)[0]
-    return None
+    own = (f'_ZN{qname.tag(cls)}', f'_ZNK{qname.tag(cls)}')   # methods of cls, not functions taking a cls parameter
+    base = qname.bare(cls).lower()
+    ranked = sorted(((sum(s.startswith(own) for s, _ in u.get('funcs', [])), rel) for rel, u in units.items()), reverse=True)
+    ranked = [rel for n, rel in ranked if n and os.path.exists(os.path.join(ROOT, rel))]
+    ranked.sort(key=lambda rel: os.path.splitext(os.path.basename(rel))[0].lower() != base)   # Foo.cpp first, stable
+    first = None
+    for rel in ranked[:4]:
+        obj = fastcc.compile_file(os.path.join(ROOT, rel), pch=True)[0]
+        first = first or obj
+        if obj and (table is None or any(n == table and sh for n, v, s, sh, t in Elf(obj).symbols())):
+            return obj
+    return first
 
 
 def cmd_diff(cls, header, obj=None):
-    table = f'_ZTV{len(cls)}{cls}'
+    table = qname.vtable(cls)
     game = game_entries(Elf(config.TARGET_LIB), table)
     if game is None:
         print(f'{table}: not in the game')
         return
-    obj = obj or our_object(cls)
+    obj = obj or our_object(cls, table)
     ours = our_entries(Elf(obj), table) if obj else None
     if ours is None:
         print(f'{table}: not emitted by {obj and os.path.basename(obj) or "any unit"}; comparing by name instead\n')
@@ -291,6 +337,7 @@ def add_placeholders(path, cls, method, k):
         or re.search(r'^[ \t]*[^\n;{]*\b' + re.escape(method) + r'\s*\(', text, re.M)
     if not m:
         return False
+    cls = qname.bare(cls)
     base = len(re.findall(r'reserved_%s_\d+' % cls, text))
     add = nl.join('\tvirtual void reserved_%s_%d() {}' % (cls, base + i) for i in range(k)) + nl
     _write(path, text[:m.start()] + add + text[m.start():])
@@ -298,7 +345,7 @@ def add_placeholders(path, cls, method, k):
 
 
 def game_size(cls):
-    f = Elf(config.TARGET_LIB).function('_ZN%d%s9StaticNewEv' % (len(cls), cls))
+    f = Elf(config.TARGET_LIB).function('_ZN%s9StaticNewEv' % qname.tag(cls))
     for i in MD.disasm(f[2], f[0]) if f else []:
         if i.mnemonic == 'mov' and i.op_str.startswith('x0, #'):
             return int(i.op_str.split('#')[1], 0)
@@ -316,7 +363,7 @@ def our_size(cls, header):
 
 def add_padding(path, cls, delta):
     text = _read(path)
-    m = re.search(r'^\s*(?:class|struct)\s+(?:\w+\s+)?' + re.escape(cls) + r'\s*(?:final\s*)?(?::[^;{]*)?\{', text, re.M)
+    m = re.search(r'^\s*(?:class|struct)\s+(?:\w+\s+)?' + re.escape(qname.bare(cls)) + r'\s*(?:final\s*)?(?::[^;{]*)?\{', text, re.M)
     if not m:
         return False
     depth = 0
@@ -330,7 +377,7 @@ def add_padding(path, cls, delta):
 
 
 def fix(cls):
-    rel = hdrindex.header_of(cls)
+    rel = hdrindex.header_of(qname.bare(cls))
     if not rel:
         return '%s: no header' % cls
     path, header = os.path.join(ROOT, rel), header_of(cls)
@@ -353,16 +400,16 @@ def fix(cls):
 
 
 def base_of(cls):
-    rel = hdrindex.header_of(cls)
-    m = rel and re.search(r'(?:class|struct)\s+' + re.escape(cls) + r'\s*(?:final\s*)?:\s*(?:public\s+|protected\s+|private\s+)?([\w:]+)',
+    rel = hdrindex.header_of(qname.bare(cls))
+    m = rel and re.search(r'(?:class|struct)\s+' + re.escape(qname.bare(cls)) + r'\s*(?:final\s*)?:\s*(?:public\s+|protected\s+|private\s+)?([\w:]+)',
                           _read(os.path.join(ROOT, rel)))
-    return m.group(1).split('::')[-1] if m else None
+    return qname.qualify(m.group(1).split('::')[-1]) if m else None
 
 
 def fix_chain(cls):
     """fix() the ancestors first, then cls; returns the notes that changed something."""
     chain, c = [], cls
-    while c and hdrindex.header_of(c) and len(chain) < 30:
+    while c and hdrindex.header_of(qname.bare(c)) and len(chain) < 30:
         chain.append(c)
         c = base_of(c)
     return [r for r in (fix(x) for x in reversed(chain)) if 'already agrees' not in r]
@@ -374,17 +421,19 @@ def main():
     if '--hdr' in args:
         i = args.index('--hdr')
         hdr, args = args[i + 1], args[:i] + args[i + 2:]
-    if not args:
+    if not args or args[0] in ('-h', '--help'):
         sys.exit(__doc__)
     cmd = args.pop(0) if args[0] in ('diff', 'names', 'slot', 'expr', 'fix') else 'diff'
     if cmd == 'expr':
         return cmd_expr(args)
     if cmd == 'fix':
         chain = '--chain' in args
-        for c in [a for a in args if a != '--chain']:
+        for c in [qname.qualify(a) for a in args if a != '--chain']:
             print('\n'.join(fix_chain(c)) or f'{c}: already agrees' if chain else fix(c))
         return
-    cls = args.pop(0)
+    if not args:
+        sys.exit(f'vt.py {cmd} <Class>: name a class\n' + __doc__)
+    cls = qname.qualify(args.pop(0))
     # old form: a header basename as the second argument
     if args and args[0].endswith('.h'):
         hdr = hdr or args.pop(0)

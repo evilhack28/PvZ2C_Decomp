@@ -30,13 +30,15 @@ biggest first). `make` wraps all of this — see the top-level `Makefile`.
 
 | tool | what it does |
 | --- | --- |
-| `wd.py <sym>...` / `<Class> <method>...` / `<file.cpp> <sym>...` | only the instructions that still differ; one compile for many functions. `-s` source + header decl, `--asm [--ours]` clean listing, `--shape` mnemonics only, `-a` all lines, `-c N` context |
-| `recon.py <sym>` | decompile (Ghidra or IDA) + annotated game asm, members / vslots / calls named |
+| `wd.py <sym>...` / `<Class> <method>...` / `<file.cpp> <sym>...` | only the instructions that still differ; one compile for many functions. `-s` source + header decl, `--asm [--ours]` clean listing, `--shape` mnemonics only, `-a` all lines, `-c N` context, `-n N` diff line cap (default 60, 0 = none) |
+| `recon.py <sym \| 0xADDR>` | decompile (Ghidra or IDA) + annotated game asm, members / vslots / calls named; an address inside a function shows that function, an unnamed one runs to the next symbol |
+| `ref.py <Class::method \| sym> [-l] [-n N]` | the original source of a function in `reference/source` (EA packages, SexyFramework, Prime, ...), overloads ranked by parameter types; `--file <src.cpp>` = which reference files hold a unit's functions. Index cached in `build/ref_index.json` (`--rebuild`, ~4 s) |
+| `at.py <0xADDR \| sym \| sym+0xOFF>... [-n BYTES]` | what is at a game address: section, owning symbol, utf-8/16/32 string, hex, each 8-byte word as a pointer (dynamic relocations included), int/float |
 | `oracle.py <Script> [args]` | run an `oracle_scripts/` script (`RawFn`, `Grep`, `XrefsTo`, `WhoWrites`, ...) on this machine's Ghidra or IDA 9.x; `--list` names them |
 | `explain.py <sym>` | annotated disassembly: floats resolved, member offsets labelled, unnamed clones followed |
 | `guess.py <sym>` / `--class <Name>` | a draft body from the function's shape (empty, accessor, flag, forwarder, RT_CLASS). A start, never an answer |
 | `autofill.py <file.cpp> [--dry]` | write missing methods, keep only what compiles to OK |
-| `permute.py <Class> <method> [--variants F [--apply]]` | hill-climb one function, or score hand-written variants in parallel |
+| `permute.py <Class> <method> [--variants F [--apply]]` | hill-climb one function, or score hand-written variants in parallel; `--apply` writes the best variant; with `--variants` the body need not be in the .cpp yet |
 | `reflect.py <Class> [--cpp]` | a `StaticClassInit` straight to `REFLECTION_CLASSBUILDER` lines |
 
 ## Cleaning source
@@ -53,8 +55,10 @@ biggest first). `make` wraps all of this — see the top-level `Makefile`.
 | tool | what it does |
 | --- | --- |
 | `off.py <Class> [member...]` | `offsetof` / `sizeof` from the headers; `--all` every declared field |
+| `decl.py <Class> [member...]` / `decl.py --find <regex> [--in src]` | one class's declaration from its header, comments stripped, with line numbers (only lines naming the given members); `--find` = capped search (40 hits, 160 chars). Use instead of grep/sed/cat on headers |
+| `prewarm.py <dir|file.cpp> [--dry]` | fill recon.py's Ghidra cache for every unmatched function there, 80 per JVM (22 functions: 12 s instead of ~190 s); afterwards `recon.py` takes ~1 s instead of ~8.6 s. Run in the background at the start of a folder |
 | `off.py <Class> --game` | the game's reflected field offsets vs the headers; every delta must be `+0` |
-| `vt.py <Class>` | our vtable vs the game's (falls back to `names` when our build emits none) |
+| `vt.py <Class>` | our vtable vs the game's (falls back to `names` when our build emits none). `Sexy::ImageFont` or bare `ImageFont`: the namespace comes from the game symbols (same in `off.py`) |
 | `vt.py names <Class>` | slot numbering by symbol name; says where missing declarations belong |
 | `vt.py slot <Class> [0xOFF\|method...]` | which no-argument virtual compiles to an offset (ICF-proof naming) |
 | `vt.py expr ['<params>' '<call>']...` | same for virtuals that take arguments |

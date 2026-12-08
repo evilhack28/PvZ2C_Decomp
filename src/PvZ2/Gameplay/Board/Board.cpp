@@ -2371,7 +2371,7 @@ void Board::LoadResourceGroupForGameplay(const std::string& i_groupName)
 
 void Board::OnTreasureYetiTutorialFailed()
 {
-	m_bYetiDie = true;
+	m_bYetiFlee = true;
 	SaveGameState(false);
 	gLawnApp->ShowYetiEscapeDialog();
 }

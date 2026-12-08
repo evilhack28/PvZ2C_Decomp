@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 
 import config
-from lib import fields as fieldtool
+from lib import fields as fieldtool, qname
 from lib.pvzelf import Elf
 
 MD = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
@@ -34,7 +34,7 @@ def field_table(elf, classes):
     """{offset: name} merged over several classes."""
     out = {}
     for cls in classes:
-        sym = f'_ZN{len(cls)}{cls}15StaticClassInitEv'
+        sym = qname.static_init(cls, elf)
         found = elf.function(sym)
         if found is None:
             continue
@@ -74,6 +74,7 @@ def main():
     ap.add_argument('--this', action='append', default=[],
                     help='class whose member offsets should be named')
     args = ap.parse_args()
+    args.symbol = qname.clean(args.symbol)
 
     elf = Elf(config.TARGET_LIB)
     names = {}
@@ -91,7 +92,9 @@ def main():
 
     found = elf.function(args.symbol)
     if found is None:
-        print(f'{args.symbol}: not found')
+        print(f'{args.symbol}: not found (a mangled game name)')
+        for n in qname.near((n for n, v, s, sh, t in elf.symbols() if t == 2 and sh), args.symbol):
+            print(f'    did you mean {n}')
         return
     addr, size, code = found
     print(f'=== {args.symbol}  {size} bytes @ {addr:#x}')

@@ -16,7 +16,7 @@ import guess as G
 from lib import ctorinit
 from lib import foldcopy
 from lib import twincopy
-from lib import hdrindex
+from lib import hdrindex, qname
 import progress as P
 import wd
 from lib.pvzelf import Elf
@@ -165,6 +165,17 @@ def insert_member(text, cls, decl):
     return text[:m.end()] + '\n' + pre + '\t' + decl + '\n' + text[m.end():]
 
 
+_VT = None
+
+
+def _vtables():
+    """Every _ZTV name in the game (gsyms holds functions only, so it never had them)."""
+    global _VT
+    if _VT is None:
+        _VT = {n for n, *_ in P._game()[0].symbols() if n.startswith('_ZTV')}
+    return _VT
+
+
 def ctor_dtor_candidates(todo, gsyms):
     """[(kind, cls, syms, cpp, header_decl_or_None)] for default ctors and dtors."""
     groups = {}
@@ -182,7 +193,7 @@ def ctor_dtor_candidates(todo, gsyms):
             inline = re.search(r'~' + cls + r'\s*\(\s*\)\s*(?:override)?\s*\{', h)
             if inline:
                 continue
-            virt = any(n.startswith('_ZTV%d%s' % (len(cls), cls)) for n in gsyms)
+            virt = qname.vtable(qname.scope_of(syms[0])) in _vtables()
             decl = None if declared else ('virtual ~%s();' % cls if virt else '~%s();' % cls)
             out.append((kind, cls, syms, '%s::~%s()\n{\n}\n' % (cls, cls), decl))
         else:

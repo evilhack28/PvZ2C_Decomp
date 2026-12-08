@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 
 import config
-from lib import fields as fieldtool
+from lib import fields as fieldtool, qname
 from lib.pvzelf import Elf
 
 MD = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
@@ -53,7 +53,7 @@ def strip_frame(ins):
 def field_map(elf, cls):
     try:
         out = {}
-        found = elf.function(f'_ZN{len(cls)}{cls}15StaticClassInitEv')
+        found = elf.function(qname.static_init(cls, elf))
         if found:
             for name, off in fieldtool.fields(elf, found[0]):
                 out[off] = name

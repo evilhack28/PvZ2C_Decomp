@@ -1,6 +1,7 @@
-"""recon.py <mangled-sym> [--hdr path] [--this Class] [--vt _ZTV..] -- one-call function recon: Ghidra + annotated asm + resolved calls/vslots/members."""
+"""recon.py <mangled-sym | 0xADDR> [--hdr path] [--this Class] [--vt _ZTV..] -- one-call function recon: Ghidra + annotated asm + resolved calls/vslots/members."""
 
 import argparse
+import bisect
 import json
 import os
 import re
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 
 import config
-from lib import fastcc
+from lib import fastcc, qname
 from lib.pvzelf import Elf
 import ghidra as ghidramod
 
@@ -32,21 +33,38 @@ def demangle(sym):
         return sym
 
 
-def owner_class(sym):
-    m = re.match(r'^_ZN?K?((?:\d+\w+)+?)(\d+)([A-Za-z_]\w*)E', sym)
-    if not m:
+def owner_path(sym):
+    """`EA::IO::File` for a method of EA::IO::File, or None."""
+    if not re.match(r'^_ZN?K?((?:\d+\w+)+?)(\d+)([A-Za-z_]\w*)E', sym):
         return None
-    # last length-prefixed component before the method name is the class
-    segs = re.findall(r'(\d+)(\w)', m.group(1))
-    # crude: take the class as everything the demangler says before ::method
-    d = demangle(sym)
-    mm = re.match(r'^(?:[\w:]+\s+)?((?:\w+::)*\w+)::~?\w+\(', d)
-    if mm:
-        return mm.group(1).split('::')[-1]
-    return None
+    # the class is everything the demangler says before ::method
+    mm = re.match(r'^(?:[\w:]+\s+)?((?:\w+::)*\w+)::~?\w+\(', demangle(sym))
+    return mm.group(1) if mm else None
+
+
+def owner_class(sym):
+    path = owner_path(sym)
+    return path.split('::')[-1] if path else None
+
+
+def function_at(elf, va):
+    """(name or None, address, size, bytes) of the function holding va; an unnamed one runs to the next symbol (<= 8 KB)."""
+    starts = sorted((v, s, n) for n, v, s, sh, t in elf.symbols() if sh and t == 2 and v)
+    i = bisect.bisect_right([x[0] for x in starts], va) - 1
+    if i >= 0 and starts[i][0] <= va < starts[i][0] + starts[i][1]:
+        f = elf.function(starts[i][2])
+        return (starts[i][2],) + f if f else None
+    end = starts[i + 1][0] if i + 1 < len(starts) else va + 0x2000
+    size = min(end - va, 0x2000)
+    code = elf.read_at(va, size)
+    return (None, va, size, bytes(code)) if code else None
 
 
 def find_header(cls):
+    from lib import hdrindex
+    rel = hdrindex.header_of(cls)  # cached index; the walk below only for what it misses
+    if rel:
+        return re.sub(r'^include/', '', rel)
     for root, _, files in os.walk(config.HEADERS):
         for f in files:
             if not f.endswith('.h'):
@@ -141,7 +159,7 @@ def _offset_map(cls, hdr):
         if not names:
             return {}, None
         lines = ['#define private public', '#define protected public',
-                 f'#include "{hdr}"', '#include <cstddef>',
+                 '#include "SexyAppFramework/Common.h"', f'#include "{hdr}"', '#include <cstddef>',
                  'using namespace Sexy;', 'namespace { }',
                  'template<unsigned long N> struct P_;']
         base = cls.split('::')[-1]
@@ -193,6 +211,9 @@ def vtable_rows(elf, table, names):
     return {}
 
 
+FULL = False
+
+
 def clone_body(elf, addr, names, got=None):
     raw = elf.read_at(addr, 40)
     if not raw:
@@ -218,7 +239,8 @@ def clone_body(elf, addr, names, got=None):
         parts.append(f'{m} {o}')
         if m in ('ret', 'br') or len(parts) >= 5:
             break
-    return '; '.join(parts)
+    text = '; '.join(parts)
+    return text if FULL or len(text) <= 90 else text[:87] + '...'
 
 
 def main():
@@ -231,7 +253,10 @@ def main():
                     help='_ZTV.. table(s) to resolve virtual-call slots against')
     ap.add_argument('--no-ghidra', action='store_true')
     ap.add_argument('--asm-only', action='store_true')
+    ap.add_argument('--full', action='store_true', help='long Ghidra body (6000 chars) and untruncated call names')
     args = ap.parse_args()
+    global FULL
+    FULL = args.full
 
     elf = Elf(config.TARGET_LIB)
     names = load_names(elf)
@@ -241,7 +266,7 @@ def main():
         got = {}
 
     symbols = []
-    for sym in args.symbol:
+    for sym in map(qname.clean, args.symbol):
         symbols += unmatched(sym, args.max) if sym.endswith('.cpp') else [sym]
     if len(symbols) > 1:
         args.asm_only = True
@@ -261,7 +286,15 @@ def unmatched(source, limit):
 
 
 def show(symbol, args, elf, names, got):
-    cls = args.this or owner_class(symbol)
+    raw = None
+    if re.fullmatch(r'0x[0-9a-fA-F]+', symbol):
+        raw = function_at(elf, int(symbol, 16))
+        if raw is None:
+            print(f'{symbol}: not in the game image'); return
+        if raw[0]:
+            print(f'{symbol} is inside {raw[0]} (+{int(symbol, 16) - raw[1]:#x})')
+            symbol, raw = raw[0], None
+    cls = args.this or (owner_class(symbol) if not raw else None)
     members, hdr = ({}, args.hdr)
     if cls:
         members, hdr = offset_map(cls, args.hdr)
@@ -269,20 +302,29 @@ def show(symbol, args, elf, names, got):
     # vtables: explicit --vt, plus the owner class's own _ZTV if present
     vts = list(args.vt)
     if cls:
-        for cand in (f'_ZTVN4Sexy{len(cls)}{cls}E', f'_ZTV{len(cls)}{cls}'):
+        path = (not args.this and owner_path(symbol)) or cls
+        for cand in dict.fromkeys((qname.vtable(path), f'_ZTVN4Sexy{len(cls)}{cls}E', f'_ZTV{len(cls)}{cls}')):
             if cand not in vts and any(n == cand for n, *_ in elf.symbols()):
                 vts.append(cand)
     vrows = {}
     for t in vts:
         vrows[t] = vtable_rows(elf, t, names)
 
-    found = elf.function(symbol)
+    found = raw[1:] if raw else elf.function(symbol)
     if found is None:
-        print(f'{symbol}: not found'); return
+        # suggest game functions whose mangled name holds every identifier typed (Class::method, a bare name, ...)
+        near = qname.near((n for n, v, s, sh, t in elf.symbols() if t == 2 and sh), symbol)
+        print(f'{symbol}: not found (a mangled name, or a 0x address in the game)')
+        for n in near:
+            print(f'    did you mean {n}')
+        return
     addr, size, code = found
 
     print(f'=== {symbol}')
-    print(f'    {demangle(symbol)}')
+    if raw:
+        print(f'    unnamed function: no symbol, size runs to the next symbol')
+    else:
+        print('    ' + demangle(symbol).replace('std::basic_string<char, std::char_traits<char>, std::allocator<char> >', 'std::string'))
     print(f'    {size} B @ {addr:#x}   class={cls}  hdr={hdr}  vt={",".join(vts) or "-"}')
 
     if not args.no_ghidra and not args.asm_only:
@@ -292,7 +334,14 @@ def show(symbol, args, elf, names, got):
             dump = ghidramod.decompile(f'{addr:x}')
             body = re.sub(r'^.*?// =====', '// =====', dump, count=1, flags=re.S)
             body = re.split(r'\n// ===== ', body)[0]
-            print(body.strip()[:6000] or dump.strip()[-4000:])
+            limit = 6000 if args.full else 3000
+            text = body.strip()
+            if text:
+                print(text[:limit])
+                if len(text) > limit:
+                    print('(ghidra truncated, --full for more)')
+            else:
+                print(dump.strip()[-4000:])
         except SystemExit as e:
             print(f'(ghidra: {e})')
 
@@ -373,7 +422,14 @@ def show(symbol, args, elf, names, got):
         print(f'  {ins.address:#x}  {m:<9s} {ops}{note}')
 
     print('\n--- REFERENCES ---')
-    print('calls  :', ', '.join(f'{k}' + (f' x{v}' if v > 1 else '') for k, v in calls.items()) or '-')
+    def _cut(k):
+        return k if args.full or len(k) <= 80 else k[:77] + '...'
+    named = [k for k in calls if '[clone]' not in k]
+    line = ', '.join(f'{_cut(k)}' + (f' x{calls[k]}' if calls[k] > 1 else '') for k in (calls if args.full else named))
+    clones = len(calls) - len(named)
+    if clones and not args.full:
+        line += (', ' if line else '') + f'+{clones} clones (in the asm above)'
+    print('calls  :', line or '-')
     print('vslots :', ', '.join(f'{o:#x}={n}' for o, n in sorted(vslots.items())) or '-')
     unknown = sorted(o for o, n in memoff.items() if n == '?')
     print('members:', ', '.join(f'{o:#x}={n}' for o, n in sorted(memoff.items()) if n != '?') or '-')

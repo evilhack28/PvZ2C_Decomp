@@ -21,6 +21,7 @@
 #include <EAIO/EAFileUtil.h>
 #include <EAIO/PathString.h>
 #include <EAIO/FnEncode.h>
+#include <EAIO/EAFnMatch.h>
 #include <EAStdC/EAString.h>
 #include <EAStdC/EAProcess.h>
 #include <EAStdC/EASprintf.h>
@@ -175,6 +176,46 @@ char16_t gpTempDirectory[kTempDirectoryLength]  = { 0 };
 
 #if EA_WCHAR_UNIQUE
 #endif
+
+////////////////////////////////////////////////////////////////////////////
+// DriveInfo32::DriveInfo32
+//
+DriveInfo32::DriveInfo32(const char32_t* pName, DriveType driveType)
+	: mType(driveType)
+{
+	if(pName)
+		mName.assign(pName);
+}
+
+////////////////////////////////////////////////////////////////////////////
+// DriveInfo16::DriveInfo16
+//
+DriveInfo16::DriveInfo16(const char16_t* pName, DriveType driveType)
+	: mType(driveType)
+{
+	if(pName)
+		mName.assign(pName);
+}
+
+////////////////////////////////////////////////////////////////////////////
+// DriveInfo8::DriveInfo8
+//
+DriveInfo8::DriveInfo8(const char* pName, DriveType driveType)
+	: mType(driveType)
+{
+	if(pName)
+		mName.assign(pName);
+}
+
+////////////////////////////////////////////////////////////////////////////
+// DriveInfoW::DriveInfoW
+//
+DriveInfoW::DriveInfoW(const wchar_t* pName, DriveType driveType)
+	: mType(driveType)
+{
+	if(pName)
+		mName.assign(pName);
+}
 
 ////////////////////////////////////////////////////////////////////////////
 // File::Create
@@ -2383,6 +2424,215 @@ namespace Internal
 
 } // namespace Internal
 
+///////////////////////////////////////////////////////////////////////////////
+// Read
+//
+size_t DirectoryIterator::Read(const wchar_t* pDirectory, EntryList& entryList, 
+							 const wchar_t* pFilterPattern, int nDirectoryEntryFlags, 
+							 size_t maxResultCount, bool bReadFileStat)
+{
+	EntryFindData entryFindData, *pEntryFindData;
+	size_t        resultCount = 0;
+
+	#if EASTL_NAME_ENABLED // If the EntryList doesn't have a unique name, we give it one here.
+		if(entryList.get_allocator().get_name() && !strcmp(EASTL_LIST_DEFAULT_NAME, entryList.get_allocator().get_name()))
+			entryList.get_allocator().set_name(ENTRYLIST_NAME);
+	#endif
+
+	entryFindData.mbReadFileStat = bReadFileStat;
+
+	// Iterate entries.
+	for(pEntryFindData = EntryFindFirst(pDirectory, pFilterPattern, &entryFindData); pEntryFindData && (resultCount < maxResultCount); )
+	{
+		if(!StrEq(pEntryFindData->mName, EA_DIRECTORY_CURRENT_W) && // If it is neither "./" nor "../"
+		   !StrEq(pEntryFindData->mName, EA_DIRECTORY_PARENT_W))
+		{
+			if(pEntryFindData->mbIsDirectory) // If it's a directory...
+			{
+				if(nDirectoryEntryFlags & kDirectoryEntryDirectory) // If the user wants to enumerate directories...
+				{
+					resultCount++;
+
+					entryList.push_back();
+					Entry& entry = entryList.back();
+
+					entry.mType             = kDirectoryEntryDirectory;
+					entry.msName            = pEntryFindData->mName;
+					entry.mCreationTime     = pEntryFindData->mCreationTime;
+					entry.mModificationTime = pEntryFindData->mModificationTime;
+					entry.mSize             = pEntryFindData->mSize;
+				  //EA_ASSERT(entry.mSize < UINT64_C(10000000000)); // Sanity check.
+				}
+			}
+			else    // Else it's a file.
+			{
+				if(nDirectoryEntryFlags & kDirectoryEntryFile) // If the user wants to enumerate files...
+				{
+					resultCount++;
+
+					entryList.push_back();
+					Entry& entry = entryList.back();
+
+					entry.mType             = kDirectoryEntryFile;
+					entry.msName            = pEntryFindData->mName;
+					entry.mCreationTime     = pEntryFindData->mCreationTime;
+					entry.mModificationTime = pEntryFindData->mModificationTime;
+					entry.mSize             = pEntryFindData->mSize;
+				  //EA_ASSERT(entry.mSize < UINT64_C(10000000000)); // Sanity check.
+				}
+			}
+		}
+
+		if(!EntryFindNext(pEntryFindData))
+			break;
+	}
+
+	if(pEntryFindData)
+	{
+		EntryFindFinish(pEntryFindData); // This doesn't free pEntryFindData, as pEntryFindData == &entryFindData.
+
+		if((nDirectoryEntryFlags & kDirectoryEntryParent) && (resultCount < maxResultCount))
+		{
+			// To do: We don't want to do this if the directory is a root directory. But how do we 
+			// know for sure that we are at a root directory? Is it safe enough to compare to "/" on 
+			// Unix-like systems and X:\\ on Microsoft systems? That seems reasonable, but what if 
+			// the input pDirectory was a relative directory path and the user was dependent on the
+			// system supporting relative paths?
+
+			// if(the count of '/' and '\\' chars in pDirectory is > 1)
+			{
+				resultCount++;
+
+				entryList.push_front();
+				Entry& entry = entryList.front();
+
+				entry.mType             = kDirectoryEntryDirectory;
+				entry.msName            = EA_DIRECTORY_PARENT_W;
+				entry.mCreationTime     = pEntryFindData->mCreationTime;
+				entry.mModificationTime = pEntryFindData->mModificationTime;
+				entry.mSize             = pEntryFindData->mSize;
+			  //EA_ASSERT(entry.mSize < UINT64_C(10000000000)); // Sanity check.
+			}
+		}
+
+		if((nDirectoryEntryFlags & kDirectoryEntryCurrent) && (resultCount < maxResultCount))
+		{
+			resultCount++;
+
+			entryList.push_front();
+			Entry& entry = entryList.front();
+
+			entry.mType             = kDirectoryEntryDirectory;
+			entry.msName            = EA_DIRECTORY_CURRENT_W;
+			entry.mCreationTime     = pEntryFindData->mCreationTime;
+			entry.mModificationTime = pEntryFindData->mModificationTime;
+			entry.mSize             = pEntryFindData->mSize;
+		  //EA_ASSERT(entry.mSize < UINT64_C(10000000000)); // Sanity check.
+		}
+
+	}
+
+	return resultCount;
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+// ReadRecursive
+//
+size_t DirectoryIterator::ReadRecursive(const wchar_t* pBaseDirectory, EntryList& entryList, const wchar_t* pFilterPattern, int nEntryTypeFlags, 
+										bool bIncludeBaseDirectoryInSearch, bool bFullPaths, size_t maxResultCount, bool bReadFileStat)
+{
+	EA::IO::Path::PathStringW pathTemp;
+
+	if(mnRecursionIndex++ == 0) // If being called for the first time...
+	{
+		#if EASTL_NAME_ENABLED // If the EntryList doesn't have a unique name, we give it one here.
+			if(entryList.get_allocator().get_name() && !strcmp(EASTL_LIST_DEFAULT_NAME, entryList.get_allocator().get_name()))
+			   entryList.get_allocator().set_name(ENTRYLIST_NAME);
+		#endif
+
+		mnListSize           = 0;
+		mpBaseDirectory      = pBaseDirectory;
+		mBaseDirectoryLength = (eastl_size_t)EA::StdC::Strlen(pBaseDirectory);
+		if(!mBaseDirectoryLength || !IsFilePathSeparator(pBaseDirectory[mBaseDirectoryLength - 1]))
+			mBaseDirectoryLength++;
+	}
+
+	if((nEntryTypeFlags & kDirectoryEntryFile) && 
+	   (bIncludeBaseDirectoryInSearch || (mnRecursionIndex > 1)) && 
+	   (mnListSize < maxResultCount))
+	{
+		// Add all files in the current directory into the list, using the filter pattern.
+		const size_t additionCount = Read(pBaseDirectory, entryList, pFilterPattern, kDirectoryEntryFile, maxResultCount - mnListSize, bReadFileStat);
+
+		EntryList::iterator it(entryList.end());
+		eastl::advance(it, -(int32_t)(uint32_t)additionCount);
+
+		for(; it != entryList.end(); ++it)
+		{
+			Entry& entry = *it;
+
+			mnListSize++;
+
+			const eastl_size_t savedLength = entry.msName.length();
+			entry.msName.insert(0, pBaseDirectory);
+			const eastl_size_t directoryEnd = entry.msName.length() - savedLength;
+
+			if(directoryEnd && !IsFilePathSeparator(entry.msName[directoryEnd - 1]))
+				entry.msName.insert(directoryEnd, 1, EA_FILE_PATH_SEPARATOR_W);
+
+			if(!bFullPaths)
+				entry.msName.erase(0, mBaseDirectoryLength);
+		}
+	}
+
+	if(mnListSize < maxResultCount)
+	{
+		// To do: Find a way to avoid this temporary list.
+		// Since the list is only a list of directories under the 
+		// current directory, it shouldn't need all that many entries.
+		EntryList entryListTemp(entryList.get_allocator());
+
+		// Add all directories in the current directory into the list, ignoring the filter pattern.
+		Read(pBaseDirectory, entryListTemp, NULL, kDirectoryEntryDirectory, kMaxEntryCountDefault, bReadFileStat);
+
+		for(EntryList::iterator it = entryListTemp.begin(); (it != entryListTemp.end()) && (mnListSize < maxResultCount); ++it)
+		{
+			const Entry& entry = *it; 
+
+			pathTemp.assign( pBaseDirectory );
+			EA::IO::Path::Append( pathTemp, entry.msName.c_str() );  // This previously was Join but Join was calling Normalize, which was modifying the pBaseDirectory part of the path string, and we don't want that messed with. Actually we don't need any normalization.
+
+			//ConcatenatePathComponents(pathTemp, pBaseDirectory, entry.msName.c_str());
+
+			// Possibly add this directory to the entry list.
+			if(nEntryTypeFlags & kDirectoryEntryDirectory)
+			{
+				if(!pFilterPattern || FnMatch(pFilterPattern, entry.msName.c_str(), kFNMCaseFold))
+				{
+					mnListSize++;
+					entryList.push_back();
+					Entry& listEntry = entryList.back();
+					listEntry.mType  = kDirectoryEntryDirectory;
+					listEntry.msName = pathTemp.c_str();
+
+					if(!bFullPaths)
+						listEntry.msName.erase(0, mBaseDirectoryLength);
+				}
+			}
+
+			// Now recursively read the subdirectory.
+			ReadRecursive(pathTemp.c_str(), entryList, pFilterPattern, nEntryTypeFlags, true, bFullPaths, maxResultCount, bReadFileStat);
+		}
+	}
+
+	mnRecursionIndex--;
+
+	return mnListSize;
+}
+
+
 template <typename T>
 size_t ReadRecursiveImpl(DirectoryIterator *_this, const T* pBaseDirectory, EA::IO::DirectoryIterator::EntryList& entryList, const T* pFilterPattern, int nEntryTypeFlags, 
 						 bool bIncludeBaseDirectoryInSearch, bool bFullPaths, size_t maxResultCount, bool bReadFileStat)
@@ -2413,11 +2663,28 @@ size_t ReadRecursiveImpl(DirectoryIterator *_this, const T* pBaseDirectory, EA::
 	return 0;
 }
 
+size_t DirectoryIterator::ReadRecursive(const char* pBaseDirectory, EntryList& entryList, const char* pFilterPattern, int nDirectoryEntryFlags, 
+										bool bIncludeBaseDirectoryInSearch, bool bFullPaths, size_t maxResultCount, bool bReadFileStat)
+{
+	return ReadRecursiveImpl<char>(this, pBaseDirectory, entryList, pFilterPattern, nDirectoryEntryFlags, bIncludeBaseDirectoryInSearch, bFullPaths, maxResultCount, bReadFileStat);
+}
+
+
 #if EA_WCHAR_UNIQUE || EA_WCHAR_SIZE == 4
+	size_t DirectoryIterator::ReadRecursive(const char16_t* pBaseDirectory, EntryList& entryList, const char16_t* pFilterPattern, int nDirectoryEntryFlags, 
+											bool bIncludeBaseDirectoryInSearch, bool bFullPaths, size_t maxResultCount, bool bReadFileStat)
+	{
+		return ReadRecursiveImpl<char16_t>(this, pBaseDirectory, entryList, pFilterPattern, nDirectoryEntryFlags, bIncludeBaseDirectoryInSearch, bFullPaths, maxResultCount, bReadFileStat);
+	}
 #endif
 
 	
 #if EA_WCHAR_UNIQUE || EA_WCHAR_SIZE == 2
+	size_t DirectoryIterator::ReadRecursive(const char32_t* pBaseDirectory, EntryList& entryList, const char32_t* pFilterPattern, int nDirectoryEntryFlags, 
+											bool bIncludeBaseDirectoryInSearch, bool bFullPaths, size_t maxResultCount, bool bReadFileStat)
+	{
+		return ReadRecursiveImpl<char32_t>(this, pBaseDirectory, entryList, pFilterPattern, nDirectoryEntryFlags, bIncludeBaseDirectoryInSearch, bFullPaths, maxResultCount, bReadFileStat);
+	}
 #endif
 
 #undef ENTRYLIST_NAME
