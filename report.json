@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-08T14:59:45+00:00",
+  "generated": "2026-12-08T18:04:34+00:00",
   "measures": {
-    "total_functions": 148778,
-    "matched_functions": 46653,
-    "matched_functions_percent": 31.36,
-    "total_code": 22319500,
-    "matched_code": 4174160,
-    "matched_code_percent": 18.7,
-    "fuzzy_match_percent": 19.56,
-    "started_units": 2983,
-    "total_units": 8405,
-    "started_code": 12278492,
-    "started_matched_code": 4174160,
-    "started_percent": 34.0,
+    "total_functions": 148769,
+    "matched_functions": 46759,
+    "matched_functions_percent": 31.43,
+    "total_code": 22318420,
+    "matched_code": 4210756,
+    "matched_code_percent": 18.87,
+    "fuzzy_match_percent": 19.72,
+    "started_units": 2991,
+    "total_units": 8413,
+    "started_code": 12314008,
+    "started_matched_code": 4210756,
+    "started_percent": 34.19,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -976915,10 +976915,10 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/RuntimeSymbols.cpp",
-      "total_code": 80680,
+      "total_code": 44084,
       "matched_code": 0,
       "matched_code_percent": 0.0,
-      "total_functions": 153,
+      "total_functions": 47,
       "matched_functions": 0,
       "matched_functions_percent": 0.0,
       "fuzzy_match_percent": 0.0,
@@ -976930,20 +976930,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "tsi_NewPFRClass",
-          "size": 4648,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "ff_New_GlyphClassT2KS",
           "size": 4268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "MakeBits",
-          "size": 4172,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -976966,26 +976954,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "GetFontWideOutlineMetrics",
-          "size": 2076,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Add_GlyphClass",
-          "size": 2064,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "T2K_WriteToExtVerLCDPixels",
           "size": 2032,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_ModifyColorTable",
-          "size": 1988,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977032,12 +977002,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "New_ebscClass",
-          "size": 1376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "Java_com_tencent_msdk_api_WGPlatformObserverForSO_OnLoginNotify",
           "size": 1372,
           "matched": false,
@@ -977046,12 +977010,6 @@
         {
           "name": "FF_New_sfntClass",
           "size": 1220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "SetScale_T2KTTClass",
-          "size": 1160,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977068,62 +977026,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "GetTTNameProperty",
-          "size": 940,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_PFRGetGlyphByIndex",
-          "size": 880,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_NewScanConv",
-          "size": 864,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetGlyphByIndex",
-          "size": 860,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetT1NameProperty",
-          "size": 828,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1GetGlyphByIndex",
-          "size": 736,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_FFT1HintClass",
-          "size": 672,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "T2K_RenderGlyph",
           "size": 624,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "PFR_GetSbits",
-          "size": 608,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ExtractPureT1FromPCType1",
-          "size": 584,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977140,20 +977044,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_New_ffhmClass",
-          "size": 568,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "fnt_Execute",
           "size": 512,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_SLOC_MapIndexToOffset",
-          "size": 392,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977165,12 +977057,6 @@
         },
         {
           "name": "Java_com_tencent_msdk_api_WGPlatformObserverForSO_OnWakeupNotify",
-          "size": 364,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "NewT2K",
           "size": 364,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -977194,68 +977080,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "T2K_FindKernPairs",
-          "size": 332,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_FFT1HintClass",
-          "size": 308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "JNI_OnLoad",
           "size": 304,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_DeleteCFFClass",
-          "size": 304,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_locaClass",
-          "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ReadGpsArgs",
-          "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "IsFigure",
-          "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_NewT1Class",
-          "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "PFR_GlyphSbitsExists",
-          "size": 284,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_SetNameString",
-          "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_Delete_sfntClass",
-          "size": 276,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977266,128 +977092,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_GlyphExists",
-          "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_New_ffstClass",
-          "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "DeleteT2K",
-          "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_sfnt_OffsetTable",
-          "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1Find",
-          "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1GetGlyphIndex",
-          "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GlyphSbitsExists",
-          "size": 200,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_New_slocClass",
-          "size": 196,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_T2KTTClass",
-          "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetSfntClassGlyphIndex",
-          "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T2GetGlyphIndex",
-          "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_SfntListChars",
-          "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_DeletePFRClass",
-          "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "CrashlyticsSetString",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "setT2KScaleFactors",
-          "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_DeleteScanConv",
-          "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_hmtxEmptyClass",
-          "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_PSNameToAppleCode",
-          "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ReadUnsignedByteSlow",
-          "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_KernShellSort",
-          "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_LoadCMAP",
-          "size": 152,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977398,32 +977104,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_NewColorTable",
-          "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "JNI_OnUnload",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_DeleteT1Class",
-          "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_ForceCMAPChange",
-          "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T2ListChars",
-          "size": 132,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977440,44 +977122,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_SetStyling",
-          "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_T1kernClass",
-          "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "CrashlyticsSetFloat",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FFT1HintClass_releaseMem",
-          "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_T1kernSubTable",
-          "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_TransformYFunits",
-          "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1ListChars",
-          "size": 120,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977488,164 +977134,14 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "SetScale_FFT1HintClass",
-          "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_FontTypeFromStream",
-          "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_TransformXFunits",
-          "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T2PSName2CharCode",
-          "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_GetAW_T1Class",
-          "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_PFRListChars",
-          "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_GetAW_CFFClass",
-          "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_PFRGetGlyphIndex",
-          "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "FFMalloc",
           "size": 92,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_PSNameToCharCode",
-          "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetUPEM",
-          "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1PSName2CharCode",
-          "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetPFRNameProperty",
-          "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GetGlyphIndex",
-          "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetNumGlyphs_sfntClass",
-          "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_PurgeMemory",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_blocClass",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_hmtxClass",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetMaxPoints",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetStreamForTable",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetTableDirEntry_sfntClass",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetSfntClassKernValue",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "ff_realloc",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_ebscClass",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Delete_sfnt_OffsetTable",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_Delete_slocClass",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GetNumAxes",
-          "size": 64,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977662,38 +977158,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "tsi_T1GetFixedParam",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1GetBoolParam",
-          "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_T1GetParam",
-          "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "FFFree",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetT2NameProperty",
-          "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Purge_cmapMemory",
-          "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977704,104 +977170,14 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "SfntClassPSNameTocharCode",
-          "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_SetEBBitDepth",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ReadLongSigned",
-          "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ReadLongUnsigned",
-          "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_ListChars",
-          "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "InitGpsExecContext",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "Java_com_ea_EAIO_EAIO_StartupNativeImpl",
           "size": 20,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "ReadWord",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GetCoordinate",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_SetCoordinate",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_GetColorTable",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "Java_com_ea_EAThread_EAThread_Init",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_NewCFFClass",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "tsi_NewCFFClassOTF",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ReadByte",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GetAxisGranularity",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FF_DeleteColorTable",
-          "size": 4,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977819,18 +977195,6 @@
         },
         {
           "name": "Java_com_ea_EAIO_EAIO_Shutdown",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_GaspifyTheCmds",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "T2K_WriteToGrayPixels",
           "size": 4,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -978000,6 +977364,42 @@
         {
           "name": "ag_HintEnd",
           "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/fft1hint.cpp",
+      "total_code": 1220,
+      "matched_code": 1220,
+      "matched_code_percent": 100.0,
+      "total_functions": 4,
+      "matched_functions": 4,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "New_FFT1HintClass",
+          "size": 672,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_FFT1HintClass",
+          "size": 308,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FFT1HintClass_releaseMem",
+          "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "SetScale_FFT1HintClass",
+          "size": 116,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -978199,14 +977599,20 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/glyph.cpp",
-      "total_code": 4684,
-      "matched_code": 4684,
+      "total_code": 6748,
+      "matched_code": 6748,
       "matched_code_percent": 100.0,
-      "total_functions": 10,
-      "matched_functions": 10,
+      "total_functions": 11,
+      "matched_functions": 11,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "Add_GlyphClass",
+          "size": 2064,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "ReadDeltaXYValue",
           "size": 1980,
@@ -978270,15 +977676,117 @@
       ]
     },
     {
-      "name": "src/ThirdParty/CLibraries/fontfusion/sniffer.cpp",
-      "total_code": 84,
-      "matched_code": 84,
+      "name": "src/ThirdParty/CLibraries/fontfusion/pfrread.cpp",
+      "total_code": 7280,
+      "matched_code": 7280,
       "matched_code_percent": 100.0,
-      "total_functions": 1,
-      "matched_functions": 1,
+      "total_functions": 14,
+      "matched_functions": 14,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "tsi_NewPFRClass",
+          "size": 4648,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_PFRGetGlyphByIndex",
+          "size": 880,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PFR_GetSbits",
+          "size": 608,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ReadGpsArgs",
+          "size": 292,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PFR_GlyphSbitsExists",
+          "size": 284,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_DeletePFRClass",
+          "size": 180,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_PFRListChars",
+          "size": 104,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_PFRGetGlyphIndex",
+          "size": 100,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetPFRNameProperty",
+          "size": 88,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ReadLongSigned",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ReadLongUnsigned",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "InitGpsExecContext",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ReadWord",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ReadByte",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/sniffer.cpp",
+      "total_code": 200,
+      "matched_code": 200,
+      "matched_code_percent": 100.0,
+      "total_functions": 2,
+      "matched_functions": 2,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "ff_FontTypeFromStream",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "FF_FontTypeFromStream",
           "size": 84,
@@ -978288,12 +977796,396 @@
       ]
     },
     {
-      "name": "src/ThirdParty/CLibraries/fontfusion/t2kstrk1.cpp",
-      "total_code": 2304,
-      "matched_code": 2304,
+      "name": "src/ThirdParty/CLibraries/fontfusion/t1.cpp",
+      "total_code": 4824,
+      "matched_code": 4824,
       "matched_code_percent": 100.0,
-      "total_functions": 6,
-      "matched_functions": 6,
+      "total_functions": 24,
+      "matched_functions": 24,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "GetT1NameProperty",
+          "size": 828,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1GetGlyphByIndex",
+          "size": 736,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ExtractPureT1FromPCType1",
+          "size": 584,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_DeleteCFFClass",
+          "size": 304,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_NewT1Class",
+          "size": 288,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1Find",
+          "size": 224,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1GetGlyphIndex",
+          "size": 216,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T2GetGlyphIndex",
+          "size": 184,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_PSNameToAppleCode",
+          "size": 160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_DeleteT1Class",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T2ListChars",
+          "size": 132,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "New_T1kernClass",
+          "size": 128,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "New_T1kernSubTable",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1ListChars",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T2PSName2CharCode",
+          "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_GetAW_T1Class",
+          "size": 108,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_GetAW_CFFClass",
+          "size": 100,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1PSName2CharCode",
+          "size": 92,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1GetFixedParam",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1GetBoolParam",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_T1GetParam",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetT2NameProperty",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_NewCFFClass",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_NewCFFClassOTF",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/t2k.cpp",
+      "total_code": 4604,
+      "matched_code": 4604,
+      "matched_code_percent": 100.0,
+      "total_functions": 23,
+      "matched_functions": 23,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "FF_ModifyColorTable",
+          "size": 1988,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "NewT2K",
+          "size": 364,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_FindKernPairs",
+          "size": 332,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_SetNameString",
+          "size": 280,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_GlyphExists",
+          "size": 264,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DeleteT2K",
+          "size": 236,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GlyphSbitsExists",
+          "size": 200,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_NewColorTable",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_ForceCMAPChange",
+          "size": 132,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_TransformYFunits",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_TransformXFunits",
+          "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_PSNameToCharCode",
+          "size": 92,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GetGlyphIndex",
+          "size": 88,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_PurgeMemory",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GetNumAxes",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_SetEBBitDepth",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_ListChars",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GetCoordinate",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_SetCoordinate",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_GetColorTable",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GetAxisGranularity",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_DeleteColorTable",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_GaspifyTheCmds",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/t2kextra.cpp",
+      "total_code": 4,
+      "matched_code": 4,
+      "matched_code_percent": 100.0,
+      "total_functions": 1,
+      "matched_functions": 1,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "T2K_WriteToGrayPixels",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/t2ksbit.cpp",
+      "total_code": 1516,
+      "matched_code": 1516,
+      "matched_code_percent": 100.0,
+      "total_functions": 3,
+      "matched_functions": 3,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "New_ebscClass",
+          "size": 1376,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_blocClass",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_ebscClass",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/t2ksc.cpp",
+      "total_code": 5204,
+      "matched_code": 5204,
+      "matched_code_percent": 100.0,
+      "total_functions": 3,
+      "matched_functions": 3,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "MakeBits",
+          "size": 4172,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_NewScanConv",
+          "size": 864,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "tsi_DeleteScanConv",
+          "size": 168,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/t2kstrk1.cpp",
+      "total_code": 3136,
+      "matched_code": 3136,
+      "matched_code_percent": 100.0,
+      "total_functions": 8,
+      "matched_functions": 8,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -978310,8 +978202,20 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FF_New_ffhmClass",
+          "size": 568,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "ff_glyph_StrokeGlyph",
           "size": 380,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_New_ffstClass",
+          "size": 264,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -978337,11 +978241,11 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2kstrm.cpp",
-      "total_code": 2528,
-      "matched_code": 2528,
+      "total_code": 2684,
+      "matched_code": 2684,
       "matched_code_percent": 100.0,
-      "total_functions": 18,
-      "matched_functions": 18,
+      "total_functions": 19,
+      "matched_functions": 19,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -978412,6 +978316,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "ReadUnsignedByteSlow",
+          "size": 156,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "GetEntireStreamIntoMemory",
           "size": 152,
           "matched": true,
@@ -978457,17 +978367,203 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2ktt.cpp",
-      "total_code": 1440,
-      "matched_code": 1440,
+      "total_code": 2784,
+      "matched_code": 2784,
       "matched_code_percent": 100.0,
-      "total_functions": 1,
-      "matched_functions": 1,
+      "total_functions": 3,
+      "matched_functions": 3,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "GridOutline_T2KTTClass",
           "size": 1440,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "SetScale_T2KTTClass",
+          "size": 1160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_T2KTTClass",
+          "size": 184,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "src/ThirdParty/CLibraries/fontfusion/truetype.cpp",
+      "total_code": 7432,
+      "matched_code": 7432,
+      "matched_code_percent": 100.0,
+      "total_functions": 27,
+      "matched_functions": 27,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
+      "functions": [
+        {
+          "name": "GetFontWideOutlineMetrics",
+          "size": 2076,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetTTNameProperty",
+          "size": 940,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetGlyphByIndex",
+          "size": 860,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_SLOC_MapIndexToOffset",
+          "size": 392,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "New_locaClass",
+          "size": 300,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "IsFigure",
+          "size": 288,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_Delete_sfntClass",
+          "size": 276,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "New_sfnt_OffsetTable",
+          "size": 224,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_New_slocClass",
+          "size": 196,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetSfntClassGlyphIndex",
+          "size": 184,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "T2K_SfntListChars",
+          "size": 180,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "setT2KScaleFactors",
+          "size": 172,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "New_hmtxEmptyClass",
+          "size": 160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ff_KernShellSort",
+          "size": 152,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ff_LoadCMAP",
+          "size": 152,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_SetStyling",
+          "size": 128,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetUPEM",
+          "size": 92,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetNumGlyphs_sfntClass",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_hmtxClass",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetMaxPoints",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetStreamForTable",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetTableDirEntry_sfntClass",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "GetSfntClassKernValue",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Delete_sfnt_OffsetTable",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_Delete_slocClass",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Purge_cmapMemory",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "SfntClassPSNameTocharCode",
+          "size": 32,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -992792,13 +992888,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffInstructionMap.cpp",
-      "total_code": 1996,
+      "total_code": 916,
       "matched_code": 740,
-      "matched_code_percent": 37.07,
-      "total_functions": 17,
+      "matched_code_percent": 80.79,
+      "total_functions": 8,
       "matched_functions": 4,
-      "matched_functions_percent": 23.53,
-      "fuzzy_match_percent": 37.07,
+      "matched_functions_percent": 50.0,
+      "fuzzy_match_percent": 80.79,
       "functions": [
         {
           "name": "open_vcdiff::VCDiffInstructionMap::VCDiffInstructionMap",
@@ -992811,48 +992907,6 @@
           "size": 304,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::Add",
-          "size": 192,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::~SecondInstructionMap",
-          "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::~SecondInstructionMap",
-          "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::FirstInstructionMap::FirstInstructionMap",
-          "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::FirstInstructionMap::FirstInstructionMap",
-          "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::FirstInstructionMap::~FirstInstructionMap",
-          "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::FirstInstructionMap::~FirstInstructionMap",
-          "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "open_vcdiff::VCDiffInstructionMap::GetDefaultInstructionMap",
@@ -992883,18 +992937,6 @@
           "size": 32,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::SecondInstructionMap",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::SecondInstructionMap",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "open_vcdiff::VCDiffInstructionMap::LookupSecondOpcode",

@@ -111,7 +111,6 @@ int ReadDeltaXYValue( InputStream *in, int16 *dxPtr, int16 *dyPtr )
 	return d1;
 }
 
-
 #ifdef ENABLE_ORION
 int ReadOrionDeltaXYValue( InputStream *in, void *model, int16 *dxPtr, int16 *dyPtr )
 {
@@ -209,6 +208,7 @@ void TEST_T2K_GLYPH( tsiMemObject *mem )
 {
 	UNUSED(mem);
 }
+
 #endif
 
 
@@ -274,6 +274,7 @@ void glyph_CloseContour( GlyphClass *t )
             }
     }
 }
+
 #endif /* T1_OR_T2_IS_ENABLED */
 
 #ifdef ENABLE_T2KE
@@ -310,6 +311,7 @@ void glyph_CloseColorContour( GlyphClass *glyph, tsiColorDescriptor *color )
 		glyph->colors[index].numContoursInThisPlane = 1;
 	}
 }
+
 #endif
 
 
@@ -329,6 +331,7 @@ void glyph_PrintPoints( GlyphClass *t )
 		}
 	}
 }
+
 #endif
 
 
@@ -433,7 +436,6 @@ GlyphClass *New_EmptyGlyph( tsiMemObject *mem, int16 lsb, uint16 aw, int16 tsb, 
 	return t; /*****/
 }
 
-
 #ifdef ENABLE_ORION
 static uint32 ReadScoderUnsignedNumber( InputStream *in, SCODER *sc )
 {
@@ -448,6 +450,7 @@ static uint32 ReadScoderUnsignedNumber( InputStream *in, SCODER *sc )
 	} while (value & 0x80);
 	return n; /*****/
 }
+
 #endif
 
 /* #define BAD_CONTOUR_DIRECTION_TEST */
@@ -490,6 +493,7 @@ static void FlipContourDirection(GlyphClass *glyph)
 		}
 	}
 }
+
 #endif /* BAD_CONTOUR_DIRECTION_TEST */
 
 /*
@@ -727,10 +731,6 @@ tsb;ah;
 	return t; /*****/
 }
 
-
-
-
-
 void AllocGlyphPointMemory( GlyphClass *t, int32 pointCountMax )
 {
 	register int32 n = pointCountMax + SbPtCount;
@@ -742,6 +742,154 @@ void AllocGlyphPointMemory( GlyphClass *t, int32 pointCountMax )
 	t->onCurve			= (uint8 *)&t->ooy[n];
 	t->pointCountMax 	= pointCountMax;
 }
+
+void Add_GlyphClass( GlyphClass **tPtr, GlyphClass *addMe, uint16 flags, int32 arg1, int32 arg2 )
+{
+	register int i, j;
+	GlyphClass *t;
+	int pointCount, n, contourCount;
+	int16 *sp, *ep, *oox, *ooy;
+	uint8 *onCurve;
+	F26Dot6 *x, *y, xDelta, yDelta;
+	
+	assert( addMe != NULL );
+	t = *tPtr;
+	if ( t == NULL ) {
+		if ( flags & ARGS_ARE_XY_VALUES ) { /* Added Feb 9, 98 ---Sampo */
+			xDelta = arg1;
+			yDelta = arg2; /* Assume they have already been scaled */
+			if ( flags & ROUND_XY_TO_GRID ) {
+				xDelta = (xDelta+32) & ~63;
+				yDelta = (yDelta+32) & ~63;
+			}
+			if ( xDelta != 0 || yDelta != 0 ) {
+				j = addMe->pointCount;
+				for ( i = 0; i < j; i++ ) {
+					addMe->x[i] += xDelta;
+					addMe->y[i] += yDelta;
+				}
+			}
+		}
+		*tPtr = addMe;
+		return; /*****/
+	}
+
+
+	pointCount = t->pointCount + addMe->pointCount;
+	n = pointCount + SbPtCount;
+	contourCount = t->contourCount + addMe->contourCount;
+	
+	x				= (F26Dot6 *) tsi_AllocMem( t->mem, n * ( 2 * sizeof(F26Dot6) + 2 * sizeof(int16) + sizeof(uint8)) );
+	y 				= &x[n];
+	oox				= (int16 *)&y[n];
+	ooy				= &oox[n];
+	onCurve			= (uint8 *)&ooy[n];
+	
+	
+	sp 				= (int16 *) tsi_AllocMem( t->mem, sizeof(int16) * 2 * contourCount);
+	ep   			= &sp[contourCount];
+	
+	t->pointCountMax   = (int16)pointCount;
+	t->contourCountMax = (int16)contourCount;
+
+	
+	for ( i = 0; i < t->pointCount; i++ ) {
+		x[i]		= t->x[i];
+		y[i]		= t->y[i];
+		
+		/*
+		oox[i]		= t->oox[i];
+		ooy[i]		= t->ooy[i];
+		*/
+		onCurve[i]	= t->onCurve[i] ;
+	}
+	if ( !(flags & USE_MY_METRICS) ) {
+		/* preserve the metrics from the previous glyph */
+		x[pointCount + 0] = t->x[t->pointCount+0];
+		y[pointCount + 0] = t->y[t->pointCount+0];
+		x[pointCount + 1] = t->x[t->pointCount+1];
+		y[pointCount + 1] = t->y[t->pointCount+1];
+	} else {
+		/* use the metrics from the added glyph */
+		x[pointCount + 0] = addMe->x[addMe->pointCount+0];
+		y[pointCount + 0] = addMe->y[addMe->pointCount+0];
+		x[pointCount + 1] = addMe->x[addMe->pointCount+1];
+		y[pointCount + 1] = addMe->y[addMe->pointCount+1];
+		x[pointCount + 2] = addMe->x[addMe->pointCount+2];
+		y[pointCount + 2] = addMe->y[addMe->pointCount+2];
+		x[pointCount + 3] = addMe->x[addMe->pointCount+3];
+		y[pointCount + 3] = addMe->y[addMe->pointCount+3];
+	}
+	if ( flags & ARGS_ARE_XY_VALUES ) {
+		xDelta = arg1;
+		yDelta = arg2; /* Assume they have already been scaled */
+		if ( flags & ROUND_XY_TO_GRID ) {
+			xDelta = (xDelta+32) & ~63;
+			yDelta = (yDelta+32) & ~63;
+		}
+	} else {
+		xDelta = t->x[arg1] - addMe->x[arg2];
+		yDelta = t->y[arg1] - addMe->y[arg2];
+	}
+	
+	for ( j = 0, i = t->pointCount; i < pointCount; i++, j++ ) {
+		x[i]		= addMe->x[j] + xDelta;
+		y[i]		= addMe->y[j] + yDelta;
+		/*
+		oox[i]		= t16 = addMe->oox[j];
+		*/
+		/*
+		if ( t16 < t->xmin ) {
+			t->xmin = t16;
+		} else if ( t->t16 > t->xmax ) {
+			t->xmax = t16;
+		}
+		*/
+		/*
+		ooy[i]		= t16 = addMe->ooy[j];
+		*/
+		/*
+		if ( t16 < t->ymin ) {
+			t->ymin = t16;
+		} else if ( t->t16 > t->ymax ) {
+			t->ymax = t16;
+		}
+		*/
+		onCurve[i]	= addMe->onCurve[j];
+	}
+	
+	assert( t->ep[t->contourCount-1] == t->pointCount-1 );
+	for ( i = 0; i < t->contourCount; i++ ) {
+		sp[i]	= t->sp[i];
+		ep[i]	= t->ep[i];
+	}	
+	for ( j = 0, i = t->contourCount; i < contourCount; i++, j++ ) {
+		sp[i]	= (int16)(addMe->sp[j] + t->pointCount);
+		ep[i]	= (int16)(addMe->ep[j] + t->pointCount);
+	}	
+	
+	t->pointCount 	= (int16)pointCount;
+	t->contourCount = (int16)contourCount;
+
+	tsi_FastDeAllocN( t->mem, t->x, T2K_FB_POINTS); /* Contains all the point data */
+	/* tsi_DeAllocMem( t->mem, t->oox ); */
+	/* t->ooy points into t->oox */
+	/* t->y points into t->x */
+	if ( t->sp != t->ctrBuffer ) tsi_DeAllocMem( t->mem, t->sp );
+	/* t->ep points into t->sp */
+	/* tsi_DeAllocMem( t->mem, t->onCurve ); point into oox */
+
+	t->x = x;
+	t->y = y;
+	t->oox = oox;
+	t->ooy = ooy;
+	t->onCurve = onCurve;
+	t->sp = sp;
+	t->ep = ep;
+	
+	t->curveType = addMe->curveType;
+}
+
 /*
  *
  */
@@ -815,7 +963,9 @@ static void glyph_AddPointToXY( GlyphClass *t, F26Dot6 xAdd, F26Dot6 yAdd, unsig
  *     t2 = Num/Denom
  *     =>
  *	    Num   = (y2 - y1) * dx1 - (x2 - x1) * dy1;
+
  *		Denom = dx2 * dy1 - dy2 * dx1;
+
  *
  */
 static void ComputeIntersection( F26Dot6 line1_pt1_x, F26Dot6 line1_pt1_y, F26Dot6 line1_pt2_x, F26Dot6 line1_pt2_y,
@@ -1018,7 +1168,6 @@ printf("FindCubicInflections(%d, %d, %d, %d, %d, %d, %d, %d)\n",
 		}
 	}
 }
-
 
 /*
  *  Splits the given cubic at the split points in the given curve
@@ -1351,8 +1500,8 @@ static void Convert2ndDegreeParabolaTo1stDegreeBezier( GlyphClass *glyph, F26Dot
 	}
 }
 
-
 typedef void (*FF_Convert3rdDegreeFuncPtr)( GlyphClass *glyph, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6);
+
 typedef void (*FF_Convert2ndDegreeFuncPtr)( GlyphClass *glyph, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6, F26Dot6);
 
 /*
@@ -1596,4 +1745,3 @@ GlyphClass *FF_ConvertGlyphSplineTypeInternal( GlyphClass *glyph, int16 curveTyp
  *     Inital Revision
  *                                                                           *
 ******************************************************************************/
-

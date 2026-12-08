@@ -183,7 +183,6 @@ int16 PeekInt16( InputStream *t )
 	return (int16)word; /*****/
 }
 
-#ifdef OBSOLETE
 /* Obsolete since we rely on ReadUnsignedByteMacro and ReadUnsignedByteMacro2 in T2KSTRM.H */ 
 uint8 ReadUnsignedByteSlow( InputStream *stream );
 
@@ -194,7 +193,7 @@ uint8 ReadUnsignedByteSlow( InputStream *t )
 	register unsigned char *ptr;
 #ifdef ENABLE_NON_RAM_STREAM
 	unsigned char base[1];
-	if ( t->privateBase == NULL ) {
+	if ( t->ReadToRamFunc != NULL ) {
 		int ioCode;
 		ptr = base;
 		ioCode = t->ReadToRamFunc( t->nonRamID, ptr, pos, 1 );
@@ -212,7 +211,6 @@ uint8 ReadUnsignedByteSlow( InputStream *t )
 	t->pos = pos;
 	return byte; /*****/
 }
-#endif
 
 
 void ReadSegment( InputStream *t, uint8 *dest, int32 numBytes )

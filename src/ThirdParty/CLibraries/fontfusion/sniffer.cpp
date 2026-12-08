@@ -19,9 +19,126 @@
 #include "t2k.h"
 #ifdef ENABLE_SPD
 #include "spdread.h"
+
 #endif
 
-int16 ff_FontTypeFromStream(InputStream *in);
+#include "truetype.h"
+
+static int IsOTF(InputStream *in)
+{
+char isMe;
+uint8 aBuffer[10];
+	Seek_InputStream( in, 0 );
+	ReadSegment( in, (uint8 *)&aBuffer[0], 10 );
+	isMe = (char)(((aBuffer[0] == (uint8)0x00) && ((aBuffer[1] == (uint8)0x01) || (aBuffer[1] == (uint8)0x02)) &&
+						(aBuffer[2] == (uint8)0x00) && (aBuffer[3] == (uint8)0x00) ));
+	if (!isMe)	/* see if OTF ('OTTO') */
+		isMe = (char)(((aBuffer[0] == (uint8)'O') && (aBuffer[1] == (uint8)'T') &&
+						(aBuffer[2] == (uint8)'T') && (aBuffer[3] == (uint8)'O') ));
+	if (isMe)
+	{
+		sfntClass *t;
+		Seek_InputStream( in, 0 );
+		t = (sfntClass *)tsi_AllocMem( in->mem, sizeof( sfntClass ) );
+		t->offsetTable0 = New_sfnt_OffsetTable( in->mem, in );
+		isMe = (char)(GetTableDirEntry_sfntClass( t, tag_DSIG ) != NULL || GetTableDirEntry_sfntClass( t, tag_CFF ) != NULL);
+		Delete_sfnt_OffsetTable( t->offsetTable0 );
+		tsi_DeAllocMem( in->mem, t );
+	}
+	Seek_InputStream( in, 0 );
+	return isMe;
+}
+
+static int IsTT(InputStream *in)
+{
+char isMe;
+uint8 aBuffer[10];
+	Seek_InputStream( in, 0 );
+	ReadSegment( in, (uint8 *)&aBuffer[0], 10 );
+	isMe = (char)(((aBuffer[0] == (uint8)0x00) && ((aBuffer[1] == (uint8)0x01) || (aBuffer[1] == (uint8)0x02)) &&
+						(aBuffer[2] == (uint8)0x00) && (aBuffer[3] == (uint8)0x00) ));
+	if (!isMe)	/* see if OTF ('OTTO') */
+		isMe = (char)(((aBuffer[0] == (uint8)'O') && (aBuffer[1] == (uint8)'T') &&
+						(aBuffer[2] == (uint8)'T') && (aBuffer[3] == (uint8)'O') ));
+	if (isMe)
+	{
+		sfntClass *t;
+		Seek_InputStream( in, 0 );
+		t = (sfntClass *)tsi_AllocMem( in->mem, sizeof( sfntClass ) );
+		t->offsetTable0 = New_sfnt_OffsetTable( in->mem, in );
+		isMe = (char)(GetTableDirEntry_sfntClass( t, tag_IndexToLoc ) != NULL || GetTableDirEntry_sfntClass( t, tag_sloc ) != NULL ||
+						GetTableDirEntry_sfntClass( t, tag_EBDT ) != NULL || GetTableDirEntry_sfntClass( t, tag_bloc ) != NULL);
+		Delete_sfnt_OffsetTable( t->offsetTable0 );
+		tsi_DeAllocMem( in->mem, t );
+	}
+	if (!isMe)	/* not regular TTF, see if TTC ('ttcf') */
+		isMe = (char)(((aBuffer[0] == (uint8)'t') && (aBuffer[1] == (uint8)'t') &&
+						(aBuffer[2] == (uint8)'c') && (aBuffer[3] == (uint8)'f') ));
+	if (!isMe)	/* not regular TTF, see if Font Bureau ('true') */
+		isMe = (char)(((aBuffer[0] == (uint8)'t') && (aBuffer[1] == (uint8)'r') &&
+						(aBuffer[2] == (uint8)'u') && (aBuffer[3] == (uint8)'e') ));
+
+	Seek_InputStream( in, 0 );
+	return isMe;
+}
+
+static int IsPFR(InputStream *in)
+{
+char isMe;
+uint8 aBuffer[10];
+	Seek_InputStream( in, 0 );
+	ReadSegment( in, (uint8 *)&aBuffer[0], 10 );
+	isMe = (char)(((aBuffer[0] == (uint8)'P') && (aBuffer[1] == (uint8)'F') && (aBuffer[2] == (uint8)'R') ));
+	Seek_InputStream( in, 0 );
+	return isMe;
+}
+
+static int IsCFF(InputStream *in)
+{
+char isMe = 0;
+uint8 aBuffer[150];
+int hdrSize, nameLength;
+	Seek_InputStream( in, 0 );
+	ReadSegment( in, (uint8 *)&aBuffer[0], 150 );
+	if ( aBuffer[0] == (uint8)0x01 && aBuffer[2] < 146 )
+	{
+		hdrSize = aBuffer[2];
+		nameLength = aBuffer[hdrSize + 4];
+		if ( nameLength != 0 && nameLength < 146 - hdrSize )
+			isMe = (char)(aBuffer[hdrSize + nameLength + 4] == 0);
+	}
+	Seek_InputStream( in, 0 );
+	return isMe;
+}
+
+static int IsT1(InputStream *in)
+{
+char isMe;
+int8 aBuffer[16], idx;
+	Seek_InputStream( in, 0 );
+	ReadSegment( in, (uint8 *)&aBuffer[0], 16 );
+	idx = 0;
+	while ( (aBuffer[idx] != '%') && (idx < 13))
+		idx++;
+	isMe = (char)(((aBuffer[idx] == '%') && (aBuffer[idx+1] == '!')));
+	Seek_InputStream( in, 0 );
+	return isMe;
+}
+
+int16 ff_FontTypeFromStream(InputStream *in)
+{
+	if (IsOTF(in))
+		return FONT_TYPE_OTF;
+	if (IsTT(in))
+		return FONT_TYPE_TT_OR_T2K;
+	if (IsPFR(in))
+		return FONT_TYPE_PFR;
+	if (IsCFF(in))
+		return FONT_TYPE_2;
+	if (IsT1(in))
+		return FONT_TYPE_1;
+	return -1;
+}
 
 /*
  *	Public Font type from Stream Function
@@ -77,4 +194,3 @@ int16 FF_FontTypeFromStream(InputStream *in, int *errCode)
  *     Added correct Copyright notice.
  *                                                                            *
  ******************************************************************************/
-

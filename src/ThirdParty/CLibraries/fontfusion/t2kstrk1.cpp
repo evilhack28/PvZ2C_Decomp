@@ -87,7 +87,6 @@ static void Delete_PathClass( PathClass *t )
 
 typedef void (*PF_ADD_POINT) ( PathClass *t, int16 x, int16 y, int16 onOff );
 
-
 /*
  * Adds a point on the left side.
  */
@@ -125,7 +124,6 @@ static void Add2LeftPoints( register PathClass *t, int16 x1, int16 y1, int16 onO
 	xyLeft[ 5 ] = onOff2;
 }
 
-
 /*
  * Adds a point on the right side.
  */
@@ -142,7 +140,6 @@ static void AddRightPoint( PathClass *t, int16 x, int16 y, int16 onOff )
 	xyRight[ 1 ] = y;
 	xyRight[ 2 ] = onOff;
 }
-
 
 /*
  * Computes sqrt( dx*dx + dy*dy)
@@ -183,7 +180,6 @@ static int ApproxDistance( int dx, int dy)
 	return (dx > dy ? dx + (dy>>1) : dy + (dx>>1)) ; /*****/
 }
 
-
 /*
  * Computes the instersection of line 1 and line 2 in *x, *y.
  *
@@ -201,7 +197,9 @@ static int ApproxDistance( int dx, int dy)
  *     t2 = Num/Denom
  *     =>
  *	    Num   = (y2 - y1) * dx1 - (x2 - x1) * dy1;
+
  *		Denom = dx2 * dy1 - dy2 * dx1;
+
  *
  */
 static int IsIntersection( int16 line1_pt1_x, int16 line1_pt1_y, int16 line1_pt2_x, int16 line1_pt2_y,
@@ -243,6 +241,7 @@ static int IsIntersection( int16 line1_pt1_x, int16 line1_pt1_y, int16 line1_pt2
 	}
 	return result; /*****/
 }
+
 		
 		
 #define SafeFixDiv(a,b)  ((b) != 0 ? util_FixDiv( (a), (b)) : ONE16Dot16 )
@@ -421,8 +420,6 @@ static void lineJoin( PathClass *t, int joinType, int x1, int y1, int x2, int y2
 	}		
 }
 
-
-
 /*
  *
  *
@@ -484,7 +481,6 @@ static void EndCap( PathClass *t, int capType, int x, int y, int dx, int dy, int
 						   (int16)(x  - rot1Dx), (int16)(y  - rot1Dy), 1 );
 	}
 }
-
 
 /*
  * NOTE: Could be moved into GLYPH.c and also be used by glyph_AddPoint()
@@ -640,7 +636,6 @@ static void glyph_MergePathIntoGlyph( GlyphClass *glyph, PathClass *path, int op
 	assert( glyph->pointCount <= glyph->pointCountMax );
 	assert( glyph->contourCount <= glyph->contourCountMax );
 }
-
 
 /*
  * radius   possible values:   2,3,4,...
@@ -825,6 +820,7 @@ static void ApplyHintsToStrokeGlyph( GlyphClass *glyph, F16Dot16 xScale, F16Dot1
 
 /*
  * glyph1 is the input GlyphClass;
+
  * radius   possible values:   2,3,4,...
  * joinType possible values:   MITER_JOIN, ROUND_JOIN, BEVEL_JOIN 
  * capType  possible values:   BUTT_CAP, ROUND_CAP, SQUARE_CAP, SQUARE_50PERCENT_CAP 
@@ -911,6 +907,7 @@ int Write2Numbers( uint16 arrIn[], OutputStream *out )
 	}
 	return pass + 1; /******/
 }
+
 #endif
 
 /*
@@ -940,7 +937,6 @@ void ff_Read2Numbers( InputStream *in, uint16 arr[] )
 		arr[0] <<= bitCount; arr[0] |= aData[i] & mask; aData[i] >>= bitCount;
 	}
 }
-
 
 #ifdef ENABLE_WRITE
 /*
@@ -981,6 +977,7 @@ int Write4Numbers( uint16 arrIn[], OutputStream *out )
 	}
 	return pass + 1; /******/
 }
+
 #endif
 
 
@@ -1018,7 +1015,6 @@ void ff_Read4Numbers( InputStream *in, uint16 arr[] )
 	}
 }
 
-
 #ifdef ENABLE_WRITE
 /*
  *
@@ -1039,6 +1035,7 @@ void WriteLowUnsignedNumber( OutputStream *out, uint32 n )
 		}
 	}
 }
+
 #endif
 
 /*
@@ -1144,6 +1141,38 @@ static InputStream *GetGlyphStream( sfntClass *font, int32 index, uint32 *length
 /*
  * The ffhmClass constructor
  */
+ffhmClass *FF_New_ffhmClass( tsiMemObject *mem, InputStream *in )
+{
+	register int32 i, N = 0, version;
+	ffhmClass *t = NULL;
+	
+	version					= ReadInt32( in );
+	if ( version >= 0x00010000 && version < 0x00020000 ) {
+		t 					= (ffhmClass *) tsi_AllocMem( mem, sizeof( ffhmClass ) );
+		t->mem				= mem;
+		t->version			= version;
+		
+		t->N				= N = ReadInt32( in );
+		t->gIndex			= (uint16 *)tsi_AllocMem( mem, sizeof( uint16 ) * (N+N) );
+		t->aw				= &t->gIndex[ N ];
+		
+		t->defaultWidth 	= (uint16)ReadInt16( in );
+		t->reserved 		= (uint16)ReadInt16( in );
+		
+		for ( i = 0; i < N; i++ ) {
+			t->gIndex[i] = (uint16)ReadInt16( in );
+		}
+		for ( i = 0; i < N; i++ ) {
+			t->aw[i] 	= (uint16)ReadInt16( in ); 
+		}
+	}
+	t->defaultWidth <<= 3;
+	for ( i = 0; i < N; i++ ) {
+		t->aw[i] <<= 3;
+	}
+	
+	return t; /*****/
+}
 
 /*
  * The ffhmClass Get-Advance-Width method
@@ -1172,7 +1201,6 @@ uint16 FF_GetAW_ffhmClass( void *param1, register uint16 index )
 	} while ( high >= low );
 	return value; /*****/
 }
-
 
 /*
  * The ffhmClass destructor
@@ -1239,6 +1267,7 @@ void FF_Write_ffhmClass( OutputStream *out, int32 numGlyphs, uint16 *aw, uint16 
 		printf("ffhm class unit test OK!!!\n");
 	}
 }
+
 #endif
 
 
@@ -1269,7 +1298,9 @@ static void Set_ffstDefaults( ffstClass *t  )
 #ifdef ENABLE_WRITE
 /*
  * int gIndexFirstRoman = 0;
+
  * int gIndexLastRoman  = 0;
+
  */
 void FF_Write_ffstClass( OutputStream *out, int gIndexFirstRoman, int gIndexLastRoman )
 {
@@ -1288,6 +1319,40 @@ void FF_Write_ffstClass( OutputStream *out, int gIndexFirstRoman, int gIndexLast
 /*
  * Creates a ffstClass.
  */
+ffstClass *FF_New_ffstClass( tsiMemObject *mem, InputStream *in, uint32 length )
+{
+	ffstClass *t = (ffstClass *) tsi_AllocMem( mem, sizeof( ffstClass ) );
+	t->mem						= mem;
+	
+	t->majorVersion	= 0;
+	t->minorVersion = 0;
+	Set_ffstDefaults( t );
+	
+	if ( in != NULL ) {
+		t->majorVersion				= ReadInt16( in );
+		t->minorVersion				= ReadInt16( in );
+		
+		if ( t->majorVersion == 1 ) {
+			int32 i;
+			for ( i = 4; i < (int32)length; i += 4) {
+				int16 selector = ReadInt16( in );
+				int16 value    = ReadInt16( in );
+				
+				switch( selector ) {
+				case 0: t->numAxes 		= value; break;
+				case 1: t->minRadius 	= value; break;
+				case 2: t->maxRadius	= value; break;
+				case 3: t->gIndexFirstRoman	= value; break;
+				case 4: t->gIndexLastRoman	= value; break;
+				default: break;
+				}
+			}
+		}
+	}
+	t->minRadius *= 8;
+	t->maxRadius *= 8;
+	return t; /*****/
+}
 
 /*
  * Deletes a ffstClass.
@@ -1299,7 +1364,6 @@ void FF_Delete_ffstClass( ffstClass *t )
 	}
 }
 
-
 #endif /* ENABLE_T2KS */
 
 
@@ -1310,4 +1374,3 @@ void FF_Delete_ffstClass( ffstClass *t )
  *     $Log:  $
  *                                                                           *
 ******************************************************************************/
-
