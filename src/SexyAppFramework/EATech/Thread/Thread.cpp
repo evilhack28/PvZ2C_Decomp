@@ -16,7 +16,48 @@ namespace EA
 namespace Thread
 {
 
-bool GetPthreadStackInfo(void** pBase, void** pLimit);
+bool GetPthreadStackInfo(void** pBase, void** pLimit)
+{
+	bool  returnValue = false;
+	void* pBaseTemp   = NULL;
+	void* pLimitTemp  = NULL;
+
+	pthread_attr_t attr;
+	pthread_attr_init(&attr);
+
+	int result = pthread_getattr_np(pthread_self(), &attr);
+
+	if(result == 0)
+	{
+		// The pthread_attr_getstack() function returns the stack address and stack size
+		// attributes of the thread attributes object referred to by attr in the buffers
+		// pointed to by stackaddr and stacksize, respectively. According to the documentation,
+		// the stack address reported is the lowest memory address and not the stack 'base'.
+		// http://pubs.opengroup.org/onlinepubs/007904975/functions/pthread_attr_setstack.html
+		size_t stackSize;
+		result = pthread_attr_getstack(&attr, &pLimitTemp, &stackSize);
+
+		if((result == 0) && (pLimitTemp != NULL)) // If success...
+		{
+			pBaseTemp   = (void*)((uintptr_t)pLimitTemp + stackSize); // p is returned by pthread_attr_getstack as the lowest address in the stack, and not the stack base.
+			returnValue = true;
+		}
+		else
+		{
+			pBaseTemp  = NULL;
+			pLimitTemp = NULL;
+		}
+	}
+
+	pthread_attr_destroy(&attr);
+
+	if(pBase)
+		*pBase = pBaseTemp;
+	if(pLimit)
+		*pLimit = pLimitTemp;
+
+	return returnValue;
+}
 
 /////////////// Stack ///////////////
 
@@ -258,6 +299,15 @@ namespace EA
 
 	
 	
+	EATHREADLIB_API void EA::Thread::SetThreadAffinityMask(const EA::Thread::ThreadId& id, ThreadAffinityMask nAffinityMask)
+	{
+		EAThreadDynamicData* const pTDD = FindThreadDynamicData(id);
+		if(pTDD)
+		{
+			pTDD->mnThreadAffinityMask = nAffinityMask;
+		}
+	}
+
 	EATHREADLIB_API EA::Thread::ThreadAffinityMask EA::Thread::GetThreadAffinityMask(const EA::Thread::ThreadId& id)
 	{ 
 		EAThreadDynamicData* const pTDD = FindThreadDynamicData(id);
@@ -275,7 +325,16 @@ namespace EA
 		// This function is not currently used if the thread name can be set from any other thread
 		#if !EATHREAD_OTHER_THREAD_NAMING_SUPPORTED
 
-			void SetCurrentThreadName(const char8_t* pName);
+			static void SetCurrentThreadName(const char8_t* pName)
+			{
+				// http://manpages.courier-mta.org/htmlman2/prctl.2.html
+				// The Linux documentation says PR_SET_NAME sets the process name, but that 
+				// documentation is wrong and instead it sets the current thread name.
+				char8_t nameBuf[16]; // Limited to 16 bytes, null terminated if < 16 bytes
+				strncpy(nameBuf, pName, sizeof(nameBuf));
+				nameBuf[15] = 0;
+				prctl(PR_SET_NAME, (unsigned long)nameBuf, 0, 0, 0);
+			}
 
 		#endif
 
@@ -283,6 +342,11 @@ namespace EA
 
 		void SetThreadName(EAThreadDynamicData* pTDD);
 	} // namespace Internal 
+
+	int EA::Thread::GetProcessorCount()
+	{
+		return (int)sysconf(_SC_NPROCESSORS_ONLN);
+	}
 
 	void EA::Thread::ThreadSleep(const ThreadTime& timeRelative)
 	{
@@ -683,7 +747,7 @@ namespace EA
     {
         extern Allocator* gpAllocator;
 
-        const size_t kMaxThreadDynamicDataCount = 128;
+        const size_t kMaxThreadDynamicDataCount = 32;
 
         struct EAThreadGlobalVars
         {
@@ -694,14 +758,81 @@ namespace EA
         };
         EATHREAD_GLOBALVARS_CREATE_INSTANCE;
 
-        EAThreadDynamicData* AllocateThreadDynamicData();
 
-        void FreeThreadDynamicData(EAThreadDynamicData* pEAThreadDynamicData);
+        EAThreadDynamicData* AllocateThreadDynamicData()
+        {
+            for(size_t i(0); i < kMaxThreadDynamicDataCount; i++)
+            {
+                if(EATHREAD_GLOBALVARS.gThreadDynamicDataAllocated[i].SetValueConditional(1, 0))
+                    return (EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData[i];
+            }
 
-        EAThreadDynamicData* FindThreadDynamicData(ThreadId threadId);
+            // This is a safety fallback mechanism. In practice it won't be used in almost all situations.
+            if(gpAllocator)
+                return (EAThreadDynamicData*)gpAllocator->Alloc(sizeof(EAThreadDynamicData));
+            else
+                return (EAThreadDynamicData*)new char[sizeof(EAThreadDynamicData)]; // We assume the returned alignment is sufficient.
+        }
+
+        void FreeThreadDynamicData(EAThreadDynamicData* pEAThreadDynamicData)
+        {
+            if((pEAThreadDynamicData >= (EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData) && (pEAThreadDynamicData < ((EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData + kMaxThreadDynamicDataCount)))
+            {
+                pEAThreadDynamicData->~EAThreadDynamicData();
+                EATHREAD_GLOBALVARS.gThreadDynamicDataAllocated[pEAThreadDynamicData - (EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData].SetValue(0);
+            }
+            else
+            {
+                // Assume the data was allocated via the fallback mechanism.
+                pEAThreadDynamicData->~EAThreadDynamicData();
+                if(gpAllocator)
+                    gpAllocator->Free(pEAThreadDynamicData);
+                else
+                    delete[] (char*)pEAThreadDynamicData;
+            }
+        }
+
+        // This is a public function.
+        EAThreadDynamicData* FindThreadDynamicData(ThreadId threadId)
+        {
+            for(size_t i(0); i < kMaxThreadDynamicDataCount; i++)
+            {
+                EAThreadDynamicData* const pTDD = (EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData[i];
+
+                if(pTDD->mThreadId == threadId)
+                    return pTDD;
+            }
+
+            return NULL; // This is no practical way we can find the data unless thread-specific storage was involved.
+        }
         
 
     }
+}
+
+size_t EA::Thread::EnumerateThreads(ThreadEnumData* pDataArray, size_t dataArrayCapacity)
+{
+	size_t requiredCount = 0;
+
+	if(dataArrayCapacity > EA::Thread::kMaxThreadDynamicDataCount)
+	   dataArrayCapacity = EA::Thread::kMaxThreadDynamicDataCount;  
+	
+	EATHREAD_GLOBALVARS.gThreadDynamicMutex.Lock();
+	for(size_t i(0); i < EA::Thread::kMaxThreadDynamicDataCount; i++)
+	{
+		if(EATHREAD_GLOBALVARS.gThreadDynamicDataAllocated[i].GetValue() != 0)
+		{
+			if(i < dataArrayCapacity)
+			{
+				pDataArray[requiredCount].mpThreadDynamicData = (EAThreadDynamicData*)(void*)EATHREAD_GLOBALVARS.gThreadDynamicData[i];
+				pDataArray[requiredCount].mpThreadDynamicData->AddRef(); 
+			}
+			requiredCount++;
+		}
+	} 
+	EATHREAD_GLOBALVARS.gThreadDynamicMutex.Unlock();
+
+	return requiredCount;
 }
 
 EA::Thread::RunnableFunctionUserWrapper  EA::Thread::Thread::sGlobalRunnableFunctionUserWrapper = NULL;
@@ -1179,6 +1310,24 @@ void EA::Thread::Thread::SetProcessor(int nProcessor)
         }
 }
 
+void EA::Thread::Thread::SetAffinityMask(EA::Thread::ThreadAffinityMask nAffinityMask)
+{
+    if(mThreadData.mpData->mThreadId)
+    {
+        SetThreadAffinityMask(mThreadData.mpData->mThreadId, nAffinityMask);
+    }
+}
+
+EA::Thread::ThreadAffinityMask EA::Thread::Thread::GetAffinityMask()
+{
+    if(mThreadData.mpData->mThreadId)
+    {
+        return mThreadData.mpData->mnThreadAffinityMask;
+    }
+    
+    return kThreadAffinityMaskAny;
+}
+
 void EA::Thread::Thread::Wake()
 {
     // Todo: implement this. The solution is to use a signal to wake the sleeping thread via an EINTR.
@@ -1191,6 +1340,21 @@ const char* EA::Thread::Thread::GetName() const
         return mThreadData.mpData->mName;
 
     return "";
+}
+
+void EA::Thread::Thread::SetName(const char* pName)
+{
+    if(mThreadData.mpData && pName)
+    {
+        strncpy(mThreadData.mpData->mName, pName, EATHREAD_NAME_SIZE);
+        mThreadData.mpData->mName[EATHREAD_NAME_SIZE - 1] = 0;
+
+        // Under some Unixes you can name only the current thread, so we apply the naming
+        // only if the currently executing thread is the one that is associated with
+        // this class object.
+        if(GetId() == EA::Thread::GetThreadId())
+            Internal::SetCurrentThreadName(pName);
+    }
 }
 
 namespace EA
@@ -1384,8 +1548,482 @@ EATHREADLIB_API void SetStackBase(void* pStackBase)
 	}
 }
 
-EATHREADLIB_API void* GetStackBase();
+///////////////////////////////////////////////////////////////////////////////
+// InitCallstack
+//
+EATHREADLIB_API void InitCallstack()
+{
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// ShutdownCallstack
+//
+EATHREADLIB_API void ShutdownCallstack()
+{
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetInstructionPointer
+//
+EATHREADLIB_API EA_NO_INLINE void GetInstructionPointer(void*& pInstruction)
+{
+	pInstruction = __builtin_return_address(0);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetCallstackContextSysThreadId
+//
+EATHREADLIB_API bool GetCallstackContextSysThreadId(CallstackContext& context, intptr_t sysThreadId)
+{
+	return GetCallstackContext(context, sysThreadId);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetModuleFromAddress
+//
+EATHREADLIB_API size_t GetModuleFromAddress(const void* /*pAddress*/, char* pModuleFileName, size_t moduleNameCapacity)
+{
+	if(moduleNameCapacity > 0)
+		pModuleFileName[0] = 0;
+	return 0;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetModuleHandleFromAddress
+//
+EATHREADLIB_API ModuleHandle GetModuleHandleFromAddress(const void* /*pAddress*/)
+{
+	return 0;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetStackBase
+//
+EATHREADLIB_API void* GetStackBase()
+{
+	void* pBase;
+	if(GetPthreadStackInfo(&pBase, NULL))
+		return pBase;
+
+	// Else we require the user to have set this previously, usually via a call 
+	// to SetStackBase() in the start function of this currently executing 
+	// thread (or main for the main thread).
+	pBase = sStackBase.GetValue();
+
+	if(pBase == NULL)
+		pBase = (void*)(((uintptr_t)&pBase + 4095) & ~4095); // Make a guess, round up to next 4096.
+
+	return pBase;
+}
 
 } // namespace Thread
 } // namespace EA
 
+///////////////////////////////////////////////////////////////////////////////
+// eathread_mutex_unix.cpp
+///////////////////////////////////////////////////////////////////////////////
+
+#include <eathread/eathread_mutex.h>
+
+#if defined(EA_PLATFORM_UNIX) || EA_POSIX_THREADS_AVAILABLE
+	#include <errno.h>
+	#include <string.h>
+
+
+	EAMutexData::EAMutexData()
+		: mMutex(), mnLockCount(0)
+	{
+		#if EAT_ASSERT_ENABLED
+			mThreadId = EA::Thread::kThreadIdInvalid; 
+		#endif
+
+		::memset(&mMutex, 0, sizeof(mMutex));
+	}
+
+	void EAMutexData::SimulateLock(bool bLock)
+	{
+		if(bLock)
+		{
+			++mnLockCount;
+
+#if EAT_ASSERT_ENABLED 
+			mThreadId = EA::Thread::GetThreadId();
+#endif
+		}
+		else
+		{
+			--mnLockCount;
+
+#if EAT_ASSERT_ENABLED 
+			mThreadId = EA::Thread::kThreadIdInvalid;
+#endif
+		}
+	}
+
+
+
+
+	EA::Thread::Mutex::Mutex(const MutexParameters* pMutexParameters, bool bDefaultParameters)
+	{
+		if(!pMutexParameters && bDefaultParameters)
+		{
+			MutexParameters parameters;
+			Init(&parameters);
+		}
+		else
+			Init(pMutexParameters);
+	}
+
+
+	EA::Thread::Mutex::~Mutex()
+	{
+		EAT_ASSERT(mMutexData.mnLockCount == 0);
+		pthread_mutex_destroy(&mMutexData.mMutex);
+	}
+
+
+	bool EA::Thread::Mutex::Init(const MutexParameters* pMutexParameters)
+	{
+		if(pMutexParameters)
+		{
+			mMutexData.mnLockCount = 0;
+
+			pthread_mutexattr_t attr;
+			pthread_mutexattr_init(&attr);
+
+			pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+
+			#if !defined( EA_PLATFORM_NX ) // NX defines PTHREAD_PROCESS_PRIVATE but doesn't implement pthread_mutexattr_setpshared because they are all private.
+				#if defined(PTHREAD_PROCESS_PRIVATE)    // Some pthread implementations don't recognize this.
+					#if defined(PTHREAD_PROCESS_SHARED)
+						if (pMutexParameters->mbIntraProcess)
+							pthread_mutexattr_setpshared(&attr, PTHREAD_PROCESS_PRIVATE);
+						else
+							pthread_mutexattr_setpshared(&attr, PTHREAD_PROCESS_SHARED);
+					#else
+						pthread_mutexattr_setpshared(&attr, PTHREAD_PROCESS_PRIVATE);
+					#endif
+				#endif
+			#endif
+
+			const int result = pthread_mutex_init(&mMutexData.mMutex, &attr);
+			pthread_mutexattr_destroy(&attr);
+
+			EAT_ASSERT(result != -1);
+			return (result != -1);
+		}
+
+		return false;
+	}
+
+
+	int EA::Thread::Mutex::Lock(const ThreadTime& timeoutAbsolute)
+	{
+		int result;
+
+		EAT_ASSERT(mMutexData.mnLockCount < 100000);
+
+		if(timeoutAbsolute == kTimeoutNone)
+		{
+			result = pthread_mutex_lock(&mMutexData.mMutex);
+
+			if(result != 0)
+			{
+				EAT_ASSERT(false);
+				return kResultError;
+			}
+		}
+		else if(timeoutAbsolute == kTimeoutImmediate)
+		{
+			result = pthread_mutex_trylock(&mMutexData.mMutex);
+
+			if(result != 0)
+			{
+				if(result == EBUSY)
+					return kResultTimeout;
+
+				EAT_ASSERT(false);
+				return kResultError;
+			}
+		}
+		else
+		{
+			#if (defined(EA_PLATFORM_LINUX) || defined(EA_PLATFORM_WINDOWS)) && !defined(EA_PLATFORM_CYGWIN) && !defined(EA_PLATFORM_ANDROID)
+				const timespec* pTimeSpec = &timeoutAbsolute;
+				result = pthread_mutex_timedlock(&mMutexData.mMutex, const_cast<timespec*>(pTimeSpec)); // Some pthread implementations use non-const timespec, so cast for them.
+
+				if(result != 0)
+				{
+					if(result == ETIMEDOUT)
+						return kResultTimeout;
+					EAT_ASSERT(false);
+					return kResultError;
+				}
+			#else // OSX, BSD
+				// Some Posix systems don't have pthread_mutex_timedlock. In these
+				// cases we fall back to a polling mechanism. However, polling really
+				// isn't proper because the polling thread might be at a greater 
+				// priority level than the lock-owning thread and thus this code
+				// might not work as well as desired.
+				while(((result = pthread_mutex_trylock(&mMutexData.mMutex)) != 0) && (GetThreadTime() < timeoutAbsolute))
+					ThreadSleep(1);
+
+				if(result != 0)
+				{
+					if(result == EBUSY)
+						return kResultTimeout;
+					EAT_ASSERT(false);
+					return kResultError;
+				}
+			#endif
+		}
+
+		EAT_ASSERT(mMutexData.mThreadId = EA::Thread::GetThreadId()); // Intentionally '=' here and not '=='.
+		EAT_ASSERT(mMutexData.mnLockCount >= 0);
+		return ++mMutexData.mnLockCount; // This is safe to do because we have the lock.
+	}
+
+
+	int EA::Thread::Mutex::Unlock()
+	{
+		EAT_ASSERT(mMutexData.mThreadId == EA::Thread::GetThreadId());
+		EAT_ASSERT(mMutexData.mnLockCount > 0);
+
+		const int nReturnValue(--mMutexData.mnLockCount); // This is safe to do because we have the lock.
+
+		if(pthread_mutex_unlock(&mMutexData.mMutex) != 0)
+		{
+			EAT_ASSERT(false);
+			return nReturnValue + 1;
+		}
+
+		return nReturnValue;
+	}
+
+
+	int EA::Thread::Mutex::GetLockCount() const
+	{
+		return mMutexData.mnLockCount;
+	}
+
+
+	bool EA::Thread::Mutex::HasLock() const
+	{
+		#if EAT_ASSERT_ENABLED
+			return (mMutexData.mnLockCount > 0) && (mMutexData.mThreadId == GetThreadId());
+		#else
+			return (mMutexData.mnLockCount > 0); // This is the best we can do.
+		#endif
+	}
+
+
+#endif // EA_PLATFORM_XXX
+
+///////////////////////////////////////////////////////////////////////////////
+// eathread_semaphore_android.cpp
+///////////////////////////////////////////////////////////////////////////////
+
+#include <eathread/eathread_semaphore.h>
+
+#if defined(EA_PLATFORM_ANDROID)
+	#include <time.h>
+	#include <string.h>
+	#include <limits.h>
+	#include <stdio.h>
+	#include <sys/errno.h>
+
+	EASemaphoreData::EASemaphoreData()
+		: mnCount(0), mnMaxCount(INT_MAX)
+	{
+		memset(&mSemaphore, 0, sizeof(mSemaphore)); 
+	}
+
+
+
+
+	EA::Thread::Semaphore::Semaphore(const SemaphoreParameters* pSemaphoreParameters, bool bDefaultParameters)
+	{
+		if(!pSemaphoreParameters && bDefaultParameters)
+		{
+			SemaphoreParameters parameters;
+			Init(&parameters);
+		}
+		else
+			Init(pSemaphoreParameters);
+	}
+
+
+	EA::Thread::Semaphore::Semaphore(int initialCount)
+	{
+		SemaphoreParameters parameters(initialCount);
+		Init(&parameters);
+	}
+
+
+	EA::Thread::Semaphore::~Semaphore()
+	{
+		sem_destroy(&mSemaphoreData.mSemaphore);   
+
+		// Can't use the following because Android's sem_destroy is broken. http://code.google.com/p/android/issues/detail?id=3106
+		//
+		// int result = -1;
+		// 
+		// for(;;)
+		// {
+		//     result = sem_destroy(&mSemaphoreData.mSemaphore);
+		// 
+		//     if((result == -1) && (errno == EBUSY)) // If another thread or process is blocked on this semaphore...
+		//         ThreadSleep(kTimeoutYield);        // Yield. If we don't yield, it's possible we could block other other threads or processes from running, on some systems.
+		//     else
+		//         break;
+		// }
+		// 
+		// EAT_ASSERT(result != -1);
+	}
+
+
+	bool EA::Thread::Semaphore::Init(const SemaphoreParameters* pSemaphoreParameters)
+	{
+		if(pSemaphoreParameters)
+		{
+			mSemaphoreData.mnCount    = pSemaphoreParameters->mInitialCount;
+			mSemaphoreData.mnMaxCount = pSemaphoreParameters->mMaxCount;
+
+			if(mSemaphoreData.mnCount < 0)
+				mSemaphoreData.mnCount = 0;
+
+			// TODO intraprocess not supported on Android. Assert? Fail?
+
+			mSemaphoreData.mbIntraProcess = false;
+			int result = sem_init(&mSemaphoreData.mSemaphore, 0, (unsigned int)mSemaphoreData.mnCount);
+			if(result != 0)
+			{
+				EAT_ASSERT(false);
+				memset(&mSemaphoreData.mSemaphore, 0, sizeof(mSemaphoreData.mSemaphore));
+			}
+
+			return (result != -1);
+		}
+
+		return false;
+	}
+
+
+	int EA::Thread::Semaphore::Wait(const ThreadTime& timeoutAbsolute)
+	{
+		int result;
+
+		if(timeoutAbsolute == kTimeoutNone)
+		{
+			// We retry waits that were interrupted by signals. Should we instead require
+			// the user to deal with this and return an error value? Or should we require
+			// the user to disable the appropriate signal interruptions?
+			while(((result = sem_wait(&mSemaphoreData.mSemaphore)) != 0) && (errno == EINTR))
+			{
+				continue;
+			}
+			int val;
+			sem_getvalue(&mSemaphoreData.mSemaphore, &val);
+
+			if(result != 0)
+			{
+				EAT_ASSERT(false); // This is an error condition.
+				return kResultError;
+			}
+		}
+		else if(timeoutAbsolute == kTimeoutImmediate)
+		{
+			// The sem_trywait() and sem_wait() functions shall return zero if the calling process successfully 
+			// performed the semaphore lock operation on the semaphore designated by sem. If the call was 
+			// unsuccessful, the state of the semaphore shall be unchanged, and the function shall return a 
+			// value of -1 and set errno to indicate the error.
+			int trywaitResult = sem_trywait(&mSemaphoreData.mSemaphore);
+
+			if(trywaitResult == -1)
+			{
+				if(errno == EAGAIN) // The sem_* family of functions are different from pthreads because they set errno instead of returning an error value.
+					return kResultTimeout;
+
+				return kResultError;
+			}
+
+			// Android sem_trywait is broken and in earlier versions returns EAGAIN instead of setting 
+			// errno to EAGAIN. http://source-android.frandroid.com/bionic/libc/docs/CHANGES.TXT
+			#if defined(EA_PLATFORM_ANDROID) 
+				if(trywaitResult == EAGAIN)
+					return kResultTimeout;
+			#endif
+		}
+		else
+		{
+			// Some systems don't have a sem_timedwait. In these cases we 
+			// fall back to a polling mechanism. However, polling really
+			// isn't proper because the polling thread might be at a greater 
+			// priority level than the lock-owning thread and thus this code
+			// might not work as well as desired.
+
+			// We retry waits that were interrupted by signals. Should we instead require
+			// the user to deal with this and return an error value? Or should we require
+			// the user to disable the appropriate signal interruptions?
+			while(((result = sem_timedwait(&mSemaphoreData.mSemaphore, &timeoutAbsolute)) != 0) && (errno == EINTR))
+			{
+				continue;
+			}
+
+			if(result != 0)
+			{
+				if(errno == ETIMEDOUT)
+					return kResultTimeout;
+
+				return kResultError;
+			}
+		}
+
+		EAT_ASSERT(mSemaphoreData.mnCount > 0);
+		return (int)mSemaphoreData.mnCount.Decrement(); // AtomicInt32 operation. Note that the value of the semaphore count could change from the returned value by the time the caller reads it. This is fine but the user should understand this.
+	}
+
+
+	int EA::Thread::Semaphore::Post(int count)
+	{
+		// Some systems have a sem_post_multiple which we could take advantage 
+		// of here to atomically post multiple times.
+		EAT_ASSERT(mSemaphoreData.mnCount >= 0);
+
+		// It's hard to correctly implement mnMaxCount here, given that it 
+		// may be modified by multiple threads during this execution. So if you want
+		// to use max-count with an IntraProcess semaphore safely then you need to 
+		// post only from a single thread, or at least a single thread at a time.
+		
+		int currentCount = mSemaphoreData.mnCount;
+
+		// If count would cause an overflow exit early
+		if ((mSemaphoreData.mnMaxCount - count) < currentCount)
+			return kResultError;
+
+		currentCount += count;
+
+		while(count-- > 0)
+		{
+			++mSemaphoreData.mnCount;     // AtomicInt32 operation.
+
+			if(sem_post(&mSemaphoreData.mSemaphore) != 0)
+			{
+				--mSemaphoreData.mnCount; // AtomicInt32 operation.
+				EAT_ASSERT(false);
+				return kResultError;        
+			}
+		}
+
+		// If all count posts occurred...
+		return currentCount; // It's possible that another thread may have modified this value since we changed it, but that's not important.
+	}
+
+
+	int EA::Thread::Semaphore::GetCount() const
+	{
+		return (int)mSemaphoreData.mnCount;
+	}
+
+
+#endif // EA_PLATFORM_ANDROID

@@ -224,13 +224,32 @@ EATEXT_API void Init()
     #endif
 }
 
-EATEXT_API void Shutdown();
+EATEXT_API void Shutdown()
+{
     #if EATEXT_USE_FREETYPE
+        if(gFTLibrary != NULL)
+        {
+            FT_Done_FreeType_2(gFTLibrary);
+            gFTLibrary = NULL;
+        }
     #endif
+
     #if EATEXT_EFFECTS_ENABLED
+        OutlineFont::ResetEffectBitmaps();
     #endif
+
+    #if EATEXT_FONT_SERVER_ENABLED
+        EA::Text::ShutdownFontServer();
+    #endif
+
     #if EATEXT_LAYOUT_ENABLED
+        EA::Text::ShutdownLayout();
     #endif
+
+    #if EATEXT_STYLE_MANAGER_ENABLED
+        EA::Text::ShutdownStyleManager();
+    #endif
+}
 
 } // namespace Text
 
@@ -268,20 +287,32 @@ EATEXT_API void Shutdown();
                 return pSaved;
             }
 
+            // Shuts down and possibly destroys the currently registered FontServer.
+            void ShutdownFontServer()
+            {
+                // Shutdown/destroy the font server only if it's the one we allocated.
+                if(gpFontServerAllocated)
+                {
+                    if(gpFontServer == gpFontServerAllocated)
+                        gpFontServer = NULL;
+
+                    gpFontServerAllocated->Shutdown();
+
+                    CORE_DELETE(gpCoreAllocator, gpFontServerAllocated);
+                    gpFontServerAllocated = NULL;
+                }
+                else
+                {
+                    // To consider: Call Shutdown on the global font server that the user created and registered.
+                }
+            }
+
+            // The following auto-destroyer code is deprecated. Instead the EAText::Shutdown 
+            // functionality should be used.
             struct FontServerDestroyer
             {
                 ~FontServerDestroyer()
-                {
-                    if(gpFontServerAllocated)
-                    {
-                        if(gpFontServer == gpFontServerAllocated)
-                            gpFontServer = NULL;
-
-                        gpFontServerAllocated->Shutdown();
-                        CORE_DELETE(gpCoreAllocator, gpFontServerAllocated);
-                        gpFontServerAllocated = NULL;
-                    }
-                }
+                    { ShutdownFontServer(); }
             };
 
             static FontServerDestroyer sFontServerDestroyer;
@@ -330,13 +361,39 @@ EATEXT_API void Shutdown();
             //
             static StyleManager* gpStyleManager = NULL;
 
-            StyleManager* GetStyleManager(bool bCreateIfNotFound);
+            // This is merely an accessor for a local static sStyleManager.
+            static StyleManager* GetDefaultStyleManager()
+            {
+                // To consider: Make this be like the FontServer case above and be dynamically allocated.
+                static StyleManager sStyleManager; // Possibly this should be startup-initialized to lower memory fragmentation. Usually this wouldn't contribute much or anything to fragmentation, though.
+                return &sStyleManager;
+            }
+
+            StyleManager* GetStyleManager(bool bCreateIfNotFound)
+            {
+                if(!gpStyleManager && bCreateIfNotFound)
+                    gpStyleManager = GetDefaultStyleManager();
+                return gpStyleManager;
+            }
 
             StyleManager* SetStyleManager(StyleManager* pStyleManager)
             {
                 StyleManager* const pSaved = gpStyleManager;
                 gpStyleManager = pStyleManager;
                 return pSaved;
+            }
+
+            // Shuts down and destroys the currently registered StyleManager.
+            void ShutdownStyleManager()
+            {
+                StyleManager* pDefaultStyleManager = GetDefaultStyleManager();
+                if(pDefaultStyleManager) // Should always be true, as things currently are.
+                    pDefaultStyleManager->Shutdown();
+
+                // To consider: Call Shutdown on the global style manager that the user created and registered.
+                //StyleManager* pStyleManager = GetStyleManager(false);
+                //if(pStyleManager && (pStyleManager != pDefaultStyleManager)) // If valid and not already handled above...
+                //    pStyleManager->Shutdown();
             }
 
         } // namespace Text
@@ -937,6 +994,19 @@ bool BmpFont::SetTransform(float /*fSize*/, float /*fAngle*/, float /*fSkew*/)
 ///////////////////////////////////////////////////////////////////////////////
 // GetKerning
 //
+void BmpFont::DoneGlyphBitmap(const GlyphBitmap* pGlyphBitmap)
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoMutex(mMutex);
+    #endif
+
+    EA_ASSERT(pGlyphBitmap == &mGlyphBitmap); (void)pGlyphBitmap; // Avoid unused var warnings.
+
+    #ifdef EA_DEBUG
+        mGlyphBitmap.mpData = NULL;
+    #endif
+}
+
 bool BmpFont::GetKerning(GlyphId g1, GlyphId g2, Kerning& kerning, int direction, bool /*bHorizontalLayout*/)
 {
     bool bReturnValue = false;
@@ -2419,6 +2489,24 @@ int TextureInfo::AddRef()
     return ++mRefCount;
 }
 
+int TextureInfo::Release()
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        int32_t rc = mRefCount.Decrement();
+        if(rc)
+            return rc;
+        mRefCount.SetValue(1); // Prevent double destroy if AddRef/Release is called while in destructor. This can happen if the destructor does things like debug traces.
+    #else
+        if(mRefCount > 1)
+            return --mRefCount;
+    #endif
+
+    if(mpCoreAllocator)
+        CORE_DELETE(mpCoreAllocator, this);
+
+    return 0;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // GlyphCache
 ///////////////////////////////////////////////////////////////////////////////
@@ -2946,6 +3034,11 @@ bool GlyphCache::SetGlyphTextureData(const void* /*pGlyphData*/, uint32_t /*nGly
 ///////////////////////////////////////////////////////////////////////////////
 // GlyphCache_Memory
 ///////////////////////////////////////////////////////////////////////////////
+
+GlyphCache_Memory::GlyphCache_Memory(TextureFormat textureFormat)
+  : mTextureFormat(textureFormat)
+{
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // CreateTexture
@@ -6192,18 +6285,75 @@ EffectsBitmaps::EffectsBitmaps()
 {
 }
 
-    #if defined(EA_DEBUG)
+void EffectsBitmaps::BeginUse(void* pUser, EA::Allocator::ICoreAllocator* pAllocator)
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        mMutex.Lock();
     #endif
 
     #if defined(EA_DEBUG)
-    #else
+        EA_ASSERT(!mpUser);
     #endif
+
+    mpUser = pUser;
+
+    if(pAllocator != mFloatImage.mpCoreAllocator)
+    {
+        mFloatImage.Shutdown();
+        mFloatImage.mpCoreAllocator = pAllocator;
+
+        mBaseImage.Shutdown();
+        mBaseImage.mpCoreAllocator = pAllocator;
+
+        mBlurPrecalcSumImage.Shutdown();
+        mBlurPrecalcSumImage.mpCoreAllocator = pAllocator;
+    }
+
+    // Don't unlock the mutex; we unlock it in the EndUse function.
+}
+
+void EffectsBitmaps::EndUse(void* pUser)
+{
+    // Don't shutdown the images, as we might well need the space for the next glyph drawing.
+
+    #if defined(EA_DEBUG)
+        EA_ASSERT(mpUser == pUser);
+    #else
+        (void)pUser;
+    #endif
+
+    mpUser = NULL;
+
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        mMutex.Unlock();
+    #endif
+}
 
 bool EffectsBitmaps::IsInUse() const
 {
     // We don't lock the mutex because we just want to know if the pointer is NULL,
     // and synchronization of this thread's view of mpUser shouldn't matter.
     return (mpUser != NULL);
+}
+
+bool EffectsBitmaps::IsInUse(void* pUser)
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoFutex(mMutex);
+    #endif
+
+    return (pUser == mpUser);
+}
+
+void EffectsBitmaps::Reset()
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoFutex(mMutex);
+    #endif
+
+    mFloatImage.Shutdown();
+    mBaseImage.Shutdown();
+    mBlurPrecalcSumImage.Shutdown();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -6764,16 +6914,124 @@ bool FontDescription::operator==(const FontDescription& fd) const
 // Font
 ///////////////////////////////////////////////////////////////////////////////
 
+Font::Font(Allocator::ICoreAllocator* pCoreAllocator)
+  : mpCoreAllocator(pCoreAllocator ? pCoreAllocator : EA::Text::GetAllocator()),
+    mpUserData(NULL),
+    mpStream(NULL),
+    mReplacementGlyphId(0), // Will be set to something else later.
+    mSupportedScriptSet(),
+    mRefCount(0)
+{
+    // Empty
+}
+
+Font::Font(const Font& font)
+{
+    operator=(font);
+}
+
 Font& Font::operator=(const Font&)
 {
     EA_FAIL(); // This is not yet supported.
     return *this;
 }
 
+Font::~Font()
+{
+    // Empty
+}
+
+void Font::SetAllocator(Allocator::ICoreAllocator* pCoreAllocator)
+{
+    mpCoreAllocator = pCoreAllocator;
+}
+
+int Font::AddRef()
+{
+    EA_ASSERT(mRefCount < 50000); // Sanity check.
+    return ++mRefCount;
+}
+
+int Font::Release()
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        int32_t rc = mRefCount.Decrement();
+        if(rc)
+            return rc;
+    #else
+        if(mRefCount > 1)
+            return --mRefCount;
+    #endif
+
+    if(mpCoreAllocator)
+        CORE_DELETE(mpCoreAllocator, this);
+
+    return 0;
+}
+
+void Font::SetOption(int32_t /*option*/, int32_t /*value*/)
+{
+    // Currently we do nothing.
+}
+
 void* Font::GetUserData() const
 {
     // Intentionally not thread safe.
     return mpUserData;
+}
+
+void Font::SetUserData(void* pUserData)
+{
+    // Intentionally not thread safe.
+    mpUserData = pUserData;
+}
+
+IO::IStream* Font::GetStream()
+{
+    return mpStream;
+}
+
+void Font::SetupSupportedScriptSet()
+{
+    mSupportedScriptSet.reset();
+
+    // kScriptCommon includes punctuation, spaces, control characters, symbols, etc.
+    // Every font will support at least some common script characters. But almost no
+    // font will support all of them.
+    mSupportedScriptSet.set((size_t)kScriptCommon);
+
+    if(IsCharSupported(0x0621, kScriptUnknown) && IsCharSupported(0x0641, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptArabic);
+
+    if(IsCharSupported(0x0401, kScriptUnknown) && IsCharSupported(0x0414, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptCyrillic);
+
+    if(IsCharSupported(0x0909, kScriptUnknown) && IsCharSupported(0x092A, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptDevanagari);
+
+    if(IsCharSupported(0x0391, kScriptUnknown) && IsCharSupported(0x03B8, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptGreek);
+
+    if(IsCharSupported(0x70A7, kScriptUnknown) && IsCharSupported(0x7535, kScriptUnknown))   // <-- These test characters need to be revised.
+        mSupportedScriptSet.set(kScriptHan);
+
+    if(IsCharSupported(0xC2B9, kScriptUnknown) && IsCharSupported(0xC9D1, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptHangul);
+
+    if(IsCharSupported(0x05D0, kScriptUnknown) && IsCharSupported(0x05E2, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptHebrew);
+
+    if(IsCharSupported(0x3061, kScriptUnknown) && IsCharSupported(0x3078, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptHiragana);
+
+    if(IsCharSupported(0x30A4, kScriptUnknown) && IsCharSupported(0x30EE, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptKatakana);
+
+    if(IsCharSupported(0x0041, kScriptUnknown) && IsCharSupported(0x007A, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptLatin);
+
+    if(IsCharSupported(0x0E01, kScriptUnknown) && IsCharSupported(0x0E2C, kScriptUnknown))
+        mSupportedScriptSet.set(kScriptThai);
 }
 
 } // namespace Text
@@ -9964,6 +10222,17 @@ namespace Text
         mpCoreAllocator = pCoreAllocator;
     }
 
+    void StyleManager::Shutdown()
+    {
+        #if EATEXT_THREAD_SAFETY_ENABLED
+            EA_ASSERT(mMutex.GetLockCount() == 0);
+        #endif
+        //mpCoreAllocator; // Leave mpCoreAllocator as-is.
+        RemoveStyle(kStyleIdAll);
+        mnNextStyleId = 1;
+        EA_ASSERT(mStyleMap.empty());
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // GetStyleId
     ///////////////////////////////////////////////////////////////////////////
@@ -12941,6 +13210,22 @@ eastl_size_t Typesetter::GetGlyphsForChar(const Char* pChar, eastl_size_t count,
     glyphIdCount++;
 
     return 1;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// SetGlyphLayoutInfo
+//
+void Typesetter::SetGlyphLayoutInfo(GlyphLayoutInfo& glyphLayoutInfo, float fPenX, const GlyphMetrics& glyphMetrics)
+{
+    const float fYScale = mLayoutSettings.mfYScale;
+    const float fHBearingX = glyphMetrics.mfHBearingX;
+    glyphLayoutInfo.mfPenX    = fPenX;
+    glyphLayoutInfo.mfPenY    = 0;
+    glyphLayoutInfo.mfX1      = fPenX + fHBearingX;
+    glyphLayoutInfo.mfY1      = glyphMetrics.mfHBearingY * -fYScale;
+    glyphLayoutInfo.mfX2      = fPenX + (fHBearingX + glyphMetrics.mfSizeX);
+    glyphLayoutInfo.mfY2      = (glyphMetrics.mfSizeY - glyphMetrics.mfHBearingY) * fYScale;
+    glyphLayoutInfo.mfAdvance = glyphMetrics.mfHAdvanceX;
 }
 
 #if (EATEXT_LIGATURE_SUPPORT >= 1) // If we have basic ligature support...

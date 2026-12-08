@@ -22,9 +22,9 @@ void GraphicsState::CopyStateFrom(const GraphicsState* theState)
 	mClipRect = theState->mClipRect;
 	mFont = theState->mFont;
 	mPushedColorVector = theState->mPushedColorVector;
-	mDrawMode = theState->mDrawMode;
 	mColor = theState->mColor;
 	mFinalColor = theState->mFinalColor;
+	mDrawMode = theState->mDrawMode;
 	mColorizeImages = theState->mColorizeImages;
 	mFastStretch = theState->mFastStretch;
 	mWriteColoredString = theState->mWriteColoredString;

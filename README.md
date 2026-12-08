@@ -18,10 +18,10 @@ a local copy; that copy is read in place, never modified.
 <!-- status -->
 | | Code matched | Functions matched |
 |---|---|---|
-| PvZ2 | ![PvZ2 14.26%](https://img.shields.io/badge/PvZ2-14.26%25-orange) | 37,747 / 138,704 (27.21%) |
-| SexyAppFramework | ![SexyAppFramework 61.45%](https://img.shields.io/badge/SexyAppFramework-61.45%25-green) | 6,728 / 7,937 (84.77%) |
+| PvZ2 | ![PvZ2 14.26%](https://img.shields.io/badge/PvZ2-14.26%25-orange) | 37,747 / 138,699 (27.22%) |
+| SexyAppFramework | ![SexyAppFramework 64.64%](https://img.shields.io/badge/SexyAppFramework-64.64%25-green) | 7,078 / 7,716 (91.73%) |
 | Third party | ![Third party 72.15%](https://img.shields.io/badge/Third%20party-72.15%25-green) | 1,828 / 2,363 (77.36%) |
-| Total | ![Total 18.54%](https://img.shields.io/badge/Total-18.54%25-orange) | 46,303 / 149,004 (31.08%) |
+| Total | ![Total 18.70%](https://img.shields.io/badge/Total-18.70%25-orange) | 46,653 / 148,778 (31.36%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->

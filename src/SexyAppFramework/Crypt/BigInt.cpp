@@ -33,6 +33,28 @@ BigInt::~BigInt()
 	delete [] mWords;
 }
 
+BigInt& BigInt::operator=(const BigInt& theBigInt)
+{
+	mNumWords = theBigInt.mNumWords;
+	mAllocWords = theBigInt.mAllocWords;
+	delete [] mWords;
+	mWords = new ushort[mAllocWords];
+	if (mNumWords > 0)
+		memcpy(mWords, theBigInt.mWords, mNumWords * sizeof(ushort));
+	mNeg = theBigInt.mNeg;
+	return *this;
+}
+
+bool BigInt::IsNegative() const
+{
+	return mNeg;
+}
+
+int BigInt::NumWords() const
+{
+	return mNumWords;
+}
+
 BigInt::BigInt(const std::string& theString)
 {
 	mWords = NULL;
@@ -138,6 +160,51 @@ bool BigInt::IsOdd()
 	if (mNumWords == 0)
 		return false;
 	return (mWords[0] & 1) != 0;
+}
+
+ushort BigInt::HighWord() const
+{
+	if (mNumWords == 0)
+		return 0;
+	return mWords[mNumWords - 1];
+}
+
+int BigInt::NumBits() const
+{
+	ushort aHighWord = HighWord();
+	for (int i = 15; i >= 0; i--)
+	{
+		if ((aHighWord & (1 << i)) != 0)
+			return mNumWords * 16 + i - 15;
+	}
+	return 0;
+}
+
+ushort BigInt::GetWord(int theWordIdx) const
+{
+	if (theWordIdx >= mNumWords)
+		return 0;
+	return mWords[theWordIdx];
+}
+
+bool BigInt::IsBitSet(int theBitNum) const
+{
+	int aWordIdx = theBitNum / 16;
+	if (aWordIdx >= mNumWords)
+		return false;
+	return (mWords[aWordIdx] >> (theBitNum % 16)) & 1;
+}
+
+int BigInt::ToInt() const
+{
+	if (mNumWords == 0)
+		return 0;
+	int aVal;
+	if (mNumWords == 1)
+		aVal = mWords[0];
+	else
+		aVal = mWords[0] | (mWords[1] << 16);
+	return IsNegative() ? -aVal : aVal;
 }
 
 void BigInt::SetWord(int theWordIdx, ushort theValue)
@@ -530,6 +597,151 @@ void BigInt::Divide(const BigInt& theDivisor, BigInt& theQuotient, BigInt& theRe
 	}
 
 	theQuotient.mNeg = IsNegative() ^ theDivisor.IsNegative();
+}
+
+BigInt BigInt::operator/(const BigInt& theBigInt) const
+{
+	BigInt aQuotient;
+	BigInt aRemainder;
+	Divide(theBigInt, aQuotient, aRemainder);
+	return aQuotient;
+}
+
+BigInt BigInt::operator%(const BigInt& theBigInt) const
+{
+	BigInt aQuotient;
+	BigInt aRemainder;
+	Divide(theBigInt, aQuotient, aRemainder);
+	return aRemainder;
+}
+
+BigInt BigInt::operator>>(int theNumBits) const
+{
+	BigInt aResult(*this);
+	aResult.ShiftRight(theNumBits);
+	return aResult;
+}
+
+BigInt BigInt::operator-() const
+{
+	BigInt aResult(*this);
+	aResult.mNeg = !aResult.mNeg;
+	return aResult;
+}
+
+bool BigInt::operator==(const BigInt& theBigInt) const
+{
+	if (mNumWords != theBigInt.mNumWords)
+		return false;
+	for (int i = 0; i < mNumWords; i++)
+	{
+		if (mWords[i] != theBigInt.mWords[i])
+			return false;
+	}
+	return true;
+}
+
+BigInt BigInt::operator|(const BigInt& theBigInt) const
+{
+	BigInt aResult;
+	int aNumWords = std::max(NumWords(), theBigInt.NumWords());
+	for (int i = 0; i < aNumWords; i++)
+		aResult.SetWord(i, GetWord(i) | theBigInt.GetWord(i));
+	return aResult;
+}
+
+BigInt BigInt::operator&(const BigInt& theBigInt) const
+{
+	BigInt aResult;
+	int aNumWords = std::max(NumWords(), theBigInt.NumWords());
+	for (int i = 0; i < aNumWords; i++)
+		aResult.SetWord(i, GetWord(i) & theBigInt.GetWord(i));
+	aResult.Trim();
+	return aResult;
+}
+
+bool BigInt::operator!=(const BigInt& theBigInt) const
+{
+	return !(*this == theBigInt);
+}
+
+bool BigInt::operator>(const BigInt& theBigInt) const
+{
+	return !(*this == theBigInt) && !(*this < theBigInt);
+}
+
+bool BigInt::operator>=(const BigInt& theBigInt) const
+{
+	return !(*this < theBigInt);
+}
+
+BigInt& BigInt::operator/=(const BigInt& theBigInt)
+{
+	*this = *this / theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator*=(const BigInt& theBigInt)
+{
+	*this = *this * theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator+=(const BigInt& theBigInt)
+{
+	*this = *this + theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator-=(const BigInt& theBigInt)
+{
+	*this = *this - theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator%=(const BigInt& theBigInt)
+{
+	*this = *this % theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator>>=(int theNumBits)
+{
+	*this = *this >> theNumBits;
+	return *this;
+}
+
+BigInt& BigInt::operator|=(const BigInt& theBigInt)
+{
+	*this = *this | theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator&=(const BigInt& theBigInt)
+{
+	*this = *this & theBigInt;
+	return *this;
+}
+
+BigInt& BigInt::operator++()
+{
+	*this += BigInt(1);
+	return *this;
+}
+
+BigInt BigInt::operator++(int)
+{
+	BigInt aResult(*this);
+	*this += BigInt(1);
+	return aResult;
+}
+
+BigInt BigInt::Pow(int thePower) const
+{
+	BigInt aResult(1);
+	for (int i = 0; i < thePower; i++)
+		aResult *= *this;
+	return aResult;
 }
 
 extern BigInt gSmallPrimes[53];

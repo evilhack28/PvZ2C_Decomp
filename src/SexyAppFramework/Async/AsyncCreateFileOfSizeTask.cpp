@@ -14,7 +14,15 @@
 namespace Sexy
 {
 
+static std::string sAsyncCreateFileOfSizeTaskName("AsyncCreateFileOfSizeTask");
+
 /////////////// Lifecycle ///////////////
+
+AsyncCreateFileOfSizeTask::AsyncCreateFileOfSizeTask(ResumableRequestInfo* const theRequestInfo, NetworkServiceListener* const theNSL, const void* theContext, const std::string& theFilePath, const unsigned long theDataLen)
+	: mResumableRequestInfo(theRequestInfo), mNSL(theNSL), mContext(theContext), mFilePath(theFilePath), mDataLen(theDataLen)
+{
+	mTaskName = sAsyncCreateFileOfSizeTaskName;
+}
 
 AsyncCreateFileOfSizeTask::~AsyncCreateFileOfSizeTask()
 {

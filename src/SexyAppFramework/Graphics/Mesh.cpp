@@ -14,6 +14,14 @@ using namespace Sexy;
 
 /////////////// Lifecycle ///////////////
 
+MeshPiece::MeshPiece()
+{
+}
+
+MeshPiece::~MeshPiece()
+{
+}
+
 Mesh::Mesh()
 {
 	mListener = NULL;

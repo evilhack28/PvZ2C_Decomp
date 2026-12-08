@@ -1957,9 +1957,11 @@ def analyse(source, obj, game, game_syms, game_names, manifest_unit=None):
     Scope = every game method of a class this file owns (has a strong symbol
     for, or is in EXTRA_OWNED). A stub's scope comes from units.json.
     """
+    rel = os.path.relpath(source, config.HERE).replace(os.sep, '/')
+    owner_of = method_owner()
     if obj == STUB:
         funcs = (manifest_unit or {}).get('funcs', [])
-        rows = [('todo', 0, 0, size, pretty(sym)) for sym, size in funcs]
+        rows = [('todo', 0, 0, size, pretty(sym)) for sym, size in funcs if owner_of.get(sym, rel) == rel]
         rows.sort(key=lambda r: (-r[3], r[4]))
         return rows
 
@@ -2003,6 +2005,13 @@ def analyse(source, obj, game, game_syms, game_names, manifest_unit=None):
             scope[name] = game_syms[name][1]
     for name in generated():
         scope.pop(name, None)
+    # one symbol, one file: a header-inline body is scored in the file that emits it (units.json method_owner)
+    for name in list(scope):
+        if owner_of.get(name, rel) != rel:
+            del scope[name]
+    for name, owner in owner_of.items():
+        if owner == rel and name in game_syms:
+            scope[name] = game_syms[name][1]
     for name in list(scope):
         if name.startswith(NESTED_ELSEWHERE.get(os.path.basename(source), ())) and name in game_syms and not name.endswith('aSEOS1_'):
             del scope[name]
@@ -2027,6 +2036,16 @@ def analyse(source, obj, game, game_syms, game_names, manifest_unit=None):
 
 _GAME = None
 _GENERATED = None
+_METHOD_OWNER = None
+
+
+def method_owner():
+    """Symbol -> the one source file that scores it (units.json 'method_owner')."""
+    global _METHOD_OWNER
+    if _METHOD_OWNER is None:
+        path = os.path.join(config.HERE, 'units.json')
+        _METHOD_OWNER = json.load(open(path)).get('method_owner', {}) if os.path.exists(path) else {}
+    return _METHOD_OWNER
 
 
 def generated():
@@ -2062,6 +2081,7 @@ def _rows_key(source, obj, manifest_unit):
     h = hashlib.sha1()
     lib = os.stat(config.TARGET_LIB)
     h.update(repr((os.path.basename(source), manifest_unit, len(generated()), lib.st_size, lib.st_mtime_ns)).encode())
+    h.update(json.dumps(method_owner(), sort_keys=True).encode())
     for f in _CODE:
         h.update(open(f, 'rb').read())
     h.update(open(obj, 'rb').read() if obj != STUB else b'stub')
