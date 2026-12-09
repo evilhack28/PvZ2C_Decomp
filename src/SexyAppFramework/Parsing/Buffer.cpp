@@ -776,6 +776,20 @@ int64 Buffer::ReadBase128VarIntS64() const
 	return (aValue >> 1) ^ -(int64)(aValue & 1);
 }
 
+void Buffer::WriteBase128VarIntU64(int64 inX)
+{
+	uint64 x = (uint64)inX;
+	do
+	{
+		uint8 aByte = x & 0x7f;
+		x >>= 7;
+		if (x)
+			aByte |= 0x80;
+		WriteInt8(aByte);
+	}
+	while (x);
+}
+
 void Buffer::WriteBase128VarIntU32(int32 inX)
 {
 	uint32 x = (uint32)inX;
@@ -788,4 +802,14 @@ void Buffer::WriteBase128VarIntU32(int32 inX)
 		WriteByte(aByte);
 	}
 	while (x);
+}
+
+int Buffer::GetBitsRequired(int theNum, bool isSigned)
+{
+	if (theNum < 0)
+		theNum = ~theNum;
+	int aNumBits = 0;
+	while (theNum >= 1 << aNumBits)
+		aNumBits++;
+	return isSigned ? aNumBits + 1 : aNumBits;
 }

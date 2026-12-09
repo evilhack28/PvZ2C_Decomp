@@ -158,8 +158,10 @@ void Graphics::SetScale(float theScaleX, float theScaleY, float theOrigX, float 
 {
 	mScaleX = theScaleX;
 	mScaleY = theScaleY;
-	mScaleOrigX = theOrigX + mTransX;
-	mScaleOrigY = theOrigY + mTransY;
+	mScaleOrigX = theOrigX;
+	mScaleOrigY = theOrigY;
+	mScaleOrigX += mTransX;
+	mScaleOrigY += mTransY;
 }
 
 /////////////// clip ///////////////
@@ -965,5 +967,6 @@ void Graphics::PFDelete(int i)
 
 int Graphics::DrawStringWordWrapped(const SexyString& theLine, int theX, int theY, int theWrapWidth, int theLineSpacing, int theJustification, int* theMaxWidth)
 {
-	return WriteWordWrapped(Rect(theX, theY - (mFont->GetAscent() - mFont->GetAscentPadding()), theWrapWidth, 0), theLine, theLineSpacing, theJustification, theMaxWidth);
+	int aYOffset = mFont->GetAscent() - mFont->GetAscentPadding();
+	return WriteWordWrapped(Rect(theX, theY - aYOffset, theWrapWidth, 0), theLine, theLineSpacing, theJustification, theMaxWidth);
 }

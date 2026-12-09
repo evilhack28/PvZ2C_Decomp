@@ -87,6 +87,31 @@ namespace
 {
 	#if (EAIO_MKSTEMPS_AVAILABLE == 0) // We use EAIOTime and EAIORand in the case that we can't use mkstemps.
 
+		// Returns seconds, though unlike the C time() function this function doesn't 
+		// need to return time based off of 1/1/1970.
+		time_t EAIOTime()
+		{
+			time_t nTime = time(NULL);
+			return nTime;
+		}
+
+		uint32_t EAIORand()
+		{
+			// This randomization code is borrowed from the EAStdC package.
+			static uint32_t seed = 0;
+
+			if(seed == 0)
+			{
+				seed = (uint32_t)EAIOTime();
+				if(seed == 0)
+					seed = 0x13572468;
+			}
+
+			const uint64_t nResult64 = (seed * (uint64_t)1103515245) + 12345;
+			seed = (uint32_t)nResult64;
+
+			return (uint32_t)(nResult64 >> 16);
+		}
 		
 	#endif
 } // namespace
@@ -285,6 +310,58 @@ EAIO_API bool File::Exists(const char32_t* pPath)
 	return File::Exists(path8.c_str());
 }
 
+EAIO_API bool File::Exists(const char16_t* pPath)
+{
+	if(pPath && *pPath)
+	{
+		char path8[kMaxPathLength];
+		size_t n = EA::StdC::Strlcpy(path8, pPath, kMaxPathLength);
+
+		if(n < (size_t)kMaxPathLength)
+		{
+			if(strstr(path8, APPBUNDLE_PATH_PREFIX) == path8) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+			{
+				AutoJNIEnv autoEnv;
+				return AssetManagerJNI::Exists(autoEnv, path8 + APPBUNDLE_PATH_PREFIX_LENGTH);
+			}
+
+			struct stat tempStat;
+			const int result = stat(path8, &tempStat);
+
+			if(result == 0)
+			{
+				if(S_ISREG(tempStat.st_mode))
+					return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+EAIO_API bool File::Exists(const char* pPath)
+{
+	if(pPath && pPath[0])
+	{
+		if(strstr(pPath, APPBUNDLE_PATH_PREFIX) == pPath) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+		{
+			AutoJNIEnv autoEnv;
+			return AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+		}
+
+		struct stat tempStat;
+		const int result = stat(pPath, &tempStat);
+
+		if(result == 0)
+		{
+			if(S_ISREG(tempStat.st_mode))
+				return true;
+		}
+	}
+
+	return false;
+}
+
 namespace
 {
 	// This function uses wchar_t instead of char16_t and char32_t because the DirectoryIterator
@@ -422,6 +499,27 @@ EAIO_API bool File::Move(const char32_t* pPathSource, const char32_t* pPathDesti
 	return File::Move(pathSource8.c_str(), pathDest8.c_str(), bOverwriteIfPresent);
 }
 
+EAIO_API bool File::Move(const char16_t* pPathSource, const char16_t* pPathDestination, bool bOverwriteIfPresent)
+{
+	if(!pPathSource || !*pPathSource || !pPathDestination || !*pPathDestination)
+		return false;
+	char pPathSource8[kMaxPathLength];
+	char pPathDestination8[kMaxPathLength];
+	StdC::Strlcpy(pPathSource8, pPathSource, kMaxPathLength);
+	StdC::Strlcpy(pPathDestination8, pPathDestination, kMaxPathLength);
+
+	if(!bOverwriteIfPresent && Exists(pPathDestination8))
+		return false;
+	if(rename(pPathSource8, pPathDestination8) == 0)
+		return true;
+	if(Copy(pPathSource, pPathDestination, bOverwriteIfPresent))
+	{
+		Remove(pPathSource);
+		return true;
+	}
+	return false;
+}
+
 EAIO_API bool File::Move(const char* pPathSource, const char* pPathDestination, bool bOverwriteIfPresent)
 {
 		if(!bOverwriteIfPresent && Exists(pPathDestination))
@@ -556,6 +654,31 @@ EAIO_API bool File::Stat(const char16_t* pPath, StatData& statData)
 		Path::PathString8 path8;
 		ConvertPath(path8, pPath);
 		return File::Stat(path8.c_str(), statData);
+}
+
+EAIO_API bool File::Stat(const char* pPath, StatData& statData)
+{
+	if(strstr(pPath, APPBUNDLE_PATH_PREFIX) == pPath) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+	{
+		AutoJNIEnv autoEnv;
+		return AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+	}
+
+	struct stat tempStat;
+	const int result = stat(pPath, &tempStat);
+
+	if(result == 0)
+	{
+		statData.mFlags            = kStatFlagAll;
+		statData.mCreationTime     = (time_t)tempStat.st_ctime;
+		statData.mModificationTime = (time_t)tempStat.st_mtime;
+		statData.mAccessTime       = (time_t)tempStat.st_atime;
+		statData.mSize             = (uint64_t)tempStat.st_size;
+		return true;
+	}
+
+	statData.mFlags = 0;
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -709,6 +832,39 @@ EAIO_API bool File::SetAttributes(const char16_t* pPath, int nAttributeMask, boo
 
 }
 
+EAIO_API bool File::SetAttributes(const char* pPath, int nAttributeMask, bool bEnable)
+{
+	if(pPath && pPath[0]) // Some Unixes (e.g. OSX) stat will return 0 (success) on an empty path, so we add this check.
+	{
+		struct stat tempStat;
+		if (stat(pPath, &tempStat) == 0) // The game build returns false when stat succeeds.
+			return false;
+
+		mode_t modeChange = 0;
+
+		if (nAttributeMask & kAttributeReadable)
+			modeChange |= S_IRUSR;
+		if (nAttributeMask & kAttributeWritable)
+			modeChange |= S_IWUSR;
+		if (nAttributeMask & kAttributeExecutable)
+			modeChange |= S_IXUSR;
+
+		if (modeChange == 0)
+			return true;
+
+		mode_t newMode;
+		if (bEnable)
+			newMode = tempStat.st_mode | modeChange;
+		else
+			newMode = tempStat.st_mode & ~modeChange;
+
+		if (chmod(pPath, newMode) == 0)
+			return true;
+	}
+
+	return false;
+}
+
 ////////////////////////////////////////////////////////////////////////////
 // File::GetTime
 //
@@ -736,6 +892,32 @@ EAIO_API time_t File::GetTime(const char16_t* pPath, FileTimeType timeType)
 		ConvertPath(path8, pPath);
 		return File::GetTime(path8.c_str(), timeType);
 
+}
+
+EAIO_API time_t File::GetTime(const char* pPath, FileTimeType timeType)
+{
+	if(strstr(pPath, APPBUNDLE_PATH_PREFIX) == pPath) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+	{
+		AutoJNIEnv autoEnv;
+		bool result = AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+
+		return (result ? 1319738365 : 0);  // 1319738365 is October 27, 2011. To do: Have this return the application executable time.
+	}
+
+	struct stat tempStat;
+	const int result = stat(pPath, &tempStat);
+
+	if(result == 0)
+	{
+		if(timeType == kFileTimeTypeCreation)
+			return tempStat.st_ctime;
+		else if(timeType == kFileTimeTypeLastModification)
+			return tempStat.st_mtime;
+		else if(timeType == kFileTimeTypeLastAccess)
+			return tempStat.st_atime;
+	}
+
+	return 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -834,30 +1016,6 @@ EAIO_API File::ResolveAliasResult File::ResolveAlias(const char16_t* pPathSource
 			EA::StdC::Strlcpy(pPathDestination, pPathSource, nDestPathCapacity);
 	}
 	
-	return result;
-}
-
-EAIO_API File::ResolveAliasResult File::ResolveAlias(const char* pPathSource, char* pPathDestination,
-													 uint32_t nDestCapacity)
-{
-	using namespace EA::IO::Path;
-
-	// This function currently doesn't have a pathway for non-UTF8 char strings.
-	// As it currently stands, that doesn't matter much because the implementation
-	// currently is implemented only for Windows, with which we require all file 
-	// paths to be Unicode.
-
-	// We do back and forth conversions, but Windows applications (which would be using this 
-	// function the most) are often going to be using 16 bit strings for UI and file systems anyway.
-
-	PathString16 pathSource16;
-	ConvertPath(pathSource16, pPathSource);
-
-	char16_t pDirectory16[kMaxDirectoryLength];
-	const File::ResolveAliasResult result = File::ResolveAlias(&pathSource16[0], pDirectory16, kMaxDirectoryLength);
-
-	EA::StdC::Strlcpy(pPathDestination, pDirectory16, nDestCapacity);
-
 	return result;
 }
 
@@ -1062,11 +1220,103 @@ EAIO_API bool MakeTempPathName(char16_t* pPath, const char16_t* pDirectory, cons
 	#endif
 }
 
-EAIO_API bool MakeTempPathName(char* pPath, const char* pDirectory, const char* pFileName, const char* pExtension, uint32_t nDestPathCapacity);
+EAIO_API bool MakeTempPathName(char* pPath, const char* pDirectory, const char* pFileName, const char* pExtension, uint32_t nDestPathCapacity)
+{
+	if(pPath)
+	{
+		static const char pFileNameDefault[]  = { 't', 'e', 'm', 'p', 0 };
+		static const char pExtensionDefault[] = { '.', 't', 'm', 'p', 0 };
 
-EAIO_API int GetTempDirectory(char32_t* pDirectory, uint32_t nPathCapacity);
+		const uint32_t nTime = (uint32_t)EAIOTime();
+		uint32_t       nRand = EAIORand();
+		char        tempPath[kMaxPathLength];
 
-EAIO_API int GetTempDirectory(char16_t* pDirectory, uint32_t nPathCapacity);
+		if(!pFileName)
+			pFileName = pFileNameDefault;
+
+		if(!pExtension)
+			pExtension = pExtensionDefault;
+
+		if(!pDirectory)
+		{
+			if(!GetTempDirectory(tempPath))
+				return false;
+			pDirectory = tempPath;
+		}
+
+		for(size_t i = 0; i < 100000; i++, nRand = EAIORand())
+		{
+			char buffer[20];
+
+			Path::PathString8 tempFilePath(pDirectory);
+			Path::Append(tempFilePath, pFileName);
+
+			tempFilePath.operator+=(EA::StdC::U32toa(nTime ^ nRand, buffer, 10));
+			tempFilePath.operator+=(pExtension);
+
+			uint32_t nSrcPathLength = (uint32_t)tempFilePath.length();
+			if(nSrcPathLength > nDestPathCapacity)
+				break;
+
+			EA::StdC::Strlcpy(pPath, tempFilePath.c_str(), nDestPathCapacity);
+
+			FileStream fileStream(pPath);
+			if(fileStream.Open(kAccessFlagReadWrite, kCDCreateNew))
+			{
+				fileStream.Close();
+				return true;
+			}
+			else if(fileStream.GetState() == kFSErrorWriteProtect) // If the directory cannot be written to...
+				break;
+		}
+	}
+
+	return false;
+}
+
+EAIO_API int GetTempDirectory(char32_t* pDirectory, uint32_t nPathCapacity)
+{
+	char pPathDest8[EA::IO::kMaxPathLength];
+
+	int length = GetTempDirectory(pPathDest8, EA::IO::kMaxPathLength);
+
+	if(length >= 0)
+	{
+		int newLength = EA::StdC::Strlcpy(pDirectory, pPathDest8, nPathCapacity, (size_t)length);
+			
+		if(newLength < (int)nPathCapacity)
+			length = newLength;
+		else
+			length = -1;
+	}
+
+	return length;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetTempDirectory
+//
+EAIO_API int GetTempDirectory(char16_t* pDirectory, uint32_t nPathCapacity)
+{
+	// Check to see if the user manually specified a temp directory.
+	if(gpTempDirectory[0])
+	{
+		// To do: Call Directory::EnsureExists and check its return value.
+		EA::StdC::Strlcpy(pDirectory, gpTempDirectory, nPathCapacity);
+		return (int)EA::StdC::Strlen(pDirectory);
+	}
+
+	char directory8[kMaxDirectoryLength];
+	int result = GetTempDirectory(directory8, kMaxDirectoryLength);
+	if (result >= 0)
+	{
+		const int requiredLength = EA::StdC::Strlcpy(pDirectory, directory8, nPathCapacity);
+		if ((requiredLength < 0) || (requiredLength > static_cast<int>(nPathCapacity)))
+			result = -1;
+	}
+
+	return result;
+}
 
 EAIO_API int GetTempDirectory(char* pDirectory, uint32_t nPathCapacity)
 {
@@ -1349,6 +1599,75 @@ EAIO_API bool Directory::Exists(const char32_t* pDirectory)
 	return Directory::Exists(path8.c_str());
 }
 
+EAIO_API bool Directory::Exists(const char16_t* pDirectory)
+{
+	if(pDirectory && *pDirectory)
+	{
+		char directory8[kMaxPathLength];
+		size_t n = EA::StdC::Strlcpy(directory8, pDirectory, kMaxPathLength);
+
+		if(n < (size_t)kMaxPathLength) // If the string could be fully copied...
+		{
+			if(strstr(directory8, APPBUNDLE_PATH_PREFIX) == directory8) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+			{
+				DirectoryIterator            iterator;
+				DirectoryIterator::EntryList entryList;                         // We don't do anything with this.
+				Path::PathStringW            directoryW;
+
+				ConvertPath(directoryW, pDirectory);
+
+				Path::EnsureTrailingSeparator(directoryW);                                   // e.g. "/abc/def/"
+				const wchar_t* pLeafDirectoryW = Path::FindComponentRvs(directoryW.c_str()); // e.g. "def/"
+				Path::PathStringW leafDirectoryW(pLeafDirectoryW);
+				directoryW.erase(const_cast<wchar_t*>(pLeafDirectoryW), directoryW.end());   // e.g. "/abc/"
+
+				size_t entryCount = iterator.Read(directoryW.c_str(), entryList, leafDirectoryW.c_str(), kDirectoryEntryDirectory, 1); // e.g. look in directory "/abc/" for a directory entry named "def/"
+
+				return (entryCount != 0);
+			}
+			else
+			{
+				struct stat tempStat;
+				const int result = stat(directory8, &tempStat);
+
+				if(result == 0)
+					return S_ISDIR(tempStat.st_mode) != 0;
+			}
+		}
+	}
+
+	return false;
+}
+
+EAIO_API bool Directory::Exists(const char* pDirectory)
+{
+	if(pDirectory && *pDirectory)
+	{
+		struct stat tempStat;
+		int result;
+
+		if(strstr(pDirectory, APPBUNDLE_PATH_PREFIX) == pDirectory) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
+		{
+			EA::IO::Path::PathString16 path16;
+			ConvertPath(path16, pDirectory);
+
+			return Directory::Exists(path16.c_str());
+		}
+
+		result = stat(pDirectory, &tempStat);
+
+		if(result == 0)
+			return S_ISDIR(tempStat.st_mode) != 0;
+
+		result = stat(pDirectory, &tempStat);
+
+		if(result == 0)
+			return S_ISDIR(tempStat.st_mode) != 0;
+	}
+
+	return false;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // Directory::EnsureExists
 //
@@ -1411,6 +1730,21 @@ EAIO_API bool Directory::EnsureExists(const char* pDirectory)
 //
 namespace
 {
+	bool CreateDirectoryInternal(const char16_t* pDirectory)
+	{
+		if(pDirectory[0]) // Our code below requires at least one char in the string.
+		{
+			Path::PathString8 directory8;
+			uint32_t nLength = ConvertPath(directory8, pDirectory);
+
+			Path::StripTrailingSeparator(&directory8[0], nLength);
+
+			const int result = mkdir(directory8.c_str(), 0777);
+			return ((result == 0) || (errno == EEXIST));
+		}
+
+		return false;
+	}
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1425,6 +1759,55 @@ EAIO_API bool Directory::Create(const char32_t* pDirectory)
 	Path::PathString16 path16;
 	ConvertPath(path16, pDirectory);
 	return Directory::Create(path16.c_str());
+}
+
+EAIO_API bool Directory::Create(const char16_t* pDirectory)
+{
+	using namespace Path;
+
+	bool success(false);
+
+	if(pDirectory[0])
+	{
+		PathString16 fullDirPath(pDirectory);
+		Path::EnsureTrailingSeparator(fullDirPath);
+		
+		char16_t scratchPath[kMaxPathLength];
+
+		success = true;
+
+		PathString16::iterator firstNewDirIt = NULL; // Mark the top-most directory that we created; if we need to do a rollback, we recursively remove this directory.
+
+		for(PathString16::iterator it = GetPathComponentEnd(fullDirPath.begin(), fullDirPath.end(), 1); it != fullDirPath.end(); it = GetPathComponentEnd(it, fullDirPath.end(), 1))
+		{
+			uint32_t nLength = (uint32_t)(it - fullDirPath.begin() + 1);
+			if(nLength >= (uint32_t)kMaxDirectoryLength)
+			{
+				success = false;
+				break;
+			}
+
+			EA::StdC::Strlcpy(scratchPath, fullDirPath.c_str(), nLength);
+			if(!Directory::Exists(scratchPath))
+			{
+				if(!CreateDirectoryInternal(scratchPath))
+				{
+					success = false;
+					break;
+				}
+				else if(!firstNewDirIt)
+					firstNewDirIt = it;
+			}
+		}
+
+		if(!success && firstNewDirIt)
+		{
+			EA::StdC::Strlcpy(scratchPath, fullDirPath.c_str(), firstNewDirIt - fullDirPath.begin() + 1);
+			Directory::Remove(scratchPath);
+		}
+	}
+
+	return success;
 }
 
 EAIO_API bool Directory::Create(const char* pDirectory)
@@ -2080,6 +2463,31 @@ static const char16_t* kReservedNamesWin32[] =
 	kLPT2, kLPT3, kLPT4, kLPT5,  kLPT6,
 	kLPT7, kLPT8, kLPT9,
 };
+
+bool IsFileNameCharValid(char32_t c, FileSystem fileSystemType)
+{
+	switch (fileSystemType)
+	{
+		case kFileSystemUnix:       // General Unix paths
+		case kFileSystemISO9660:
+		case kFileSystemJoliet:
+		case kFileSystemUDF:
+		case kFileSystemNone:
+			return (c != '/');
+
+		case kFileSystemWindows:
+		case kFileSystemFAT:
+		case kFileSystemFATX:
+		case kFileSystemFAT32:
+		case kFileSystemNTFS:
+		case kFileSystemUDFX:
+		default:
+			return ((c != '<') && (c != '>') && (c != ':') && (c != '\\') &&
+					(c != '/') && (c != '\"') && (c != '|') && (c != '*') && (c != '?'));
+	}
+
+	// return true;  // The above switch handles all possibilities.
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // IsFileNameStringValid
@@ -4426,7 +4834,12 @@ namespace EA
 			return (uint32_t)EA::StdC::Strlcpy(&dstPath8[0], pSrcPath16, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
 		}
 
-		EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const char* pSrcPath8);
+		EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const char* pSrcPath8)
+		{
+			const uint32_t nCharsNeeded = (uint32_t)EA::StdC::Strlcpy((char16_t*)NULL, pSrcPath8, 0);
+			dstPath16.resize(nCharsNeeded);
+			return (uint32_t)EA::StdC::Strlcpy(&dstPath16[0], pSrcPath8, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
+		}
 
 		EAIO_API uint32_t ConvertPath(Path::PathString8& dstPath8, const char32_t* pSrcPath32)
 		{
@@ -4442,7 +4855,12 @@ namespace EA
 			return (uint32_t)EA::StdC::Strlcpy(&dstPath32[0], pSrcPath8, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
 		}
 
-		EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const char32_t* pSrcPath32);
+		EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const char32_t* pSrcPath32)
+		{
+			const uint32_t nCharsNeeded = (uint32_t)EA::StdC::Strlcpy((char16_t*)NULL, pSrcPath32, 0);
+			dstPath16.resize(nCharsNeeded);
+			return (uint32_t)EA::StdC::Strlcpy(&dstPath16[0], pSrcPath32, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
+		}
 
 		EAIO_API uint32_t ConvertPath(Path::PathString32& dstPath32, const char16_t* pSrcPath16)
 		{
@@ -4459,7 +4877,12 @@ namespace EA
 				return (uint32_t)EA::StdC::Strlcpy(&dstPath8[0], pSrcPathW, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
 			}
 
-			EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const wchar_t* pSrcPathW);
+			EAIO_API uint32_t ConvertPath(Path::PathString16& dstPath16, const wchar_t* pSrcPathW)
+			{
+				const uint32_t nCharsNeeded = (uint32_t)EA::StdC::Strlcpy((char16_t*)NULL, pSrcPathW, 0);
+				dstPath16.resize(nCharsNeeded);
+				return (uint32_t)EA::StdC::Strlcpy(&dstPath16[0], pSrcPathW, nCharsNeeded + 1); // (EASTL factors-in a hidden + 1 for NULL terminator)
+			}
 
 			EAIO_API uint32_t ConvertPath(Path::PathString32& dstPath32, const wchar_t* pSrcPathW)
 			{

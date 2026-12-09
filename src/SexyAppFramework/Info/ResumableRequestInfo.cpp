@@ -197,6 +197,13 @@ ResumableRequestInfo* ResumableRequestInfo::TakeResumableInfoAndMarkForCancellat
 	return info;
 }
 
+/////////////// Notifications ///////////////
+
+void ResumableRequestInfo::DispatchProgressNotification(NetworkServiceListener* inListener, const void* inContext)
+{
+	inListener->ServiceProgressUpdate(mTotalBytesRecieved, mLength, inContext);
+}
+
 /////////////// Errors ///////////////
 
 void ResumableRequestInfo::ResumeRequestError(NetworkServiceListener* nsl, const void* context, const int inErrorNumEnum)

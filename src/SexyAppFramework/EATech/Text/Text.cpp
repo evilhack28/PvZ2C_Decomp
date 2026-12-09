@@ -188,6 +188,51 @@ void*                    gpAssertionFailureFunctionContext = NULL;
 
         return FT_Err_Ok;
     }
+#else
+    // Font Fusion allocation functions. The size is stored in front of each block for FFRealloc.
+    extern "C" void* FFMalloc(size_t n)
+    {
+        if(!gpCoreAllocator)
+            gpCoreAllocator = EA::Allocator::ICoreAllocator::GetDefaultAllocator();
+
+        void* p = gpCoreAllocator->Alloc(n + sizeof(uint32_t), EATEXT_ALLOC_PREFIX "FontFusion", 0);
+
+        if(p)
+        {
+            *(uint32_t*)p = (uint32_t)n;
+            p = (uint32_t*)p + 1;
+        }
+
+        return p;
+    }
+
+    extern "C" void FFFree(void* p);
+
+    extern "C" void* FFRealloc(void* p, size_t n)
+    {
+        void* pReturnValue;
+
+        if(p)
+        {
+            if(n > 0)
+            {
+                pReturnValue = FFMalloc(n);
+
+                if(pReturnValue)
+                {
+                    const size_t oldSize = ((uint32_t*)p)[-1];
+                    memcpy(pReturnValue, p, (n > oldSize) ? oldSize : n);
+                    FFFree(p);
+                }
+            }
+            else
+                pReturnValue = NULL;
+        }
+        else
+            pReturnValue = FFMalloc(n);
+
+        return pReturnValue;
+    }
 #endif
 
 Allocator::ICoreAllocator* GetAllocator()
@@ -422,7 +467,13 @@ namespace Text
 
 namespace Bezier
 {
-    float GetDistance(const Point& pt0, const Point& pt1);
+    float GetDistance(const Point& pt0, const Point& pt1)
+    {
+        const float fLengthX = (pt1.mX - pt0.mX);
+        const float fLengthY = (pt1.mY - pt0.mY);
+
+        return sqrtf((fLengthX * fLengthX) + (fLengthY * fLengthY));
+    }
 
     // Returns the cartesian angle formed by the line segment from pt0 to pt1.
     // If pt1 is just to the right of pt0, then the angle is zero. If pt1 is
@@ -1005,6 +1056,41 @@ void BmpFont::DoneGlyphBitmap(const GlyphBitmap* pGlyphBitmap)
     #ifdef EA_DEBUG
         mGlyphBitmap.mpData = NULL;
     #endif
+}
+
+bool BmpFont::ReadBmpTexture(IO::IStream* pStream, uint32_t textureIndex)
+{
+    EA::Thread::AutoFutex autoMutex(mMutex);
+
+    bool bResult = false;
+
+    if(textureIndex < mTextureInfoArray.size())
+    {
+        BmpTextureInfo* const pBmpTextureInfo = mTextureInfoArray[textureIndex];
+
+        pBmpTextureInfo->mFormat  = kTextureFormatARGB;
+        pBmpTextureInfo->mTexture = 0;
+
+        bResult = true;
+
+        if(mbEnableDirectGlyphCacheUse && mpGlyphCache) // If there is a (usually global) glyph cache that we can write our textures to...
+        {
+            pBmpTextureInfo->mpStream = pStream;
+            pBmpTextureInfo->mTexture = mpGlyphCache->CreateTexture(pBmpTextureInfo); // This will re-write the pBmpTextureInfo->mTexture value to be of the type that was created.
+            pBmpTextureInfo->mpStream = NULL;  //We won't be needing this any more, and we don't want to hold onto it after it's released and becomes stale.
+
+            bResult = (pBmpTextureInfo->mTexture != 0);
+
+            if(bResult)
+            {
+                TextureInfo* pTextureInfo = mpGlyphCache->AddTextureInfo(pBmpTextureInfo, true, true); // Third 'true' parameter means to ignore any size limits the glyph cache may have.
+
+                bResult = (pTextureInfo != NULL);
+            }
+        }
+    }
+
+    return bResult;
 }
 
 bool BmpFont::GetKerning(GlyphId g1, GlyphId g2, Kerning& kerning, int direction, bool /*bHorizontalLayout*/)
@@ -2519,6 +2605,13 @@ GlyphCache::GlyphCache(const GlyphCache& glyphCache)
     operator=(glyphCache);
 }
 
+GlyphCache::~GlyphCache()
+{
+    // Force a call to Shutdown, regardless of the init state.
+    mnInitCount = 1; // Set to 1 so Shutdown unilaterally executes the shutdown code.
+    Shutdown();      // It turns out that this Shutdown call can crash if there are outstanding textures, due to a virtual call to DestroyTexture. Solution: Call Shutdown manually before destructing this class.
+}
+
 GlyphCache& GlyphCache::operator=(const GlyphCache&)
 {
     EA_FAIL(); // This is not yet supported.
@@ -2537,6 +2630,82 @@ void GlyphCache::SetAllocator(Allocator::ICoreAllocator* pCoreAllocator)
 ///////////////////////////////////////////////////////////////////////////////
 // Init
 //
+void GlyphCache::SetOption(int32_t option, int32_t value)
+{
+    switch (option)
+    {
+        case kOptionDefaultSize:
+            mnTextureSizeDefault = (uint32_t)value;
+            return;
+
+        case kOptionDefaultFormat:
+            mnTextureFormatDefault = (uint32_t)value;
+            return;
+
+        case kOptionAutoTextureCreate:
+            mbAutoTextureCreate = (value != 0);
+            return;
+
+        case kOptionDoubleBuffer:
+            mbDoubleBuffer = (value != 0);
+            return;
+
+        case kOptionGlyphPadding:
+            mnGlyphPadding = eastl::max_alt<int32_t>(0, value);
+            return;
+
+        case kOptionColumnCount:
+            mnColumnCountDefault = (uint32_t)value;
+            return;
+
+        case kOptionColumnWidthScale:
+            mOptionColumnWidthScale = (value / 65536.f); // Convert to 16:16 fixed point.
+            return;
+
+        case kOptionAssertOnFailure:
+            mbAssertOnFailure = (value != 0);
+            return;
+    }
+
+    if((option >= kOptionColumnValueBase) && (option < (kOptionColumnValueBase + kTextureColumnCountMax)))
+        mnColumnWidthsDefault[option - kOptionColumnValueBase] = (uint32_t)value;
+}
+
+int32_t GlyphCache::GetOption(int32_t option) const
+{
+    switch (option)
+    {
+        case kOptionMaxTextureCount:
+            return (int32_t)mnTextureInfoCountMax;
+
+        case kOptionDefaultSize:
+            return (int32_t)mnTextureSizeDefault;
+
+        case kOptionDefaultFormat:
+            return (int32_t)mnTextureFormatDefault ;
+
+        case kOptionAutoTextureCreate:
+            return (int32_t)(mbAutoTextureCreate  ? 1 : 0);
+
+        case kOptionDoubleBuffer:
+            return (int32_t)(mbDoubleBuffer  ? 1 : 0);
+
+        case kOptionGlyphPadding:
+            return (int32_t)mnGlyphPadding;
+
+        case kOptionColumnCount:
+            return (int32_t)mnColumnCountDefault;
+
+        case kOptionColumnWidthScale:
+            return (int32_t)(mOptionColumnWidthScale * 65536.f); // Convert from float to 16:16 fixed point.
+    }
+
+    if((option >= kOptionColumnValueBase) && (option < (kOptionColumnValueBase + kTextureColumnCountMax)))
+        return (int32_t)mnColumnWidthsDefault[option - kOptionColumnValueBase];
+    else 
+        return 0;
+}
+
 int GlyphCache::Init(uint32_t nMaxTextureCount, uint32_t nInitialTextureCount)
 {
     if(mnInitCount++ == 0) // Only pay attention to these parameters the first time this is called. If somebody tries to call this function again, ignore them.
@@ -2759,6 +2928,47 @@ uint32_t GlyphCache::GetTextureInfoCount() const
 // |    |       |       |       |                                   |
 // ------------------------------------------------------------------
 //
+TextureInfo* GlyphCache::AllocateTextureArea(uint32_t xSize, uint32_t ySize, uint32_t& xPosition, uint32_t& yPosition)
+{
+    EA::Thread::AutoFutex autoMutex(mMutex);
+
+    TextureInfoArray::size_type i, iEnd;
+    TextureInfo* pTextureInfo = NULL;
+
+    // Try allocating from space in existing textures.
+    for(i = 0, iEnd = mTextureInfoArray.size(); i < iEnd; i++)
+    {
+        TextureInfo* const pTITemp = mTextureInfoArray[i];
+
+        if(pTITemp->mbWritable)
+        {
+            if(TryAllocateTextureArea(xSize, ySize, *pTITemp, xPosition, yPosition))
+            {
+                pTextureInfo = pTITemp;
+                break;
+            }
+        }
+    }
+
+    if(!pTextureInfo)
+    {
+        // At this point, no texture could be cleared or could serve the request. We possibly try to create a new texture.
+        if(mbAutoTextureCreate && (mTextureInfoArray.size() < mnTextureInfoCountMax) && (mRecursionCounter == 0))
+        {
+            if(AddTextureInfo(NULL, false, false))
+            {
+                // Here we call ourself recursively. We use the recursion counter to make 
+                // sure we don't get into an infinite loop of failure and texture allocation.
+                mRecursionCounter++;
+                pTextureInfo = AllocateTextureArea(xSize, ySize, xPosition, yPosition);
+                mRecursionCounter--;
+            }
+        }
+    }
+
+    return pTextureInfo;
+}
+
 bool GlyphCache::TryAllocateTextureArea(uint32_t xSize, uint32_t ySize, TextureInfo& ti, uint32_t& xPosition, uint32_t& yPosition)
 {
     // If we have very large glyphs then we have a problem. In reality, if the user is 
@@ -6151,6 +6361,26 @@ namespace Text
 //     OutlineFont::DoneGlyphBitmap(pGlyphBitmap);
 // }
 
+void OutlineFont::DoneGlyphBitmap(const GlyphBitmap* pGlyphBitmap)
+{
+    if(EffectsProcessor::IsEffectBitmapsInUse(this))
+        EffectsProcessor::EndEffectBitmapsUse(this);
+
+    if(mpFFT2K)
+        T2K_PurgeMemory(mpFFT2K, 1, &mnFFError);
+
+    mpFaceData->mMutex.Unlock();
+}
+
+void OutlineFont::GetCurrentGlyphMetrics(GlyphMetrics& glyphMetrics)
+{
+    glyphMetrics.mfSizeX     = (float)mpFFT2K->width;
+    glyphMetrics.mfSizeY     = (float)mpFFT2K->height;
+    glyphMetrics.mfHBearingX = (float)mpFFT2K->fLeft26Dot6 * (1.f / 64.f);
+    glyphMetrics.mfHBearingY = (float)mpFFT2K->fTop26Dot6 * (1.f / 64.f);
+    glyphMetrics.mfHAdvanceX = (float)mpFFT2K->xAdvanceWidth16Dot16 * (1.f / 65536.f);
+}
+
 } // namespace Text
 
 } // namespace EA
@@ -6362,8 +6592,44 @@ void EffectsBitmaps::Reset()
 
 EffectsBitmaps EffectsState::mEffectsBitmaps;
 
+EffectsState::EffectsState(EA::Allocator::ICoreAllocator* pCoreAllocator)
+  : mInstructionListSize(0),
+    mpCurrentInstruction(mInstructionList),
+    mpOutlineFont(NULL),
+    mGlyphId(kGlyphIdInvalid),
+    mRequiredGutterSpace(kGlyphGutterSizeDefault),
+    mbFloatImageClear(true),
+    mbBaseImageClear(true),
+    mImagePenX(kPenUnset),
+    mImagePenY(kPenUnset),
+    mActualGlyphLeft(0),
+    mActualGlyphTop(0),
+    mActualGlyphRight(0),
+    mActualGlyphBottom(0),
+    mGlyphExpansion(0),
+    mGlyphMetrics()
+{
+    // Currently we don't need to use pCoreAllocator.
+    (void)pCoreAllocator;
+
     #if EATEXT_DEBUG
+        memset(mInstructionList, 0, sizeof(mInstructionList));
+        memset(mBrush, 0, sizeof(mBrush));
     #endif
+    ResetParameters();
+    mBrush[0].mDX = kBrushEnd;
+
+    mEffectsBitmaps.mUserCount.Increment();
+}
+
+EffectsState::~EffectsState()
+{
+    if(mEffectsBitmaps.mUserCount.Decrement() == 0) // If we are the last user...
+    {
+        EA_ASSERT(!mEffectsBitmaps.IsInUse());  // This should be so because there are no more users.
+        mEffectsBitmaps.Reset();                // Free any existing memory allocated by the shared EffectsBitmaps.
+    }
+}
 
 void EffectsState::ResetParameters()
 {
@@ -6653,6 +6919,122 @@ void EffectsProcessor::ResetEffectBitmaps()
 ///////////////////////////////////////////////////////////////////////////////
 // DrawGlyphBrushOutline
 //
+bool EffectsProcessor::SetCurrentGlyphState(GlyphState glyphState)
+{
+    bool bReturnValue = true;
+
+    const GlyphState glyphStateCurrent = GetCurrentGlyphState();
+
+    if(glyphStateCurrent != glyphState)
+    {
+        T2K* const pT2K = mEffectsState.mpOutlineFont->mpFFT2K;
+        int        nFFError;
+
+        if(pT2K->baseAddr)
+        {
+            T2K_PurgeMemory(pT2K, 1, &nFFError);
+            pT2K->baseAddr = NULL;
+        }
+
+        if(glyphState != kGlyphNotDrawn)
+        {
+            const uint16 cmd = T2K_NAT_GRID_FIT | T2K_CODE_IS_GINDEX | T2K_SCAN_CONVERT | T2K_GRID_FIT;
+
+            uint8 greyScaleLevel;
+
+            if(glyphState == kGlyphDrawnGray)
+                greyScaleLevel = GREY_SCALE_BITMAP_HIGH_QUALITY;
+            else
+            {
+                T2K_RenderGlyph(pT2K, mEffectsState.mGlyphId, 0, 0, BLACK_AND_WHITE_BITMAP, cmd, &nFFError);
+                T2K_PurgeMemory(pT2K, 1, &nFFError);
+                greyScaleLevel = BLACK_AND_WHITE_BITMAP;
+            }
+
+            T2K_RenderGlyph(pT2K, mEffectsState.mGlyphId, 0, 0, greyScaleLevel, cmd, &nFFError);
+
+            bReturnValue = (nFFError == 0);
+
+            if(bReturnValue && (mEffectsState.mImagePenX == kPenUnset)) // If OK and if we haven't created mFloatImage/mBaseImage yet...
+                SetupImages();
+        }
+
+        mGlyphState = glyphState;
+    }
+
+    return bReturnValue;
+}
+
+void EffectsProcessor::SetupImages()
+{
+    T2K* const pT2K = mEffectsState.mpOutlineFont->mpFFT2K;
+
+    const int32_t srcWidth  = pT2K->width;
+    const int32_t srcHeight = pT2K->height;
+    const int32_t xBearing  = pT2K->fLeft26Dot6 >> 6;
+    const int32_t yBearing  = pT2K->fTop26Dot6 >> 6;
+
+    const int imageWidth  = srcWidth  + (mEffectsState.mRequiredGutterSpace * 2);
+    const int imageHeight = srcHeight + (mEffectsState.mRequiredGutterSpace * 2);
+
+    mEffectsState.mEffectsBitmaps.mFloatImage.SetSize(imageWidth, imageHeight);
+    mEffectsState.mEffectsBitmaps.mFloatImage.Clear();
+    mEffectsState.mbFloatImageClear = true;
+
+    mEffectsState.mEffectsBitmaps.mBaseImage.SetSize(imageWidth, imageHeight);
+    mEffectsState.mEffectsBitmaps.mBaseImage.Clear();
+    mEffectsState.mbBaseImageClear = true;
+
+    // Set the glyph dimensions to be a rect with impossible dimensions so they are reset during any compare.
+    mEffectsState.mActualGlyphLeft = kPosUnset;
+    mEffectsState.mActualGlyphTop  = kPosUnset;
+
+    // Set pen position for this set of instructions.
+    mEffectsState.mImagePenX = ((mEffectsState.mEffectsBitmaps.mBaseImage.mnWidth  / 2) - (srcWidth  / 2)) - xBearing;
+    mEffectsState.mImagePenY = ((mEffectsState.mEffectsBitmaps.mBaseImage.mnHeight / 2) - (srcHeight / 2)) + yBearing;
+}
+
+void EffectsProcessor::ApplyCurve(uint32_t curveType, float /*fStrength*/)
+{
+    using namespace Effects;
+
+    if(mEffectsState.mTargetImage == kETIFloat)
+    {
+        const uint8_t* pCurveSamples;
+
+        if(curveType == kECTS)
+            pCurveSamples = kSSamples;
+        else if(curveType == kECTF)
+            pCurveSamples = kFSamples;
+        else // kECTJ
+            pCurveSamples = kJSamples;
+
+        uint8_t* pDstRow = mEffectsState.mEffectsBitmaps.mFloatImage.mpData;
+
+        for(int y = 0, yEnd = mEffectsState.mEffectsBitmaps.mFloatImage.mnHeight; y < yEnd; y++)
+        {
+            for(int x = 0, xEnd = mEffectsState.mEffectsBitmaps.mFloatImage.mnWidth; x < xEnd; x++)
+            {
+                const int c = pDstRow[x];
+
+                // We expect that a lot of pixels will be zero.
+                // We make the assumption that pCurveSamples[0] is always zero, as it is for our j, s, f curves.
+                // Thus we do nothing to c if it is already zero.
+                if(c != 0) 
+                {
+                    const int   index  = c / kSampleRange;                                      // Convert 0-255 range to 0-31 range.
+                    const float fValue = (c - (index * kSampleRange)) * kOneDivSampleCount;     // fValue is in the range of [0, 1).
+                    const float fSlope = (float)(pCurveSamples[index + 1] - pCurveSamples[index]);
+
+                    pDstRow[x] = (uint8_t)(unsigned)RoundToInt32(pCurveSamples[index] + (fValue * fSlope));
+                }
+            }
+
+            pDstRow += mEffectsState.mEffectsBitmaps.mFloatImage.mnStride;
+        }
+    }
+}
+
 void EffectsProcessor::DrawGlyphBrushOutline()
 {
     // What we want to do here is implement a span list-based renderer, 
@@ -7189,6 +7571,54 @@ FontServer::~FontServer()
         #endif
 
 ///////////////////////////////////////////////////////////////////////////////
+// Init
+//
+bool FontServer::Init()
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoMutex(mMutex);
+    #endif
+
+    EA_ASSERT_MESSAGE(mpCoreAllocator, "FontServer::mpCoreAllocator is NULL. You need to call EA::Text::SetAllocator on startup, and FontServer will pick up the value during its construction. If you call EA::Text::SetAllocator after the Font Server is constructed, then you will need to call FontServer::SetAllocator with the same value before using the Font Server.");
+
+    if(!mbInitialized)
+    {
+        mbInitialized = true;
+
+        #if EATEXT_EMBEDDED_BACKUP_FONT_ENABLED
+            EA::IO::EATextMemoryStream* const pMemoryStream = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "MemoryStream", 0)
+                                                                 EA::IO::EATextMemoryStream((void*)pTrueTypeFont, sizeof(pTrueTypeFont), true, false, mpCoreAllocator);
+            if(pMemoryStream)
+            {
+                pMemoryStream->AddRef();
+                pMemoryStream->mpCoreAllocator = mpCoreAllocator;
+                AddFace(pMemoryStream, kFontTypeOutline);
+                pMemoryStream->Release();
+            }
+        #endif
+    }
+
+    return true;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Shutdown
+//
+bool FontServer::Shutdown()
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoMutex(mMutex);
+    #endif
+
+    mFaceMap.clear(); // This clear will take care of releasing any allocated font resources.
+    mEffectDataList.clear();
+
+    mbInitialized = false;
+
+    return true;
+}
+
+///////////////////////////////////////////////////////////////////////////////
 // SetOption
 //
 void FontServer::SetOption(int32_t option, int32_t value)
@@ -7480,6 +7910,79 @@ Font* FontServer::CreateNewFont(FaceSource* pFaceSource, const TextStyle& ssCSS,
 ///////////////////////////////////////////////////////////////////////////////
 // AddEffect
 //
+int FontServer::GetFontDescriptionScore(const FontDescription& fd, const TextStyle& ssCSS)
+{
+    int nScore = 1000; // We start with a perfect score and subtract as we find mismatches.
+
+    // We subtract a lot of points if there is no matching family name.
+    // We subtract a few points if the name matches but it isn't the first in user-requested list.
+    bool bFamilyNameMatch = false;
+    int  nFamilyNameMatch = 0;
+
+    for(int i = 0; !bFamilyNameMatch && (i < (int)kFamilyNameCapacity) && ssCSS.mFamilyNameArray[i][0]; i++)
+    {
+        if(Stricmp(fd.mFamily, ssCSS.mFamilyNameArray[i]) == 0)
+        {
+            bFamilyNameMatch = true;
+            nFamilyNameMatch = i;
+            break;
+        }
+    }
+
+    if(bFamilyNameMatch)
+        nScore -= (2 * nFamilyNameMatch);
+    else
+        nScore -= 100;
+
+    // A FontDescription whose mfSize matches the ssCSS mfSize loses no points.
+    // A FontDescription whose mfSize mismatches the ssCSS mfSize loses a lot of points.
+    // A zero value for mfSize in the fontDescription means the font source can 
+    // supply any sized font. Such fonts lose only a few points. 
+    if(fd.mfSize == 0)
+        nScore -= 10;
+    else
+    {
+        const float fDifference = fabsf(ssCSS.mfSize - fd.mfSize);
+        nScore -= (int)(20 * fDifference);
+    }
+
+    // Compare style.
+    if(fd.mStyle != ssCSS.mStyle)
+    {
+        if((fd.mStyle == kStyleItalic    || fd.mStyle == kStyleOblique) && 
+           (ssCSS.mStyle == kStyleItalic || ssCSS.mStyle == kStyleOblique))
+            nScore -= 20; // Oblique and italic appear similar to most people.
+        else
+            nScore -= 100;
+    }
+
+    // Compare weight
+    nScore -= (int)(fabs(fd.mfWeight - ssCSS.mfWeight) / 4);
+
+    // Compare stretch
+    if(fd.mfStretch != ssCSS.mfStretch)
+        nScore -= (int)((fabs(fd.mfStretch - ssCSS.mfStretch) + 1) * 20); // Not being a perfect match subtracts a fixed amount. Then extra is added depending on the distance.
+
+    // Compare pitch
+    if(!bFamilyNameMatch && (fd.mPitch != ssCSS.mPitch))
+        nScore -= 150;
+
+    // Compare variant
+    if(fd.mVariant != ssCSS.mVariant)
+        nScore -= 50;
+
+    // Compare smoothing
+    if(fd.mSmooth != ssCSS.mSmooth)
+    {
+        nScore -= 5;
+    }
+
+    // Other aspects of the ssCSS are not part of a FontDescription but rather are 
+    // about layout, decoration, or rendering characteristics.
+
+    return nScore;
+}
+
 void FontServer::AddEffect(uint32_t effectId, const EIWord* pInstructionList, uint32_t instructionCount)
 {
     EA_ASSERT(instructionCount <= kEffectInstructionListCapacity);
@@ -7593,7 +8096,9 @@ struct LayoutScratchpad
     GlyphAttributes   mGlyphAttributesArray[kBufferSize];
     GlyphDisplayEntry mGlyphDisplayEntryArray[kBufferSize];
 
-    LayoutScratchpad() { }
+    EA::Thread::Futex mMutex;
+
+    LayoutScratchpad() : mMutex() { }
 
 protected:
     LayoutScratchpad(const LayoutScratchpad&);
@@ -7710,6 +8215,17 @@ AnalysisArray& GetParagraphAnalysisArray();
 ///////////////////////////////////////////////////////////////////////////////
 // GetNominalBaseline
 //
+float Layout::GetTextLayoutMetrics(const Char* pText, uint32_t nTextSize, 
+                                    const TextStyle* pTextStyle, 
+                                    LayoutMetrics* pLayoutMetrics)
+{
+    EA::Thread::AutoFutex autoMutex(gLayoutScratchpad.mMutex);
+
+    LayoutTextLine(pText, nTextSize, 0, 0, pTextStyle, gLayoutScratchpad.mGlyphDisplayEntryArray, LayoutScratchpad::kBufferSize, pLayoutMetrics);
+
+    return pLayoutMetrics->mfSpace;
+}
+
 float Layout::GetNominalBaseline(const TextStyle* pTextStyle) const
 {
     float                 fResult = 0;
@@ -8101,6 +8617,31 @@ namespace Text
     #if EATEXT_USE_FREETYPE
      #endif
 
+FaceData::FaceData(Allocator::ICoreAllocator* pCoreAllocator)
+  : mpFFMemObject(NULL),
+    mpFFInputStream(NULL),
+    mpCoreAllocator(pCoreAllocator),
+    mRefCount(0)
+{
+}
+
+FaceData::~FaceData()
+{
+    int nFFError = 0;
+
+    if(mpFFInputStream)
+    {
+        Delete_InputStream(mpFFInputStream, &nFFError);
+        mpFFInputStream = NULL;
+    }
+
+    if(mpFFMemObject)
+    {
+        tsi_DeleteMemhandler(mpFFMemObject);
+        mpFFMemObject = NULL;
+    }
+}
+
 int FaceData::AddRef()
 {
     EA_ASSERT(mRefCount < 5000); // Sanity check.
@@ -8131,6 +8672,50 @@ OutlineFont& OutlineFont::operator=(const OutlineFont&)
 OutlineFont::~OutlineFont()
 {
     OutlineFont::Close(); // Call OutlineFont::Close instead of just Close because Close may be a virtual function, and this is a destructor and vtables don't work in destructors.
+}
+
+bool OutlineFont::Close()
+{
+    if(mpEffectsProcessor)
+    {
+        CORE_DELETE(mpCoreAllocator, mpEffectsProcessor);
+        mpEffectsProcessor = NULL;
+    }
+
+    if(mpFFT2K)
+    {
+        DeleteT2K(mpFFT2K, &mnFFError);
+        mpFFT2K = NULL;
+    }
+
+    if(mpFFFont)
+    {
+        FF_Delete_sfntClass(mpFFFont, &mnFFError);
+        mpFFFont = NULL;
+    }
+
+    if(mpFaceData)
+    {
+        mpFaceData->Release();
+        mpFaceData = NULL;
+    }
+
+    if(mpFFMemObject)
+    {
+        tsi_DeleteMemhandler(mpFFMemObject);
+        mpFFMemObject = NULL;
+    }
+
+    if(mpStream)
+    {
+        mpStream->Release();
+        mpStream = NULL;
+    }
+
+    mSupportedChars.clear();
+    mnRenderCount = 0;
+
+    return true;
 }
 
 void OutlineFont::SetAllocator(Allocator::ICoreAllocator* pCoreAllocator)
@@ -10028,6 +10613,7 @@ EATEXT_API const Char* GetLocaleFromScript(Script script, bool bForceValid)
 #include <EAText/EAText.h>
 #include <EAText/EATextStyle.h>
 #include <EAStdC/EAString.h>
+#include <EAStdC/EAHashString.h>
 using namespace EA::StdC;
 #include <coreallocator/icoreallocator_interface.h>
 #include <coreallocator/icoreallocatormacros.h>
@@ -10189,6 +10775,57 @@ namespace Text
         return false;
     }
 
+    // Compute the hash of a text style. We do this by creating a temporary digest and then
+    // hashing the digest. Floats a cast to uint8_t because we don't want to hash the
+    // least-significant bits. Enums are also cast to uint8_t because most of them have
+    // less than 256 unique values.
+    size_t TextStyleHash::operator()(const TextStyle& style) const
+    {
+        const size_t kMaxDigestSize = 384;
+        uint8_t  digest[kMaxDigestSize];
+        uint8_t* pNext = digest;
+
+        // Copy the family name as the first part of the digest
+        for(const Char* pFamily = &style.mFamilyNameArray[0][0]; *pFamily; ++pFamily) 
+            *pNext++ = (uint8_t)*pFamily; // This isn't perfect, as it loses high bits from the name. In practice the name is nearly always ASCII, though.
+
+        // Copy the numerical values. Floats and enums get converted to uint8_t because
+        // we don't care about the low / high bits.
+        for(const Char* pName = style.mStyleName; *pName; ++pName) 
+            *pNext++ = (uint8_t)*pName; // This isn't perfect, as it loses high bits from the name. In practice the name is nearly always ASCII, though.
+
+        *pNext++ = (uint8_t)style.mfSize;
+        *pNext++ = (uint8_t)style.mStyle;
+        *pNext++ = (uint8_t)style.mfWeight;
+        *pNext++ = (uint8_t)style.mVariant;
+        *pNext++ = (uint8_t)style.mPitch;
+        *pNext++ = (uint8_t)style.mSmooth;
+        memcpy(pNext, &style.mParentId, sizeof(style.mParentId));
+        pNext += sizeof(style.mParentId);
+        memcpy(pNext, &style.mColor, sizeof(style.mColor));
+        pNext += sizeof(style.mColor);
+        memcpy(pNext, &style.mColorBackground, sizeof(style.mColorBackground));
+        pNext += sizeof(style.mColorBackground);
+        *pNext++ = (uint8_t)style.mnDecorationFlags;
+        *pNext++ = (uint8_t)style.mDirection;
+        *pNext++ = (uint8_t)style.mOrientation;
+        *pNext++ = (uint8_t)style.mHAlignment;
+        *pNext++ = (uint8_t)style.mVAlignment;
+        *pNext++ = (uint8_t)style.mJustify;
+        *pNext++ = (uint8_t)style.mTextWrap;
+        *pNext++ = (uint8_t)style.mTextOverflow;
+        *pNext++ = (uint8_t)style.mEmphasisStyle;
+        *pNext++ = (uint8_t)style.mEmphasisPosition;
+        *pNext++ = (uint8_t)style.mDigitSubstitution;
+        *pNext++ = (uint8_t)style.mPasswordMode;
+        *pNext++ = (uint8_t)style.mfStretch;
+        *pNext++ = (uint8_t)style.mfLetterSpacing;
+        *pNext++ = (uint8_t)style.mfWordSpacing;
+        *pNext++ = (uint8_t)style.mfLineSpace;
+
+        return FNV1(digest, pNext - digest);
+    }
+
 #if EATEXT_STYLE_MANAGER_ENABLED
 
     ///////////////////////////////////////////////////////////////////////////
@@ -10215,6 +10852,28 @@ namespace Text
 
             it->second = NULL;
         }
+    }
+
+
+    uint32_t StyleManager::EnumerateStyles(uint32_t* pStyleIdArray, uint32_t nStyleIdArrayCapacity) const
+    {
+        EA::Thread::AutoFutex autoMutex(mMutex);
+
+        const uint32_t nStyleCount = (uint32_t)mStyleMap.size();
+
+        if(pStyleIdArray)
+        {
+            if(nStyleIdArrayCapacity > nStyleCount)
+                nStyleIdArrayCapacity = nStyleCount;
+
+            for(StyleMap::const_iterator it = mStyleMap.begin(); (it != mStyleMap.end()) && (nStyleIdArrayCapacity > 0); ++it, --nStyleIdArrayCapacity)
+            {
+                const uint32_t nStyleId = (*it).first;
+                *pStyleIdArray++ = nStyleId;
+            }
+        }
+
+        return nStyleCount;
     }
 
     void StyleManager::SetAllocator(Allocator::ICoreAllocator* pCoreAllocator)
@@ -11826,6 +12485,28 @@ void LineLayout::GetFontSelection(FontSelection& fontSelection) const
 ///////////////////////////////////////////////////////////////////////////////
 // GetLineHeight
 //
+void LineLayout::GetBoundingBox(float& w, float& h, bool bVisible)
+{
+    if(bVisible)
+        w = mLineMetrics.mfSpace;
+    else
+    {
+        if(mLineMetrics.mfVisibleSpace == 0) // If the visible space hasn't been calculated yet...
+            CalculateVisibleSpace();
+        w = mLineMetrics.mfVisibleSpace;
+    }
+
+    if(!mGlyphLayoutInfoArray.empty())
+    {
+        const GlyphLayoutInfo& gliFirst    = mGlyphLayoutInfoArray.front();
+        const GlyphLayoutInfo& gliLast     = mGlyphLayoutInfoArray.back();
+
+        h = GetLineHeight() + fabsf(gliFirst.mfPenY - gliLast.mfPenY);
+    }
+    else
+        h = 0;
+}
+
 float LineLayout::GetLineHeight() const
 {
     // Previous code which is incorrect for fractional metrics:
@@ -13864,6 +14545,7 @@ bool Typesetter::Validate()
 #include "internal/UnicodeData.inl"
 #include <string.h>
 #include <stdio.h>
+#include <EAStdC/EASprintf.h>
 #include EA_ASSERT_HEADER
 
 namespace EA
@@ -13970,10 +14652,26 @@ EATEXT_API bool IsSpace(Char c, int spaceTypeFlags, bool bRequireAllFlags)
 ///////////////////////////////////////////////////////////////////////////////
 // GetCharName
 //
-    EATEXT_API uint32_t GetCharName(Char c, Char* pName, uint32_t nameCapacity);
+    EATEXT_API uint32_t GetCharName(Char c, Char* pName, uint32_t nameCapacity)
+    {
+        if(nameCapacity >= 7) // "0xHHHH"
+        {
+            char buffer[32]; // sprintf as 8 bit, because some systems don't support 16 bit string libraries or wide string libraries at all.
+
             #if (EATEXT_CHAR_TYPE_SIZE == 2)
+                EA::StdC::Sprintf(buffer, "0x%04x", (unsigned)c);
+
+                for(int i = 0; i < 6; i++)
+                    pName[i] = (uint8_t)buffer[i];
+                pName[6] = 0;
+
+                return 6; // Return value is the Strlen of the returned string.
             #else
             #endif
+        }
+
+        return 0;
+    }
 
 ///////////////////////////////////////////////////////////////////////////////
 // GetMirrorChar
@@ -20180,6 +20878,398 @@ namespace EA
 {
 namespace Text
 {
+
+bool BmpFont::Open(IO::IStream* pStreamArray[], uint32_t streamCount)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	EA_ASSERT((streamCount >= 1) && pStreamArray[0] && (pStreamArray[0]->GetAccessFlags() & IO::kAccessFlagRead));
+
+	bool bReturnValue;
+
+	if(!mBmpGlyphMetricsMap.empty()) // If already opened...
+		bReturnValue = true;
+	else
+	{
+		bReturnValue = false;
+
+		if(pStreamArray[0])
+		{
+			bReturnValue = ReadBmpFontInfo(pStreamArray[0]);
+			EA_ASSERT(bReturnValue);
+
+			if(bReturnValue)
+			{
+				for(uint32_t i = 1; i < streamCount; i++) // Streams (1 to N) refer to i textures (0 to N-1).
+				{
+					if(!ReadBmpTexture(pStreamArray[i], i - 1))
+					{
+						EA_FAIL_MESSAGE("BmpFont::Open: ReadBmpTexture failed.");
+						bReturnValue = false;
+						break;
+					}
+				}
+			}
+
+			// Do some load-time validation.
+			#ifdef EA_ASSERT_ENABLED
+				for(BmpGlyphMetricsMap::const_iterator it = mBmpGlyphMetricsMap.begin(); it != mBmpGlyphMetricsMap.end(); ++it)
+				{
+					const BmpGlyphMetricsMap::value_type& value = *it;
+				  //const GlyphId glyphId = value.first;
+					const BmpGlyphMetrics& bmpGlyphMetrics = value.second;
+
+					EA_ASSERT(bmpGlyphMetrics.mnTextureIndex < mTextureInfoArray.size());
+
+					if(bmpGlyphMetrics.mnTextureIndex < mTextureInfoArray.size())
+					{
+						const BmpTextureInfo* pBmpTextureInfo = mTextureInfoArray[0];
+
+						EA_ASSERT((bmpGlyphMetrics.mnPositionX < pBmpTextureInfo->mnSize) &&  
+								  (bmpGlyphMetrics.mnPositionY < pBmpTextureInfo->mnSize));
+					}
+				}
+			#endif
+		}
+
+		if(bReturnValue)
+		{
+			// Add a kGlyphIdZeroWidth glyph.
+			BmpGlyphMetrics bgm;
+			memset(&bgm, 0, sizeof(bgm));
+			mBmpGlyphMetricsMap.insert(BmpGlyphMetricsMap::value_type(kGlyphIdZeroWidth, bgm));
+
+			SetupSupportedScriptSet();
+			RegisterGlyphMetrics();
+		}
+
+		if(!bReturnValue)
+			Close();
+	}
+
+	EA_ASSERT(bReturnValue);
+	return bReturnValue;
+}
+
+bool BmpFont::Close()
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	mFontDescription.mFamily[0] = 0;
+
+	mBmpGlyphMetricsMap.clear();
+	mKerningMap.clear();
+	mCharGlyphMap.clear();
+
+	for(TextureInfoArray::iterator it = mTextureInfoArray.begin(); it != mTextureInfoArray.end(); ++it)
+	{
+		BmpTextureInfo* const pTI = *it;
+
+		if(pTI)
+			pTI->Release();
+	}
+
+	mTextureInfoArray.clear();
+
+	return true;
+}
+
+void BmpFont::SetBmpTextureInfo(uint32_t textureIndex, BmpTextureInfo* pBmpTextureInfo)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	EA_ASSERT(pBmpTextureInfo && (textureIndex < 1000)); // Sanity checks.
+
+	if(textureIndex >= mTextureInfoArray.size())
+	{
+		// Note that this will result in one or more NULL pointers being created within 
+		// mTextureInfoArray, though the last of them will be set directly below.
+		mTextureInfoArray.resize(textureIndex + 1);
+	}
+
+	pBmpTextureInfo->AddRef();
+
+	if(mTextureInfoArray[textureIndex])
+		mTextureInfoArray[textureIndex]->Release();
+
+	// To consider: We should probably call mpGlyphCache->RemoveTextureInfo if 
+	//    pBmpTextureInfo is replacing a texture with a new one.
+	mTextureInfoArray[textureIndex] = pBmpTextureInfo;
+
+	if(mpGlyphCache)
+	{
+		// The GlyphCache will ignore this add if pBmpTextureInfo was already added.
+		mpGlyphCache->AddTextureInfo(pBmpTextureInfo, true);
+	}
+}
+
+void BmpFont::SetBmpTexture(uint32_t textureIndex, uintptr_t texture, uint32_t format)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	EA_ASSERT((textureIndex < mTextureInfoArray.size()) && mTextureInfoArray[textureIndex]); // Sanity checks.
+
+	BmpTextureInfo* const pBmpTextureInfo = mTextureInfoArray[textureIndex];
+
+	pBmpTextureInfo->mTexture = texture;
+	pBmpTextureInfo->mFormat  = format;
+
+	if(mpGlyphCache)
+	{
+		// The GlyphCache will ignore this add if pBmpTextureInfo was already added.
+		mpGlyphCache->AddTextureInfo(pBmpTextureInfo, true);
+	}
+}
+
+int GlyphCache::Shutdown()
+{
+	int result = 0;
+
+	EA_ASSERT(mnInitCount > 0);
+	if(mnInitCount > 0)
+	{
+		result = --mnInitCount;
+
+		if(result == 0) // If this is the last Shutdown...
+		{
+			mGlyphTextureMap.clear();
+
+			for(eastl_size_t i = 0; i < mTextureInfoArray.size(); i++)
+			{
+				TextureInfo* const pTextureInfo = mTextureInfoArray[i];
+
+				if(pTextureInfo)
+				{
+					DestroyTexture(pTextureInfo);
+					pTextureInfo->Release();
+				}
+			}
+
+			mTextureInfoArray.clear();
+		}
+
+	}
+	else
+		result = 0;
+
+	return result;
+}
+
+bool GlyphCache::WriteTextureArea(TextureInfo* pTextureInfo, uint32_t nDestPositionX, uint32_t nDestPositionY,
+								  const void* pSourceData, uint32_t nSourceSizeX, uint32_t nSourceSizeY,    
+								  uint32_t nSourceStride, uint32_t nSourceFormat)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	EA_ASSERT_MESSAGE(pTextureInfo->mpData != NULL, "GlyphCache::WriteTextureArea: Texture is not locked.");
+
+	if(pTextureInfo->mpData) // If locked...
+	{
+		#ifdef EA_DEBUG
+			if(mbDebugBitmapEnable)
+			{
+				const size_t dirPathLength = strlen(mDebugBitmapDirectory);
+
+				if(dirPathLength && (dirPathLength < EAArrayCount(mDebugBitmapDirectory)))
+				{
+					mDebugBitmapCounter++;
+
+					EA::StdC::Sprintf(mDebugBitmapDirectory + dirPathLength, "glyph%d.ppm", (int)mDebugBitmapCounter);
+					WritePPMFile(mDebugBitmapDirectory, nSourceFormat, pSourceData, nSourceSizeX, nSourceSizeY, nSourceStride);
+
+					EA::StdC::Sprintf(mDebugBitmapDirectory + dirPathLength, "cache%d.ppm", (int)mDebugBitmapCounter);
+				  //WritePPMFile(mDebugBitmapDirectory, nSourceFormat, pTextureInfo->mpData, pTextureInfo->mnSize, pTextureInfo->mnSize, (uint32_t)pTextureInfo->mnStride);
+					WritePPMFile(mDebugBitmapDirectory, pTextureInfo->mFormat, pTextureInfo->mpData, pTextureInfo->mnSize, pTextureInfo->mnSize, (uint32_t)pTextureInfo->mnStride);
+
+					mDebugBitmapDirectory[dirPathLength] = 0;
+				}
+			}
+		#endif
+
+		WriteTextureArea(pTextureInfo->mpData, nDestPositionX, nDestPositionY, 
+						 (uint32_t)pTextureInfo->mnStride, pTextureInfo->mFormat,
+						 pSourceData, nSourceSizeX, nSourceSizeY, nSourceStride, nSourceFormat);
+		return true;
+	}
+
+	return false;
+}
+
+FontServer::FaceSource::FaceSource(Allocator::ICoreAllocator* pCoreAllocator)
+  : mpStream(NULL),
+    mFontType(kFontTypeUnknown),
+    mFontDescription(),
+    mnFaceIndex(0),
+    mFontList(EA::Allocator::EASTLICoreAllocator(EATEXT_ALLOC_PREFIX "FontServer/FaceMap/FaceSource/FontList", pCoreAllocator ? pCoreAllocator : EA::Text::GetAllocator())),
+    mpFaceData(NULL)
+{
+}
+
+FontServer::FaceSource::FaceSource(const FaceSource& fs)
+  : mFontList(const_cast<FontList&>(fs.mFontList).get_overflow_allocator())
+{
+	mpStream = NULL;
+	mpFaceData = NULL;
+
+	operator=(fs);
+}
+
+FontServer::Face::Face(Allocator::ICoreAllocator* pCoreAllocator)
+  : mFaceSourceList(EA::Allocator::EASTLICoreAllocator(EATEXT_ALLOC_PREFIX "FontServer/FaceMap", pCoreAllocator ? pCoreAllocator : EA::Text::GetAllocator()))
+{
+	memset(mFamily, 0, sizeof(mFamily));
+}
+
+void FontServer::SetAllocator(Allocator::ICoreAllocator* pCoreAllocator)
+{
+	mpCoreAllocator = pCoreAllocator;
+	mFaceMap.get_overflow_allocator().set_allocator(pCoreAllocator);
+	mFaceArray.get_overflow_allocator().set_allocator(pCoreAllocator);
+	mEffectDataList.get_allocator().set_allocator(pCoreAllocator);
+	#if EATEXT_FAMILY_SUBSTITUTION_ENABLED
+		mFamilySubstitutionMap.get_overflow_allocator().set_allocator(pCoreAllocator);
+	#endif
+}
+
+bool FontServer::AddFont(Font* pFont, FontDescription* pFontDescription)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	FontDescription fd;
+
+	if(pFont && pFont->GetFontDescription(fd))  // We assume that a 'true' return value from GetFontDescription means that the font is OK.
+	{
+		FaceSource faceSource(mpCoreAllocator);
+
+		faceSource.mpStream         = pFont->GetStream();
+		faceSource.mFontType        = pFont->GetFontType();
+		faceSource.mFontDescription = fd;
+		faceSource.mnFaceIndex      = 0;
+
+		if(faceSource.mpStream)
+			faceSource.mpStream->AddRef(); // AddRef it for FaceSource, which will release it in its dtor.
+
+		pFont->AddRef(); // AddRef it for our usage of it. We will Release it when we are eventually done with it.
+		faceSource.mFontList.push_back(pFont);
+
+		return AddFaceSource(faceSource, pFontDescription);
+	}
+
+	return false;
+}
+
+uint32_t FontServer::EnumerateFonts(FontDescription* pFontDescriptionArray, uint32_t nCount)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	uint32_t nDescriptionCount = 0;
+	uint32_t nCountWritten = 0;
+
+	for(FaceMap::const_iterator itFM = mFaceMap.begin(); itFM != mFaceMap.end(); ++itFM)
+	{
+		const FaceMap::value_type& fmPair = *itFM; // Create an alias so it is easier to read.
+		const Face& face = fmPair.second;
+
+		for(FaceSourceList::const_iterator itFS = face.mFaceSourceList.begin(); itFS != face.mFaceSourceList.end(); ++itFS)
+		{
+			const FaceSource& faceSource = *itFS;
+
+			if(nCountWritten < nCount)
+				pFontDescriptionArray[nCountWritten++] = faceSource.mFontDescription;
+			nDescriptionCount++;
+		}
+	}
+
+	return nDescriptionCount;
+}
+
+uint32_t FontServer::RemoveFace(const Char* pFamilyName)
+{
+	#if EATEXT_THREAD_SAFETY_ENABLED
+		EA::Thread::AutoFutex autoMutex(mMutex);
+	#endif
+
+	uint32_t count = 0;
+
+	for(FaceMap::iterator it = mFaceMap.begin(); it != mFaceMap.end(); ) // For each face family we manage (e.g. Arial)...
+	{
+		const Face& face = (*it).second;
+
+		if(EA::StdC::Stricmp(face.mFamily, pFamilyName) == 0) // If this face matches the user-specified face by name...
+		{
+			// Here we iterate each Font associated with the given Face and clear if from the GlyphCache.
+			// Usually there are at most about five Fonts to deal with, and rarely are there more than ten or so.
+
+			if(mpGlyphCacheDefault)
+			{
+				for(FaceSourceList::const_iterator itFSL = face.mFaceSourceList.begin(), itFSLEnd = face.mFaceSourceList.end();// For each specific face we manage (e.g. Arial Bold)...
+					itFSL != itFSLEnd;
+					++itFSL)
+				{
+					const FaceSource& faceSource = *itFSL;
+
+					for(FontList::const_iterator itFL = faceSource.mFontList.begin(), itFLEnd = faceSource.mFontList.end(); // For each existing Font we are managing for the given face (e.g. Font of Arial 12)...
+						itFL != itFLEnd;
+						++itFL)
+					{
+						const Font* pFont = *itFL;
+					
+						mpGlyphCacheDefault->RemoveTextureInfo(pFont);
+					}
+				}
+			}
+
+			it = mFaceMap.erase(it);
+			count++;
+		}
+		else
+			++it;
+	}
+
+	return count;
+}
+
+bool OutlineFont::GetFontMetrics(FontMetrics& fontMetrics)
+{
+	if(GetFontType() != kFontTypeUnknown)
+	{
+		#if EATEXT_EFFECTS_ENABLED
+			if(mFontDescription.mEffect && !mbFontMetricsCalculated)
+			{
+				#if EATEXT_THREAD_SAFETY_ENABLED
+					EA_ASSERT(mpFaceData);
+					EA::Thread::AutoFutex autoMutex(mpFaceData->mMutex);
+				#endif
+
+				if(!mbEffectsInitialized)
+					InitEffectsProcessor();
+
+				mpEffectsProcessor->AdjustFontMetrics(mFontMetrics);
+				mbFontMetricsCalculated = true;
+			}
+		#endif
+
+		fontMetrics = mFontMetrics;
+		return true;
+	}
+	return false;
+}
+
+//@@ANCHOR
 
 } // namespace Text
 } // namespace EA

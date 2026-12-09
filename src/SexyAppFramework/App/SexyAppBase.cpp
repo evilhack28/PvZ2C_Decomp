@@ -520,10 +520,6 @@ void SexyAppBase::RehupFocus()
 {
 }
 
-void SexyAppBase::StartSounds()
-{
-}
-
 void SexyAppBase::UnmuteMusic()
 {
 }
@@ -612,10 +608,6 @@ void SexyAppBase::OnLiveLinkConnected()
 }
 
 void SexyAppBase::AccelerometerChanged(double theTimestamp, double theX, double theY, double theZ)
-{
-}
-
-void SexyAppBase::AppEnteredBackground()
 {
 }
 

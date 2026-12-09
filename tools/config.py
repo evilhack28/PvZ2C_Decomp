@@ -183,6 +183,13 @@ DIR_FLAGS = {
     'src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
     # EAText EATextSquish.cpp (EA source verbatim): EAText's float flags
     'src/SexyAppFramework/EATech/EAText/1.09.07/include/EAText/internal/EATextSquish.cpp': ['-ffast-math'],
+    # EAText Layout / LineLayout: JustifyGlyphs folds 0*x-0 and does not fuse; RTL `1 - a/b` becomes `a/-b + 1`
+    'src/SexyAppFramework/EATech/Text/Layout/Layout.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/EATech/Text/LineLayout.cpp': ['-ffast-math'],
+    # EAStdC StdC: FtoaEnglish x3 OK only under -ffast-math (fabs hoisted, no fused multiply-add)
+    'src/SexyAppFramework/EATech/EAStdC/StdC.cpp': ['-ffast-math'],
+    # EAStdC ScanfLocal: ReadDouble8/16/32 362->433, 346->408, 370->429 with -fno-signed-zeros (-ffast-math same)
+    'src/SexyAppFramework/EATech/EAStdC/ScanfLocal.cpp': ['-ffast-math'],
     # libsupc++ default dialect is gnu++98 (throw() specs call __cxa_call_unexpected)
     # libiberty cp-demangle.c, built into libsupc++ as C with -DIN_GLIBCPP_V3
     'src/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/libiberty'],

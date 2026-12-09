@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 #include "SexyAppFramework/drivers/graphics/android/AndroidRenderDeviceES20.h"
 #include "SexyAppFramework/drivers/graphics/android/AndroidGL20RenderEffect.h"
+#include "SexyAppFramework/drivers/graphics/android/AndroidGL20RenderDevice.h"
 
 using namespace Sexy;
 using namespace PopFXFormat;
@@ -80,6 +81,11 @@ static bool LinkProgram(GLuint theProgram)
 }
 
 /////////////// Lifecycle ///////////////
+
+RenderDevice3D* Sexy::CreateGL20RenderDevice(IGraphicsDriver* theDriver)
+{
+	return new AndroidRenderDeviceES20(theDriver);
+}
 
 AndroidGL20RenderEffect::AndroidGL20RenderEffect(RenderDevice3D* theDevice, RenderEffectDefinition* theDefinition)
 {

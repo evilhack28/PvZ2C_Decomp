@@ -11,6 +11,15 @@
 #include "SexyAppFramework/WidgetManager.h"
 #include "ReflectionBuilder.h"
 
+static const int FRAMEWORK_UPDATE_RATE = 100;
+
+int ticksForSeconds(float seconds)
+{
+	return (int)(FRAMEWORK_UPDATE_RATE * seconds);
+}
+
+static const int SCROLL_INDICATORS_FLASH_TICKS = ticksForSeconds(1.0f);
+
 namespace Sexy
 {
 
@@ -19,6 +28,11 @@ namespace Sexy
 void ScrollWidget::SetScrollSnapper(ScrollSnapper *scrollSnapper)
 {
 	mScrollSnapper = scrollSnapper;
+}
+
+void ScrollWidget::FlashIndicators()
+{
+	mIndicatorsFlashTimer = std::max(mIndicatorsFlashTimer, SCROLL_INDICATORS_FLASH_TICKS);
 }
 
 void ScrollWidget::SetPageControl(PageControl *pageControl)

@@ -11,10 +11,6 @@ using namespace Sexy;
 
 /////////////// Lifecycle ///////////////
 
-RtDbTable::IteratorStorage::IteratorStorage()
-{
-}
-
 RtDbTable::IteratorStorage::~IteratorStorage()
 {
 }

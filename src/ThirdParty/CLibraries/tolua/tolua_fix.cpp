@@ -248,3 +248,8 @@ TOLUA_API void toluafix_stack_dump(lua_State* L, const char* label)
     }
     printf("\n");
 }
+
+TOLUA_API int toluafix_gettop(lua_State* L)
+{
+    return lua_gettop(L);
+}

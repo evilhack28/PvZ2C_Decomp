@@ -610,6 +610,172 @@ EASTDC_API int Strlcpy(char* pDest, const char32_t* pSource, size_t nDestCapacit
 	return (int)(unsigned)destCount;
 }
 
+extern uint8_t utf8lengthTable[256];
+
+// The minimum value that can be encoded in a particular number of bytes.
+static const uint32_t utf8MinimumValueTable[] =
+{
+	0x00000000,
+	0x00000000,
+	0x00000080,
+	0x00000800,
+	0x00010000
+};
+
+// Used to subtract out the control bits in multi-byte sequence.
+static const uint32_t utf8DecodingOffsetTable[] =
+{
+	0,
+	0,
+	(0xC0 << 6) + 0x80,
+	(0xE0 << 12) + (0x80 << 6) + 0x80,
+	(0xF0 << 18) + (0x80 << 12) + (0x80 << 6) + 0x80
+};
+
+// One past the maximum value that can be encoded in a particular number of bytes.
+static const uint32_t utf8MaximumValueTable[] =
+{
+	0x00000000,
+	0x00000080,
+	0x00000800,
+	0x00010000,
+	0x00110000
+};
+
+EASTDC_API int Strlcpy(char16_t* pDest, const char* pSource, size_t nDestCapacity, size_t nSourceLength)
+{
+	size_t destCount = 0;
+
+	while(nSourceLength-- > 0)
+	{
+		uint32_t c = (uint8_t)*pSource++;
+
+		if(c < 128)
+		{
+			if(c == 0) // Break on NULL char, even if explicit length was set
+				break;
+
+			if(pDest && ((destCount + 1) < nDestCapacity)) // +1 because we want to append c to pDest but also append '\0'.
+				*pDest++ = static_cast<char16_t>(c);
+
+			destCount++;
+		}
+		else
+		{
+			uint32_t nLength = utf8lengthTable[c]; // nLength may be zero, in which case we'll return 'IncorrectEncoding'.
+
+			// Do we have an incomplete or invalid string?
+			if((nLength > (nSourceLength + 1)) || (nLength == 0))
+			{
+				if(EA::StdC::GetAssertionsEnabled())
+					{ EA_FAIL_MSG("Incomplete Unicode character in buffer"); }
+				return -1;
+			}
+
+			// Now decode the remaining ("following") bytes.
+			for(uint32_t i = 0; i < nLength - 1; ++i)
+			{
+				uint8_t nByte = (uint8_t)*pSource++;
+
+				if((nByte < 0x80u) || (nByte > 0xbfu))   // Syntax check
+				{
+					if(EA::StdC::GetAssertionsEnabled())
+						{ EA_FAIL_MSG("Invalid following byte"); }
+					return -1;
+				}
+
+				c = (c << 6) + nByte;   // Preserve control bits (don't OR)
+			}
+
+			nSourceLength -= (nLength - 1);           // We've just processed all remaining bytes for this multi-byte character
+			c -= utf8DecodingOffsetTable[nLength];    // Subtract accumulated control bits just once
+
+			// Check for canonical encoding.
+			if((c >= utf8MinimumValueTable[nLength]) && (c < utf8MaximumValueTable[nLength]))
+			{
+				if(pDest && ((destCount + 1) < nDestCapacity))
+					*pDest++ = static_cast<char16_t>(c);
+
+				destCount++;
+			}
+			else
+				break;
+		}
+	}
+
+	if(pDest && (nDestCapacity != 0))
+		*pDest = 0;
+
+	return (int)(unsigned)destCount;
+}
+
+EASTDC_API int Strlcpy(char32_t* pDest, const char* pSource, size_t nDestCapacity, size_t nSourceLength)
+{
+	size_t destCount = 0;
+
+	while(nSourceLength-- > 0)
+	{
+		uint32_t c = (uint8_t)*pSource++;
+
+		if(c < 128)
+		{
+			if(c == 0) // Break on NULL char, even if explicit length was set
+				break;
+
+			if(pDest && ((destCount + 1) < nDestCapacity)) // +1 because we want to append c to pDest but also append '\0'.
+				*pDest++ = static_cast<char32_t>(c);
+
+			destCount++;
+		}
+		else
+		{
+			uint32_t nLength = utf8lengthTable[c]; // nLength may be zero, in which case we'll return 'IncorrectEncoding'.
+
+			// Do we have an incomplete or invalid string?
+			if((nLength > (nSourceLength + 1)) || (nLength == 0))
+			{
+				if(EA::StdC::GetAssertionsEnabled())
+					{ EA_FAIL_MSG("Incomplete Unicode character in buffer"); }
+				return -1;
+			}
+
+			// Now decode the remaining ("following") bytes.
+			for(uint32_t i = 0; i < nLength - 1; ++i)
+			{
+				uint8_t nByte = (uint8_t)*pSource++;
+
+				if((nByte < 0x80u) || (nByte > 0xbfu))   // Syntax check
+				{
+					if(EA::StdC::GetAssertionsEnabled())
+						{ EA_FAIL_MSG("Invalid following byte"); }
+					return -1;
+				}
+
+				c = (c << 6) + nByte;   // Preserve control bits (don't OR)
+			}
+
+			nSourceLength -= (nLength - 1);           // We've just processed all remaining bytes for this multi-byte character
+			c -= utf8DecodingOffsetTable[nLength];    // Subtract accumulated control bits just once
+
+			// Check for canonical encoding.
+			if((c >= utf8MinimumValueTable[nLength]) && (c < utf8MaximumValueTable[nLength]))
+			{
+				if(pDest && ((destCount + 1) < nDestCapacity))
+					*pDest++ = static_cast<char32_t>(c);
+
+				destCount++;
+			}
+			else
+				break;
+		}
+	}
+
+	if(pDest && (nDestCapacity != 0))
+		*pDest = 0;
+
+	return (int)(unsigned)destCount;
+}
+
 EASTDC_API int Strlcpy(char32_t* pDest, const char16_t* pSource, size_t nDestCapacity, size_t nSourceLength)
 {
 	size_t destCount = 0;
@@ -2989,6 +3155,496 @@ EASTDC_API char32_t* U64toa(uint64_t nValue, char32_t* pBuffer, int nBase)
 	return X64toaCommon(nValue, pBuffer, nBase, 0);
 }
 
+
+#define EASTDC_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+EASTDC_API char* FtoaEnglish(double dValue, char* pResult, int nResultCapacity, int nPrecision, bool bExponentEnabled)
+{
+	// Note that this function is a duplicate of FtoaEnglish16 but 
+	// with char instead of char16_t. Modifications to either of 
+	// these functions should be replicated to the other.
+
+	int nDecimalPosition, nSign;
+	int nPositionResult(0);
+	int nPositionTemp(0);
+	int i;
+	int nExponent;
+
+	if(nResultCapacity <= 0)
+		return NULL;
+
+	if(bExponentEnabled){
+		if(dValue == 0.0)
+			nExponent = 0;
+		else
+		{
+			const double dValueAbs = fabs(dValue);
+			const double dValueLog = ::log10(dValueAbs);
+			nExponent = (int)::floor(dValueLog);
+		}
+
+		if((nExponent >= nPrecision) || (nExponent < -4)){    // printf's %g switches to exponential whenever exp >= precision || exp < -4.
+			// Compute how many digits we need for the exponent.
+			int nDigits = 1;
+			int nLimit  = 10;
+
+			while(nLimit <= nExponent){
+				nLimit *= 10;
+				++nDigits;
+			}
+
+			const double dExpPow = ::pow(10.0, (double)-nExponent);
+
+			if(FtoaEnglish(dValue * dExpPow, pResult, nResultCapacity - nDigits - 2, nPrecision, false)){
+				char* p = pResult + Strlen(pResult);
+
+				*p++ = (char)'e';
+				*p++ = ((nExponent < 0) ? (char)'-' : (char)'+');
+				I32toa(abs(nExponent), p, 10);
+				return pResult;
+			}
+			return NULL;
+		}
+	}
+
+	// fcvt is a function that converts a floating point value to its component
+	// string, sign, and decimal position. It doesn't convert it to a fully
+	// finished string because sign and decimal usage usually varies between
+	// locales and this function is trying to be locale-independent. It is up
+	// to the user of this function to present the final data in a form that 
+	// is locale-savvy. Actually, not all compilers implement fcvt.
+	#if EASTDC_NATIVE_FCVT
+		#ifdef __GNUC__   // nPrecision refers to the number of digits after the decimal point.
+		const char* const pResultTemp =  fcvt(dValue, nPrecision, &nDecimalPosition, &nSign);
+		#else
+		char pResultTemp[_CVTBUFSIZE+1];
+		_fcvt_s(pResultTemp, sizeof(pResultTemp), dValue, nPrecision, &nDecimalPosition, &nSign);
+		#endif
+	#else
+	   char bufferTemp[kFcvtBufMaxSize];
+	   const char* const pResultTemp = FcvtBuf(dValue, nPrecision, &nDecimalPosition, &nSign, bufferTemp);
+	#endif
+
+	// If the value is negative, then add a leading '-' sign.
+	if(nSign){
+		if(nPositionResult >= nResultCapacity){
+			pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+			return NULL;
+		}
+		pResult[nPositionResult] = '-';
+		nPositionResult++;
+	}
+
+	// If the value is < 1, then add a leading '0' digit.
+	if(fabs(dValue) < 1.0){ 
+	  #if EASTDC_NATIVE_FCVT && defined(__GNUC__)
+		// GCC's fcvt has a quirk: If the input dValue is 0 (but no other value, fractional or not),
+		// it yields an output string with a leading "0." So we need to make a special case to 
+		// detect this here.
+		if(dValue != 0.0)
+	  #endif
+		{
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '0';
+		}
+	}
+
+	// Read digits up to the decimal position and write them to the output string.
+	if(nDecimalPosition > 0){      // If the input was something like 1000.0
+		for(i = 0; (i < nDecimalPosition) && pResultTemp[nPositionTemp]; i++){
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = pResultTemp[nPositionTemp++];
+		}
+	}
+
+	if(pResultTemp[nPositionTemp]){
+		// Find the last of the zeroes in the pResultTemp string. We don't want
+		// to add unnecessary trailing zeroes to the returned string and don't
+		// want to return a decimal point in the string if it isn't necessary.
+		int nFirstTrailingZeroPosition(nPositionTemp);
+		int nLastPositionTemp(nPositionTemp);
+
+		while(pResultTemp[nLastPositionTemp]){
+			if(pResultTemp[nLastPositionTemp] != '0')
+				nFirstTrailingZeroPosition = nLastPositionTemp + 1;
+			nLastPositionTemp++;
+		}
+
+		// If there is any reason to write a decimal point, then we write 
+		// it and write the data that comes after it.
+		if((nFirstTrailingZeroPosition > nPositionTemp) && (nPrecision > 0)){
+			// Add a decimal point.
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '.';
+
+			if(nDecimalPosition < 0){ // If there are zeroes after the decimal...
+				for(i = nDecimalPosition; i < 0; i++){
+					if(nPositionResult >= nResultCapacity){
+						pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+						return NULL;
+					}
+					pResult[nPositionResult++] = '0';
+					--nPrecision; 
+				}
+			}
+
+			// Read digits after the decimal position and write them to the output string.
+			for(i = 0; (i < nPrecision) && (nPositionTemp < nFirstTrailingZeroPosition) && pResultTemp[nPositionTemp]; i++){
+				if(nPositionResult >= nResultCapacity){
+					//What we do here is possibly erase trailing zeroes that we've written after the decimal.
+					int nEndPosition = EASTDC_MAX(nPositionResult - 1, 0);
+					pResult[nEndPosition] = 0;
+					while((--nEndPosition > 0) && (pResult[nEndPosition] == '0'))
+						pResult[nEndPosition] = 0;
+					return NULL;
+				}
+				pResult[nPositionResult++] = pResultTemp[nPositionTemp++];
+			}
+		}
+	}
+
+	// Write the final terminating zero.
+	if(nPositionResult >= nResultCapacity){
+		pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+		return NULL;
+	}
+	pResult[nPositionResult] = 0;
+	return pResult;
+}
+
+EASTDC_API char16_t* FtoaEnglish(double dValue, char16_t* pResult, int nResultCapacity, int nPrecision, bool bExponentEnabled)
+{
+	// Note that this function is a duplicate of FtoaEnglish8 but 
+	// with char16_t instead of char. Modifications to either of 
+	// these functions should be replicated to the other.
+
+	int nDecimalPosition, nSign;
+	int nPositionResult(0);
+	int nPositionTemp(0);
+	int i;
+	int nExponent;
+
+	if(nResultCapacity <= 0)
+		return NULL;
+
+	if(bExponentEnabled){
+		if(dValue == 0.0)
+			nExponent = 0;
+		else
+		{
+			const double dValueAbs = fabs(dValue);
+			const double dValueLog = ::log10(dValueAbs);
+			nExponent = (int)::floor(dValueLog);
+		}
+
+		if((nExponent >= nPrecision) || (nExponent < -4)){    // printf's %g switches to exponential whenever exp >= mnPrecisionUsed || exp < -4.
+			// Compute how many digits we need for the exponent.
+			int nDigits = 1;
+			int nLimit  = 10;
+
+			while(nLimit <= nExponent){
+				nLimit *= 10;
+				++nDigits;
+			}
+
+			const double dExpPow = ::pow(10.0, (double)-nExponent);
+
+			if(FtoaEnglish(dValue * dExpPow, pResult, nResultCapacity - nDigits - 2, nPrecision, false)){
+				char16_t* p = pResult + Strlen(pResult);
+
+				*p++ = (char16_t)'e';
+				*p++ = ((nExponent < 0) ? (char16_t)'-' : (char16_t)'+');
+				I32toa(abs(nExponent), p, 10);
+				return pResult;
+			}
+			return NULL;
+		}
+	}
+
+	// fcvt is a function that converts a floating point value to its component
+	// string, sign, and decimal position. It doesn't convert it to a fully
+	// finished string because sign and decimal usage usually varies between
+	// locales and this function is trying to be locale-independent. It is up
+	// to the user of this function to present the final data in a form that 
+	// is locale-savvy. Actually, not all compilers implement fcvt.
+	#if EASTDC_NATIVE_FCVT
+		#ifdef __GNUC__
+			const char* const pResultTemp =  fcvt(dValue, nPrecision, &nDecimalPosition, &nSign);
+		#else
+			const char* const pResultTemp = _fcvt(dValue, nPrecision, &nDecimalPosition, &nSign);
+		#endif
+	#else
+	   char bufferTemp[kFcvtBufMaxSize];
+	   const char* const pResultTemp = FcvtBuf(dValue, nPrecision, &nDecimalPosition, &nSign, bufferTemp);
+	#endif
+
+	// If the value is negative, then add a leading '-' sign.
+	if(nSign){
+		if(nPositionResult >= nResultCapacity){
+			pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+			return NULL;
+		}
+		pResult[nPositionResult] = '-';
+		nPositionResult++;
+	}
+
+	// If the value is < 1, then add a leading '0' digit.
+	if(fabs(dValue) < 1.0){ 
+	  #if EASTDC_NATIVE_FCVT && defined(__GNUC__)
+		// GCC's fcvt has a quirk: If the input dValue is 0 (but no other value, fractional or not),
+		// it yields an output string with a leading "0." So we need to make a special case to 
+		// detect this here.
+		if(dValue != 0.0)
+	  #endif
+		{
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '0';
+		}
+	}
+
+	// Read digits up to the decimal position and write them to the output string.
+	if(nDecimalPosition > 0){      // If the input was something like 1000.0
+		for(i = 0; (i < nDecimalPosition) && pResultTemp[nPositionTemp]; i++){
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = (char16_t)pResultTemp[nPositionTemp++];
+		}
+	}
+
+	if(pResultTemp[nPositionTemp]){
+		// Find the last of the zeroes in the pResultTemp string. We don't want
+		// to add unnecessary trailing zeroes to the returned string and don't
+		// want to return a decimal point in the string if it isn't necessary.
+		int nFirstTrailingZeroPosition(nPositionTemp);
+		int nLastPositionTemp(nPositionTemp);
+
+		while(pResultTemp[nLastPositionTemp]){
+			if(pResultTemp[nLastPositionTemp] != '0')
+				nFirstTrailingZeroPosition = nLastPositionTemp + 1;
+			nLastPositionTemp++;
+		}
+
+		// If there is any reason to write a decimal point, then we write 
+		// it and write the data that comes after it.
+		if((nFirstTrailingZeroPosition > nPositionTemp) && (nPrecision > 0)){
+			// Add a decimal point.
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '.';
+
+			if(nDecimalPosition < 0){ // If there are zeroes after the decimal...
+				for(i = nDecimalPosition; i < 0; i++){
+					if(nPositionResult >= nResultCapacity){
+						pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+						return NULL;
+					}
+					pResult[nPositionResult++] = '0';
+					--nPrecision; 
+				}
+			}
+
+			// Read digits after the decimal position and write them to the output string.
+			for(i = 0; (i < nPrecision) && (nPositionTemp < nFirstTrailingZeroPosition) && pResultTemp[nPositionTemp]; i++){
+				if(nPositionResult >= nResultCapacity){
+					//What we do here is possibly erase trailing zeroes that we've written after the decimal.
+					int nEndPosition = EASTDC_MAX(nPositionResult - 1, 0);
+					pResult[nEndPosition] = 0;
+					while((--nEndPosition > 0) && (pResult[nEndPosition] == '0'))
+						pResult[nEndPosition] = 0;
+					return NULL;
+				}
+				pResult[nPositionResult++] = (char16_t)pResultTemp[nPositionTemp++];
+			}
+		}
+	}
+
+	// Write the final terminating zero.
+	if(nPositionResult >= nResultCapacity){
+		pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+		return NULL;
+	}
+	pResult[nPositionResult] = 0;
+	return pResult;
+}
+
+EASTDC_API char32_t* FtoaEnglish(double dValue, char32_t* pResult, int nResultCapacity, int nPrecision, bool bExponentEnabled)
+{
+	// Note that this function is a duplicate of FtoaEnglish8 but 
+	// with char32_t instead of char. Modifications to either of 
+	// these functions should be replicated to the other.
+
+	int nDecimalPosition, nSign;
+	int nPositionResult(0);
+	int nPositionTemp(0);
+	int i;
+	int nExponent;
+
+	if(nResultCapacity <= 0)
+		return NULL;
+
+	if(bExponentEnabled){
+		if(dValue == 0.0)
+			nExponent = 0;
+		else
+		{
+			const double dValueAbs = fabs(dValue);
+			const double dValueLog = ::log10(dValueAbs);
+			nExponent = (int)::floor(dValueLog);
+		}
+
+		if((nExponent >= nPrecision) || (nExponent < -4)){    // printf's %g switches to exponential whenever exp >= mnPrecisionUsed || exp < -4.
+			// Compute how many digits we need for the exponent.
+			int nDigits = 1;
+			int nLimit  = 10;
+
+			while(nLimit <= nExponent){
+				nLimit *= 10;
+				++nDigits;
+			}
+
+			const double dExpPow = ::pow(10.0, (double)-nExponent);
+
+			if(FtoaEnglish(dValue * dExpPow, pResult, nResultCapacity - nDigits - 2, nPrecision, false)){
+				char32_t* p = pResult + Strlen(pResult);
+
+				*p++ = (char32_t)'e';
+				*p++ = ((nExponent < 0) ? (char32_t)'-' : (char32_t)'+');
+				I32toa(abs(nExponent), p, 10);
+				return pResult;
+			}
+			return NULL;
+		}
+	}
+
+	// fcvt is a function that converts a floating point value to its component
+	// string, sign, and decimal position. It doesn't convert it to a fully
+	// finished string because sign and decimal usage usually varies between
+	// locales and this function is trying to be locale-independent. It is up
+	// to the user of this function to present the final data in a form that 
+	// is locale-savvy. Actually, not all compilers implement fcvt.
+	#if EASTDC_NATIVE_FCVT
+		#ifdef __GNUC__
+			const char* const pResultTemp =  fcvt(dValue, nPrecision, &nDecimalPosition, &nSign);
+		#else
+			const char* const pResultTemp = _fcvt(dValue, nPrecision, &nDecimalPosition, &nSign);
+		#endif
+	#else
+	   char bufferTemp[kFcvtBufMaxSize];
+	   const char* const pResultTemp = FcvtBuf(dValue, nPrecision, &nDecimalPosition, &nSign, bufferTemp);
+	#endif
+
+	// If the value is negative, then add a leading '-' sign.
+	if(nSign){
+		if(nPositionResult >= nResultCapacity){
+			pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+			return NULL;
+		}
+		pResult[nPositionResult] = '-';
+		nPositionResult++;
+	}
+
+	// If the value is < 1, then add a leading '0' digit.
+	if(fabs(dValue) < 1.0){ 
+	  #if EASTDC_NATIVE_FCVT && defined(__GNUC__)
+		// GCC's fcvt has a quirk: If the input dValue is 0 (but no other value, fractional or not),
+		// it yields an output string with a leading "0." So we need to make a special case to 
+		// detect this here.
+		if(dValue != 0.0)
+	  #endif
+		{
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '0';
+		}
+	}
+
+	// Read digits up to the decimal position and write them to the output string.
+	if(nDecimalPosition > 0){      // If the input was something like 1000.0
+		for(i = 0; (i < nDecimalPosition) && pResultTemp[nPositionTemp]; i++){
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = (char32_t)pResultTemp[nPositionTemp++];
+		}
+	}
+
+	if(pResultTemp[nPositionTemp]){
+		// Find the last of the zeroes in the pResultTemp string. We don't want
+		// to add unnecessary trailing zeroes to the returned string and don't
+		// want to return a decimal point in the string if it isn't necessary.
+		int nFirstTrailingZeroPosition(nPositionTemp);
+		int nLastPositionTemp(nPositionTemp);
+
+		while(pResultTemp[nLastPositionTemp]){
+			if(pResultTemp[nLastPositionTemp] != '0')
+				nFirstTrailingZeroPosition = nLastPositionTemp + 1;
+			nLastPositionTemp++;
+		}
+
+		// If there is any reason to write a decimal point, then we write 
+		// it and write the data that comes after it.
+		if((nFirstTrailingZeroPosition > nPositionTemp) && (nPrecision > 0)){
+			// Add a decimal point.
+			if(nPositionResult >= nResultCapacity){
+				pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+				return NULL;
+			}
+			pResult[nPositionResult++] = '.';
+
+			if(nDecimalPosition < 0){ // If there are zeroes after the decimal...
+				for(i = nDecimalPosition; i < 0; i++){
+					if(nPositionResult >= nResultCapacity){
+						pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+						return NULL;
+					}
+					pResult[nPositionResult++] = '0';
+					--nPrecision; 
+				}
+			}
+
+			// Read digits after the decimal position and write them to the output string.
+			for(i = 0; (i < nPrecision) && (nPositionTemp < nFirstTrailingZeroPosition) && pResultTemp[nPositionTemp]; i++){
+				if(nPositionResult >= nResultCapacity){
+					//What we do here is possibly erase trailing zeroes that we've written after the decimal.
+					int nEndPosition = EASTDC_MAX(nPositionResult - 1, 0);
+					pResult[nEndPosition] = 0;
+					while((--nEndPosition > 0) && (pResult[nEndPosition] == '0'))
+						pResult[nEndPosition] = 0;
+					return NULL;
+				}
+				pResult[nPositionResult++] = (char32_t)pResultTemp[nPositionTemp++];
+			}
+		}
+	}
+
+	// Write the final terminating zero.
+	if(nPositionResult >= nResultCapacity){
+		pResult[EASTDC_MAX(nPositionResult - 1, 0)] = 0;
+		return NULL;
+	}
+	pResult[nPositionResult] = 0;
+	return pResult;
+}
+
 EASTDC_API double StrtodEnglish(const char32_t* pValue, char32_t** ppEnd)
 {
 	// This implementation is an exact copy of StrtodEnglish8 but 
@@ -4535,26 +5191,6 @@ EA_DISABLE_VC_WARNING(4996 4127 6385 4146) // 'ecvt' was declared deprecated
 	#if defined(EA_WCHAR_UNIQUE) && EA_WCHAR_UNIQUE
 	#endif
 #endif
-#if defined(EA_WCHAR_UNIQUE) && EA_WCHAR_UNIQUE
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-		#if (EA_WCHAR_SIZE == 2)
-		#else
-		#endif
-#endif
 
 EA_RESTORE_VC_WARNING()
 
@@ -4677,6 +5313,31 @@ namespace EA
 namespace StdC
 {
 
+// Support for the deprecated WriteFunction8Old / WriteFunction16Old (no WriteFunctionState).
+struct OldWriteFunctionContext8
+{
+	WriteFunction8Old mpWriteFunction;
+	void*             mpContext;
+};
+
+struct OldWriteFunctionContext16
+{
+	WriteFunction16Old mpWriteFunction;
+	void*              mpContext;
+};
+
+static int OldWriteFunctionAdapter8(const char* EA_RESTRICT pData, size_t nCount, void* EA_RESTRICT pContext, WriteFunctionState)
+{
+	OldWriteFunctionContext8* pOWFC = (OldWriteFunctionContext8*)pContext;
+	return pOWFC->mpWriteFunction(pData, nCount, pOWFC->mpContext);
+}
+
+static int OldWriteFunctionAdapter16(const char16_t* EA_RESTRICT pData, size_t nCount, void* EA_RESTRICT pContext, WriteFunctionState)
+{
+	OldWriteFunctionContext16* pOWFC = (OldWriteFunctionContext16*)pContext;
+	return pOWFC->mpWriteFunction(pData, nCount, pOWFC->mpContext);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // char functions
 ///////////////////////////////////////////////////////////////////////////////
@@ -4684,6 +5345,19 @@ namespace StdC
 EASTDC_API int Vcprintf(WriteFunction8 pWriteFunction8, void* EA_RESTRICT pContext, const char* EA_RESTRICT pFormat, va_list arguments)
 {
 	return SprintfLocal::VprintfCore(pWriteFunction8, pContext, pFormat, arguments);
+}
+
+EASTDC_API int Vfprintf(FILE* EA_RESTRICT pFile, const char* EA_RESTRICT pFormat, va_list arguments)
+{
+	if((pFile == stdout) || (pFile == stderr))
+		return SprintfLocal::VprintfCore(SprintfLocal::PlatformLogWriter, NULL, pFormat, arguments);
+
+	return SprintfLocal::VprintfCore(SprintfLocal::FILEWriter8, pFile, pFormat, arguments);
+}
+
+EASTDC_API int Vprintf(const char* EA_RESTRICT pFormat, va_list arguments)
+{
+	return SprintfLocal::VprintfCore(SprintfLocal::PlatformLogWriter, NULL, pFormat, arguments);
 }
 
 EASTDC_API int Vsprintf(char* EA_RESTRICT pDestination, const char* EA_RESTRICT pFormat, va_list arguments)
@@ -4740,6 +5414,35 @@ EASTDC_API int Cprintf(WriteFunction8 pWriteFunction, void* EA_RESTRICT pContext
 	return result;
 }
 
+EASTDC_API int Fprintf(FILE* EA_RESTRICT pFile, const char* EA_RESTRICT pFormat, ...)
+{
+	int result;
+
+	va_list arguments;
+	va_start(arguments, pFormat);
+
+	if((pFile == stdout) || (pFile == stderr))
+		result = SprintfLocal::VprintfCore(SprintfLocal::PlatformLogWriter, NULL, pFormat, arguments);
+	else
+		result = SprintfLocal::VprintfCore(SprintfLocal::FILEWriter8, pFile, pFormat, arguments);
+
+	va_end(arguments);
+
+	return result;
+}
+
+EASTDC_API int Printf(const char* EA_RESTRICT pFormat, ...)
+{
+	va_list arguments;
+	va_start(arguments, pFormat);
+
+	int result = SprintfLocal::VprintfCore(SprintfLocal::PlatformLogWriter, NULL, pFormat, arguments);
+
+	va_end(arguments);
+
+	return result;
+}
+
 EASTDC_API int Sprintf(char* EA_RESTRICT pDestination, const char* EA_RESTRICT pFormat, ...)
 {
 	va_list arguments;
@@ -4758,6 +5461,44 @@ EASTDC_API int Snprintf(char* EA_RESTRICT pDestination, size_t n, const char* EA
 	va_start(arguments, pFormat);
 
 	int result = Vsnprintf(pDestination, n, pFormat, arguments);
+
+	va_end(arguments);
+
+	return result;
+}
+
+EASTDC_API int Vcprintf(WriteFunction8Old pWriteFunction8, void* EA_RESTRICT pContext, const char* EA_RESTRICT pFormat, va_list arguments)
+{
+	OldWriteFunctionContext8 owfc = { pWriteFunction8, pContext };
+
+	return SprintfLocal::VprintfCore(OldWriteFunctionAdapter8, &owfc, pFormat, arguments);
+}
+
+EASTDC_API int Cprintf(WriteFunction8Old pWriteFunction, void* EA_RESTRICT pContext, const char* EA_RESTRICT pFormat, ...)
+{
+	va_list arguments;
+	va_start(arguments, pFormat);
+
+	int result = Vcprintf(pWriteFunction, pContext, pFormat, arguments);
+
+	va_end(arguments);
+
+	return result;
+}
+
+EASTDC_API int Vcprintf(WriteFunction16Old pWriteFunction16, void* EA_RESTRICT pContext, const char16_t* EA_RESTRICT pFormat, va_list arguments)
+{
+	OldWriteFunctionContext16 owfc = { pWriteFunction16, pContext };
+
+	return SprintfLocal::VprintfCore(OldWriteFunctionAdapter16, &owfc, pFormat, arguments);
+}
+
+EASTDC_API int Cprintf(WriteFunction16Old pWriteFunction, void* EA_RESTRICT pContext, const char16_t* EA_RESTRICT pFormat, ...)
+{
+	va_list arguments;
+	va_start(arguments, pFormat);
+
+	int result = Vcprintf(pWriteFunction, pContext, pFormat, arguments);
 
 	va_end(arguments);
 
@@ -5173,6 +5914,122 @@ EASTDC_API int Vsscanf(const char32_t* pDestination, const char32_t* pFormat, va
 
 	return ScanfLocal::VscanfCore(ScanfLocal::StringReader32, &sc, pFormat, arguments); 
 }
+
+#if defined(EA_WCHAR_UNIQUE) && EA_WCHAR_UNIQUE
+	EASTDC_API int Vcprintf(WriteFunctionW pWriteFunctionW, void* EA_RESTRICT pContext, const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vcprintf(reinterpret_cast<WriteFunction16>(pWriteFunctionW), pContext, reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vcprintf(reinterpret_cast<WriteFunction32>(pWriteFunctionW), pContext, reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Vfprintf(FILE* EA_RESTRICT pFile, const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vfprintf(pFile, reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vfprintf(pFile, reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Vprintf(const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vprintf(reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vprintf(reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Vsprintf(wchar_t* EA_RESTRICT pDestination, const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vsprintf(reinterpret_cast<char16_t *>(pDestination), reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vsprintf(reinterpret_cast<char32_t *>(pDestination), reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Vsnprintf(wchar_t* EA_RESTRICT pDestination, size_t n, const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vsnprintf(reinterpret_cast<char16_t *>(pDestination), n, reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vsnprintf(reinterpret_cast<char32_t *>(pDestination), n, reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Vscprintf(const wchar_t* EA_RESTRICT pFormat, va_list arguments)
+	{
+		#if (EA_WCHAR_SIZE == 2)
+			return Vscprintf(reinterpret_cast<const char16_t *>(pFormat), arguments);
+		#else
+			return Vscprintf(reinterpret_cast<const char32_t *>(pFormat), arguments);
+		#endif
+	}
+
+	EASTDC_API int Cprintf(WriteFunctionW pWriteFunction, void* EA_RESTRICT pContext, const wchar_t* EA_RESTRICT pFormat, ...)
+	{
+		va_list arguments;
+		va_start(arguments, pFormat);
+
+		int result = Vcprintf(pWriteFunction, pContext, pFormat, arguments);
+
+		va_end(arguments);
+
+		return result;
+	}
+
+	EASTDC_API int Fprintf(FILE* EA_RESTRICT pFile, const wchar_t* EA_RESTRICT pFormat, ...)
+	{
+		va_list arguments;
+		va_start(arguments, pFormat);
+
+		int result = Vfprintf(pFile, pFormat, arguments);
+
+		va_end(arguments);
+
+		return result;
+	}
+
+	EASTDC_API int Printf(const wchar_t* EA_RESTRICT pFormat, ...)
+	{
+		va_list arguments;
+		va_start(arguments, pFormat);
+
+		int result = Vprintf(pFormat, arguments);
+
+		va_end(arguments);
+
+		return result;
+	}
+
+	EASTDC_API int Sprintf(wchar_t* EA_RESTRICT pDestination, const wchar_t* EA_RESTRICT pFormat, ...)
+	{
+		va_list arguments;
+		va_start(arguments, pFormat);
+
+		int result = Vsprintf(pDestination, pFormat, arguments);
+
+		va_end(arguments);
+
+		return result;
+	}
+
+	EASTDC_API int Snprintf(wchar_t* EA_RESTRICT pDestination, size_t n, const wchar_t* EA_RESTRICT pFormat, ...)
+	{
+		va_list arguments;
+		va_start(arguments, pFormat);
+
+		int result = Vsnprintf(pDestination, n, pFormat, arguments);
+
+		va_end(arguments);
+
+		return result;
+	}
+#endif
 
 #if defined(EA_WCHAR_UNIQUE) && EA_WCHAR_UNIQUE
 	EASTDC_API int Cscanf(ReadFunctionW pReadFunctionW, void* pContext, const wchar_t* pFormat, ...)
@@ -6165,9 +7022,41 @@ EASTDC_API size_t UTF8Length(const char16_t* p)
 	return n;
 }
 
-EASTDC_API size_t UTF8Length(const char32_t* p);
+EASTDC_API size_t UTF8Length(const char32_t* p)
+{
+	size_t   n = 0;
+	uint32_t c;
 
-EASTDC_API size_t UTF8CharSize(const char* p);
+	while((c = *p++) != 0)
+	{
+		if(c < 0x00000080)
+			n += 1;
+		else if(c < 0x00000800)
+			n += 2;
+		else // if(c < 0x00010000) 
+			n += 3;
+	}
+
+	return n;
+}
+
+EASTDC_API size_t UTF8CharSize(const char* p)
+{
+	const int c = (uint8_t)*p;
+	if     (c <= 0xc2)
+		return 1;
+	else if(c <= 0xdf)
+		return 2;
+	else if(c <= 0xef)
+		return 3;
+	else if(c <= 0xf7)    // This refers to a unicode point > char16_t
+		return 4;
+	else if(c <= 0xfb)    // This refers to a unicode point > char16_t
+		return 5;
+	else if(c <= 0xfd)    // This refers to a unicode point > char16_t
+		return 6;
+	return 1; // Error. We return 1 instead of 0 or -1 because the user is probably iterating a string and so this is safer.
+}
 
 EASTDC_API size_t UTF8CharSize(char16_t c)
 {

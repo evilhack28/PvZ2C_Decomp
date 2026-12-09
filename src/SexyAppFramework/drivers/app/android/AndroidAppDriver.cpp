@@ -168,6 +168,13 @@ void AndroidAppDriver::ParseCmdLine(const std::string& theCmdLine)
 	OutputDebugStrF("AndroidAppDriver - ParseCmdLine");
 }
 
+// __FILE__/__LINE__ in the shipped build; pinned as in NetworkMgr.cpp
+bool AndroidAppDriver::KeyDown(int theKey)
+{
+	_sexy_assert_msg("Unimplemented Android implementation of IAppDriver::KeyDown called - this is an error.", "./../../../SexyAppFramework/drivers/app/android/AndroidAppDriver.cpp", 1686);
+	return false;
+}
+
 bool AndroidAppDriver::DebugKeyDown(int theKey)
 {
 	if (theKey == 0x3f)
@@ -403,6 +410,13 @@ void AndroidAppDriver::HandleApplicationDidBecomeActive()
 	OutputDebugStrF("HandleApplicationDidBecomeActive");
 	GotFocus();
 	ApplicationDidBecomeActive();
+}
+
+void AndroidAppDriver::HandleApplicationDidEnterBackground()
+{
+	OutputDebugStrF("HandleApplicationDidEnterBackground");
+	mApp->AppEnteredBackground();
+	ApplicationDidEnterBackground();
 }
 
 void AndroidAppDriver::InitPreAppLaunch()
@@ -1344,4 +1358,19 @@ void AndroidAppDriver::KeyDown(KeyCode theKeyCode, SexyChar theChar)
 		return;
 	mApp->mWidgetManager->KeyDown(theKeyCode);
 	mApp->mWidgetManager->KeyChar(theChar);
+}
+
+void AndroidAppDriver::StartSounds()
+{
+	mApp->StartSounds();
+}
+
+bool AndroidAppDriver::InitConfig()
+{
+	if (!mConfigInitted)
+	{
+		Android::Config::InitConfig();
+		mConfigInitted = true;
+	}
+	return true;
 }

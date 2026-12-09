@@ -84,6 +84,121 @@ void LineLayout::CalculateVisibleSpace()
         mLineMetrics.mfVisibleSpace = 0.f;
 }
 
+index_t LineLayout::GetTextPositionFromDisplayPosition(float xPosition, float /*yPosition*/,
+                                                       bool bRequireGlyphHit, PickType pickType,
+                                                       GlyphSide& glyphSide, Direction layoutDirection) const
+{
+    index_t iChar = kIndexInvalid;
+
+    Span span = { FLT_MAX, -FLT_MAX };
+
+    for(index_t iGlyph = 0, iGlyphEnd = mGlyphLayoutInfoArray.size(); iGlyph < iGlyphEnd; ++iGlyph)
+    {
+        const GlyphLayoutInfo* const pGlyphLayoutInfo = &mGlyphLayoutInfoArray[iGlyph];
+
+        float       fRelativeLogicalPosition = -1.f;
+        const float fPositionBegin           = pGlyphLayoutInfo->mfPenX;
+        const float fPositionEnd             = pGlyphLayoutInfo->mfPenX + pGlyphLayoutInfo->mfAdvance;
+
+        if(fPositionBegin < fPositionEnd) // If the glyph is LTR...
+        {
+            if(fPositionBegin < span.mfBegin)
+                span.mfBegin = fPositionBegin;
+
+            if(fPositionEnd > span.mfEnd)
+                span.mfEnd = fPositionEnd;
+
+            if((xPosition >= fPositionBegin) && (xPosition < fPositionEnd))
+            {
+                fRelativeLogicalPosition = ((xPosition - fPositionBegin) / (fPositionEnd - fPositionBegin));
+                glyphSide = ((fRelativeLogicalPosition < 0.5f) ? kGlyphSideBefore : kGlyphSideAfter);
+            }
+        }
+        else if(fPositionBegin > fPositionEnd) // If the glyph is RTL...
+        {
+            if(fPositionEnd < span.mfBegin)
+                span.mfBegin = fPositionEnd;
+
+            if(fPositionBegin > span.mfEnd)
+                span.mfEnd = fPositionBegin;
+
+            if((xPosition >= fPositionEnd) && (xPosition < fPositionBegin))
+            {
+                fRelativeLogicalPosition = (1.f - ((xPosition - fPositionEnd) / (fPositionBegin - fPositionEnd)));
+                glyphSide = ((fRelativeLogicalPosition < 0.5f) ? kGlyphSideBefore : kGlyphSideAfter);
+            }
+        }
+
+        if(fRelativeLogicalPosition != -1.f) // If a hit was achieved above...
+        {
+            if((pickType == kPickTypeInsertion) && (glyphSide == kGlyphSideAfter))
+            {
+                glyphSide = kGlyphSideBefore;
+                ++iGlyph;
+            }
+
+            iChar = GetCharIndexFromGlyphIndex(iGlyph);
+            return iChar;
+        }
+    }
+
+    if(!bRequireGlyphHit)
+    {
+        if(xPosition < span.mfBegin) // If sPosition is to the left of the glyphs...
+        {
+            if(layoutDirection == kDirectionLTR)
+            {
+                glyphSide = kGlyphSideBefore;
+                iChar     = 0;
+            }
+            else
+            {
+                glyphSide = kGlyphSideAfter;
+                iChar     = mCharArray.size();
+            }
+        }
+        else // xPosition > fXMax
+        {
+            if(layoutDirection == kDirectionLTR)
+            {
+                glyphSide = kGlyphSideAfter;
+                iChar     = mCharArray.empty() ? 0 : mCharArray.size() - 1;
+            }
+            else
+            {
+                glyphSide = kGlyphSideBefore;
+                iChar     = 0;
+            }
+        }
+    }
+
+    return iChar;
+}
+
+void LineLayout::GetBoundingBox(float& w, float& h, bool bVisible)
+{
+    if (bVisible)
+        w = mLineMetrics.mfSpace;
+    else
+    {
+        if (mLineMetrics.mfVisibleSpace == 0)
+            CalculateVisibleSpace();
+        w = mLineMetrics.mfVisibleSpace;
+    }
+
+    if (!mGlyphLayoutInfoArray.empty())
+    {
+        const GlyphLayoutInfo& gliFirst = mGlyphLayoutInfoArray.front();
+        const GlyphLayoutInfo& gliLast = mGlyphLayoutInfoArray.back();
+        const float fLineHeight = GetLineHeight();
+
+        h = fabsf(gliFirst.mfPenY - gliLast.mfPenY);
+        h += fLineHeight;
+    }
+    else
+        h = 0;
+}
+
 void LineLayout::Append(const LineLayout& lineLayout, int componentFlags)
 {
     mLineMetrics.mnVisibleLineLength = 0;

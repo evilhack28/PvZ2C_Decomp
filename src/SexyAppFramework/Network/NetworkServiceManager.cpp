@@ -11,6 +11,8 @@
 #include "SexyAppFramework/SexyAppBase.h"
 #include "JsonWriter.h"
 #include "JsonReader.h"
+#include "Base64.h"
+#include "StructuredDataValidator.h"
 
 using namespace Sexy;
 
@@ -501,6 +503,90 @@ void NetworkServiceManager::SlotNextRequest( Channel* channel )
 		slot->request.httpTransaction->Start();
 	}
 }
+
+/////////////// Schemas ///////////////
+
+bool NetworkServiceManager::RegisterSchemaJSON( const std::string& uri, const std::string& json, StructuredData* errors )
+{
+	bool result = false;
+	if ( uri.empty() )
+		return result;
+	if ( errors )
+		errors->BeginObject();
+	StructuredData* schema = new StructuredData;
+	Buffer* buffer = schema->GetBufferForTextRead();
+	buffer->SetData( (const uchar*)json.c_str(), json.length() );
+	JsonReader reader;
+	if ( reader.Read( buffer, schema, errors ) )
+		result = StoreSchema( uri, schema, errors );
+	if ( errors )
+		errors->EndObject();
+	if ( !result )
+		delete schema;
+	return result;
+}
+
+bool NetworkServiceManager::RegisterSchemaBase64( const std::string& uri, const uchar* base64, size_t size, StructuredData* errors )
+{
+	bool result = false;
+	if ( uri.empty() )
+		return result;
+	if ( errors )
+		errors->BeginObject();
+	Base64 decoder;
+	StructuredData* schema = new StructuredData;
+	Buffer* buffer = schema->GetBufferForTextRead();
+	decoder.Decode( buffer, base64, size );
+	JsonReader reader;
+	if ( reader.Read( buffer, schema, errors ) )
+		result = StoreSchema( uri, schema, errors );
+	if ( errors )
+		errors->EndObject();
+	if ( !result )
+		delete schema;
+	return result;
+}
+
+bool NetworkServiceManager::RegisterSchema( const std::string& uri, const std::string& path, StructuredData* errors )
+{
+	bool result = false;
+	if ( uri.empty() )
+		return result;
+	if ( errors )
+		errors->BeginObject();
+	StructuredData* schema = new StructuredData;
+	JsonReader reader;
+	if ( reader.Read( path, schema, errors ) )
+		result = StoreSchema( uri, schema, errors );
+	if ( errors )
+		errors->EndObject();
+	if ( !result )
+		delete schema;
+	return result;
+}
+
+bool NetworkServiceManager::StoreSchema( const std::string& uri, StructuredData* schema, StructuredData* errors )
+{
+	if ( mCoreMetaSchema.Empty() )
+		StructuredDataValidator::LoadCoreMetaSchema( &mCoreMetaSchema );
+	JsonReader reader;
+	bool valid = schema->Validate( &mCoreMetaSchema, errors );
+
+	if ( valid )
+	{
+		Schemata::iterator it = mSchemata.find( uri );
+		if ( it != mSchemata.end() )
+		{
+			if ( it->second )
+				delete it->second;
+			it->second = schema;
+		}
+		else
+			mSchemata.insert( Schemata::value_type( uri, schema ) );
+	}
+	return valid;
+}
+
 
 /////////////// NetworkServiceRequest ///////////////
 

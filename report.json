@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-08T18:04:34+00:00",
+  "generated": "2026-12-09T03:50:19+00:00",
   "measures": {
-    "total_functions": 148769,
-    "matched_functions": 46759,
-    "matched_functions_percent": 31.43,
-    "total_code": 22318420,
-    "matched_code": 4210756,
-    "matched_code_percent": 18.87,
-    "fuzzy_match_percent": 19.72,
-    "started_units": 2991,
-    "total_units": 8413,
-    "started_code": 12314008,
-    "started_matched_code": 4210756,
-    "started_percent": 34.19,
+    "total_functions": 148766,
+    "matched_functions": 46974,
+    "matched_functions_percent": 31.58,
+    "total_code": 22317552,
+    "matched_code": 4246764,
+    "matched_code_percent": 19.03,
+    "fuzzy_match_percent": 19.88,
+    "started_units": 2993,
+    "total_units": 8412,
+    "started_code": 12315744,
+    "started_matched_code": 4246764,
+    "started_percent": 34.48,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -343262,19 +343262,37 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/FontFusionMemObject.cpp",
-      "total_code": 40,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 1,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 240,
+      "matched_code": 240,
+      "matched_code_percent": 100.0,
+      "total_functions": 4,
+      "matched_functions": 4,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "ff_realloc",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ff_free",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ff_malloc",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "FontFusionMemObject::SetAllocatorCallbacks",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -389101,10 +389119,10 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/open_vcdiff.cpp",
-      "total_code": 4096,
+      "total_code": 3892,
       "matched_code": 0,
       "matched_code_percent": 0.0,
-      "total_functions": 50,
+      "total_functions": 43,
       "matched_functions": 0,
       "matched_functions_percent": 0.0,
       "fuzzy_match_percent": 0.0,
@@ -389170,12 +389188,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::Lookup",
-          "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffAddressCache::IsNearMode",
           "size": 68,
           "matched": false,
@@ -389230,12 +389242,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "open_vcdiff::ParseableChunk::Empty",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffCodeTableData::Validate",
           "size": 40,
           "matched": false,
@@ -389284,12 +389290,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "open_vcdiff::VCDiffAddressCache::WriteAddressAsVarintForMode",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::ComputeAdler32",
           "size": 20,
           "matched": false,
@@ -389310,18 +389310,6 @@
         {
           "name": "open_vcdiff::RollingHashUtil::HashFirstTwoBytes",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffHeaderParser::ParsedSize",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffHeaderParser::UnparsedSize",
-          "size": 16,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -389356,19 +389344,7 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "open_vcdiff::VCDiffHeaderParser::End",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffHeaderParser::UnparsedData",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::LookupSecondOpcode",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -928872,13 +928848,13 @@
     },
     {
       "name": "src/SexyAppFramework/Android/AndroidGL20RenderEffect.cpp",
-      "total_code": 11136,
-      "matched_code": 10672,
-      "matched_code_percent": 95.83,
-      "total_functions": 118,
-      "matched_functions": 116,
-      "matched_functions_percent": 98.31,
-      "fuzzy_match_percent": 95.83,
+      "total_code": 11188,
+      "matched_code": 11188,
+      "matched_code_percent": 100.0,
+      "total_functions": 119,
+      "matched_functions": 119,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::AndroidGL20RenderEffect::InitializePass",
@@ -928937,14 +928913,14 @@
         {
           "name": "Sexy::AndroidRenderDeviceES20::AndroidRenderDeviceES20",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidRenderDeviceES20::AndroidRenderDeviceES20",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidGL20RenderEffect::AndroidGL20RenderEffect",
@@ -929201,6 +929177,12 @@
         {
           "name": "Sexy::AndroidRenderDeviceES20::DestroyTextureData",
           "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::CreateGL20RenderDevice",
+          "size": 52,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -931944,7 +931926,7 @@
       "total_functions": 62,
       "matched_functions": 60,
       "matched_functions_percent": 96.77,
-      "fuzzy_match_percent": 93.41,
+      "fuzzy_match_percent": 83.59,
       "functions": [
         {
           "name": "BigInt::InvMod",
@@ -931956,13 +931938,13 @@
           "name": "BigInt::IsPrime",
           "size": 952,
           "matched": false,
-          "fuzzy_match_percent": 66.81
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "BigInt::Divide",
           "size": 896,
           "matched": false,
-          "fuzzy_match_percent": 52.44
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "BigInt",
@@ -932560,55 +932542,61 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/FileStream.cpp",
-      "total_code": 3996,
-      "matched_code": 752,
-      "matched_code_percent": 18.82,
-      "total_functions": 42,
-      "matched_functions": 19,
-      "matched_functions_percent": 45.24,
-      "fuzzy_match_percent": 18.82,
+      "total_code": 4968,
+      "matched_code": 4968,
+      "matched_code_percent": 100.0,
+      "total_functions": 51,
+      "matched_functions": 51,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::FileStream::Open",
           "size": 552,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::RemoveFileErrorHandler",
+          "size": 476,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetPosition",
           "size": 380,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetSize",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetPosition",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::Read",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::Close",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::operator=",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
@@ -932625,72 +932613,108 @@
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::FileStream",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetPath",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetPath",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::GetPath",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::AutoJNIEnv::AutoJNIEnv",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::AutoJNIEnv::AutoJNIEnv",
+          "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::AutoJNIEnv::~AutoJNIEnv",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::AutoJNIEnv::~AutoJNIEnv",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetSize",
           "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::GetFileErrorHandler",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::IO::PushFileErrorHandler",
+          "size": 68,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -932703,8 +932727,8 @@
         {
           "name": "EA::IO::FileStream::GetPath",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::~FileStream",
@@ -932745,26 +932769,26 @@
         {
           "name": "EA::IO::FileStream::SetPath",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetPath",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetPath",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::SetPath",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::FileStream::AddRef",
@@ -932780,6 +932804,12 @@
         },
         {
           "name": "EA::IO::IStream::IStream",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Java_com_ea_EAIO_EAIO_StartupNativeImpl",
           "size": 20,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -932816,6 +932846,12 @@
         },
         {
           "name": "EA::IO::IStream::~IStream",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Java_com_ea_EAIO_EAIO_Shutdown",
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -932968,13 +933004,13 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/IO.cpp",
-      "total_code": 37820,
-      "matched_code": 27200,
-      "matched_code_percent": 71.92,
-      "total_functions": 330,
-      "matched_functions": 291,
-      "matched_functions_percent": 88.18,
-      "fuzzy_match_percent": 72.38,
+      "total_code": 36236,
+      "matched_code": 30324,
+      "matched_code_percent": 83.68,
+      "total_functions": 320,
+      "matched_functions": 304,
+      "matched_functions_percent": 95.0,
+      "fuzzy_match_percent": 85.01,
       "functions": [
         {
           "name": "EA::IO::IsFilePathStringValid",
@@ -933027,8 +933063,8 @@
         {
           "name": "EA::IO::MakeTempPathName",
           "size": 548,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::ReadLine",
@@ -933049,16 +933085,10 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "EA::IO::RemoveFileErrorHandler",
-          "size": 476,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "EA::IO::Directory::Exists",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::IsFileNameStringValid",
@@ -933069,8 +933099,8 @@
         {
           "name": "EA::IO::Directory::Create",
           "size": 428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::File::Copy",
@@ -933157,12 +933187,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "EA::IO::FileStream::GetSize",
-          "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "EA::IO::CopyStream",
           "size": 268,
           "matched": true,
@@ -933172,13 +933196,13 @@
           "name": "EA::IO::File::Exists",
           "size": 264,
           "matched": false,
-          "fuzzy_match_percent": 0.0
+          "fuzzy_match_percent": 75.76
         },
         {
           "name": "EA::IO::File::Move",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::GetDriveFreeSpace",
@@ -933201,26 +933225,20 @@
         {
           "name": "EA::IO::Directory::Exists",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::File::GetTime",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Directory::Remove",
           "size": 228,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::IO::FileStream::GetPosition",
-          "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::Directory::Copy",
@@ -933244,7 +933262,7 @@
           "name": "EA::IO::File::Stat",
           "size": 220,
           "matched": false,
-          "fuzzy_match_percent": 0.0
+          "fuzzy_match_percent": 61.82
         },
         {
           "name": "EA::IO::Directory::Remove",
@@ -933262,13 +933280,13 @@
           "name": "EA::IO::File::Exists",
           "size": 212,
           "matched": false,
-          "fuzzy_match_percent": 0.0
+          "fuzzy_match_percent": 67.92
         },
         {
           "name": "EA::IO::File::SetAttributes",
           "size": 212,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::File::GetSize",
@@ -933279,8 +933297,8 @@
         {
           "name": "EA::IO::GetTempDirectory",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::File::SetTime",
@@ -933346,7 +933364,7 @@
           "name": "EA::IO::File::ResolveAlias",
           "size": 184,
           "matched": false,
-          "fuzzy_match_percent": 95.65
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::Directory::SetAttributes",
@@ -933501,8 +933519,8 @@
         {
           "name": "EA::IO::GetTempDirectory",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::ReadUint16",
@@ -933525,8 +933543,8 @@
         {
           "name": "EA::IO::IsFileNameCharValid",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Directory::Remove",
@@ -933611,12 +933629,6 @@
           "size": 128,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::IO::FileStream::operator=",
-          "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::GetTempDirectory",
@@ -933783,20 +933795,20 @@
         {
           "name": "EA::IO::ConvertPath",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::ConvertPath",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::ConvertPath",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::ConvertPath",
@@ -933865,18 +933877,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "EA::IO::AutoJNIEnv::AutoJNIEnv",
-          "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "EA::IO::AutoJNIEnv::AutoJNIEnv",
-          "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "EA::IO::ConvertPath",
           "size": 84,
           "matched": true,
@@ -933887,18 +933887,6 @@
           "size": 84,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::IO::AutoJNIEnv::~AutoJNIEnv",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "EA::IO::AutoJNIEnv::~AutoJNIEnv",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::Directory::GetCurrentWorkingDirectory",
@@ -933911,12 +933899,6 @@
           "size": 80,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::IO::GetFileErrorHandler",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::WriteUint16",
@@ -934001,12 +933983,6 @@
           "size": 68,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::IO::PushFileErrorHandler",
-          "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::IO::GetDriveName",
@@ -935164,27 +935140,14 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EASTL/1.17.00/include/EASTL/iterator.cpp",
-      "total_code": 312,
+      "total_code": 0,
       "matched_code": 0,
       "matched_code_percent": 0.0,
-      "total_functions": 2,
+      "total_functions": 0,
       "matched_functions": 0,
       "matched_functions_percent": 0.0,
       "fuzzy_match_percent": 0.0,
-      "functions": [
-        {
-          "name": "Sexy::RtDbTable::Iterator::Iterator",
-          "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::RtDbTable::Iterator::Iterator",
-          "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        }
-      ]
+      "functions": []
     },
     {
       "name": "src/SexyAppFramework/EATech/EAStdC/BreakIteratorBase.cpp",
@@ -935644,12 +935607,12 @@
     {
       "name": "src/SexyAppFramework/EATech/EAStdC/StdC.cpp",
       "total_code": 48724,
-      "matched_code": 40620,
-      "matched_code_percent": 83.37,
+      "matched_code": 47312,
+      "matched_code_percent": 97.1,
       "total_functions": 368,
-      "matched_functions": 332,
-      "matched_functions_percent": 90.22,
-      "fuzzy_match_percent": 83.37,
+      "matched_functions": 358,
+      "matched_functions_percent": 97.28,
+      "fuzzy_match_percent": 97.1,
       "functions": [
         {
           "name": "EA::StdC::EcvtBuf",
@@ -935666,20 +935629,20 @@
         {
           "name": "EA::StdC::FtoaEnglish",
           "size": 1164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::FtoaEnglish",
           "size": 1164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::FtoaEnglish",
           "size": 1152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::ReduceFloatString",
@@ -935768,14 +935731,14 @@
         {
           "name": "EA::StdC::Strlcpy",
           "size": 324,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Strlcpy",
           "size": 324,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::SplitTokenSeparated",
@@ -935834,8 +935797,8 @@
         {
           "name": "EA::StdC::Fprintf",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::StricmpAlnum",
@@ -936044,8 +936007,8 @@
         {
           "name": "EA::StdC::Printf",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Strtok2",
@@ -936158,8 +936121,8 @@
         {
           "name": "EA::StdC::Printf",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Scanf",
@@ -936170,8 +936133,8 @@
         {
           "name": "EA::StdC::Fprintf",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Fscanf",
@@ -936182,8 +936145,8 @@
         {
           "name": "EA::StdC::Sprintf",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Sscanf",
@@ -936200,20 +936163,20 @@
         {
           "name": "EA::StdC::Cprintf",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Cprintf",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Cprintf",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Cprintf",
@@ -936260,8 +936223,8 @@
         {
           "name": "EA::StdC::Snprintf",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Snprintf",
@@ -936410,8 +936373,8 @@
         {
           "name": "EA::StdC::Vfprintf",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::SetEnvironmentVar",
@@ -936614,14 +936577,14 @@
         {
           "name": "EA::StdC::Vcprintf",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vcprintf",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::StrtoI32",
@@ -936674,8 +936637,8 @@
         {
           "name": "EA::StdC::UTF8CharSize",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Strcspn",
@@ -936788,8 +936751,8 @@
         {
           "name": "EA::StdC::UTF8Length",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::UTF8Length",
@@ -936986,8 +936949,8 @@
         {
           "name": "EA::StdC::Vprintf",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vscanf",
@@ -937142,8 +937105,8 @@
         {
           "name": "EA::StdC::Vcprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vcprintf",
@@ -937190,8 +937153,8 @@
         {
           "name": "EA::StdC::Vfprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vfscanf",
@@ -937202,8 +937165,8 @@
         {
           "name": "EA::StdC::Vprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vscanf",
@@ -937214,20 +937177,20 @@
         {
           "name": "EA::StdC::Vscprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vsnprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vsprintf",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::StdC::Vsscanf",
@@ -939747,61 +939710,61 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/Text/Layout/Layout.cpp",
-      "total_code": 8520,
-      "matched_code": 2140,
-      "matched_code_percent": 25.12,
-      "total_functions": 28,
-      "matched_functions": 18,
-      "matched_functions_percent": 64.29,
-      "fuzzy_match_percent": 25.12,
+      "total_code": 9204,
+      "matched_code": 9204,
+      "matched_code_percent": 100.0,
+      "total_functions": 47,
+      "matched_functions": 47,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::Text::Layout::LayoutTextParagraph",
           "size": 1324,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::LineBreakText",
           "size": 1104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::LayoutTextLine",
           "size": 992,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::ShapeGlyphs",
           "size": 764,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::CalculateLineBreak",
           "size": 632,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::LayoutSimple",
           "size": 456,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::JustifyGlyphs",
           "size": 452,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::LayoutSimple",
           "size": 416,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::GetTextProperties",
@@ -939822,10 +939785,16 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "EA::Text::GetWord",
+          "size": 200,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::Text::Layout::GetTextLayoutMetrics",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::TextRunIterator::SetPosition",
@@ -939876,10 +939845,118 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "EA::Text::LineBreakIterator::LineBreakIterator",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::LineBreakIterator::LineBreakIterator",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::BreakIteratorBase::BreakIteratorBase",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::BreakIteratorBase::BreakIteratorBase",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::Text::TextRunIterator::operator=",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::CharacterBreakIterator::CharacterBreakIterator",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::CharacterBreakIterator::CharacterBreakIterator",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::IsCharNewline",
+          "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::FontMetrics::FontMetrics",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::FontMetrics::FontMetrics",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::TextRun::TextRun",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::TextRun::TextRun",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::LineBreakIterator::GetNextBreak",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::LineBreakIterator::GetPrevBreak",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::BreakIteratorBase::~BreakIteratorBase",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::BreakIteratorBase::~BreakIteratorBase",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::BreakIteratorBase::~BreakIteratorBase",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::CharacterBreakIterator::GetNextBreak",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::CharacterBreakIterator::GetPrevBreak",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::Layout",
@@ -939939,12 +940016,12 @@
     {
       "name": "src/SexyAppFramework/EATech/Text/LineLayout.cpp",
       "total_code": 2288,
-      "matched_code": 1540,
-      "matched_code_percent": 67.31,
+      "matched_code": 2288,
+      "matched_code_percent": 100.0,
       "total_functions": 8,
-      "matched_functions": 6,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 67.31,
+      "matched_functions": 8,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::Text::LineLayout::Append",
@@ -939955,14 +940032,14 @@
         {
           "name": "EA::Text::LineLayout::GetTextPositionFromDisplayPosition",
           "size": 520,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LineLayout::GetBoundingBox",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LineLayout::CalculateVisibleSpace",
@@ -940020,13 +940097,13 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/Text/Text.cpp",
-      "total_code": 151164,
-      "matched_code": 89184,
-      "matched_code_percent": 59.0,
-      "total_functions": 730,
-      "matched_functions": 573,
-      "matched_functions_percent": 78.49,
-      "fuzzy_match_percent": 59.05,
+      "total_code": 151488,
+      "matched_code": 98536,
+      "matched_code_percent": 65.05,
+      "total_functions": 734,
+      "matched_functions": 627,
+      "matched_functions_percent": 85.42,
+      "fuzzy_match_percent": 65.1,
       "functions": [
         {
           "name": "EA::Text::GlyphCache::WriteTextureArea",
@@ -940457,8 +940534,8 @@
         {
           "name": "EA::Text::FontServer::RemoveFace",
           "size": 492,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::BidiResolveExplicitImpl",
@@ -940589,8 +940666,8 @@
         {
           "name": "EA::Text::GlyphCache::AllocateTextureArea",
           "size": 400,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::BidiResolveNeutral",
@@ -940661,14 +940738,14 @@
         {
           "name": "EA::Text::FontServer::AddFont",
           "size": 368,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::TextStyleHash",
           "size": 368,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsProcessor::Merge",
@@ -940679,14 +940756,14 @@
         {
           "name": "EA::Text::FontServer::EnumerateFonts",
           "size": 364,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::GetFontDescriptionScore",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GlyphCache::ClearTextureImage",
@@ -940733,8 +940810,8 @@
         {
           "name": "EA::Text::BmpFont::Open",
           "size": 332,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Bezier2DIterator::MakeSemicircle",
@@ -940841,8 +940918,8 @@
         {
           "name": "EA::Text::EffectsProcessor::SetCurrentGlyphState",
           "size": 304,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::BmpFont::BmpFont",
@@ -940877,8 +940954,8 @@
         {
           "name": "EA::Text::EffectsProcessor::ApplyCurve",
           "size": 296,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GetScriptProperties",
@@ -940931,8 +941008,8 @@
         {
           "name": "EA::Text::GlyphCache::SetOption",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LineLayout::LineLayout",
@@ -940955,8 +941032,8 @@
         {
           "name": "EA::Text::BmpFont::ReadBmpTexture",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Parse::GetProperty",
@@ -941045,8 +941122,8 @@
         {
           "name": "EA::Text::FontServer::Init",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LayoutSimple",
@@ -941069,20 +941146,20 @@
         {
           "name": "EA::Text::BmpFont::SetBmpTextureInfo",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OutlineFont::GetFontMetrics",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsProcessor::SetupImages",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GlyphCache::GetGlyphTextureInfo",
@@ -941093,8 +941170,8 @@
         {
           "name": "EA::Text::GlyphCache::Shutdown",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OTF::IsScriptSupported",
@@ -941117,8 +941194,8 @@
         {
           "name": "EA::Text::StyleManager::EnumerateStyles",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::StyleManager::~StyleManager",
@@ -941141,8 +941218,8 @@
         {
           "name": "EA::Text::GlyphCache::WriteTextureArea",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text",
@@ -941171,8 +941248,8 @@
         {
           "name": "EA::Text::LineLayout::GetBoundingBox",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::ParagraphBreakIterator::GetNextParagraphBreak",
@@ -941219,8 +941296,8 @@
         {
           "name": "EA::Text::BmpFont::Close",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Layout::PlaceGlyphs",
@@ -941309,8 +941386,8 @@
         {
           "name": "EA::Text::GlyphCache::GetOption",
           "size": 192,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LayoutSimple",
@@ -941381,8 +941458,8 @@
         {
           "name": "EA::Text::Layout::GetTextLayoutMetrics",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OTFCoverage::GetCoverageIndex",
@@ -941441,8 +941518,8 @@
         {
           "name": "EA::Text::BmpFont::SetBmpTexture",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GlyphCache::ClearTextureInternal",
@@ -941489,8 +941566,8 @@
         {
           "name": "EA::Text::GetCharName",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OutlineFont::Open",
@@ -941543,14 +941620,14 @@
         {
           "name": "EA::Text::FontServer::FaceSource::FaceSource",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::FaceSource::FaceSource",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontStyle::operator=",
@@ -941615,8 +941692,8 @@
         {
           "name": "EA::Text::OutlineFont::Close",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::PolygonGlyph::PolygonGlyph",
@@ -941639,14 +941716,14 @@
         {
           "name": "EA::Text::EffectsState::EffectsState",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsState::EffectsState",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Parse::GetStyle",
@@ -941663,14 +941740,14 @@
         {
           "name": "EA::Text::FontServer::Face::Face",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::Face::Face",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GetMirrorChar",
@@ -941745,6 +941822,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FFRealloc",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::Text::GetCharBlock",
           "size": 136,
           "matched": true,
@@ -941807,8 +941890,8 @@
         {
           "name": "EA::Text::FontServer::Shutdown",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GetDefaultLayoutSettings",
@@ -941921,14 +942004,14 @@
         {
           "name": "EA::Text::FaceData::~FaceData",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FaceData::~FaceData",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GetCombiningClass",
@@ -942083,8 +942166,8 @@
         {
           "name": "EA::Text::FontServer::SetAllocator",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::~FontServer",
@@ -942201,6 +942284,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FFMalloc",
+          "size": 92,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::Text::Bitmap32::TransferFrom",
           "size": 88,
           "matched": true,
@@ -942215,8 +942304,8 @@
         {
           "name": "EA::Text::OutlineFont::GetCurrentGlyphMetrics",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text",
@@ -942281,14 +942370,14 @@
         {
           "name": "EA::Text::GlyphCache::~GlyphCache",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GlyphCache::~GlyphCache",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::IsCharDigit",
@@ -942353,8 +942442,8 @@
         {
           "name": "EA::Text::OutlineFont::DoneGlyphBitmap",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OutlineFont::GetFontDescription",
@@ -942425,14 +942514,14 @@
         {
           "name": "EA::Text::FontServer::FaceSource::FaceSource",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::FaceSource::FaceSource",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::IsSpace",
@@ -942563,14 +942652,14 @@
         {
           "name": "EA::Text::FaceData::FaceData",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FaceData::FaceData",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Font::Release",
@@ -942671,14 +942760,14 @@
         {
           "name": "EA::Text::EffectsState::~EffectsState",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsState::~EffectsState",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Font::Font",
@@ -942897,6 +942986,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FFFree",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
           "name": "EA::Text::AssertionFailure",
           "size": 48,
           "matched": true,
@@ -942983,6 +943078,12 @@
         {
           "name": "EA::Text::StyleManager::Shutdown",
           "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::Bezier::GetDistance",
+          "size": 40,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -943109,8 +943210,8 @@
         {
           "name": "EA::Text::GlyphCache::~GlyphCache",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::OTF::~OTF",
@@ -943817,8 +943918,8 @@
         {
           "name": "EA::Text::Effects::RoundToInt32",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsProcessor::GetCurrentGlyphState",
@@ -943937,26 +944038,26 @@
         {
           "name": "EA::Text::LayoutScratchpad::LayoutScratchpad",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LayoutScratchpad::LayoutScratchpad",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LayoutScratchpad::~LayoutScratchpad",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LayoutScratchpad::~LayoutScratchpad",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::LineBreakIterator::GetNextBreak",
@@ -944711,13 +944812,13 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/Thread/Thread.cpp",
-      "total_code": 7120,
-      "matched_code": 6680,
-      "matched_code_percent": 93.82,
-      "total_functions": 105,
-      "matched_functions": 98,
-      "matched_functions_percent": 93.33,
-      "fuzzy_match_percent": 95.22,
+      "total_code": 7132,
+      "matched_code": 6720,
+      "matched_code_percent": 94.22,
+      "total_functions": 106,
+      "matched_functions": 100,
+      "matched_functions_percent": 94.34,
+      "fuzzy_match_percent": 95.63,
       "functions": [
         {
           "name": "EA::Thread::Thread::WaitForEnd",
@@ -945040,8 +945141,8 @@
         {
           "name": "EA::Thread::GetCallstackContext",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Thread::GetThreadId",
@@ -945243,6 +945344,12 @@
         },
         {
           "name": "EA::Thread::ThreadTime::ThreadTime",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Java_com_ea_EAThread_EAThread_Init",
           "size": 12,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -945621,13 +945728,13 @@
     },
     {
       "name": "src/SexyAppFramework/Feast/FeastLexMain.cpp",
-      "total_code": 10864,
-      "matched_code": 9088,
-      "matched_code_percent": 83.65,
-      "total_functions": 77,
-      "matched_functions": 67,
-      "matched_functions_percent": 87.01,
-      "fuzzy_match_percent": 83.65,
+      "total_code": 11864,
+      "matched_code": 9464,
+      "matched_code_percent": 79.77,
+      "total_functions": 94,
+      "matched_functions": 77,
+      "matched_functions_percent": 81.91,
+      "fuzzy_match_percent": 79.77,
       "functions": [
         {
           "name": "FEAST::CLexLexer::ComputeDFA",
@@ -945688,6 +945795,12 @@
           "size": 264,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::Add",
+          "size": 232,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FEAST::CLexLexer::RegexRange",
@@ -945762,6 +945875,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FEAST::CLexDfaPartition::Remove",
+          "size": 136,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
           "name": "FEAST::CLexLexer::ExprOneOrMore",
           "size": 136,
           "matched": true,
@@ -945772,6 +945891,12 @@
           "size": 136,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::Next",
+          "size": 108,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FEAST::CLexNfaNodeFactory::~CLexNfaNodeFactory",
@@ -945790,6 +945915,12 @@
           "size": 96,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::Owns",
+          "size": 92,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FEAST::CLexLexer::LexGetChar",
@@ -945852,6 +945983,30 @@
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "FEAST::CLexDfaTable::~CLexDfaTable",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaTable::~CLexDfaTable",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexNfaNode::CLexNfaNode",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexNfaNode::CLexNfaNode",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FEAST::CLexBitSet::Init",
           "size": 60,
           "matched": true,
@@ -945874,6 +946029,12 @@
           "size": 52,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::Init",
+          "size": 48,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FEAST::CLexDfaPartitionSet::SetDFA",
@@ -945950,6 +946111,18 @@
         {
           "name": "FEAST::CLexLexer::LexGetText",
           "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaTable::CLexDfaTable",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaTable::CLexDfaTable",
+          "size": 28,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -946056,6 +946229,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "FEAST::CLexNfaExpr::CLexNfaExpr",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexNfaExpr::CLexNfaExpr",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FEAST::CLexNfaExprFactory::ExprForId",
           "size": 12,
           "matched": true,
@@ -946078,6 +946263,30 @@
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexNfaNode::~CLexNfaNode",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexNfaNode::~CLexNfaNode",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::CLexDfaPartition",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "FEAST::CLexDfaPartition::CLexDfaPartition",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FEAST::CLexLexer",
@@ -947102,37 +947311,25 @@
     },
     {
       "name": "src/SexyAppFramework/Font/FontText_PotentialText.cpp",
-      "total_code": 168,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 4,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 152,
+      "matched_code": 152,
+      "matched_code_percent": 100.0,
+      "total_functions": 2,
+      "matched_functions": 2,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::FontText_PotentialText::FontText_PotentialText",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::FontText_PotentialText::FontText_PotentialText",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FontText_PotentialText::~FontText_PotentialText",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::FontText_PotentialText::~FontText_PotentialText",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -949567,12 +949764,12 @@
     {
       "name": "src/SexyAppFramework/Graphics/SexyGraphics.cpp",
       "total_code": 25780,
-      "matched_code": 8284,
-      "matched_code_percent": 32.13,
+      "matched_code": 8588,
+      "matched_code_percent": 33.31,
       "total_functions": 101,
-      "matched_functions": 77,
-      "matched_functions_percent": 76.24,
-      "fuzzy_match_percent": 48.88,
+      "matched_functions": 79,
+      "matched_functions_percent": 78.22,
+      "fuzzy_match_percent": 48.95,
       "functions": [
         {
           "name": "Sexy::Graphics::DrawImageBox",
@@ -949697,8 +949894,8 @@
         {
           "name": "Sexy::Graphics::DrawStringWordWrapped",
           "size": 268,
-          "matched": false,
-          "fuzzy_match_percent": 95.52
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Graphics::DrawImageMirror",
@@ -949997,8 +950194,8 @@
         {
           "name": "Sexy::Graphics::SetScale",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 77.78
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Graphics::StringWidth",
@@ -950725,12 +950922,12 @@
     {
       "name": "src/SexyAppFramework/Info/ResumableRequestInfo.cpp",
       "total_code": 7912,
-      "matched_code": 6016,
-      "matched_code_percent": 76.04,
+      "matched_code": 6080,
+      "matched_code_percent": 76.85,
       "total_functions": 39,
-      "matched_functions": 36,
-      "matched_functions_percent": 92.31,
-      "fuzzy_match_percent": 76.04,
+      "matched_functions": 37,
+      "matched_functions_percent": 94.87,
+      "fuzzy_match_percent": 76.85,
       "functions": [
         {
           "name": "Sexy::ResumableRequestInfo::Prepare",
@@ -950921,8 +951118,8 @@
         {
           "name": "Sexy::ResumableRequestInfo::DispatchProgressNotification",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResumableRequestInfo::IsValidResumableDownloadHttpStatus",
@@ -951300,13 +951497,13 @@
     },
     {
       "name": "src/SexyAppFramework/Math/Bezier.cpp",
-      "total_code": 7212,
+      "total_code": 7172,
       "matched_code": 5924,
-      "matched_code_percent": 82.14,
-      "total_functions": 25,
+      "matched_code_percent": 82.6,
+      "total_functions": 24,
       "matched_functions": 23,
-      "matched_functions_percent": 92.0,
-      "fuzzy_match_percent": 82.14,
+      "matched_functions_percent": 95.83,
+      "fuzzy_match_percent": 82.6,
       "functions": [
         {
           "name": "Sexy::Bezier::SegmentArcLength",
@@ -951367,12 +951564,6 @@
           "size": 88,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::Text::Bezier::GetDistance",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::Bezier::Bezier",
@@ -952705,12 +952896,12 @@
     {
       "name": "src/SexyAppFramework/Network/NetworkServiceManager.cpp",
       "total_code": 13768,
-      "matched_code": 10108,
-      "matched_code_percent": 73.42,
+      "matched_code": 11668,
+      "matched_code_percent": 84.75,
       "total_functions": 74,
-      "matched_functions": 67,
-      "matched_functions_percent": 90.54,
-      "fuzzy_match_percent": 73.42,
+      "matched_functions": 71,
+      "matched_functions_percent": 95.95,
+      "fuzzy_match_percent": 84.75,
       "functions": [
         {
           "name": "Sexy::NetworkServiceManager::MakeRequest",
@@ -952739,14 +952930,14 @@
         {
           "name": "Sexy::NetworkServiceManager::RegisterSchemaBase64",
           "size": 456,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::NetworkServiceManager::RegisterSchemaJSON",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::NetworkServiceManager::DeleteOldPartialFiles",
@@ -952775,8 +952966,8 @@
         {
           "name": "Sexy::NetworkServiceManager::RegisterSchema",
           "size": 340,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::NetworkServiceManager::MakeRequest",
@@ -952787,8 +952978,8 @@
         {
           "name": "Sexy::NetworkServiceManager::StoreSchema",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::NetworkServiceManager::MakeRequest",
@@ -955531,12 +955722,12 @@
     {
       "name": "src/SexyAppFramework/Parsing/Base64.cpp",
       "total_code": 1156,
-      "matched_code": 380,
-      "matched_code_percent": 32.87,
+      "matched_code": 828,
+      "matched_code_percent": 71.63,
       "total_functions": 14,
-      "matched_functions": 10,
-      "matched_functions_percent": 71.43,
-      "fuzzy_match_percent": 32.87,
+      "matched_functions": 13,
+      "matched_functions_percent": 92.86,
+      "fuzzy_match_percent": 71.63,
       "functions": [
         {
           "name": "Sexy::Base64::Encode",
@@ -955547,20 +955738,20 @@
         {
           "name": "Sexy::Base64::Decode",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Base64::SetMode",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Base64::SelectTable",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Base64::Decode",
@@ -955627,12 +955818,12 @@
     {
       "name": "src/SexyAppFramework/Parsing/Buffer.cpp",
       "total_code": 8168,
-      "matched_code": 7700,
-      "matched_code_percent": 94.27,
+      "matched_code": 7856,
+      "matched_code_percent": 96.18,
       "total_functions": 74,
-      "matched_functions": 71,
-      "matched_functions_percent": 95.95,
-      "fuzzy_match_percent": 94.27,
+      "matched_functions": 73,
+      "matched_functions_percent": 98.65,
+      "fuzzy_match_percent": 96.18,
       "functions": [
         {
           "name": "Sexy::Buffer::FromWebString",
@@ -955805,8 +955996,8 @@
         {
           "name": "Sexy::Buffer::WriteBase128VarIntU64",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::ReadFloat",
@@ -955931,8 +956122,8 @@
         {
           "name": "Sexy::Buffer::GetBitsRequired",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Buffer::Resize",
@@ -960803,11 +960994,11 @@
     },
     {
       "name": "src/SexyAppFramework/Rt/IteratorStorage.cpp",
-      "total_code": 468,
-      "matched_code": 468,
+      "total_code": 396,
+      "matched_code": 396,
       "matched_code_percent": 100.0,
-      "total_functions": 6,
-      "matched_functions": 6,
+      "total_functions": 4,
+      "matched_functions": 4,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -960832,18 +961023,6 @@
         {
           "name": "Sexy::RtDbTable::IteratorStorage::~IteratorStorage",
           "size": 40,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Sexy::RtDbTable::IteratorStorage::IteratorStorage",
-          "size": 36,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Sexy::RtDbTable::IteratorStorage::IteratorStorage",
-          "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -963118,13 +963297,13 @@
     },
     {
       "name": "src/SexyAppFramework/Rt/RtDbTable.cpp",
-      "total_code": 18212,
-      "matched_code": 14736,
-      "matched_code_percent": 80.91,
-      "total_functions": 82,
-      "matched_functions": 74,
-      "matched_functions_percent": 90.24,
-      "fuzzy_match_percent": 95.7,
+      "total_code": 18284,
+      "matched_code": 15120,
+      "matched_code_percent": 82.7,
+      "total_functions": 84,
+      "matched_functions": 78,
+      "matched_functions_percent": 92.86,
+      "fuzzy_match_percent": 96.64,
       "functions": [
         {
           "name": "Sexy::RtDbTable::SerializeTableSecondPass",
@@ -963327,14 +963506,14 @@
         {
           "name": "Sexy::RtDbTable::Iterator::Iterator",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 46.15
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RtDbTable::Iterator::Iterator",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 46.15
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RtDbTable::GetUidForId",
@@ -963530,6 +963709,18 @@
         },
         {
           "name": "Sexy::RtDbTable::Iterator",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RtDbTable::IteratorStorage::IteratorStorage",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::RtDbTable::IteratorStorage::IteratorStorage",
           "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -966137,12 +966328,12 @@
     {
       "name": "src/SexyAppFramework/StructuredData/StructuredData.cpp",
       "total_code": 12948,
-      "matched_code": 10100,
-      "matched_code_percent": 78.0,
+      "matched_code": 10120,
+      "matched_code_percent": 78.16,
       "total_functions": 109,
-      "matched_functions": 101,
-      "matched_functions_percent": 92.66,
-      "fuzzy_match_percent": 78.0,
+      "matched_functions": 102,
+      "matched_functions_percent": 93.58,
+      "fuzzy_match_percent": 78.16,
       "functions": [
         {
           "name": "Sexy::StructuredData::ReplaceChild",
@@ -966669,8 +966860,8 @@
         {
           "name": "Sexy::StructuredData::Value::StringOffset",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StructuredData::BeginArray",
@@ -970958,12 +971149,12 @@
     {
       "name": "src/SexyAppFramework/drivers/app/android/AndroidAppDriver.cpp",
       "total_code": 19044,
-      "matched_code": 14888,
-      "matched_code_percent": 78.18,
+      "matched_code": 15108,
+      "matched_code_percent": 79.33,
       "total_functions": 214,
-      "matched_functions": 205,
-      "matched_functions_percent": 95.79,
-      "fuzzy_match_percent": 78.18,
+      "matched_functions": 209,
+      "matched_functions_percent": 97.66,
+      "fuzzy_match_percent": 79.33,
       "functions": [
         {
           "name": "Sexy::AndroidAppDriver::InitAppDriver",
@@ -971310,8 +971501,8 @@
         {
           "name": "Sexy::AndroidAppDriver::HandleApplicationDidEnterBackground",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidAppDriver::ConfigWriteBoolean",
@@ -971502,8 +971693,8 @@
         {
           "name": "Sexy::AndroidAppDriver::InitConfig",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidAppDriver::TouchesCanceled",
@@ -971520,8 +971711,8 @@
         {
           "name": "Sexy::AndroidAppDriver::StartSounds",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidAppDriver::TransformTouch",
@@ -971544,8 +971735,8 @@
         {
           "name": "Sexy::AndroidAppDriver::KeyDown",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AndroidAppDriver::StaticNotifyApplicationDidBecomeActive",
@@ -974623,13 +974814,13 @@
     },
     {
       "name": "src/SexyAppFramework/drivers/misc/iphoneos/ScrollWidget.cpp",
-      "total_code": 12164,
-      "matched_code": 5552,
-      "matched_code_percent": 45.64,
-      "total_functions": 66,
-      "matched_functions": 55,
-      "matched_functions_percent": 83.33,
-      "fuzzy_match_percent": 45.64,
+      "total_code": 12180,
+      "matched_code": 5620,
+      "matched_code_percent": 46.14,
+      "total_functions": 67,
+      "matched_functions": 57,
+      "matched_functions_percent": 85.07,
+      "fuzzy_match_percent": 46.14,
       "functions": [
         {
           "name": "Sexy::ScrollWidget::DrawProxyWidget",
@@ -974820,8 +975011,8 @@
         {
           "name": "Sexy::ScrollWidget::FlashIndicators",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ScrollWidget::StaticNew",
@@ -974903,6 +975094,12 @@
         },
         {
           "name": "Sexy::ScrollWidget::SetScrollInsets",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Z15ticksForSecondsf",
           "size": 16,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -976915,10 +977112,10 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/RuntimeSymbols.cpp",
-      "total_code": 44084,
+      "total_code": 43288,
       "matched_code": 0,
       "matched_code_percent": 0.0,
-      "total_functions": 47,
+      "total_functions": 36,
       "matched_functions": 0,
       "matched_functions_percent": 0.0,
       "fuzzy_match_percent": 0.0,
@@ -977086,20 +977283,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FF_GetTTTablePointer",
-          "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "CrashlyticsSetString",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FFRealloc",
-          "size": 140,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -977134,54 +977319,12 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "FFMalloc",
-          "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_realloc",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_free",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_malloc",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FFFree",
-          "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "fnt_Init",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "Java_com_ea_EAIO_EAIO_StartupNativeImpl",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Java_com_ea_EAThread_EAThread_Init",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "JVMDataCache::~JVMDataCache",
           "size": 4,
           "matched": false,
@@ -977189,18 +977332,6 @@
         },
         {
           "name": "JVMDataCache::~JVMDataCache",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Java_com_ea_EAIO_EAIO_Shutdown",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "toluafix_gettop",
           "size": 4,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -977953,13 +978084,13 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2k.cpp",
-      "total_code": 4604,
+      "total_code": 4876,
       "matched_code": 4604,
-      "matched_code_percent": 100.0,
-      "total_functions": 23,
+      "matched_code_percent": 94.42,
+      "total_functions": 24,
       "matched_functions": 23,
-      "matched_functions_percent": 100.0,
-      "fuzzy_match_percent": 100.0,
+      "matched_functions_percent": 95.83,
+      "fuzzy_match_percent": 94.42,
       "functions": [
         {
           "name": "FF_ModifyColorTable",
@@ -977984,6 +978115,12 @@
           "size": 280,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FF_GetTTTablePointer",
+          "size": 272,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "FF_GlyphExists",
@@ -982902,11 +983039,11 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/tolua/tolua_fix.cpp",
-      "total_code": 1984,
-      "matched_code": 1984,
+      "total_code": 1988,
+      "matched_code": 1988,
       "matched_code_percent": 100.0,
-      "total_functions": 10,
-      "matched_functions": 10,
+      "total_functions": 11,
+      "matched_functions": 11,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -982967,6 +983104,12 @@
         {
           "name": "toluafix_totable",
           "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "toluafix_gettop",
+          "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -983526,13 +983669,13 @@
     },
     {
       "name": "src/ThirdParty/FEAST/CPrs/CPrsCSTNode.cpp",
-      "total_code": 376,
+      "total_code": 328,
       "matched_code": 328,
-      "matched_code_percent": 87.23,
-      "total_functions": 9,
+      "matched_code_percent": 100.0,
+      "total_functions": 7,
       "matched_functions": 7,
-      "matched_functions_percent": 77.78,
-      "fuzzy_match_percent": 87.23,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "FEAST::CPrsCSTNode::~CPrsCSTNode",
@@ -983571,18 +983714,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "FEAST::CPrsCSTNode",
-          "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CPrsCSTNode",
-          "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "FEAST::CPrsCSTNode::NodeGetToken",
           "size": 16,
           "matched": true,
@@ -983591,159 +983722,15 @@
       ]
     },
     {
-      "name": "src/ThirdParty/FEAST/ILexLexer.cpp",
-      "total_code": 1084,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 20,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": [
-        {
-          "name": "FEAST::CLexDfaPartition::Add",
-          "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::Remove",
-          "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::Next",
-          "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::Owns",
-          "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaTable::~CLexDfaTable",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaTable::~CLexDfaTable",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaNode::CLexNfaNode",
-          "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaNode::CLexNfaNode",
-          "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::Init",
-          "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::ILexLexer::LexCreate",
-          "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaTable::CLexDfaTable",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaTable::CLexDfaTable",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::ILexLexer::ILexLexer",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::ILexLexer::ILexLexer",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaExpr::CLexNfaExpr",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaExpr::CLexNfaExpr",
-          "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaNode::~CLexNfaNode",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexNfaNode::~CLexNfaNode",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::CLexDfaPartition",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CLexDfaPartition::CLexDfaPartition",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        }
-      ]
-    },
-    {
       "name": "src/ThirdParty/FEAST/IPrsParser.cpp",
-      "total_code": 364,
+      "total_code": 132,
       "matched_code": 132,
-      "matched_code_percent": 36.26,
-      "total_functions": 7,
+      "matched_code_percent": 100.0,
+      "total_functions": 3,
       "matched_functions": 3,
-      "matched_functions_percent": 42.86,
-      "fuzzy_match_percent": 36.26,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
-        {
-          "name": "FEAST::CPrsParseRule::~CPrsParseRule",
-          "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::CPrsParseRule::~CPrsParseRule",
-          "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
         {
           "name": "FEAST::IPrsParser::PrsCreate",
           "size": 60,
@@ -983761,18 +983748,6 @@
           "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "FEAST::IPrsParser::IPrsParser",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FEAST::IPrsParser::IPrsParser",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         }
       ]
     },
@@ -991814,13 +991789,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/BlockHash.cpp",
-      "total_code": 3236,
+      "total_code": 3120,
       "matched_code": 3120,
-      "matched_code_percent": 96.42,
-      "total_functions": 25,
+      "matched_code_percent": 100.0,
+      "total_functions": 22,
       "matched_functions": 22,
-      "matched_functions_percent": 88.0,
-      "fuzzy_match_percent": 96.42,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "open_vcdiff::BlockHash::AddBlock",
@@ -991901,12 +991876,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "open_vcdiff::BlockHash::AddOneIndexHash",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::BlockHash::FirstMatchingBlockInline",
           "size": 64,
           "matched": true,
@@ -991935,18 +991904,6 @@
           "size": 24,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::BlockHash::Match::Match",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::BlockHash::Match::Match",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "open_vcdiff::BlockHash::AddAllBlocks",
@@ -992156,13 +992113,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/ParseableChunk.cpp",
-      "total_code": 712,
+      "total_code": 636,
       "matched_code": 636,
-      "matched_code_percent": 89.33,
-      "total_functions": 8,
+      "matched_code_percent": 100.0,
+      "total_functions": 3,
       "matched_functions": 3,
-      "matched_functions_percent": 37.5,
-      "fuzzy_match_percent": 89.33,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "open_vcdiff::ParseableChunk::SetPosition",
@@ -992181,36 +992138,6 @@
           "size": 192,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::ParseableChunk::Empty",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::ParseableChunk::SetDataBuffer",
-          "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::ParseableChunk::UnparsedDataAddr",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::ParseableChunk::ParseableChunk",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::ParseableChunk::ParseableChunk",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         }
       ]
     },
@@ -992264,13 +992191,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffAddressCache.cpp",
-      "total_code": 2360,
+      "total_code": 2324,
       "matched_code": 2244,
-      "matched_code_percent": 95.08,
-      "total_functions": 25,
+      "matched_code_percent": 96.56,
+      "total_functions": 23,
       "matched_functions": 21,
-      "matched_functions_percent": 84.0,
-      "fuzzy_match_percent": 95.08,
+      "matched_functions_percent": 91.3,
+      "fuzzy_match_percent": 96.56,
       "functions": [
         {
           "name": "open_vcdiff::VCDiffAddressCache::DecodeAddress",
@@ -992381,12 +992308,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "open_vcdiff::VCDiffAddressCache::WriteAddressAsVarintForMode",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffAddressCache::IsHereMode",
           "size": 16,
           "matched": true,
@@ -992403,12 +992324,6 @@
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffAddressCache::DefaultLastMode",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "open_vcdiff::VCDiffAddressCache::FirstNearMode",
@@ -992456,13 +992371,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffCodeTableReader.cpp",
-      "total_code": 932,
+      "total_code": 876,
       "matched_code": 860,
-      "matched_code_percent": 92.27,
-      "total_functions": 9,
+      "matched_code_percent": 98.17,
+      "total_functions": 7,
       "matched_functions": 5,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 92.27,
+      "matched_functions_percent": 71.43,
+      "fuzzy_match_percent": 98.17,
       "functions": [
         {
           "name": "open_vcdiff::VCDiffCodeTableReader::GetNextInstruction",
@@ -992495,18 +992410,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "open_vcdiff::VCDiffCodeTableReader::Init",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffCodeTableReader::UpdatePointers",
-          "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffCodeTableReader::~VCDiffCodeTableReader",
           "size": 8,
           "matched": false,
@@ -992522,11 +992425,11 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffCodeTableWriter.cpp",
-      "total_code": 3504,
-      "matched_code": 3504,
+      "total_code": 3548,
+      "matched_code": 3548,
       "matched_code_percent": 100.0,
-      "total_functions": 28,
-      "matched_functions": 28,
+      "total_functions": 31,
+      "matched_functions": 31,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -992627,6 +992530,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "open_vcdiff::VCDiffAddressCache::WriteAddressAsVarintForMode",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "open_vcdiff::VCDiffCodeTableWriter::CalculateLengthOfSizeAsVarint",
           "size": 24,
           "matched": true,
@@ -992651,6 +992560,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "open_vcdiff::VCDiffAddressCache::DefaultLastMode",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "open_vcdiff::VCDiffCodeTableWriter::EncodeInstruction",
           "size": 8,
           "matched": true,
@@ -992658,6 +992573,12 @@
         },
         {
           "name": "open_vcdiff::VCDiffCodeTableWriter::target_length",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffInstructionMap::LookupSecondOpcode",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -992720,11 +992641,11 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffEngine.cpp",
-      "total_code": 572,
-      "matched_code": 572,
+      "total_code": 688,
+      "matched_code": 688,
       "matched_code_percent": 100.0,
-      "total_functions": 7,
-      "matched_functions": 7,
+      "total_functions": 10,
+      "matched_functions": 10,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -992759,8 +992680,26 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "open_vcdiff::BlockHash::AddOneIndexHash",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "open_vcdiff::VCDiffEngine::Encode",
           "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::BlockHash::Match::Match",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::BlockHash::Match::Match",
+          "size": 20,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -992774,13 +992713,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffHeaderParser.cpp",
-      "total_code": 2632,
+      "total_code": 2592,
       "matched_code": 2592,
-      "matched_code_percent": 98.48,
-      "total_functions": 17,
+      "matched_code_percent": 100.0,
+      "total_functions": 14,
       "matched_functions": 14,
-      "matched_functions_percent": 82.35,
-      "fuzzy_match_percent": 98.48,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "open_vcdiff::VCDiffHeaderParser::ParseSourceSegmentLengthAndPosition",
@@ -992861,24 +992800,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "open_vcdiff::VCDiffHeaderParser::ParsedSize",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffHeaderParser::UnparsedSize",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffHeaderParser::End",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffHeaderParser::UnparsedData",
           "size": 8,
           "matched": true,
@@ -992888,13 +992809,13 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/VCDiffInstructionMap.cpp",
-      "total_code": 916,
+      "total_code": 820,
       "matched_code": 740,
-      "matched_code_percent": 80.79,
-      "total_functions": 8,
+      "matched_code_percent": 90.24,
+      "total_functions": 6,
       "matched_functions": 4,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 80.79,
+      "matched_functions_percent": 66.67,
+      "fuzzy_match_percent": 90.24,
       "functions": [
         {
           "name": "open_vcdiff::VCDiffInstructionMap::VCDiffInstructionMap",
@@ -992915,12 +992836,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "open_vcdiff::VCDiffInstructionMap::SecondInstructionMap::Lookup",
-          "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "open_vcdiff::VCDiffInstructionMap::~VCDiffInstructionMap",
           "size": 40,
           "matched": false,
@@ -992937,12 +992852,6 @@
           "size": 32,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "open_vcdiff::VCDiffInstructionMap::LookupSecondOpcode",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         }
       ]
     },
@@ -993050,11 +992959,11 @@
     },
     {
       "name": "src/ThirdParty/open_vcdiff/VCDiff/vcdecoder.cpp",
-      "total_code": 8456,
-      "matched_code": 8456,
+      "total_code": 8628,
+      "matched_code": 8628,
       "matched_code_percent": 100.0,
-      "total_functions": 55,
-      "matched_functions": 55,
+      "total_functions": 65,
+      "matched_functions": 65,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -993287,6 +993196,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "open_vcdiff::ParseableChunk::Empty",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "open_vcdiff::VCDiffDeltaFileWindow::IsInterleaved",
           "size": 32,
           "matched": true,
@@ -993295,6 +993210,24 @@
         {
           "name": "open_vcdiff::VCDiffStreamingDecoderImpl::FoundFileHeader",
           "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffCodeTableReader::Init",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffCodeTableReader::UpdatePointers",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::ParseableChunk::SetDataBuffer",
+          "size": 20,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -993312,6 +993245,18 @@
         },
         {
           "name": "open_vcdiff::DeltaWindowSection::DeltaWindowSection",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffHeaderParser::ParsedSize",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffHeaderParser::UnparsedSize",
           "size": 16,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -993347,7 +993292,19 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "open_vcdiff::ParseableChunk::UnparsedDataAddr",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "open_vcdiff::VCDiffDeltaFileWindow::UseCodeTable",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::VCDiffHeaderParser::End",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -993385,6 +993342,18 @@
         {
           "name": "open_vcdiff::VCDiffStreamingDecoderImpl::decoded_target",
           "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::ParseableChunk::ParseableChunk",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "open_vcdiff::ParseableChunk::ParseableChunk",
+          "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }

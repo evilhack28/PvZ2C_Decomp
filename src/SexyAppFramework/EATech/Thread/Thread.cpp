@@ -739,6 +739,11 @@ namespace
 		}
     }
 
+    extern "C" __attribute__ ((visibility("default"))) JNIEXPORT void JNICALL Java_com_ea_EAThread_EAThread_Init(JNIEnv* env, jclass)
+    {
+        env->GetJavaVM(&gJavaVM);
+    }
+
 } // namespace
 
 namespace EA
@@ -1576,6 +1581,16 @@ EATHREADLIB_API EA_NO_INLINE void GetInstructionPointer(void*& pInstruction)
 EATHREADLIB_API bool GetCallstackContextSysThreadId(CallstackContext& context, intptr_t sysThreadId)
 {
 	return GetCallstackContext(context, sysThreadId);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetCallstackContext
+//
+EATHREADLIB_API void GetCallstackContext(CallstackContext& context, const Context* pContext)
+{
+	context.mSP = pContext->mGpr[31];
+	context.mLR = pContext->mGpr[30];
+	context.mPC = pContext->mPC;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
