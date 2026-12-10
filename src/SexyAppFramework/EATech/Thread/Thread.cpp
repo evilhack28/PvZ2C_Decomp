@@ -1519,6 +1519,7 @@ EATHREAD_GLOBALVARS_EXTERN_INSTANCE;
 #include <eathread/eathread_callstack_context.h>
 #include <eathread/eathread_storage.h>
 #include <string.h>
+#include <unwind.h>
 
 namespace EA
 {
@@ -1591,6 +1592,40 @@ EATHREADLIB_API void GetCallstackContext(CallstackContext& context, const Contex
 	context.mSP = pContext->mGpr[31];
 	context.mLR = pContext->mGpr[30];
 	context.mPC = pContext->mPC;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// GetCallstack
+//
+struct UnwindCallbackContext
+{
+	void** mpReturnAddressArray;
+	size_t mnReturnAddressArrayCapacity;
+	size_t mnReturnAddressArrayIndex;
+};
+
+static _Unwind_Reason_Code UnwindCallback(_Unwind_Context* pUnwindContext, void* pUnwindCallbackContextVoid)
+{
+	UnwindCallbackContext* pUnwindCallbackContext = (UnwindCallbackContext*)pUnwindCallbackContextVoid;
+
+	if(pUnwindCallbackContext->mnReturnAddressArrayIndex < pUnwindCallbackContext->mnReturnAddressArrayCapacity)
+		pUnwindCallbackContext->mpReturnAddressArray[pUnwindCallbackContext->mnReturnAddressArrayIndex++] = (void*)_Unwind_GetIP(pUnwindContext);
+
+	return _URC_NO_REASON;
+}
+
+EATHREADLIB_API size_t GetCallstack(void* callstack[], size_t maxDepth, const CallstackContext* pContext)
+{
+	size_t count = 0;
+
+	if(!pContext)
+	{
+		UnwindCallbackContext context = { callstack, maxDepth, 0 };
+		_Unwind_Backtrace(UnwindCallback, &context);
+		count = context.mnReturnAddressArrayIndex;
+	}
+
+	return count;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

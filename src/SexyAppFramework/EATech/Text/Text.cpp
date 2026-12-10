@@ -2861,6 +2861,64 @@ bool GlyphCache::AddGlyphTexture(Font* pFont, GlyphId glyphId, const void* pSour
     return AddGlyphTexture(pFont, glyphId, 1.0f, 1.0f, pSourceData, nSourceSizeX, nSourceSizeY, nSourceStride, nSourceFormat, glyphTextureInfo);
 }
 
+bool GlyphCache::AddGlyphTexture(Font* pFont, GlyphId glyphId, float fScaleX, float fScaleY, const void* pSourceData, uint32_t nSourceSizeX,
+                                 uint32_t nSourceSizeY, uint32_t nSourceStride, uint32_t nSourceFormat, EA::Text::GlyphTextureInfo& glyphTextureInfo)
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoMutex(mMutex);
+    #endif
+
+    EA_ASSERT_MESSAGE(mGlyphTextureMap.find(GlyphInfo(pFont, glyphId, fScaleX, fScaleY)) == mGlyphTextureMap.end(), "GlyphCache: Glyph already present.");
+
+    uint32_t xPosition, yPosition;
+
+    TextureInfo* pTextureInfo = AllocateTextureArea(nSourceSizeX, nSourceSizeY, xPosition, yPosition);
+
+    if(pTextureInfo)
+    {
+        // If the texture isn't already locked, lock it now. The user will still have to manually  
+        // unlock it with a call to EndUpdate sometime after this function has returned.
+        if(!pTextureInfo->mpData)
+        {
+            if(!BeginUpdate(pTextureInfo))
+            {
+                // Note that the texture area allocated above is lost. It cannot   
+                // be made available again until the entire texture is cleared.
+                EA_ASSERT_MESSAGE(!pTextureInfo, "GlyphCache: Unable to lock texture.");
+                pTextureInfo = NULL;
+            }
+        }
+
+        const bool bResult = WriteTextureArea(pTextureInfo, xPosition, yPosition,
+                                               pSourceData, nSourceSizeX, nSourceSizeY, 
+                                               nSourceStride, nSourceFormat);
+        EA_ASSERT(bResult);
+        if(bResult)
+        {
+            // This operation will create the GlyphTextureInfo entry if not already present.
+            // If it's already present, then this will overwrite the existing entry.
+            GlyphTextureInfo& gti = mGlyphTextureMap[GlyphInfo(pFont, glyphId, fScaleX, fScaleY)];
+
+            gti.mpTextureInfo = pTextureInfo;
+            const float fSizeInverse = pTextureInfo->mfSizeInverse;
+            gti.mX1           = xPosition * fSizeInverse;
+            gti.mY1           = yPosition * fSizeInverse;
+            gti.mX2           = (xPosition + nSourceSizeX) * fSizeInverse;
+            gti.mY2           = (yPosition + nSourceSizeY) * fSizeInverse;
+
+            glyphTextureInfo = gti;
+
+            #if defined(EA_DEBUG) && defined(AUTHOR_PPEDRIANA)
+                ValidateGlyphTextureMap(pFont, glyphId);
+            #endif
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
             #if defined(EA_DEBUG) && defined(AUTHOR_PPEDRIANA)
             #endif
 
@@ -7035,6 +7093,95 @@ void EffectsProcessor::ApplyCurve(uint32_t curveType, float /*fStrength*/)
     }
 }
 
+///////////////////////////////////////////////////////////////////////////////
+// BuildBrush
+//
+// Consult the 'EATextEffects Brushes.png' file in the EAText documentation
+// for a picture of these brushes.
+//
+void EffectsProcessor::BuildBrush()
+{
+    if(mEffectsState.mBrush[0].mDX == kBrushEnd) // If the brush is empty (not built)...
+    {
+        int   n = 0;
+        int   nBrushSize = (mEffectsState.mGlyphBrushSize <= kEffectMaxBrushSize) ? (int)mEffectsState.mGlyphBrushSize : (int)kEffectMaxBrushSize;
+        float fOpacity = mEffectsState.mGlyphBrushOpacity;
+        int   x, y, yBegin, yEnd;
+
+        // If the brush is a small round brush (which is square) or any kind of square brush then we do a simple 2D loop.
+        if((mEffectsState.mGlyphBrushSize <= 4) || (mEffectsState.mGlyphBrushShape == kBSSquare))
+        {
+            for(yBegin = -nBrushSize / 2, y = yBegin, yEnd = yBegin + nBrushSize; y < yEnd; ++y)
+            {
+                for(x = yBegin; x < yEnd; ++x, ++n) // We intentionally use x = yBegin and x < yEnd. This is because x and y are symmetrical about 0.
+                {
+                    mEffectsState.mBrush[n].mDX    = (int8_t)x;
+                    mEffectsState.mBrush[n].mDY    = (int8_t)y;
+                    mEffectsState.mBrush[n].mAlpha = 255;
+                }
+            }
+
+            if(mEffectsState.mGlyphBrushShape == kBSRound)
+            {
+                if(mEffectsState.mGlyphBrushSize == 3) // Size 3 round brushes are square but have just a tad of alpha at the four corners.
+                {
+                    mEffectsState.mBrush[0].mAlpha = 
+                    mEffectsState.mBrush[2].mAlpha = 
+                    mEffectsState.mBrush[6].mAlpha = 
+                    mEffectsState.mBrush[8].mAlpha = (int8_t)(255 * mEffectsState.mGlyphBrushHardness);
+                }
+                else if(mEffectsState.mGlyphBrushSize == 4) // Size 4 round brushes are square but are absent at the four corners.
+                {
+                    mEffectsState.mBrush[ 0].mAlpha = 
+                    mEffectsState.mBrush[ 3].mAlpha = 
+                    mEffectsState.mBrush[12].mAlpha = 
+                    mEffectsState.mBrush[15].mAlpha = 0;
+                }
+            }
+            else
+            {
+                // We follow the convention that a square brush is not hard simply contributes to opacity.
+                fOpacity = mEffectsState.mGlyphBrushOpacity * mEffectsState.mGlyphBrushHardness;
+            }
+        }
+        else
+        {
+            // In this case we have size 5+ round brushes. These are uncommon, and we take a little more time to build them.
+            const float fInverseRadiusSquared = 1.f / /*sqrtf*/(((float)nBrushSize / 2) * ((float)nBrushSize / 2));
+
+            for(yBegin = -nBrushSize / 2, y = yBegin, yEnd = yBegin + nBrushSize; y < yEnd; ++y)
+            {
+                for(x = yBegin; x < yEnd; ++x) // We intentionally use x = yBegin and x < yEnd. We can do this because x and y are symmetrical about 0.
+                {
+                    const float fDistanceFromCenterSquared = /*sqrtf*/((float)(y * y) + (float)(x * x));
+                    const float fClosenessToCenter         = 1.f - (fDistanceFromCenterSquared * fInverseRadiusSquared);
+                    const float fAlpha                     = (fClosenessToCenter * (mEffectsState.mGlyphBrushHardness * 255));
+
+                    //if(fAlpha > 0)
+                    {
+                        mEffectsState.mBrush[n].mDX    = (int8_t)x;
+                        mEffectsState.mBrush[n].mDY    = (int8_t)y;
+                        //mEffectsState.mBrush[n].mAlpha = (int8_t)fAlpha;
+                        mEffectsState.mBrush[n].mAlpha = (int8_t)fmaxf(fAlpha, 0.f);
+                        ++n;
+                    }
+                }
+            }
+        }
+
+        // Possibly apply the opacity setting.
+        if(fOpacity != 1.f)
+        {
+            for(int i = 0; i < n; i++)
+                mEffectsState.mBrush[i].mAlpha = (int8_t)(mEffectsState.mBrush[i].mAlpha * fOpacity);
+        }
+
+        // Set the end indicator, which tells where the end of the brush data is.
+        mEffectsState.mBrush[n].mDX = kBrushEnd;
+    }
+}
+
+
 void EffectsProcessor::DrawGlyphBrushOutline()
 {
     // What we want to do here is implement a span list-based renderer, 
@@ -7078,6 +7225,130 @@ void EffectsProcessor::Clear()
         mEffectsState.mbBaseImageClear = true;
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// ApplyBoxBlur
+//
+// Box blur info:
+//     http://www.gamasutra.com/features/20010209/evans_01.htm
+//
+// Gaussian blur info:
+//     http://en.wikipedia.org/wiki/Gaussian_blur
+//     http://ciri.be/blog/?p=14
+// 
+void EffectsProcessor::ApplyBoxBlur(float fRadius, float gain, uint32_t passCount)
+{
+    using namespace Effects;
+
+    if(mEffectsState.mTargetImage == kETIFloat)
+    {
+        // We skip blurring if the image is empty partly for performance, but more important so that the glyph 
+        // metrics calculations aren't modified. A blurred empty glyph is still empty, and we should know that.
+        if(!mEffectsState.mbFloatImageClear)
+        {
+            const int   nRadius = RoundToInt32(fRadius); // We don't currently have a means to implement a fractional radius.
+            const float mul     = (gain / (((nRadius * 2) + 1) * ((nRadius * 2) + 1)));
+            const int   srcW    = mEffectsState.mEffectsBitmaps.mFloatImage.mnWidth;          // To do: Reduce the blur bounds to include just the used sub-area of mFloatImage.
+            const int   srcH    = mEffectsState.mEffectsBitmaps.mFloatImage.mnHeight;
+            int         x, y;
+
+            mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.SetSize(srcW, srcH);
+            mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.Clear();
+
+            for(uint32_t i = 0; i < passCount; ++i)
+            {
+                // We do the common optimization of generating a sum precalculation.
+                uint8_t*  pSrcRow8     = mEffectsState.mEffectsBitmaps.mFloatImage.mpData;
+                uint8_t*  pSrcRow8End  = mEffectsState.mEffectsBitmaps.mFloatImage.mpData + (mEffectsState.mEffectsBitmaps.mFloatImage.mnHeight * mEffectsState.mEffectsBitmaps.mFloatImage.mnStride);
+                uint32_t* pDestRow32   = mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mpData;
+                uint8_t*  pDestRow8    = mEffectsState.mEffectsBitmaps.mFloatImage.mpData;
+
+                // Generate the precalc buffer.
+                EA_ASSERT((mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mnStride) == mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mnWidth * 4); // The code below assumes that (pixel stride == pixel width).
+
+                while(pSrcRow8 < pSrcRow8End)
+                {
+                    const uint8_t* pSrc8    = pSrcRow8;
+                    const uint8_t* pSrc8End = pSrcRow8 + mEffectsState.mEffectsBitmaps.mFloatImage.mnWidth;
+                    uint32_t*      pDest32  = pDestRow32;
+
+                    while(pSrc8 < pSrc8End)
+                    {
+                        uint32_t sum = *pSrc8;
+
+                        if(pSrc8 > pSrcRow8) // If the x position > 0...
+                        {
+                            //EA_ASSERT((pDest32 - 1) >= mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mpData);
+                            sum += pDest32[-1];
+                        }
+
+                        if(pSrcRow8 > pDestRow8) // If the y position > 0...
+                        {
+                            //EA_ASSERT((pDest32 - srcW) >= mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mpData);
+                            sum += pDest32[-srcW];
+
+                            if(pSrc8 > pSrcRow8) // If the x position > 0...
+                            {
+                                //EA_ASSERT((pDest32 - srcW - 1) >= mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mpData);
+                                sum -= pDest32[-srcW - 1];
+                            }
+                        }
+
+                        ++pSrc8;
+                        *pDest32++ = sum;
+                    }
+
+                    pSrcRow8   += mEffectsState.mEffectsBitmaps.mFloatImage.mnStride / sizeof(uint8_t);
+                    pDestRow32 += mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.mnStride / sizeof(uint32_t);
+                }
+
+
+                // Write the blurred image into mEffectsState.mEffectsBitmaps.mFloatImage over its previous image.
+                // mEffectsState.mEffectsBitmaps.mFloatImage.Clear();      We will be overwriting every non-zero pixel, so it's redundant to clear.
+                // mEffectsState.mbFloatImageClear = true; Pointless to do this because we will write on it below.
+                y = 0;
+
+                while(pDestRow8 < pSrcRow8End)
+                {
+                    uint8_t*       pDest8    = pDestRow8;
+                    const uint8_t* pDest8End = pDestRow8 + mEffectsState.mEffectsBitmaps.mFloatImage.mnWidth;
+                    x = 0;
+
+                    while(pDest8 < pDest8End)
+                    {
+                        const int   br    = mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.GetPixelClamped(x + nRadius,     y + nRadius    );
+                        const int   tl    = mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.GetPixelClamped(x - nRadius - 1, y - nRadius - 1);
+                        const int   bl    = mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.GetPixelClamped(x - nRadius - 1, y + nRadius    );
+                        const int   tr    = mEffectsState.mEffectsBitmaps.mBlurPrecalcSumImage.GetPixelClamped(x + nRadius,     y - nRadius - 1);
+                        const int   sum   = +br +tl -bl -tr; 
+                        const float fVal  = (sum * mul);
+                        const int   iVal  = RoundToInt32(fVal);
+
+                        *pDest8++ = (uint8_t)((iVal < 256) ? iVal : 255);
+                        ++x;
+                    }
+
+                    pDestRow8 += mEffectsState.mEffectsBitmaps.mFloatImage.mnStride / sizeof(uint8_t);
+                    ++y;
+                }
+            }
+
+            // Adjust the actual glyph metrics based on the blur parameters. 
+            // We probably need to do a more involved calculation whereby we
+            // look at the pixel data and compare to mGlyphMinAlpha instead of 
+            // trying to calculate the bounds.
+            const int32_t expansion = (int32_t)(fRadius * (gain / 2) * (float)(int32_t)passCount); // We may need to tweak this calculation; it's a 'guesstimate.'
+            mEffectsState.mGlyphExpansion += expansion;
+        }
+    }
+    else // (mEffectsState.mTargetImage == kETIBase)
+    {
+        // We don't yet support applying this to the ARGB dest image, though really 
+        // it isn't very hard to implement. It's just a matter of priorities.
+        EA_FAIL_MSG("EffectsProcessor::ApplyBoxBlur: Not supported.");
+    }
+}
+
 
 ///////////////////////////////////////////////////////////////////////////////
 // Merge
@@ -7434,6 +7705,7 @@ void Font::SetupSupportedScriptSet()
 #include <EAText/EATextScript.h>
 #include <EAText/internal/EATextStream.h>
 #include <EAStdC/EAString.h>
+#include <EAStdC/EATextUtil.h>
 using namespace EA::StdC;
 #include <coreallocator/icoreallocatormacros.h>
 #include <EAIO/EAStream.h>
@@ -7692,6 +7964,57 @@ Font* FontServer::GetFont(const TextStyle* pTextStyle, FontSelection& fontSelect
                             #endif
 
 ///////////////////////////////////////////////////////////////////////////////
+// FreeUnusedFonts
+//
+uint32_t FontServer::FreeUnusedFonts()
+{
+    EA::Thread::AutoFutex autoMutex(mMutex);
+
+    uint32_t count = 0;
+
+    for(FaceMap::iterator it = mFaceMap.begin(); it != mFaceMap.end(); ++it) // For each face family we manage (e.g. Arial)...
+    {
+        Face& face = (*it).second;
+
+        for(FaceSourceList::iterator itFSL = face.mFaceSourceList.begin(), itFSLEnd = face.mFaceSourceList.end(); // For each specific face we manage (e.g. Arial Bold)...
+            itFSL != itFSLEnd;
+            ++itFSL)
+        {
+            FaceSource& faceSource = *itFSL;
+
+            for(FontList::iterator itFL = faceSource.mFontList.begin(), itFLEnd = faceSource.mFontList.end(); // For each existing Font we are managing for the given face (e.g. Font of Arial 12)...
+                itFL != itFLEnd; )
+            {
+                Font* pFont = *itFL;
+                int   refCount = pFont->AddRef();
+
+                EA_ASSERT(refCount>= 1); // There should always be a value of at least one (our AddRef on it).
+
+                if(refCount == 2) // If the previous RefCount was 1 and thus if we were the only one using it...
+                {
+                    if(mpGlyphCacheDefault)
+                        mpGlyphCacheDefault->RemoveTextureInfo(pFont);
+
+                    pFont->Release();   // Matches above AddRef.
+                    pFont->Release();   // Matches original AddRef for the mFontList container.
+
+                    itFL = faceSource.mFontList.erase(itFL);
+                    count++;
+                }
+                else // Else there were more than two, meaning there are additional uses of it outside of our own.
+                {
+                    pFont->Release();   // Matches above AddRef.
+                    ++itFL;
+                }
+            }
+        }
+    }
+
+    return count;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
 // AddFace
 //
 uint32_t FontServer::AddFace(const FilePathChar* pFacePath, FontType fontType, FontDescription* pFontDescription)
@@ -7728,6 +8051,82 @@ uint32_t FontServer::AddFace(const FilePathChar* pFacePath, FontType fontType, F
     }
 
     return nFaceSourceCount;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// AddDirectory
+//
+uint32_t FontServer::AddDirectory(const FilePathChar* pFaceDirectory, const FilePathChar* pFilterList)
+{
+    #if EATEXT_THREAD_SAFETY_ENABLED
+        EA::Thread::AutoFutex autoMutex(mMutex);
+    #endif
+
+    uint32_t       nCount(0);
+    const uint32_t kPathCapacity = 512; // This is usually a good enough size for the platforms we will encounter.
+    FilePathChar   pLocalDirectory[kPathCapacity];
+    uint32_t       nDirectoryLength;
+
+    if(pFaceDirectory)
+        nDirectoryLength = (uint32_t)EA::StdC::Strlen(pFaceDirectory);
+    else
+    {
+        pFaceDirectory   = pLocalDirectory;
+        nDirectoryLength = GetSystemFontDirectory(pLocalDirectory, kPathCapacity);
+    }
+
+    if((nDirectoryLength > 0) && (nDirectoryLength < (kPathCapacity - 1)))
+    {
+        // Read all font files from the directory. We assume for now that the user has
+        // specified a filter specification that won't generate file duplications.
+        using namespace EA::IO;
+
+        DirectoryIterator            directoryIterator;
+        DirectoryIterator::EntryList entryList(DirectoryIterator::EntryList::allocator_type(EASTL_NAME_VAL(EATEXT_ALLOC_PREFIX "FontServer")));
+        FilePathChar                 pFilter[kPathCapacity] = { 0 };
+        const FilePathChar           pFilterAll[] = { '*', '.', 't', 't', '?', ',', '*', '.', 'o', 't', 'f', ',', '*', '.', 'b', 'm', 'p', 'F', 'o', 'n', 't', ',', '*', '.', 'f', 'f', 's', '\0' }; // "*.tt?,*.otf,*.bmpFont,*.ffs" (ffs fonts are "Font Fusion Stroke" fonts).
+        FilePathChar                 pPath[kPathCapacity];
+
+        if(!pFilterList)
+            pFilterList = pFilterAll;
+
+        entryList.get_allocator().set_allocator(mpCoreAllocator);
+
+        while(EA::StdC::SplitTokenDelimited(pFilterList, (uint32_t)-1, ',', pFilter, sizeof(pFilter) / sizeof(pFilter[0]), &pFilterList))
+        {
+            #if defined(EA_WCHAR_UNIQUE) && EA_WCHAR_UNIQUE
+                EA::IO::Path::PathStringW path, filter;
+                EA::IO::ConvertPath(path, pFaceDirectory);
+                EA::IO::ConvertPath(filter, pFilter);
+                directoryIterator.ReadRecursive(path.c_str(), entryList, filter.c_str(), EA::IO::kDirectoryEntryFile, true, false);
+            #else
+                directoryIterator.ReadRecursive(pFaceDirectory, entryList, pFilter, EA::IO::kDirectoryEntryFile, true, false);
+            #endif
+        }
+
+        if(!entryList.empty())
+        {
+            EA::StdC::Strlcpy(pPath, pFaceDirectory, kPathCapacity);
+
+            if(!IsFilePathSeparator(pPath[nDirectoryLength - 1]))
+                pPath[nDirectoryLength++] = kFilePathSeparator16; // This leaves pPath unterminated, but that's OK.
+
+            for(DirectoryIterator::EntryList::iterator it = entryList.begin(); it != entryList.end(); ++it)
+            {
+                const DirectoryIterator::Entry& entry = *it;
+
+                EA_ASSERT(entry.msName.length());
+                EA_ASSERT((nDirectoryLength + entry.msName.length()) < kPathCapacity);
+                EA::StdC::Strlcpy(pPath + nDirectoryLength, entry.msName.c_str(), kPathCapacity - nDirectoryLength);
+                pPath[kPathCapacity - 1] = 0;
+
+                const uint32_t nAddedCount = AddFace(pPath);
+                nCount += nAddedCount;
+            }
+        }
+    }
+
+    return nCount;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -8297,6 +8696,71 @@ float Layout::GetNominalDescent(const TextStyle* pTextStyle) const
 AnalysisArray& GetLineBreakAnalysysArray();
 
 ///////////////////////////////////////////////////////////////////////////////
+// CalculateLineBreak
+//
+uint32_t Layout::CalculateLineBreak(const Char* pText, uint32_t nTextSize, float fSpace, 
+                                  const TextStyle* pTextStyle, 
+                                  LayoutMetrics* pLayoutMetrics)
+{
+    EA::Thread::AutoFutex autoMutex(gLayoutScratchpad.mMutex);
+
+    TextRun         textRun(pText, (uint32_t)nTextSize);
+    AnalysisArray&  analysisArray = GetLineBreakAnalysysArray();
+    analysisArray.clear();
+    uint32_t        nLineSize;
+    float           fLineSpace;
+
+    // EA_ASSERT(!mLayoutSettings.mFontSelection.empty()); Possibly enable this assert.
+    if(mLayoutSettings.mFontSelection.empty())
+        SetLayoutFonts(pTextStyle);
+
+    EA_ASSERT_MESSAGE(!mLayoutSettings.mFontSelection.empty(), "Layout::CalculateLineBreak: No fonts to work with.");
+
+    const uint32_t nAnalysisCount =    AnalyzeText(&textRun, 1, analysisArray, NULL);
+  /*const uint32_t nGlyphCount    = */ ShapeGlyphs(&textRun, 1, gLayoutScratchpad.mGlyphIndexArray, &analysisArray.front(), nAnalysisCount, gLayoutScratchpad.mGlyphAttributesArray, LayoutScratchpad::kBufferSize, gLayoutScratchpad.mTextIndexArray);
+  /*const uint32_t nLineCount     = */ LineBreakText(&textRun, 1, 0, nTextSize, gLayoutScratchpad.mGlyphIndexArray, &analysisArray, gLayoutScratchpad.mGlyphAttributesArray, gLayoutScratchpad.mTextIndexArray, fSpace, &nLineSize, 1, &fLineSpace);
+
+    if(pLayoutMetrics)
+    {
+        pLayoutMetrics->mnSize      = nLineSize;
+        pLayoutMetrics->mfSpace     = fLineSpace;
+        pLayoutMetrics->mnLineCount = 1;
+
+        // We make an assumption that the glyph generation above is consistent with our space identification here.
+        // We want to convert a glyph count to a text count.
+        uint32_t nVisibleSize = nLineSize;
+
+        // Walk from the end of the text towards the beginning, looking for the first non-space char. 
+        // Most of the time, this loop runs only one or two times.
+        while(nVisibleSize > 0)
+        {
+            if(!IsSpace(pText[nVisibleSize - 1], kSTAll, false))
+                break;
+            --nVisibleSize;
+        }
+
+        pLayoutMetrics->mnVisibleSize  = nVisibleSize;
+        pLayoutMetrics->mfVisibleSpace = fLineSpace;
+
+        if(nVisibleSize)
+        {
+            const uint32_t nVisibleGlyphCount = gLayoutScratchpad.mGlyphIndexArray[nVisibleSize - 1] + 1;
+            const uint32_t nLineGlyphCount    = gLayoutScratchpad.mGlyphIndexArray[nLineSize    - 1] + 1;
+
+            for(const GlyphAttributes *pGlyphAttributes    = gLayoutScratchpad.mGlyphAttributesArray + nVisibleGlyphCount, 
+                                      *pGlyphAttributesEnd = gLayoutScratchpad.mGlyphAttributesArray + nLineGlyphCount; 
+                pGlyphAttributes < pGlyphAttributesEnd; ++pGlyphAttributes)
+            {
+                pLayoutMetrics->mfVisibleSpace -= pGlyphAttributes->mfAdvance;
+            }
+        }
+    }
+
+    return nLineSize;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
 // GetParagraphBoundary
 //
 uint32_t Layout::GetParagraphBoundary(const TextRun* pTextRunArray, uint32_t nTextRunArraySize, 
@@ -8672,6 +9136,151 @@ OutlineFont& OutlineFont::operator=(const OutlineFont&)
 OutlineFont::~OutlineFont()
 {
     OutlineFont::Close(); // Call OutlineFont::Close instead of just Close because Close may be a virtual function, and this is a destructor and vtables don't work in destructors.
+}
+
+bool OutlineFont::Open(const void* pSourceData, uint32_t nSourceSize, int nFaceIndex)
+{
+    bool bReturnValue;
+
+    if(mbOpened)
+        bReturnValue = true;
+    else
+    {
+        bReturnValue = false;
+
+        if(pSourceData)
+        {
+            if(!mpFaceData)
+                mpFaceData = CreateFaceData(mpCoreAllocator, NULL, pSourceData, nSourceSize, nFaceIndex);
+
+            if(mpFaceData)
+            {
+                mpFaceData->mMutex.Lock();
+                bReturnValue = OpenInternal(nFaceIndex);
+                if(mpFaceData)
+                    mpFaceData->mMutex.Unlock();
+            }
+        }
+
+        if(!bReturnValue)
+            Close();
+
+        mbOpened = bReturnValue;
+    }
+
+    return bReturnValue;
+}
+
+bool OutlineFont::SetTransform(float f00, float f01, float f10, float f11)
+{
+    EA::Thread::AutoFutex autoMutex(mpFaceData->mMutex);
+
+    if(!mpFFT2K)
+        return false;
+
+    T2K_TRANS_MATRIX trans;
+    trans.t00 = (F16Dot16)(f00 * 65536.f);
+    trans.t01 = (F16Dot16)(f01 * 65536.f);
+    trans.t10 = (F16Dot16)(f10 * 65536.f);
+    trans.t11 = (F16Dot16)(f11 * 65536.f);
+
+    T2K_NewTransformation(mpFFT2K, true, mDPI, mDPI, &trans, true, &mnFFError);
+
+    if(mnFFError == 0)
+    {
+        mFontMetrics.mfSize         = 0.f;
+        mFontMetrics.mPitch         = mFontDescription.mPitch;
+        mFontMetrics.mfHAdvanceXMax = mpFFT2K->xMaxLinearAdvanceWidth / 65536.f;
+        mFontMetrics.mfAscent       = mpFFT2K->yAscender / 65536.f;
+
+        if(mpFFT2K->yDescender > 0)
+            mpFFT2K->yDescender = -mpFFT2K->yDescender;
+
+        mFontMetrics.mfDescent      = mpFFT2K->yDescender / 65536.f;
+        mFontMetrics.mfLeading      = mpFFT2K->yLineGap / 65536.f;
+        mFontMetrics.mfBaseline     = (mpFFT2K->yAscender + mpFFT2K->yLineGap) / 65536.f;
+        mFontMetrics.mfLineHeight   = (mpFFT2K->yAscender + mpFFT2K->yLineGap - mpFFT2K->yDescender) / 65536.f;
+
+        if((mFontMetrics.mfBaseline != (float)(int)mFontMetrics.mfBaseline) || (mFontMetrics.mfDescent != (float)(int)mFontMetrics.mfDescent))
+            mFontMetrics.mfLineHeight += 1.f;
+
+        mFontMetrics.mfXHeight              = mFontMetrics.mfAscent * 0.5f;
+        mFontMetrics.mfCapsHeight           = mFontMetrics.mfAscent;
+        mFontMetrics.mfUnderlinePosition    = mpFFT2K->yUnderlinePosition / 65536.f;
+        mFontMetrics.mfUnderlineThickness   = mpFFT2K->xUnderlineThickness / 65536.f;
+        mFontMetrics.mfLinethroughPosition  = mFontMetrics.mfAscent * 0.5f;
+        mFontMetrics.mfLinethroughThickness = mFontMetrics.mfUnderlineThickness;
+        mFontMetrics.mfOverlinePosition     = mFontMetrics.mfAscent + 1.f + mFontMetrics.mfUnderlineThickness * 0.5f;
+        mFontMetrics.mfOverlineThickness    = mFontMetrics.mfUnderlineThickness;
+
+        if(mpFFT2K->horizontalFontMetricsAreValid && (mpFFT2K->vert_yMaxLinearAdvanceWidth > 0))
+            mFontMetrics.mfVAdvanceYMax = mpFFT2K->vert_yMaxLinearAdvanceWidth / 65536.f;
+        else
+            mFontMetrics.mfVAdvanceYMax = mFontMetrics.mfLineHeight;
+
+        mbFontMetricsCalculated = (mFontDescription.mEffect == kEffectNone);
+    }
+
+    return (mnFFError == 0);
+}
+
+bool OutlineFont::SetTransform(float fSize, float /*fAngle*/, float /*fSkew*/)
+{
+    EA::Thread::AutoFutex autoMutex(mpFaceData->mMutex);
+
+    bool bResult = SetTransform(fSize, 0.f, 0.f, fSize);
+
+    if(bResult)
+    {
+        mFontDescription.mfSize = fSize;
+        mFontMetrics.mfSize     = fSize;
+
+        if(mFontMetrics.mfUnderlineThickness == 0)
+            mFontMetrics.mfUnderlineThickness = ceilf(fSize / 16);
+        if(mFontMetrics.mfLinethroughThickness == 0)
+            mFontMetrics.mfLinethroughThickness = ceilf(fSize / 16);
+        if(mFontMetrics.mfOverlineThickness == 0)
+            mFontMetrics.mfOverlineThickness = ceilf(fSize / 16);
+    }
+
+    return bResult;
+}
+
+bool OutlineFont::GetKerning(GlyphId g1, GlyphId g2, Kerning& kerning, int direction, bool /*bHorizontalLayout*/)
+{
+    EA::Thread::AutoFutex autoMutex(mpFaceData->mMutex);
+
+    if(!mpFFT2K)
+        return false;
+
+    bool bReturnValue = false;
+
+    if(mpFFT2K->font->kern && (mFontMetrics.mPitch != kPitchFixed))
+    {
+        if(EA_UNLIKELY(direction % 2)) // If RTL...
+            eastl::swap(g1, g2);
+
+        int16 xKern, yKern;
+        GetSfntClassKernValue(mpFFT2K->font, g1, g2, &xKern, &yKern);
+
+        if(xKern)
+        {
+            F16Dot16 x, y;
+            T2K_TransformXFunits(mpFFT2K, xKern, &x, &y);
+
+            kerning.mfKernX = x * (1.f / 65536.f);
+            kerning.mfKernY = y * (1.f / 65536.f);
+            bReturnValue = true;
+        }
+    }
+
+    if(!bReturnValue)
+    {
+        kerning.mfKernX = 0.f;
+        kerning.mfKernY = 0.f;
+    }
+
+    return bReturnValue;
 }
 
 bool OutlineFont::Close()
@@ -12333,6 +12942,8 @@ float LineLayout::GetDisplayPositionFromTextPosition(index_t nTextPosition, Glyp
     return pos.mX;
 }
 
+
+
 ///////////////////////////////////////////////////////////////////////////////
 // GetGlyphSelection
 //
@@ -14175,6 +14786,129 @@ void Typesetter::AdjustWhitespaceEmbedding()
     }
     #endif
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// AdjustPositioning
+//
+void Typesetter::AdjustPositioning()
+{
+    /////////////
+    // Metrics //
+    /////////////
+
+    for(eastl_size_t i = 0, iEnd = mLineLayout.mGlyphInfoArray.size(); i < iEnd; ++i)
+    {
+        GlyphLayoutInfo& gli = mLineLayout.mGlyphLayoutInfoArray[i];
+        FontMetrics      fontMetrics;
+
+        GlyphInfo& gi = mLineLayout.mGlyphInfoArray[i];
+
+        if(gi.mbGlyphIsObject == 0) // If this is a regular character...
+        {
+            // Update the baseline and descent values for the line. 
+            // If a line of characters is represented by multiple fonts, we want the 
+            // line to know the max descent and max ascent found in these fonts.
+            //
+            // To consider: We are calling GetFontMetrics here for every character,
+            // whereas we really only need to call it once for every newly represented
+            // Font on the current line. There thus may be a way to optimize this better.
+            gli.mpFont->GetFontMetrics(fontMetrics);
+
+            if(fontMetrics.mfBaseline < -gli.mfY1)
+               fontMetrics.mfBaseline = -gli.mfY1;
+
+            if(fontMetrics.mfDescent > -gli.mfY2)
+               fontMetrics.mfDescent = -gli.mfY2;
+        }
+        else
+        {
+            // Note that for our uses here, baseline is the same thing as the object's ascent, 
+            // and for a simple rectangular object, the ascent is the same as the y-bearing.
+            fontMetrics.mfBaseline = -gli.mfY1;
+            fontMetrics.mfDescent  = -gli.mfY2;
+        }
+
+        // To consider: The font baseline and descent could be a fractional value, which it 
+        // often is with some fonts. Thus the following mfBaseline and mfDescent could be fractional.
+        if(mLineLayout.mLineMetrics.mfBaseline < fontMetrics.mfBaseline)
+           mLineLayout.mLineMetrics.mfBaseline = fontMetrics.mfBaseline;
+
+        if(mLineLayout.mLineMetrics.mfDescent > fontMetrics.mfDescent)
+           mLineLayout.mLineMetrics.mfDescent = fontMetrics.mfDescent;
+    }
+
+    ///////////////
+    // Alignment //
+    ///////////////
+
+    float fXOffset = mfLayoutPenX;
+    float fYOffset = mfLayoutPenY;
+
+    // It turns out that common practice is that when a line is the last line of
+    // a paragraph, it isn't justified, but rather is left-aligned. The CSS standard
+    // does not describe this; it appears to be a de-facto standard.
+    if(mLayoutSettings.mTextStyleDefault.mHAlignment == kHAJustify)
+    {
+        // We check that the last char of the line is a paragraph separator, though it
+        // might be more explicit if we provide some kind of SetLastLine() function
+        // for the user.
+        if(!mLineLayout.mCharArray.empty())
+        {
+            const Char c = mLineLayout.mCharArray.back();
+
+            if((c == 0x000A) || // LINE FEED (LF)               kCharLF
+               (c == 0x2029) || // PARAGRAPH SEPARATOR (PS)     kCharPSEP
+               (c == 0x0085) || // NEXT LINE (NEL)              kCharNEL
+               (c == 0x2028))   // LINE SEPARATOR (LS)          kCharLSEP
+            {
+                mLayoutSettings.mTextStyleDefault.mHAlignment = kHALeft;
+            }
+        }
+    }
+
+    // Question:
+    // Do we use mLayoutSettings.mTextStyle.mDirection or mLayoutSettings.mDirection?
+    // It seems to me that TextStyle::mDirection should be removed from TextStyle, 
+    // as directionality is a paragraph style and not a text style.
+
+    switch (mLayoutSettings.mTextStyleDefault.mHAlignment)
+    {
+        case kHAInherit:
+        case kHALeft:
+            if(mLayoutSettings.mDirection == kDirectionRTL)
+                fXOffset = fXOffset + mfLayoutSpace - mLineLayout.mLineMetrics.mfSpace;
+            // Else we do nothing because in RTL text, left and right are reversed.
+            break;
+
+        case kHARight:
+            if(mLayoutSettings.mDirection == kDirectionLTR)
+                fXOffset = fXOffset + mfLayoutSpace - mLineLayout.mLineMetrics.mfSpace;
+            // Else we do nothing because in RTL text, left and right are reversed.
+            break;
+
+        case kHACenter:
+            fXOffset += floorf((mfLayoutSpace - mLineLayout.mLineMetrics.mfSpace) / 2);
+            break;
+
+        case kHAJustify:
+            Justify();
+            break;
+    }
+
+    // To do (?): Deal with vertical alignment. This function (AdjustPositioning) is about 
+    // the positioning of a single line. Vertical alignment might be best dealt with here
+    // and maybe should be dealt with at a higher level with functions like LayoutParagraph.
+    //switch (mLayoutSettings.mTextStyleDefault.mVAlignment)
+    //{
+    //    // kVATop, kVACenter, kVABottom
+    //}
+    
+    if(mLayoutSettings.mbCellTopPosition) // If we want [0,0] to refer to the top of the line box instead of the baseline...
+        fYOffset += floorf((mLineLayout.mLineMetrics.mfBaseline + 0.5f) * mLayoutSettings.mfYScale); // Round it.
+
+    mLineLayout.Offset(fXOffset, fYOffset);
+}
+
 
 ///////////////////////////////////////////////////////////////////////////////
 // Justify

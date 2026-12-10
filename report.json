@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-09T03:50:19+00:00",
+  "generated": "2026-12-10T19:42:39+00:00",
   "measures": {
-    "total_functions": 148766,
-    "matched_functions": 46974,
-    "matched_functions_percent": 31.58,
-    "total_code": 22317552,
-    "matched_code": 4246764,
-    "matched_code_percent": 19.03,
-    "fuzzy_match_percent": 19.88,
+    "total_functions": 148762,
+    "matched_functions": 46997,
+    "matched_functions_percent": 31.59,
+    "total_code": 22317536,
+    "matched_code": 4280796,
+    "matched_code_percent": 19.18,
+    "fuzzy_match_percent": 20.03,
     "started_units": 2993,
-    "total_units": 8412,
+    "total_units": 8388,
     "started_code": 12315744,
-    "started_matched_code": 4246764,
-    "started_percent": 34.48,
+    "started_matched_code": 4280796,
+    "started_percent": 34.76,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -935150,17 +935150,6 @@
       "functions": []
     },
     {
-      "name": "src/SexyAppFramework/EATech/EAStdC/BreakIteratorBase.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/EAStdC/ScanfLocal.cpp",
       "total_code": 22196,
       "matched_code": 7232,
@@ -938142,83 +938131,6 @@
       "functions": []
     },
     {
-      "name": "src/SexyAppFramework/EATech/Font/Bitmap32.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Bitmap8.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/BmpFont.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/BmpTextureInfo.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Face/Face.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Face/FaceData.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Face/FaceSource.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/Font/FontFileLineReader.cpp",
       "total_code": 0,
       "matched_code": 0,
@@ -938242,83 +938154,6 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/Font/FontStyle.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Glyph/GlyphCache.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Glyph/GlyphCache_Memory.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/OTF.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/OutlineFont.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Polygon/PolygonFont.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/Polygon/PolygonGlyph.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Font/TextureInfo.cpp",
       "total_code": 0,
       "matched_code": 0,
       "matched_code_percent": 0.0,
@@ -939594,28 +939429,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/EATech/Text/BaselineLayout.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Text/Bezier2D.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/Text/EATextFileStream.cpp",
       "total_code": 76,
       "matched_code": 76,
@@ -939650,39 +939463,6 @@
           "fuzzy_match_percent": 100.0
         }
       ]
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Text/Effects/EffectsBitmaps.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Text/Effects/EffectsProcessor.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Text/Effects/EffectsState.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
     },
     {
       "name": "src/SexyAppFramework/EATech/Text/Internal.cpp",
@@ -940003,17 +939783,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/EATech/Text/Layout/LayoutSettings.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/Text/LineLayout.cpp",
       "total_code": 2288,
       "matched_code": 2288,
@@ -940074,36 +939843,14 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/EATech/Text/Parse.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/Text/StyleManager.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/Text/Text.cpp",
       "total_code": 151488,
-      "matched_code": 98536,
-      "matched_code_percent": 65.05,
+      "matched_code": 104404,
+      "matched_code_percent": 68.92,
       "total_functions": 734,
-      "matched_functions": 627,
-      "matched_functions_percent": 85.42,
-      "fuzzy_match_percent": 65.1,
+      "matched_functions": 638,
+      "matched_functions_percent": 86.92,
+      "fuzzy_match_percent": 68.97,
       "functions": [
         {
           "name": "EA::Text::GlyphCache::WriteTextureArea",
@@ -940264,8 +940011,8 @@
         {
           "name": "EA::Text::FontServer::AddDirectory",
           "size": 924,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Typesetter::UpdateFontSelection",
@@ -940312,8 +940059,8 @@
         {
           "name": "EA::Text::EffectsProcessor::ApplyBoxBlur",
           "size": 776,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::FontServer::AddFaceSource",
@@ -940420,8 +940167,8 @@
         {
           "name": "EA::Text::Layout::CalculateLineBreak",
           "size": 632,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::BidiResolveWeak",
@@ -940444,8 +940191,8 @@
         {
           "name": "EA::Text::Typesetter::AdjustPositioning",
           "size": 612,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::DoGlyphSubstitution",
@@ -940462,8 +940209,8 @@
         {
           "name": "EA::Text::OutlineFont::SetTransform",
           "size": 588,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Typesetter::UpdateLineState",
@@ -940480,14 +940227,14 @@
         {
           "name": "EA::Text::FontServer::FreeUnusedFonts",
           "size": 568,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsProcessor::BuildBrush",
           "size": 564,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Typesetter::AppendGeneralGlyphCluster",
@@ -940558,8 +940305,8 @@
         {
           "name": "EA::Text::GlyphCache::AddGlyphTexture",
           "size": 480,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Typesetter::FinalizeParagraph",
@@ -940942,8 +940689,8 @@
         {
           "name": "EA::Text::OutlineFont::GetKerning",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::EffectsProcessor::AdjustFontMetrics",
@@ -941134,8 +940881,8 @@
         {
           "name": "EA::Text::OutlineFont::SetTransform",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::Parse::GetNameAndId",
@@ -941572,8 +941319,8 @@
         {
           "name": "EA::Text::OutlineFont::Open",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::ParagraphBreakIterator::GetPrevParagraphBreak",
@@ -944813,12 +944560,12 @@
     {
       "name": "src/SexyAppFramework/EATech/Thread/Thread.cpp",
       "total_code": 7132,
-      "matched_code": 6720,
-      "matched_code_percent": 94.22,
+      "matched_code": 6840,
+      "matched_code_percent": 95.91,
       "total_functions": 106,
-      "matched_functions": 100,
-      "matched_functions_percent": 94.34,
-      "fuzzy_match_percent": 95.63,
+      "matched_functions": 101,
+      "matched_functions_percent": 95.28,
+      "fuzzy_match_percent": 97.31,
       "functions": [
         {
           "name": "EA::Thread::Thread::WaitForEnd",
@@ -944937,8 +944684,8 @@
         {
           "name": "EA::Thread::GetCallstack",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Thread::GetStackBase",
@@ -947960,12 +947707,12 @@
     {
       "name": "src/SexyAppFramework/Graphics/DeviceImage.cpp",
       "total_code": 111332,
-      "matched_code": 8168,
-      "matched_code_percent": 7.34,
+      "matched_code": 27380,
+      "matched_code_percent": 24.59,
       "total_functions": 55,
-      "matched_functions": 43,
-      "matched_functions_percent": 78.18,
-      "fuzzy_match_percent": 7.34,
+      "matched_functions": 49,
+      "matched_functions_percent": 89.09,
+      "fuzzy_match_percent": 24.59,
       "functions": [
         {
           "name": "Sexy::DeviceImage::BltRotated",
@@ -947994,8 +947741,8 @@
         {
           "name": "Sexy::DeviceImage::NormalDrawLineAA",
           "size": 8384,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::AdditiveBltMirror",
@@ -948012,14 +947759,14 @@
         {
           "name": "Sexy::DeviceImage::NormalDrawLine",
           "size": 3700,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::AdditiveDrawLine",
           "size": 2868,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::NormalFillRect",
@@ -948030,20 +947777,20 @@
         {
           "name": "Sexy::DeviceImage::FillScanLinesWithCoverage",
           "size": 1552,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::WriteToCache",
           "size": 1400,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::ReadFromCache",
           "size": 1308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::AdditiveFillRect",
@@ -950580,42 +950327,6 @@
           "size": 12,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "src/SexyAppFramework/Graphics/TriRep.cpp",
-      "total_code": 16,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 4,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": [
-        {
-          "name": "Sexy::MemoryImage::TriRep::TriRep",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::MemoryImage::TriRep::TriRep",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::MemoryImage::TriRep::~TriRep",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::MemoryImage::TriRep::~TriRep",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         }
       ]
     },
@@ -954420,12 +954131,12 @@
     {
       "name": "src/SexyAppFramework/PI/PIEffect/PIEffect.cpp",
       "total_code": 90348,
-      "matched_code": 23208,
-      "matched_code_percent": 25.69,
+      "matched_code": 32040,
+      "matched_code_percent": 35.46,
       "total_functions": 111,
-      "matched_functions": 89,
-      "matched_functions_percent": 80.18,
-      "fuzzy_match_percent": 25.69,
+      "matched_functions": 94,
+      "matched_functions_percent": 84.68,
+      "fuzzy_match_percent": 35.46,
       "functions": [
         {
           "name": "Sexy::PIEffect::LoadEffect",
@@ -954490,14 +954201,14 @@
         {
           "name": "Sexy::PIEffect::Update",
           "size": 2968,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::GetGeomPos",
           "size": 2520,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::CalcParticleTransform",
@@ -954520,8 +954231,8 @@
         {
           "name": "Sexy::PIEffect::ReadValue",
           "size": 1376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::WriteEmitterType",
@@ -954532,14 +954243,14 @@
         {
           "name": "Sexy::PIValue::GetValueAt",
           "size": 1000,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::ReadValue2D",
           "size": 968,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::PIEffect::DetermineGroupFlags",

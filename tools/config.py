@@ -159,7 +159,8 @@ DIR_FLAGS = {
     'src/SexyAppFramework/Font/ImageFont.cpp': ['-ffast-math'],
     'src/SexyAppFramework/App/SexyAppBase.cpp': ['-ffast-math'],
     'src/SexyAppFramework/Graphics/MemoryImage.cpp': ['-ffast-math', '-ftree-vectorize', '-ffunction-sections'],
-    'src/SexyAppFramework/PI/PIEffect/PIEffect.cpp': ['-ffinite-math-only', '-fno-trapping-math'],
+    'src/SexyAppFramework/Graphics/DeviceImage.cpp': ['-ffast-math'],
+    'src/SexyAppFramework/PI/PIEffect/PIEffect.cpp': ['-ffast-math'],
     # libsupc++ (NDK prebuilt, its own build): inline helpers are inlined
     # (exception_ptr::__cxa_exception_type inlines __get_exception_header_from_obj)
     'src/ThirdParty/std/exception/': ['-finline', '-fno-stack-protector'],
@@ -185,8 +186,7 @@ DIR_FLAGS = {
     'src/SexyAppFramework/EATech/EAText/1.09.07/include/EAText/internal/EATextSquish.cpp': ['-ffast-math'],
     # EAText Layout / LineLayout: JustifyGlyphs folds 0*x-0 and does not fuse; RTL `1 - a/b` becomes `a/-b + 1`
     'src/SexyAppFramework/EATech/Text/Layout/Layout.cpp': ['-ffast-math'],
-    'src/SexyAppFramework/EATech/Text/LineLayout.cpp': ['-ffast-math'],
-    # EAStdC StdC: FtoaEnglish x3 OK only under -ffast-math (fabs hoisted, no fused multiply-add)
+    'src/SexyAppFramework/EATech/Text/LineLayout.cpp': ['-ffast-math'],    # EAStdC StdC: FtoaEnglish x3 OK only under -ffast-math (fabs hoisted, no fused multiply-add)
     'src/SexyAppFramework/EATech/EAStdC/StdC.cpp': ['-ffast-math'],
     # EAStdC ScanfLocal: ReadDouble8/16/32 362->433, 346->408, 370->429 with -fno-signed-zeros (-ffast-math same)
     'src/SexyAppFramework/EATech/EAStdC/ScanfLocal.cpp': ['-ffast-math'],
