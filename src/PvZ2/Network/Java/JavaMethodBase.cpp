@@ -9,11 +9,30 @@
 
 #include "SexyAppFramework/drivers/app/android/JavaBound.h"
 
+/////////////// Lifecycle ///////////////
+
+JavaMethodBase::JavaMethodBase()
+	: mEnv(NULL)
+	, mID(NULL)
+	, mDebugName("Uninitialized Java Method")
+{
+}
+
 /////////////// Accessors ///////////////
 
 bool JavaMethodBase::valid()
 {
 	return mID != NULL;
+}
+
+JavaMethodBase::operator jmethodID() const
+{
+	return mID;
+}
+
+const std::string& JavaMethodBase::name() const
+{
+	return mDebugName;
 }
 
 /////////////// Lifecycle ///////////////

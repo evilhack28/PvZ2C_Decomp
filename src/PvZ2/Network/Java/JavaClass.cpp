@@ -11,6 +11,19 @@
 
 /////////////// Lifecycle ///////////////
 
+JavaClass::JavaClass()
+	: mEnv(NULL)
+	, mClass(NULL)
+	, mDebugName("Uninitialized Java Class")
+{
+}
+
+JavaClass::~JavaClass()
+{
+	if (mEnv && mClass)
+		mEnv->DeleteGlobalRef(mClass);
+}
+
 bool JavaClass::init(JNIEnv* env, const char* javaClassName)
 {
 	mEnv = env;
@@ -32,4 +45,22 @@ bool JavaClass::init(JNIEnv* env, const char* javaClassName)
 bool JavaClass::valid() const
 {
 	return mClass != NULL;
+}
+
+JavaClass::operator jclass() const
+{
+	return mClass;
+}
+
+const std::string& JavaClass::name() const
+{
+	return mDebugName;
+}
+
+/////////////// Natives ///////////////
+
+void JavaClass::registerNatives(const JNINativeMethod* nativeMethods, jint count) const
+{
+	mEnv->RegisterNatives(mClass, nativeMethods, count);
+	JavaException::CheckAndClear(mEnv);
 }

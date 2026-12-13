@@ -192,7 +192,7 @@ PublicBasicInfo& PublicBasicInfo::getBasicInfo(OUT_PARAM DValue& value)
 	return *this;
 }
 
-PublicBasicInfo& PublicBasicInfo::getBehavior(OUT_PARAM DValue & i_arg)
+PublicBasicInfo& PublicBasicInfo::getBehavior(OUT_PARAM DValue & value)
 {
 }
 
