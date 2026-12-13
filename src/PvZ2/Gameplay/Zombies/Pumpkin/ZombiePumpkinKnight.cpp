@@ -10,8 +10,33 @@
 #include "ZombiePumpkinKnight.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePumpkinKnight);
+
+void ZombiePumpkinKnight::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePumpkinKnight);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_pumpkinGhostSummonTimer);
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_walkCycled);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<Point>, m_firedGrids);
+	REFLECTION_CLASSBUILDER_END(ZombiePumpkinKnight);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Summon, ZS_PUMPKIN_KNIGHT_Summon);
+		STATEMACHINE_BUILDER_ADDSTATE(Retreat, ZS_PUMPKIN_KNIGHT_Retreat);
+		STATEMACHINE_BUILDER_ADDSTATE(Rebirth, ZS_PUMPKIN_KNIGHT_Rebirth);
+		STATEMACHINE_BUILDER_ADDSTATE(Bull_Summon, ZS_PUMPKIN_KNIGHT_Bull_Summon);
+		STATEMACHINE_BUILDER_ADDSTATE(Bull_Entering, ZS_PUMPKIN_KNIGHT_Bull_Entering);
+		STATEMACHINE_BUILDER_ADDSTATE(Bull_Pawing, ZS_PUMPKIN_KNIGHT_Bull_Pawing);
+		STATEMACHINE_BUILDER_ADDSTATE(Bull_Running, ZS_PUMPKIN_KNIGHT_Bull_Running);
+		STATEMACHINE_BUILDER_ADDSTATE(Bull_Translate, ZS_PUMPKIN_KNIGHT_Bull_Translate);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

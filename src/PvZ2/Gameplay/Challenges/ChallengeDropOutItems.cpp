@@ -15,3 +15,37 @@
 // TODO     36 B  ChallengeDropOutItems::~ChallengeDropOutItems        _ZN21ChallengeDropOutItemsD0Ev
 // TODO      8 B  ChallengeDropOutItems::IsAbstract                    _ZNK21ChallengeDropOutItems10IsAbstractEv
 // TODO      4 B  ChallengeDropOutItems::GetClass                      _ZNK21ChallengeDropOutItems8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "WorldData.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(ChallengeDropOutItems);
+
+void ChallengeDropOutItems::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ChallengeItemData);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, DropItemName);
+	REFLECTION_CLASSBUILDER_END(ChallengeItemData);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ChallengeGroupData);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ChallengeItemData>, Items);
+	REFLECTION_CLASSBUILDER_END(ChallengeGroupData);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ChallengeDropOutItemGroup);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, DropGroupId);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ChallengeGroupData>, Groups);
+	REFLECTION_CLASSBUILDER_END(ChallengeDropOutItemGroup);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ChallengeDropOutItems);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Sexy::RtObject);
+
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ChallengeDropOutItemGroup>, DropOutGroupList);
+	REFLECTION_CLASSBUILDER_END(ChallengeDropOutItems);
+}

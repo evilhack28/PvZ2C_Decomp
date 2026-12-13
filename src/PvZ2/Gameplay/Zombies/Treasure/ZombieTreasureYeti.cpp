@@ -11,8 +11,26 @@
 #include "ZombieTreasureYeti.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieTreasureYeti);
+
+void ZombieTreasureYeti::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieTreasureYeti);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_countdownStarted);
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_countdown);
+		REFLECTION_CLASSBUILDER_FIELD(int8, m_damageIndex);
+	REFLECTION_CLASSBUILDER_END(ZombieTreasureYeti);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(WalkBackward, ZS_TreasureYeti_WalkBackward);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

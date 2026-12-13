@@ -33,3 +33,30 @@
 // TODO      4 B  TowerDefendIntro::updateState_START_GAME             _ZN16TowerDefendIntro22updateState_START_GAMEEv
 // TODO      4 B  TowerDefendIntro::onExitState_START_GAME             _ZN16TowerDefendIntro22onExitState_START_GAMEE8TDIState
 // TODO      4 B  TowerDefendIntro::GetClass                           _ZNK16TowerDefendIntro8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "IntroTowerDefend.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(TowerDefendIntro);
+
+void TowerDefendIntro::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendIntro);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(StandardLevelIntro);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Effect_BouncingArrow>, m_arrow);
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_showTipTime);
+	REFLECTION_CLASSBUILDER_END(TowerDefendIntro);
+
+	STATEMACHINE_BUILDER_BEGIN(TDIState);
+		STATEMACHINE_BUILDER_ADDSTATE(START_TUTORIAL, TDIState_START_TUTORIAL);
+		STATEMACHINE_BUILDER_ADDSTATE(START_GAME, TDIState_START_GAME);
+	STATEMACHINE_BUILDER_END();
+}

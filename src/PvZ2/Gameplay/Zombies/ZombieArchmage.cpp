@@ -10,8 +10,24 @@
 #include "ZombieArchmage.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieArchmage);
+
+void ZombieArchmage::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieArchmage);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_nextHypnotizeTime);
+	REFLECTION_CLASSBUILDER_END(ZombieArchmage);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Hypnotize, ZS_ARCHMAGE_Hypnotize);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

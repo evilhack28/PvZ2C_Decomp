@@ -11,8 +11,26 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieGargantuar);
+
+void ZombieGargantuar::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieGargantuar);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(uint32, m_thrownImpIndex);
+		REFLECTION_CLASSBUILDER_FIELD(int32, m_watchAnimHandle);
+	REFLECTION_CLASSBUILDER_END(ZombieGargantuar);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Smashing, ZS_Gargantuar_Smashing);
+		STATEMACHINE_BUILDER_ADDSTATE(ThrowImp, ZS_Gargantuar_ThrowImp);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

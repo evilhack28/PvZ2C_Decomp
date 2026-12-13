@@ -10,8 +10,30 @@
 #include "ZombieSkycityBattlePlane.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieSkycityBattlePlane);
+
+void ZombieSkycityBattlePlane::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieSkycityBattlePlane);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_bPlayingZombieDie);
+		REFLECTION_CLASSBUILDER_FIELD(float, m_zombieHP);
+		REFLECTION_CLASSBUILDER_FIELD(Effect_Barrage, m_barrage);
+	REFLECTION_CLASSBUILDER_END(ZombieSkycityBattlePlane);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyOut, ZS_BattlePlane_FlyOut);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyIn, ZS_BattlePlane_FlyIn);
+		STATEMACHINE_BUILDER_ADDSTATE(Slide, ZS_BattlePlane_Slide);
+		STATEMACHINE_BUILDER_ADDSTATE(Hit, ZS_BattlePlane_Hit);
+		STATEMACHINE_BUILDER_ADDSTATE(ZombieDie, ZS_BattlePlane_ZombieDie);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

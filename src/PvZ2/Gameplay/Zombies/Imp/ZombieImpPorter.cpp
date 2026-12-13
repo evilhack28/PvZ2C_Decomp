@@ -10,8 +10,23 @@
 #include "ZombieLostCityImpPorter.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieImpPorter);
+
+void ZombieImpPorter::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieImpPorter);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieImpPorter);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(SpawnTent, ZS_IP_SpawnTent);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

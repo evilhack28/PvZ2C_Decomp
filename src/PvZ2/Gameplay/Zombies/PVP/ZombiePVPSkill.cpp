@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ZombiePVPSkill.h"
+#include "StateMachineTableBuilder.h"
 
 ZombiePVPSkillProps::~ZombiePVPSkillProps()
 {
@@ -16,6 +17,20 @@ ZombiePVPSkillProps::~ZombiePVPSkillProps()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePVPSkill);
+
+void ZombiePVPSkill::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePVPSkill);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombiePVPSkill);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Playing, ZS_PVPSkill_Playing);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

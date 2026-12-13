@@ -10,8 +10,28 @@
 #include "ZombieDarkWizard.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieDarkWizard);
+
+void ZombieDarkWizard::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(SheepInfo);
+	REFLECTION_CLASSBUILDER_END(SheepInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieDarkWizard);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_nextCastTime);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<SheepInfo>, m_sheep);
+	REFLECTION_CLASSBUILDER_END(ZombieDarkWizard);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Casting, ZS_DARKWIZARD_Casting);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

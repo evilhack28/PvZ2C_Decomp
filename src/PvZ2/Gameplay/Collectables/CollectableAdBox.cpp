@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "CollectableAdBox.h"
+#include "StateMachineTableBuilder.h"
 
 bool CollectableAdBox::CanChangeColorState()
 {
@@ -17,6 +18,25 @@ bool CollectableAdBox::CanChangeColorState()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(CollectableAdBox);
+
+void CollectableAdBox::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(CollectableAdBox);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Collectable);
+
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<Point>, m_nodes);
+	REFLECTION_CLASSBUILDER_END(CollectableAdBox);
+
+	STATEMACHINE_BUILDER_BEGIN(CollectableState);
+		STATEMACHINE_BUILDER_ADDSTATE(INIT, BoxState_INIT);
+		STATEMACHINE_BUILDER_ADDSTATE(RIGHT, BoxState_RIGHT);
+		STATEMACHINE_BUILDER_ADDSTATE(LEFT, BoxState_LEFT);
+		STATEMACHINE_BUILDER_ADDSTATE(UP, BoxState_UP);
+		STATEMACHINE_BUILDER_ADDSTATE(DOWN, BoxState_DOWN);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "Collectable.h"
 void CollectableAdBox::onUpdate()

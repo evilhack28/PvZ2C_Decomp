@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "DinosaurYounger.h"
+#include "StateMachineTableBuilder.h"
 
 DinosaurYounger::DinosaurYounger()
 {
@@ -21,6 +22,24 @@ DinosaurYounger::~DinosaurYounger()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(DinosaurYounger);
+
+void DinosaurYounger::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(DinosaurYounger);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Dinosaur);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, m_numberOfZombiesCarriedAndDropped);
+	REFLECTION_CLASSBUILDER_END(DinosaurYounger);
+
+	STATEMACHINE_BUILDER_BEGIN(DinoYoungerState);
+		STATEMACHINE_BUILDER_ADDSTATE(Wake, CS_DINOYOUNGER_Wake);
+		STATEMACHINE_BUILDER_ADDSTATE(Cry, CS_DINOYOUNGER_Cry);
+		STATEMACHINE_BUILDER_ADDSTATE(Caught, CS_DINOYOUNGER_Caught);
+		STATEMACHINE_BUILDER_ADDSTATE(CaughtFly, CS_DINOYOUNGER_CaughtFly);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

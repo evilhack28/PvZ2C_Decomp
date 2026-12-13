@@ -10,8 +10,24 @@
 #include "ZombieSteamCoalMiner.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieSteamCoalMiner);
+
+void ZombieSteamCoalMiner::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieSteamCoalMiner);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, m_specialHelmHitCount);
+	REFLECTION_CLASSBUILDER_END(ZombieSteamCoalMiner);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(StartWork, ZS_Surfer_StartWork);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

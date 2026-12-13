@@ -10,5 +10,21 @@
 #include "ZombiePharaoh.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePharaoh);
+
+void ZombiePharaoh::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePharaoh);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(int32, m_helmDamageIndex);
+	REFLECTION_CLASSBUILDER_END(ZombiePharaoh);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(BustingOut, ZS_Pharaoh_BustingOut);
+	STATEMACHINE_BUILDER_END();
+}

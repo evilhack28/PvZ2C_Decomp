@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "IntroFishing.h"
+#include "StateMachineTableBuilder.h"
 
 IntroFishingProperties::IntroFishingProperties()
 {
@@ -16,6 +17,26 @@ IntroFishingProperties::IntroFishingProperties()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(IntroFishing);
+
+void IntroFishing::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(IntroFishing);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(StandardLevelIntro);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Effect_BouncingArrow>, m_arrowEffect);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<Zombie>>, m_zombies);
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_canTouch);
+	REFLECTION_CLASSBUILDER_END(IntroFishing);
+
+	STATEMACHINE_BUILDER_BEGIN(FIState);
+		STATEMACHINE_BUILDER_ADDSTATE(StartTutorial, FIState_StartTutorial);
+		STATEMACHINE_BUILDER_ADDSTATE(ChangeLaser, FIState_ChangeLaser);
+		STATEMACHINE_BUILDER_ADDSTATE(CannonDesc, FIState_CannonDesc);
+		STATEMACHINE_BUILDER_ADDSTATE(StartGame, FIState_StartGame);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

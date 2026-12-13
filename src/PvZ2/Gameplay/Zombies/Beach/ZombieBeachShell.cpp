@@ -10,8 +10,24 @@
 #include "ZombieBeachShell.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieBeachShell);
+
+void ZombieBeachShell::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieBeachShell);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieBeachShell);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(LostShell, ZS_BeachShell_LostShell);
+		STATEMACHINE_BUILDER_ADDSTATE(TransformPosture, ZS_BeachShell_TransformPosture);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

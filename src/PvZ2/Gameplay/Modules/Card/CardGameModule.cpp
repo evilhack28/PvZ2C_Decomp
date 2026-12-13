@@ -86,3 +86,42 @@
 // TODO      4 B  CardGameModule::CardEffectPreTrigger                 _ZN14CardGameModule20CardEffectPreTriggerEv
 // TODO      4 B  CardGameModule::ItemEffectPreTrigger                 _ZN14CardGameModule20ItemEffectPreTriggerEv
 // ... and 7 more (units.json)
+
+#include "SexyAppFramework/Common.h"
+
+#include "CardGameModule.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(CardGameModuleProperties);
+
+void CardGameModuleProperties::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(GridItemCardGameTowerGenerateData);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, Name);
+	REFLECTION_CLASSBUILDER_END(GridItemCardGameTowerGenerateData);
+
+	REFLECTION_CLASSBUILDER_BEGIN(CardGameZombieGenerateData);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, Name);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<GridItemCardGameTowerGenerateData>, TowerList);
+	REFLECTION_CLASSBUILDER_END(CardGameZombieGenerateData);
+
+	REFLECTION_CLASSBUILDER_BEGIN(PresetCard);
+	REFLECTION_CLASSBUILDER_END(PresetCard);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TutorialCard);
+	REFLECTION_CLASSBUILDER_END(TutorialCard);
+
+	REFLECTION_CLASSBUILDER_BEGIN(CardGameModuleProperties);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(LevelModuleProperties);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, PlayerActionRoundTimeLimitMax);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<CardGameZombieGenerateData>, DefaultZombieList);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<PresetCard>, PresetCards);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TutorialCard>, TutorialCards);
+	REFLECTION_CLASSBUILDER_END(CardGameModuleProperties);
+}

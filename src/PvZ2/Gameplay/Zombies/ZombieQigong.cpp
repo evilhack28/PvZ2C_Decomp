@@ -11,8 +11,23 @@
 #include "ZombieQigong.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieQigong);
+
+void ZombieQigong::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieQigong);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieQigong);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Pull, ZS_Qigong_Pull);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

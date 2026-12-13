@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ZombiePVPChickenFarmer.h"
+#include "StateMachineTableBuilder.h"
 
 ZombiePVPChickenFarmerProps::ZombiePVPChickenFarmerProps()
 {
@@ -20,6 +21,20 @@ ZombiePVPChickenFarmerProps::~ZombiePVPChickenFarmerProps()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePVPChickenFarmer);
+
+void ZombiePVPChickenFarmer::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePVPChickenFarmer);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ZombieChickenFarmer);
+
+	REFLECTION_CLASSBUILDER_END(ZombiePVPChickenFarmer);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Spawn, ZS_PVP_CF_SPAWN);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

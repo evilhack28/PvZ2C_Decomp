@@ -10,8 +10,25 @@
 #include "ZombieFairyTaleImp.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieFairyTaleImp);
+
+void ZombieFairyTaleImp::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieFairyTaleImp);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ZombieImp);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_nextCallKnightTime);
+	REFLECTION_CLASSBUILDER_END(ZombieFairyTaleImp);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Entering, ZS_FAIRYTALE_IMP_Entering);
+		STATEMACHINE_BUILDER_ADDSTATE(Running, ZS_FAIRYTALE_IMP_Running);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

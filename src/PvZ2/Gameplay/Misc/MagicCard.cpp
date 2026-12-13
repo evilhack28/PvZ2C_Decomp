@@ -47,3 +47,35 @@
 // TODO      4 B  MagicCard::updateState_END                           _ZN9MagicCard15updateState_ENDEv
 // TODO      4 B  MagicCard::onExitState_END                           _ZN9MagicCard15onExitState_ENDE8MSCState
 // TODO      4 B  MagicCard::GetClass                                  _ZNK9MagicCard8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "Plant_MagicShroom.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(MagicCard);
+
+void MagicCard::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(MagicCard);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(BoardEntity);
+
+		REFLECTION_CLASSBUILDER_FIELD(SexyVector2, m_posLast);
+		REFLECTION_CLASSBUILDER_FIELD(float, m_angle);
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_mirrorX);
+		REFLECTION_CLASSBUILDER_FIELD(int, m_nIndex);
+	REFLECTION_CLASSBUILDER_END(MagicCard);
+
+	STATEMACHINE_BUILDER_BEGIN(MSCState);
+		STATEMACHINE_BUILDER_ADDSTATE(INIT, MSCState_INIT);
+		STATEMACHINE_BUILDER_ADDSTATE(FLYTOTARGET, MSCState_FLYTOTARGET);
+		STATEMACHINE_BUILDER_ADDSTATE(ATTACK, MSCState_ATTACK);
+		STATEMACHINE_BUILDER_ADDSTATE(FLYAWAY, MSCState_FLYAWAY);
+		STATEMACHINE_BUILDER_ADDSTATE(END, MSCState_END);
+	STATEMACHINE_BUILDER_END();
+}

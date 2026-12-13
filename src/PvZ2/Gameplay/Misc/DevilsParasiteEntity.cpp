@@ -61,3 +61,41 @@
 // TODO      4 B  DevilsParasiteEntity::updateState_END                _ZN20DevilsParasiteEntity15updateState_ENDEv
 // TODO      4 B  DevilsParasiteEntity::onExitState_END                _ZN20DevilsParasiteEntity15onExitState_ENDE8DPEState
 // TODO      4 B  DevilsParasiteEntity::GetClass                       _ZNK20DevilsParasiteEntity8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "Plant_DevilsFlower.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(DevilsParasiteEntity);
+
+void DevilsParasiteEntity::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(DevilsParasiteParam);
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, ParalyticDuration);
+	REFLECTION_CLASSBUILDER_END(DevilsParasiteParam);
+
+	REFLECTION_CLASSBUILDER_BEGIN(DevilsParasiteEntity);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(BoardEntity);
+
+		REFLECTION_CLASSBUILDER_FIELD(SexyVector2, m_posLast);
+		REFLECTION_CLASSBUILDER_FIELD(float, m_angle);
+		REFLECTION_CLASSBUILDER_FIELD(DevilsParasiteParam, m_param);
+		REFLECTION_CLASSBUILDER_FIELD(PlantPtr, m_parent);
+		REFLECTION_CLASSBUILDER_FIELD(int, m_renderOrder);
+	REFLECTION_CLASSBUILDER_END(DevilsParasiteEntity);
+
+	STATEMACHINE_BUILDER_BEGIN(DPEState);
+		STATEMACHINE_BUILDER_ADDSTATE(INIT, DPEState_INIT);
+		STATEMACHINE_BUILDER_ADDSTATE(FLYTOTARGET, DPEState_FLYTOTARGET);
+		STATEMACHINE_BUILDER_ADDSTATE(ATTACK, DPEState_ATTACK);
+		STATEMACHINE_BUILDER_ADDSTATE(FLYAWAY, DPEState_FLYAWAY);
+		STATEMACHINE_BUILDER_ADDSTATE(TURNBACK, DPEState_TURNBACK);
+		STATEMACHINE_BUILDER_ADDSTATE(END, DPEState_END);
+	STATEMACHINE_BUILDER_END();
+}

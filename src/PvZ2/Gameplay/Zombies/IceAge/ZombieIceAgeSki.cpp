@@ -10,8 +10,27 @@
 #include "ZombieIceAgeSki.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieIceAgeSki);
+
+void ZombieIceAgeSki::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieIceAgeSki);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieIceAgeSki);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(RushPre, ZS_Ski_RushPre);
+		STATEMACHINE_BUILDER_ADDSTATE(RushSpeed, ZS_Ski_RushSpeed);
+		STATEMACHINE_BUILDER_ADDSTATE(RushStop, ZS_Ski_RushStop);
+		STATEMACHINE_BUILDER_ADDSTATE(UpGrade, ZS_Ski_UpGrade);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyJump, ZS_Ski_FlyJump);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

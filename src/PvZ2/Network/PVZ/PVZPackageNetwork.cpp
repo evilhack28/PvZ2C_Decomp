@@ -212,7 +212,7 @@ void PVZPackageNetworkManager::LoadPackageFile(bool i_local)
 		return;
 	}
 
-	while (++n <= m_watchInfos.size())
+	for (++n; n - 1 < m_watchInfos.size(); ++n)
 	{
 		m_indicesToApply.push_back(m_watchInfos[n - 1].watchTable);
 		m_jsonToApply.push_back(std::string(""));
@@ -243,8 +243,9 @@ std::string PVZLevelNetworkManager::GetLevelLocalPath(std::string i_levelName)
 
 void PVZLevelNetworkManager::ServiceRequestFailed(const Sexy::StructuredData*, const void* i_context)
 {
-	const std::string& level = gLawnApp->m_board->GetLevel();
-	if (gLawnApp->m_board->GetLevelIsHard() && m_levelName != level)
+	Board* board = gLawnApp->m_board;
+	const std::string& level = board->GetLevel();
+	if (board->GetLevelIsHard() && m_levelName != level)
 	{
 		LoadLevel(level);
 	}

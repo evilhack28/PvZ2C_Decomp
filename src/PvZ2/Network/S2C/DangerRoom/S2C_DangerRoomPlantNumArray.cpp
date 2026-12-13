@@ -10,6 +10,31 @@
 #include "NetworkData.h"
 #include "ReflectionBuilder.h"
 
+/////////////// Logic ///////////////
+
+void S2C_DangerRoomPlantNumArray::ToJason(std::string& js)
+{
+	SerializeObjToJson(js, "d");
+	int pos = js.find('[');
+	js.erase(js.begin(), js.begin() + pos);
+	js.erase(js.end() - 2, js.end());
+}
+
+bool S2C_DangerRoomPlantNumArray::PlantExist(int plantID)
+{
+	bool found = false;
+	for (const S2C_DangerRoomPlantNum& entry : m_plantNumList)
+	{
+		if (entry.m_plantID == plantID)
+		{
+			found = true;
+			break;
+		}
+	}
+
+	return found;
+}
+
 /////////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(S2C_DangerRoomPlantNumArray);

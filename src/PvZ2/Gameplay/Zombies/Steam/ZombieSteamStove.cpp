@@ -10,8 +10,27 @@
 #include "ZombieSteamStove.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieSteamStove);
+
+void ZombieSteamStove::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieSteamStove);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, m_state);
+		REFLECTION_CLASSBUILDER_FIELD(float, m_tempSpeed);
+	REFLECTION_CLASSBUILDER_END(ZombieSteamStove);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(RaisingTemp, ZS_RAISING_TEMP);
+		STATEMACHINE_BUILDER_ADDSTATE(FullTemp, ZS_FULL_TEMP);
+		STATEMACHINE_BUILDER_ADDSTATE(Explode, ZS_EXPLODE);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

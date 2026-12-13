@@ -40,3 +40,30 @@
 // TODO      4 B  PVZ1ModeIntro::onLoadComplete                        _ZN13PVZ1ModeIntro14onLoadCompleteEv
 // TODO      4 B  PVZ1ModeIntro::OnIntroStarted                        _ZN13PVZ1ModeIntro14OnIntroStartedEv
 // TODO      4 B  PVZ1ModeIntro::GetClass                              _ZNK13PVZ1ModeIntro8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "IntroPVZ1Mode.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(PVZ1ModeIntro);
+
+void PVZ1ModeIntro::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(PVZ1ModeIntro);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(StandardLevelIntro);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_startTime);
+	REFLECTION_CLASSBUILDER_END(PVZ1ModeIntro);
+
+	STATEMACHINE_BUILDER_BEGIN(PVZ1IState);
+		STATEMACHINE_BUILDER_ADDSTATE(GAMEINIT, PVZ1IState_GAMEINIT);
+		STATEMACHINE_BUILDER_ADDSTATE(TUTORIAL, PVZ1IState_TUTORIAL);
+		STATEMACHINE_BUILDER_ADDSTATE(STARTGAME, PVZ1IState_STARTGAME);
+	STATEMACHINE_BUILDER_END();
+}

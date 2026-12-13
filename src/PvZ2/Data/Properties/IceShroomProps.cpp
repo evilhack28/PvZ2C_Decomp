@@ -15,3 +15,37 @@
 // TODO     36 B  IceShroomProps::~IceShroomProps                      _ZN14IceShroomPropsD0Ev
 // TODO      8 B  IceShroomProps::IsAbstract                           _ZNK14IceShroomProps10IsAbstractEv
 // TODO      4 B  IceShroomProps::GetClass                             _ZNK14IceShroomProps8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "Plant_IceShroom.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(IceShroomProps);
+
+void IceShroomProps::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(IceShroomGrowthStates);
+		REFLECTION_CLASSBUILDER_FIELD(SexyVector2, SpawnOffset);
+	REFLECTION_CLASSBUILDER_END(IceShroomGrowthStates);
+
+	REFLECTION_CLASSBUILDER_BEGIN(AdvanceInfo);
+	REFLECTION_CLASSBUILDER_END(AdvanceInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(FallingStoneInfo);
+	REFLECTION_CLASSBUILDER_END(FallingStoneInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(IceShroomProps);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(PlantPropertySheet);
+
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<IceShroomGrowthStates>, GrowthStages);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<AdvanceInfo>, AppendAdvanceInfo);
+		REFLECTION_CLASSBUILDER_FIELD(FallingStoneInfo, FireShroomFallingStoneInfo);
+		REFLECTION_CLASSBUILDER_FIELD(float, FireShroomLV5Rate);
+	REFLECTION_CLASSBUILDER_END(IceShroomProps);
+}

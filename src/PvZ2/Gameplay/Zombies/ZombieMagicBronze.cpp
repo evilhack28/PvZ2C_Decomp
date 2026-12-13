@@ -11,8 +11,26 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieMagicBronze);
+
+void ZombieMagicBronze::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieMagicBronze);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_startPlayingPullAnimTime);
+	REFLECTION_CLASSBUILDER_END(ZombieMagicBronze);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Pull, ZS_MagicBronze_Pull);
+		STATEMACHINE_BUILDER_ADDSTATE(Summon, ZS_MagicBronze_Summon);
+		STATEMACHINE_BUILDER_ADDSTATE(Debut, ZS_MagicBronze_Debut);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

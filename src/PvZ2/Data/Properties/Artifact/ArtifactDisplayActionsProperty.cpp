@@ -15,3 +15,38 @@
 // TODO     36 B  ArtifactDisplayActionsProperty::~ArtifactDisplayActionsProperty _ZN30ArtifactDisplayActionsPropertyD0Ev
 // TODO      8 B  ArtifactDisplayActionsProperty::IsAbstract           _ZNK30ArtifactDisplayActionsProperty10IsAbstractEv
 // TODO      4 B  ArtifactDisplayActionsProperty::GetClass             _ZNK30ArtifactDisplayActionsProperty8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "Artifact.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(ArtifactDisplayActionsProperty);
+
+void ArtifactDisplayActionsProperty::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ArtifactPlantDisplayInfo);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, PlantName);
+		REFLECTION_CLASSBUILDER_FIELD(bool, Avatar);
+	REFLECTION_CLASSBUILDER_END(ArtifactPlantDisplayInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ArtifactZombieDisplayInfo);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, ZombieName);
+	REFLECTION_CLASSBUILDER_END(ArtifactZombieDisplayInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ArtifactDisplayActionInfo);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ArtifactPlantDisplayInfo>, DisplayPlants);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ArtifactZombieDisplayInfo>, DisplayZombies);
+	REFLECTION_CLASSBUILDER_END(ArtifactDisplayActionInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ArtifactDisplayActionsProperty);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(PropertySheetBase);
+
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<ArtifactDisplayActionInfo>, Actions);
+	REFLECTION_CLASSBUILDER_END(ArtifactDisplayActionsProperty);
+}

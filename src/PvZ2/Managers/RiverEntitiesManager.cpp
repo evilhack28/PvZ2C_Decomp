@@ -46,3 +46,44 @@
 // TODO      4 B  RiverEntitiesManager::InitRiverEntitiesManager       _ZN20RiverEntitiesManager24InitRiverEntitiesManagerEv
 // TODO      4 B  RiverEntitiesManager::onEnterState_READY             _ZN20RiverEntitiesManager18onEnterState_READYE25RiverEntitiesManagerState
 // TODO      4 B  RiverEntitiesManager::GetClass                       _ZNK20RiverEntitiesManager8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "RiverEntity.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(RiverEntitiesManager);
+
+void RiverEntitiesManager::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(RiverEntityProperties);
+		REFLECTION_CLASSBUILDER_FIELD(int, GridX);
+		REFLECTION_CLASSBUILDER_FIELD(float, MovingTime);
+	REFLECTION_CLASSBUILDER_END(RiverEntityProperties);
+
+	REFLECTION_CLASSBUILDER_BEGIN(RiverEntitySpawner);
+		REFLECTION_CLASSBUILDER_FIELD(int, GridX);
+		REFLECTION_CLASSBUILDER_FIELD(RiverEntitiesType, riverEntityType);
+	REFLECTION_CLASSBUILDER_END(RiverEntitySpawner);
+
+	REFLECTION_CLASSBUILDER_BEGIN(RiverEntitiesManager);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(RtObject);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, m_riverEntitySpawnRate);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<RiverEntityProperties>, m_riverEntitiesProps);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<RiverEntity *>, m_runningRiverEntities);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<RiverEntitySpawner *>, m_riverEntitiedSpawner);
+	REFLECTION_CLASSBUILDER_END(RiverEntitiesManager);
+
+	STATEMACHINE_BUILDER_BEGIN(RiverEntitiesManagerState);
+		STATEMACHINE_BUILDER_ADDSTATE(INIT, RiverEntitiesManagerState_INIT);
+		STATEMACHINE_BUILDER_ADDSTATE(READY, RiverEntitiesManagerState_READY);
+		STATEMACHINE_BUILDER_ADDSTATE(RUNNING, RiverEntitiesManagerState_RUNNING);
+		STATEMACHINE_BUILDER_ADDSTATE(DONE, RiverEntitiesManagerState_DONE);
+	STATEMACHINE_BUILDER_END();
+}

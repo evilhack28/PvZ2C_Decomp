@@ -10,8 +10,26 @@
 #include "IntrosWhackAMole.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(GridItemMole);
+
+void GridItemMole::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(GridItemMole);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(GridItemAnimation);
+
+	REFLECTION_CLASSBUILDER_END(GridItemMole);
+
+	STATEMACHINE_BUILDER_BEGIN(MoleState);
+		STATEMACHINE_BUILDER_ADDSTATE(DownIdle, MoleState_DownIdle);
+		STATEMACHINE_BUILDER_ADDSTATE(Up, MoleState_Up);
+		STATEMACHINE_BUILDER_ADDSTATE(Idle, MoleState_Idle);
+		STATEMACHINE_BUILDER_ADDSTATE(Down, MoleState_Down);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

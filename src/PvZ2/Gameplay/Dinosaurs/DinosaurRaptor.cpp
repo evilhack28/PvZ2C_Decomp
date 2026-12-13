@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "DinosaurRaptor.h"
+#include "StateMachineTableBuilder.h"
 
 DinosaurRaptor::DinosaurRaptor()
 {
@@ -20,6 +21,22 @@ DinosaurRaptor::~DinosaurRaptor()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(DinosaurRaptor);
+
+void DinosaurRaptor::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(DinosaurRaptor);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Dinosaur);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, m_KicksRemaining);
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Zombie>, m_targetZombie);
+	REFLECTION_CLASSBUILDER_END(DinosaurRaptor);
+
+	STATEMACHINE_BUILDER_BEGIN(CreatureState);
+		STATEMACHINE_BUILDER_ADDSTATE(Flip, CS_RAPTOR_Flip);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

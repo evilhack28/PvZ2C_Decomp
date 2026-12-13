@@ -10,8 +10,27 @@
 #include "ZombieModernMiner.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieModernMiner);
+
+void ZombieModernMiner::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieModernMiner);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, m_state);
+		REFLECTION_CLASSBUILDER_FIELD(double, m_elapsedTime);
+	REFLECTION_CLASSBUILDER_END(ZombieModernMiner);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(MinerAboveground, ZS_MINER_Aboveground);
+		STATEMACHINE_BUILDER_ADDSTATE(MinerUnderground, ZS_MINER_Underground);
+		STATEMACHINE_BUILDER_ADDSTATE(MinerDropTool, ZS_MINER_DropTool);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

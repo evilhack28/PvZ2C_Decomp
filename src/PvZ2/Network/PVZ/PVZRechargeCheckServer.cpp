@@ -18,11 +18,7 @@
 #include "gameNetWork/pcpEncrypty/PCPEncrypt.h"
 #include "logServer/md5.h"
 
-template <class T> T SafeTransferFromInt64(int64 src_value, T target_type_max)
-{
-	return static_cast<T>(src_value);
-}
-
+/////////////// Lifecycle ///////////////
 
 PVZRechargeCheckServer::PVZRechargeCheckServer()
 	: m_playerRechargeAmount(-1)
@@ -31,6 +27,35 @@ PVZRechargeCheckServer::PVZRechargeCheckServer()
 	m_randomSeed = 0;
 	m_retriesLeft = 0;
 	m_isHacker = false;
+}
+
+/////////////// Accessors ///////////////
+
+int32 PVZRechargeCheckServer::GetPlayerRechargeAmount()
+{
+	return m_playerGetFreeAmount + m_playerRechargeAmount;
+}
+
+int32 PVZRechargeCheckServer::GetFreeGemAmount()
+{
+	return m_playerGetFreeAmount;
+}
+
+int32 PVZRechargeCheckServer::GetRechargeGemAmount()
+{
+	return m_playerRechargeAmount;
+}
+
+bool PVZRechargeCheckServer::IsHacker()
+{
+	return m_isHacker;
+}
+
+/////////////// Logic ///////////////
+
+template <class T> T SafeTransferFromInt64(int64 src_value, T target_type_max)
+{
+	return static_cast<T>(src_value);
 }
 
 void PVZRechargeCheckServer::RequestRechargeCheck(int i_retries)
@@ -61,21 +86,6 @@ void PVZRechargeCheckServer::ServiceRequestCompleted(const Sexy::Buffer*, const 
 		TryRequest();
 }
 
-int32 PVZRechargeCheckServer::GetPlayerRechargeAmount()
-{
-	return m_playerGetFreeAmount + m_playerRechargeAmount;
-}
-
-int32 PVZRechargeCheckServer::GetFreeGemAmount()
-{
-	return m_playerGetFreeAmount;
-}
-
-int32 PVZRechargeCheckServer::GetRechargeGemAmount()
-{
-	return m_playerRechargeAmount;
-}
-
 void PVZRechargeCheckServer::ResetGemAmount()
 {
 	m_isHacker = false;
@@ -83,56 +93,52 @@ void PVZRechargeCheckServer::ResetGemAmount()
 	m_playerRechargeAmount = -1;
 }
 
-bool PVZRechargeCheckServer::IsHacker()
-{
-	return m_isHacker;
-}
-
 void PVZRechargeCheckServer::TryRequest()
 {
-	if (m_retriesLeft < 0)
+	if (m_retriesLeft >= 0)
+	{
+		std::string req = "V1";
+		std::string accountName = ProfileMgr::GetInstance().GetAccountName();
+
+		Sexy::SRand(time(NULL));
+		m_randomSeed = Sexy::Rand();
+
+		std::string s = Sexy::StrFormat("%s%dA7198D8B54ABE", accountName.c_str(), m_randomSeed);
+		s = MD5(s).toString();
+
+		std::string json;
+		json = "{";
+		json += " \"uu\" : \"" + accountName + "\",";
+		json += " \"s\" : \"" + s + "\",";
+		json += Sexy::StrFormat(" \"r\" : %d", m_randomSeed);
+		json += "}";
+
+		std::string e = "ila&master" + req;
+		e = MD5(e).toString();
+
+		char iv[32] = { 0 };
+		memcpy(iv, e.c_str() + 1, 24);
+
+		std::string encrypted = PCPEncryptStr(json.c_str(), json.length(), e.c_str(), iv);
+
+		Sexy::StructuredData data;
+		data.BeginObject();
+		Sexy::RtDbTable* table = PVZDB::GetInstance().GetTable(PVZDB::TABLE_SERVER_CONFIG);
+		RechargeCheckConfig* cfg = table->GetObjectForId(table->GetIdForAlias(Sexy::RtName(_S("RechargeCheckConfig"))))->CastChecked<RechargeCheckConfig>();
+		data.AddString("url", cfg->ShippingCheckServerURL);
+		data.AddInteger("timeout", 30);
+		data.BeginObject("formData");
+		data.AddString("req", req);
+		data.AddString("e", encrypted);
+		data.EndObject();
+		data.EndObject();
+		Sexy::NetworkServiceManager::DefaultNetworkServiceManager()->MakeRequest(&data, this, this);
+		m_retriesLeft--;
+	}
+	else
 	{
 		OnRequestFinished("");
-		return;
 	}
-
-	std::string req = "V1";
-	std::string accountName = ProfileMgr::GetInstance().GetAccountName();
-
-	Sexy::SRand(time(NULL));
-	m_randomSeed = Sexy::Rand();
-
-	std::string s = Sexy::StrFormat("%s%dA7198D8B54ABE", accountName.c_str(), m_randomSeed);
-	s = MD5(s).toString();
-
-	std::string json;
-	json = "{";
-	json += " \"uu\" : \"" + accountName + "\",";
-	json += " \"s\" : \"" + s + "\",";
-	json += Sexy::StrFormat(" \"r\" : %d", m_randomSeed);
-	json += "}";
-
-	std::string e = "ila&master" + req;
-	e = MD5(e).toString();
-
-	char iv[32] = { 0 };
-	memcpy(iv, e.c_str() + 1, 24);
-
-	std::string encrypted = PCPEncryptStr(json.c_str(), json.length(), e.c_str(), iv);
-
-	Sexy::StructuredData data;
-	data.BeginObject();
-	Sexy::RtDbTable* table = PVZDB::GetInstance().GetTable(PVZDB::TABLE_SERVER_CONFIG);
-	RechargeCheckConfig* cfg = table->GetObjectForId(table->GetIdForAlias(Sexy::RtName(_S("RechargeCheckConfig"))))->CastChecked<RechargeCheckConfig>();
-	data.AddString("url", cfg->ShippingCheckServerURL);
-	data.AddInteger("timeout", 30);
-	data.BeginObject("formData");
-	data.AddString("req", req);
-	data.AddString("e", encrypted);
-	data.EndObject();
-	data.EndObject();
-	Sexy::NetworkServiceManager::DefaultNetworkServiceManager()->MakeRequest(&data, this, this);
-	m_retriesLeft--;
 }
 
 void PVZRechargeCheckServer::OnRequestFinished(std::string i_json)

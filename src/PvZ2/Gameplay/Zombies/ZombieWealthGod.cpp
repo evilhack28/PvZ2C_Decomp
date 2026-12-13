@@ -10,8 +10,29 @@
 #include "ZombieWealthGod.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieWealthGod);
+
+void ZombieWealthGod::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieWealthGod);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(Rect, m_attackRect);
+		REFLECTION_CLASSBUILDER_FIELD(int, m_rowMoveTo);
+		REFLECTION_CLASSBUILDER_FIELD(int32, m_playingAnim);
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<BoardEntity>, m_target);
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_isOutMoveupDown);
+	REFLECTION_CLASSBUILDER_END(ZombieWealthGod);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(WakeUp, ZS_WealthGod_WakeUp);
+		STATEMACHINE_BUILDER_ADDSTATE(MoveUpDown, ZS_WealthGod_MoveUpDown);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

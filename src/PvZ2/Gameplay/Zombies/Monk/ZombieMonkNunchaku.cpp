@@ -11,8 +11,24 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieMonkNunchaku);
+
+void ZombieMonkNunchaku::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieMonkNunchaku);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ZombieHammer);
+
+	REFLECTION_CLASSBUILDER_END(ZombieMonkNunchaku);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Block_Return, ZS_Hammer_Block_Return);
+		STATEMACHINE_BUILDER_ADDSTATE(Throw, ZS_Nunchaku_Throw);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

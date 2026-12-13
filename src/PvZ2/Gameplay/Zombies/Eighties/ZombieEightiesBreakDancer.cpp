@@ -10,8 +10,25 @@
 #include "ZombieEightiesBreakDancer.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieEightiesBreakDancer);
+
+void ZombieEightiesBreakDancer::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieEightiesBreakDancer);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_isJamming);
+	REFLECTION_CLASSBUILDER_END(ZombieEightiesBreakDancer);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(StartToss, ZS_StartToss);
+		STATEMACHINE_BUILDER_ADDSTATE(Tossing, ZS_Tossing);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

@@ -52,3 +52,32 @@
 // TODO      4 B  SalesButton::onExitState_SELECTED                    _ZN11SalesButton20onExitState_SELECTEDE16SalesButtonState
 // TODO      4 B  SalesButton::onExitState_BUYING                      _ZN11SalesButton18onExitState_BUYINGE16SalesButtonState
 // TODO      4 B  SalesButton::GetClass                                _ZNK11SalesButton8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "SalesUI.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(SalesButton);
+
+void SalesButton::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(SalesButton);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(RealObject);
+
+	REFLECTION_CLASSBUILDER_END(SalesButton);
+
+	STATEMACHINE_BUILDER_BEGIN(SalesButtonState);
+		STATEMACHINE_BUILDER_ADDSTATE(READY, SalesButtonState_READY);
+		STATEMACHINE_BUILDER_ADDSTATE(IDLE, SalesButtonState_IDLE);
+		STATEMACHINE_BUILDER_ADDSTATE(CLICKING, SalesButtonState_CLICKING);
+		STATEMACHINE_BUILDER_ADDSTATE(BACK, SalesButtonState_BACK);
+		STATEMACHINE_BUILDER_ADDSTATE(SELECTED, SalesButtonState_SELECTED);
+		STATEMACHINE_BUILDER_ADDSTATE(BUYING, SalesButtonState_BUYING);
+	STATEMACHINE_BUILDER_END();
+}

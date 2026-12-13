@@ -12,6 +12,14 @@
 
 RT_CLASS_IMPLEMENT(RtClass);
 
+static RtId GetClassRtId(RtObject* inObject)
+{
+	RtClass* cls = inObject->Cast<RtClass>();
+	if (cls)
+		return cls->GetRtId();
+	return RtId();
+}
+
 /////////////// Registry ///////////////
 
 unsigned long RtClass::StaticGetClassCount()
@@ -58,6 +66,13 @@ void RtClass::ClassInit(const char* inName, RtClass* inSuper, RtObject* (*inNewF
 }
 
 /////////////// Lifecycle ///////////////
+
+void RtClass::StaticClassInit()
+{
+	RtIdProtocol* protocol = new RtIdProtocol;
+	protocol->SetDelegate(MakeDelegate(&GetClassRtId));
+	StaticGetClass()->AddProtocol(protocol);
+}
 
 void RtClass::StaticCleanup()
 {

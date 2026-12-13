@@ -33,3 +33,27 @@
 // TODO      8 B  ZombieOnmyoji::IsAbstract                            _ZNK13ZombieOnmyoji10IsAbstractEv
 // TODO      4 B  ZombieOnmyoji::updateState_Summon                    _ZN13ZombieOnmyoji18updateState_SummonEv
 // TODO      4 B  ZombieOnmyoji::GetClass                              _ZNK13ZombieOnmyoji8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "ZombieOnmyoji.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(ZombieOnmyoji);
+
+void ZombieOnmyoji::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieOnmyoji);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieOnmyoji);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Summon, ZS_Onmyoji_Summon);
+	STATEMACHINE_BUILDER_END();
+}

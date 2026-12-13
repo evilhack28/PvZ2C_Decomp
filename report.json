@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-13T15:54:37+00:00",
+  "generated": "2026-12-13T19:23:25+00:00",
   "measures": {
-    "total_functions": 148748,
-    "matched_functions": 47300,
-    "matched_functions_percent": 31.8,
-    "total_code": 22317008,
-    "matched_code": 4363808,
-    "matched_code_percent": 19.55,
-    "fuzzy_match_percent": 20.41,
-    "started_units": 3009,
+    "total_functions": 148706,
+    "matched_functions": 47565,
+    "matched_functions_percent": 31.99,
+    "total_code": 22316672,
+    "matched_code": 4385292,
+    "matched_code_percent": 19.65,
+    "fuzzy_match_percent": 20.49,
+    "started_units": 3032,
     "total_units": 8388,
-    "started_code": 12325852,
-    "started_matched_code": 4363808,
-    "started_percent": 35.4,
+    "started_code": 12351888,
+    "started_matched_code": 4385292,
+    "started_percent": 35.5,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -37447,13 +37447,13 @@
     },
     {
       "name": "src/PvZ2/Core/Utils/PVZ2UnchartedModeUtils.cpp",
-      "total_code": 9376,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 83,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 9536,
+      "matched_code": 588,
+      "matched_code_percent": 6.17,
+      "total_functions": 85,
+      "matched_functions": 3,
+      "matched_functions_percent": 3.53,
+      "fuzzy_match_percent": 6.17,
       "functions": [
         {
           "name": "PVZ2UnchartedModeUtils::GetChallengeListStr",
@@ -37476,8 +37476,8 @@
         {
           "name": "PVZ2UnchartedModeUtils::GetLevelPlantsAdd",
           "size": 428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZ2UnchartedModeUtils::GetWorldIndexOfLevel",
@@ -37664,6 +37664,18 @@
           "size": 108,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "S2C_DangerRoomPlantNum::S2C_DangerRoomPlantNum",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "S2C_DangerRoomPlantNum::S2C_DangerRoomPlantNum",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZ2UnchartedModeUtils::GetCurrentThemeList",
@@ -721422,97 +721434,103 @@
     },
     {
       "name": "src/PvZ2/Meta/Rewards/Action/ActionRebateReward.cpp",
-      "total_code": 984,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 1148,
+      "matched_code": 1148,
+      "matched_code_percent": 100.0,
+      "total_functions": 15,
+      "matched_functions": 15,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ActionRebateReward::AndroidRequestProcess",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "S2C_ChristmasCheckRebate::CanGetReward",
+          "size": 164,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::StaticGetClass",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::AddMessage",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::GotCheckRebateData",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::Start",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::ActionRebateReward",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::ActionRebateReward",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::~ActionRebateReward",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::onActionRebateRewardClosed",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::~ActionRebateReward",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::~ActionRebateReward",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ActionRebateReward::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -742848,349 +742866,301 @@
     },
     {
       "name": "src/PvZ2/Network/NetworkWeb/NetworkWebCallAddPlayCount.cpp",
-      "total_code": 580,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 564,
+      "matched_code": 564,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "NetworkWebCallAddPlayCount::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::NetworkWebCallAddPlayCount",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::NetworkWebCallAddPlayCount",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::~NetworkWebCallAddPlayCount",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::~NetworkWebCallAddPlayCount",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::~NetworkWebCallAddPlayCount",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N26NetworkWebCallAddPlayCountD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N26NetworkWebCallAddPlayCountD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallAddPlayCount::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/NetworkWeb/NetworkWebCallLottery.cpp",
-      "total_code": 712,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 696,
+      "matched_code": 696,
+      "matched_code_percent": 100.0,
+      "total_functions": 12,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "NetworkWebCallLottery::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::NetworkWebCallLottery",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::NetworkWebCallLottery",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::~NetworkWebCallLottery",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::~NetworkWebCallLottery",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::~NetworkWebCallLottery",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "LotteryInfo::LotteryInfo",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "LotteryInfo::LotteryInfo",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N21NetworkWebCallLotteryD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N21NetworkWebCallLotteryD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallLottery::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/NetworkWeb/NetworkWebCallScoreStoreBuy.cpp",
-      "total_code": 580,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 564,
+      "matched_code": 564,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "NetworkWebCallScoreStoreBuy::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::NetworkWebCallScoreStoreBuy",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::NetworkWebCallScoreStoreBuy",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::~NetworkWebCallScoreStoreBuy",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::~NetworkWebCallScoreStoreBuy",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::~NetworkWebCallScoreStoreBuy",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N27NetworkWebCallScoreStoreBuyD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N27NetworkWebCallScoreStoreBuyD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallScoreStoreBuy::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/NetworkWeb/NetworkWebCallSettlement.cpp",
-      "total_code": 580,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 564,
+      "matched_code": 564,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "NetworkWebCallSettlement::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::NetworkWebCallSettlement",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::NetworkWebCallSettlement",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::~NetworkWebCallSettlement",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::~NetworkWebCallSettlement",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::~NetworkWebCallSettlement",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N24NetworkWebCallSettlementD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N24NetworkWebCallSettlementD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "NetworkWebCallSettlement::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -743275,18 +743245,18 @@
     {
       "name": "src/PvZ2/Network/PVZ/PVZPackageNetwork.cpp",
       "total_code": 5144,
-      "matched_code": 4016,
-      "matched_code_percent": 78.07,
+      "matched_code": 5144,
+      "matched_code_percent": 100.0,
       "total_functions": 24,
-      "matched_functions": 22,
-      "matched_functions_percent": 91.67,
-      "fuzzy_match_percent": 98.93,
+      "matched_functions": 24,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PVZPackageNetworkManager::LoadPackageFile",
           "size": 948,
-          "matched": false,
-          "fuzzy_match_percent": 97.89
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZPackageNetworkManager::ApplyChanges",
@@ -743327,8 +743297,8 @@
         {
           "name": "PVZLevelNetworkManager::ServiceRequestFailed",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 80.43
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZPackageNetworkManager::Watch",
@@ -743431,18 +743401,18 @@
     {
       "name": "src/PvZ2/Network/PVZ/PVZRechargeCheckServer.cpp",
       "total_code": 2620,
-      "matched_code": 1508,
-      "matched_code_percent": 57.56,
+      "matched_code": 2620,
+      "matched_code_percent": 100.0,
       "total_functions": 14,
-      "matched_functions": 13,
-      "matched_functions_percent": 92.86,
-      "fuzzy_match_percent": 88.24,
+      "matched_functions": 14,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PVZRechargeCheckServer::TryRequest",
           "size": 1112,
-          "matched": false,
-          "fuzzy_match_percent": 72.3
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZRechargeCheckServer::ServiceRequestCompleted",
@@ -744426,85 +744396,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/Boss/S2C_BossChallengeLevelEndData.cpp",
-      "total_code": 612,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 596,
+      "matched_code": 596,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_BossChallengeLevelEndData::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::S2C_BossChallengeLevelEndData",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::S2C_BossChallengeLevelEndData",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::~S2C_BossChallengeLevelEndData",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::~S2C_BossChallengeLevelEndData",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::~S2C_BossChallengeLevelEndData",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N29S2C_BossChallengeLevelEndDataD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N29S2C_BossChallengeLevelEndDataD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_BossChallengeLevelEndData::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -744654,25 +744612,19 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/Christmas/S2C_ChristmasCheckRebate.cpp",
-      "total_code": 808,
+      "total_code": 644,
       "matched_code": 644,
-      "matched_code_percent": 79.7,
-      "total_functions": 11,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
       "matched_functions": 10,
-      "matched_functions_percent": 90.91,
-      "fuzzy_match_percent": 79.7,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_ChristmasCheckRebate::StaticClassInit",
           "size": 180,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "S2C_ChristmasCheckRebate::CanGetReward",
-          "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "S2C_ChristmasCheckRebate::StaticGetClass",
@@ -745332,97 +745284,85 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/DangerRoom/S2C_DangerRoomEndLevel.cpp",
-      "total_code": 724,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 708,
+      "matched_code": 708,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_DangerRoomEndLevel::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::S2C_DangerRoomEndLevel",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::S2C_DangerRoomEndLevel",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::~S2C_DangerRoomEndLevel",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::~S2C_DangerRoomEndLevel",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::~S2C_DangerRoomEndLevel",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N22S2C_DangerRoomEndLevelD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N22S2C_DangerRoomEndLevelD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomEndLevel::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/S2C/DangerRoom/S2C_DangerRoomPlantNum.cpp",
-      "total_code": 1100,
+      "total_code": 940,
       "matched_code": 580,
-      "matched_code_percent": 52.73,
-      "total_functions": 17,
+      "matched_code_percent": 61.7,
+      "total_functions": 15,
       "matched_functions": 10,
-      "matched_functions_percent": 58.82,
-      "fuzzy_match_percent": 52.73,
+      "matched_functions_percent": 66.67,
+      "fuzzy_match_percent": 61.7,
       "functions": [
         {
           "name": "S2C_DangerRoomPlantNum::StaticClassInit",
@@ -745435,18 +745375,6 @@
           "size": 124,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "S2C_DangerRoomPlantNum::S2C_DangerRoomPlantNum",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "S2C_DangerRoomPlantNum::S2C_DangerRoomPlantNum",
-          "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "S2C_DangerRoomPlantNum::S2C_DangerRoomPlantNum",
@@ -745531,24 +745459,24 @@
     {
       "name": "src/PvZ2/Network/S2C/DangerRoom/S2C_DangerRoomPlantNumArray.cpp",
       "total_code": 1100,
-      "matched_code": 644,
-      "matched_code_percent": 58.55,
+      "matched_code": 1100,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 10,
-      "matched_functions_percent": 83.33,
-      "fuzzy_match_percent": 58.55,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_DangerRoomPlantNumArray::ToJason",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomPlantNumArray::PlantExist",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomPlantNumArray::StaticClassInit",
@@ -745794,85 +745722,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/DangerRoom/S2C_DangerRoomSkipLevel.cpp",
-      "total_code": 708,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 692,
+      "matched_code": 692,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_DangerRoomSkipLevel::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::S2C_DangerRoomSkipLevel",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::S2C_DangerRoomSkipLevel",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::~S2C_DangerRoomSkipLevel",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::~S2C_DangerRoomSkipLevel",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::~S2C_DangerRoomSkipLevel",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N23S2C_DangerRoomSkipLevelD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N23S2C_DangerRoomSkipLevelD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DangerRoomSkipLevel::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -746178,85 +746094,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/ICloud/S2C_ICloud_DangerRoomLeaderBoard.cpp",
-      "total_code": 760,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 744,
+      "matched_code": 744,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::~S2C_ICloud_DangerRoomLeaderBoard",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::~S2C_ICloud_DangerRoomLeaderBoard",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::S2C_ICloud_DangerRoomLeaderBoard",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::S2C_ICloud_DangerRoomLeaderBoard",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::~S2C_ICloud_DangerRoomLeaderBoard",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N32S2C_ICloud_DangerRoomLeaderBoardD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N32S2C_ICloud_DangerRoomLeaderBoardD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_DangerRoomLeaderBoard::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -747678,181 +747582,157 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/ICloud/S2C_ICloud_RedPackLeaderBoard.cpp",
-      "total_code": 760,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 744,
+      "matched_code": 744,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::~S2C_ICloud_RedPackLeaderBoard",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::~S2C_ICloud_RedPackLeaderBoard",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::S2C_ICloud_RedPackLeaderBoard",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::S2C_ICloud_RedPackLeaderBoard",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::~S2C_ICloud_RedPackLeaderBoard",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N29S2C_ICloud_RedPackLeaderBoardD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N29S2C_ICloud_RedPackLeaderBoardD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoard::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/S2C/ICloud/S2C_ICloud_RedPackLeaderBoardReward.cpp",
-      "total_code": 916,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 900,
+      "matched_code": 900,
+      "matched_code_percent": 100.0,
+      "total_functions": 12,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::StaticClassInit",
           "size": 380,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::~S2C_ICloud_RedPackLeaderBoardReward",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::~S2C_ICloud_RedPackLeaderBoardReward",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::S2C_ICloud_RedPackLeaderBoardReward",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::S2C_ICloud_RedPackLeaderBoardReward",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::~S2C_ICloud_RedPackLeaderBoardReward",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackContent::S2C_RedPackContent",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackContent::S2C_RedPackContent",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N35S2C_ICloud_RedPackLeaderBoardRewardD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N35S2C_ICloud_RedPackLeaderBoardRewardD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_RedPackLeaderBoardReward::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -747931,42 +747811,42 @@
     {
       "name": "src/PvZ2/Network/S2C/ICloud/S2C_ICloud_Service_Status.cpp",
       "total_code": 1300,
-      "matched_code": 172,
-      "matched_code_percent": 13.23,
+      "matched_code": 1300,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 4,
-      "matched_functions_percent": 40.0,
-      "fuzzy_match_percent": 71.08,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_ICloud_Service_Status::S2C_ICloud_Service_Status",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 73.42
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::S2C_ICloud_Service_Status",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 73.42
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::~S2C_ICloud_Service_Status",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 91.18
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::~S2C_ICloud_Service_Status",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 91.18
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::StaticGetClass",
@@ -747977,8 +747857,8 @@
         {
           "name": "S2C_ICloud_Service_Status::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 90.91
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ICloud_Service_Status::~S2C_ICloud_Service_Status",
@@ -748926,85 +748806,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/PVP/C2S_PVP_SellZombies.cpp",
-      "total_code": 760,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 744,
+      "matched_code": 744,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "C2S_PVP_SellZombies::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::~C2S_PVP_SellZombies",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::~C2S_PVP_SellZombies",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::C2S_PVP_SellZombies",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::C2S_PVP_SellZombies",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::~C2S_PVP_SellZombies",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19C2S_PVP_SellZombiesD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19C2S_PVP_SellZombiesD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "C2S_PVP_SellZombies::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -750774,85 +750642,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/PVP/S2C_PVP_TrainingZombie.cpp",
-      "total_code": 676,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 660,
+      "matched_code": 660,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_PVP_TrainingZombie::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::S2C_PVP_TrainingZombie",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::S2C_PVP_TrainingZombie",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::~S2C_PVP_TrainingZombie",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::~S2C_PVP_TrainingZombie",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::~S2C_PVP_TrainingZombie",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N22S2C_PVP_TrainingZombieD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N22S2C_PVP_TrainingZombieD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PVP_TrainingZombie::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -751590,181 +751446,157 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/RedPack/S2C_RedPackMsg.cpp",
-      "total_code": 760,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 744,
+      "matched_code": 744,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_RedPackMsg::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::~S2C_RedPackMsg",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::~S2C_RedPackMsg",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::S2C_RedPackMsg",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::S2C_RedPackMsg",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::~S2C_RedPackMsg",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N14S2C_RedPackMsgD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N14S2C_RedPackMsgD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackMsg::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Network/S2C/RedPack/S2C_RedPackReward.cpp",
-      "total_code": 816,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 800,
+      "matched_code": 800,
+      "matched_code_percent": 100.0,
+      "total_functions": 12,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_RedPackReward::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::~S2C_RedPackReward",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::~S2C_RedPackReward",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::S2C_RedPackReward",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::S2C_RedPackReward",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::~S2C_RedPackReward",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackSth::S2C_RedPackSth",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackSth::S2C_RedPackSth",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N17S2C_RedPackRewardD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N17S2C_RedPackRewardD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_RedPackReward::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -751926,13 +751758,13 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_ACLog.cpp",
-      "total_code": 3688,
+      "total_code": 3672,
       "matched_code": 2856,
-      "matched_code_percent": 77.44,
-      "total_functions": 33,
+      "matched_code_percent": 77.78,
+      "total_functions": 32,
       "matched_functions": 26,
-      "matched_functions_percent": 78.79,
-      "fuzzy_match_percent": 77.44,
+      "matched_functions_percent": 81.25,
+      "fuzzy_match_percent": 77.78,
       "functions": [
         {
           "name": "S2C_ACLog::StaticClassInit",
@@ -752101,12 +751933,6 @@
           "size": 16,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "S2C_ACLog::ClearLogIndex",
-          "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "S2C_ACLog::IsAbstract",
@@ -752593,18 +752419,18 @@
     {
       "name": "src/PvZ2/Network/S2C/S2C_AvatarLevel.cpp",
       "total_code": 704,
-      "matched_code": 424,
-      "matched_code_percent": 60.23,
+      "matched_code": 704,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 11,
-      "matched_functions_percent": 91.67,
-      "fuzzy_match_percent": 60.23,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_AvatarLevel::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_AvatarLevel::StaticGetClass",
@@ -753444,85 +753270,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_DeleteTimeLevel.cpp",
-      "total_code": 580,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 564,
+      "matched_code": 564,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_DeleteTimeLevel::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::S2C_DeleteTimeLevel",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::S2C_DeleteTimeLevel",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::~S2C_DeleteTimeLevel",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::~S2C_DeleteTimeLevel",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::~S2C_DeleteTimeLevel",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19S2C_DeleteTimeLevelD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19S2C_DeleteTimeLevelD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_DeleteTimeLevel::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -753816,49 +753630,49 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_GachaDetailMsg.cpp",
-      "total_code": 1724,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 27,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 1708,
+      "matched_code": 1528,
+      "matched_code_percent": 89.46,
+      "total_functions": 25,
+      "matched_functions": 22,
+      "matched_functions_percent": 88.0,
+      "fuzzy_match_percent": 89.46,
       "functions": [
         {
           "name": "S2C_GachaDetailMsg::StaticClassInit",
           "size": 480,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::~S2C_GachaDetailMsg",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::~S2C_GachaDetailMsg",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::S2C_GachaDetailMsg",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::S2C_GachaDetailMsg",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaGroupInfo::operator=",
@@ -753869,14 +753683,14 @@
         {
           "name": "S2C_PlayerGetGachaGroupInfo::~S2C_PlayerGetGachaGroupInfo",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaGroupInfo::~S2C_PlayerGetGachaGroupInfo",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetAvatarInfo::operator=",
@@ -753887,14 +753701,14 @@
         {
           "name": "S2C_PlayerGetGachaGroupInfo::S2C_PlayerGetGachaGroupInfo",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaGroupInfo::S2C_PlayerGetGachaGroupInfo",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaInfo::operator=",
@@ -753905,86 +753719,74 @@
         {
           "name": "S2C_GachaDetailMsg::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetAvatarInfo::~S2C_PlayerGetAvatarInfo",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetAvatarInfo::~S2C_PlayerGetAvatarInfo",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaInfo::~S2C_PlayerGetGachaInfo",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaInfo::~S2C_PlayerGetGachaInfo",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::~S2C_GachaDetailMsg",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetAvatarInfo::S2C_PlayerGetAvatarInfo",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetAvatarInfo::S2C_PlayerGetAvatarInfo",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaInfo::S2C_PlayerGetGachaInfo",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlayerGetGachaInfo::S2C_PlayerGetGachaInfo",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N18S2C_GachaDetailMsgD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N18S2C_GachaDetailMsgD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_GachaDetailMsg::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -755107,18 +754909,18 @@
     {
       "name": "src/PvZ2/Network/S2C/S2C_PlantLevel.cpp",
       "total_code": 808,
-      "matched_code": 528,
-      "matched_code_percent": 65.35,
+      "matched_code": 808,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 11,
-      "matched_functions_percent": 91.67,
-      "fuzzy_match_percent": 65.35,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_PlantLevel::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_PlantLevel::StaticGetClass",
@@ -756150,25 +755952,25 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_ScrollBannerNetworkData.cpp",
-      "total_code": 928,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 16,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 912,
+      "matched_code": 776,
+      "matched_code_percent": 85.09,
+      "total_functions": 14,
+      "matched_functions": 12,
+      "matched_functions_percent": 85.71,
+      "fuzzy_match_percent": 85.09,
       "functions": [
         {
           "name": "S2C_ScrollBannerNetworkData::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::S2C_ScrollBannerNetworkData",
@@ -756185,74 +755987,62 @@
         {
           "name": "S2C_ScrollBannerNetworkData::~S2C_ScrollBannerNetworkData",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::~S2C_ScrollBannerNetworkData",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::S2C_ScrollBannerNetworkData",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::S2C_ScrollBannerNetworkData",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::~S2C_ScrollBannerNetworkData",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerData::S2C_ScrollBannerData",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerData::S2C_ScrollBannerData",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N27S2C_ScrollBannerNetworkDataD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N27S2C_ScrollBannerNetworkDataD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ScrollBannerNetworkData::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -756402,85 +756192,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_StartTimeLevel.cpp",
-      "total_code": 588,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 572,
+      "matched_code": 572,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_StartTimeLevel::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::S2C_StartTimeLevel",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::S2C_StartTimeLevel",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::~S2C_StartTimeLevel",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::~S2C_StartTimeLevel",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::~S2C_StartTimeLevel",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N18S2C_StartTimeLevelD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N18S2C_StartTimeLevelD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_StartTimeLevel::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -757326,97 +757104,85 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_TimeLevelNodeList.cpp",
-      "total_code": 784,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 768,
+      "matched_code": 768,
+      "matched_code_percent": 100.0,
+      "total_functions": 12,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_TimeLevelNodeList::StaticClassInit",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::~S2C_TimeLevelNodeList",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::~S2C_TimeLevelNodeList",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::S2C_TimeLevelNodeList",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::S2C_TimeLevelNodeList",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::~S2C_TimeLevelNodeList",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeContent::S2C_TimeLevelNodeContent",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeContent::S2C_TimeLevelNodeContent",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N21S2C_TimeLevelNodeListD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N21S2C_TimeLevelNodeListD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_TimeLevelNodeList::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -757506,85 +757272,73 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_VacationLevelEndData.cpp",
-      "total_code": 708,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 12,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 692,
+      "matched_code": 692,
+      "matched_code_percent": 100.0,
+      "total_functions": 10,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "S2C_VacationLevelEndData::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::S2C_VacationLevelEndData",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::S2C_VacationLevelEndData",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::~S2C_VacationLevelEndData",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::~S2C_VacationLevelEndData",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::~S2C_VacationLevelEndData",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N24S2C_VacationLevelEndDataD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N24S2C_VacationLevelEndDataD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_VacationLevelEndData::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -757734,25 +757488,25 @@
     },
     {
       "name": "src/PvZ2/Network/S2C/S2C_ZombieLevelStat.cpp",
-      "total_code": 756,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 14,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 740,
+      "matched_code": 588,
+      "matched_code_percent": 79.46,
+      "total_functions": 12,
+      "matched_functions": 10,
+      "matched_functions_percent": 83.33,
+      "fuzzy_match_percent": 79.46,
       "functions": [
         {
           "name": "S2C_ZombieLevelStat::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::S2C_ZombieLevelStat",
@@ -757769,62 +757523,50 @@
         {
           "name": "S2C_ZombieLevelStat::S2C_ZombieLevelStat",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::S2C_ZombieLevelStat",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::~S2C_ZombieLevelStat",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::~S2C_ZombieLevelStat",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::~S2C_ZombieLevelStat",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19S2C_ZombieLevelStatD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn8_N19S2C_ZombieLevelStatD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "S2C_ZombieLevelStat::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -758886,12 +758628,12 @@
     },
     {
       "name": "src/PvZ2/Network/androidNetworkMsgProcess.cpp",
-      "total_code": 63768,
-      "matched_code": 50432,
+      "total_code": 63784,
+      "matched_code": 50448,
       "matched_code_percent": 79.09,
-      "total_functions": 164,
-      "matched_functions": 146,
-      "matched_functions_percent": 89.02,
+      "total_functions": 165,
+      "matched_functions": 147,
+      "matched_functions_percent": 89.09,
       "fuzzy_match_percent": 94.94,
       "functions": [
         {
@@ -759683,6 +759425,12 @@
         {
           "name": "androidNetworkMsgProcess::RequestRanks",
           "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "S2C_ACLog::ClearLogIndex",
+          "size": 16,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -962619,12 +962367,12 @@
     {
       "name": "src/SexyAppFramework/Rt/RtClass.cpp",
       "total_code": 2768,
-      "matched_code": 2200,
-      "matched_code_percent": 79.48,
+      "matched_code": 2340,
+      "matched_code_percent": 84.54,
       "total_functions": 21,
-      "matched_functions": 17,
-      "matched_functions_percent": 80.95,
-      "fuzzy_match_percent": 79.48,
+      "matched_functions": 18,
+      "matched_functions_percent": 85.71,
+      "fuzzy_match_percent": 84.54,
       "functions": [
         {
           "name": "Sexy::RtClass::Serialize",
@@ -962683,8 +962431,8 @@
         {
           "name": "Sexy::RtClass::StaticClassInit",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RtClass::StaticGetClassMapRef",

@@ -10,8 +10,27 @@
 #include "ZombieIceAgeDodo.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieIceAgeDodo);
+
+void ZombieIceAgeDodo::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieIceAgeDodo);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, m_chanceToStartFlying);
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_timeFlyingAvailable);
+	REFLECTION_CLASSBUILDER_END(ZombieIceAgeDodo);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyStart, ZS_DODO_FlyStart);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyForward, ZS_DODO_FlyForward);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyEnd, ZS_DODO_FlyEnd);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

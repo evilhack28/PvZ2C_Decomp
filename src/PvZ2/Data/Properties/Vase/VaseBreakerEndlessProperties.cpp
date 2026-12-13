@@ -20,3 +20,37 @@
 // TODO      8 B  VaseBreakerEndlessProperties::IsAbstract             _ZNK28VaseBreakerEndlessProperties10IsAbstractEv
 // TODO      8 B  VaseBreakerEndlessProperties::UseEndlessFlow         _ZNK28VaseBreakerEndlessProperties14UseEndlessFlowEv
 // TODO      4 B  VaseBreakerEndlessProperties::GetClass               _ZNK28VaseBreakerEndlessProperties8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "VaseBreakerModule.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(VaseBreakerEndlessProperties);
+
+void VaseBreakerEndlessProperties::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(VaseBreakerEndlessStarZombiePlantPair);
+	REFLECTION_CLASSBUILDER_END(VaseBreakerEndlessStarZombiePlantPair);
+
+	REFLECTION_CLASSBUILDER_BEGIN(VaseBreakerEndlessEntityAndCountPair);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, Type);
+		REFLECTION_CLASSBUILDER_FIELD(int, Count);
+	REFLECTION_CLASSBUILDER_END(VaseBreakerEndlessEntityAndCountPair);
+
+	REFLECTION_CLASSBUILDER_BEGIN(VaseBreakerEndlessStage);
+	REFLECTION_CLASSBUILDER_END(VaseBreakerEndlessStage);
+
+	REFLECTION_CLASSBUILDER_BEGIN(VaseBreakerEndlessProperties);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(VaseBreakerProperties);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, TestEndlessLevel);
+		REFLECTION_CLASSBUILDER_FIELD(VaseBreakerEndlessStarZombiePlantPair, StarZombieAndPlantPair);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<VaseBreakerEndlessStage>, Stages);
+	REFLECTION_CLASSBUILDER_END(VaseBreakerEndlessProperties);
+}

@@ -11,8 +11,25 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieHammer);
+
+void ZombieHammer::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieHammer);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieHammer);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Block, ZS_Hammer_Block);
+		STATEMACHINE_BUILDER_ADDSTATE(Rest, ZS_Hammer_Rest);
+		STATEMACHINE_BUILDER_ADDSTATE(ChargeAttack, ZS_Hammer_ChargeAttack);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

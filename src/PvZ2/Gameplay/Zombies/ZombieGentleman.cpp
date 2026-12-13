@@ -10,8 +10,30 @@
 #include "ZombieGentleman.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieGentleman);
+
+void ZombieGentleman::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieGentleman);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_jumpTime);
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_bHasUmbrella);
+	REFLECTION_CLASSBUILDER_END(ZombieGentleman);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(RushPre, ZS_Ski_RushPre);
+		STATEMACHINE_BUILDER_ADDSTATE(RushSpeed, ZS_Ski_RushSpeed);
+		STATEMACHINE_BUILDER_ADDSTATE(RushStop, ZS_Ski_RushStop);
+		STATEMACHINE_BUILDER_ADDSTATE(UpGrade, ZS_Ski_UpGrade);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyJump, ZS_Ski_FlyJump);
+		STATEMACHINE_BUILDER_ADDSTATE(FlyDrop, ZS_Ski_FlyDrop);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

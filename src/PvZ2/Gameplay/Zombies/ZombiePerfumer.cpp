@@ -10,8 +10,25 @@
 #include "ZombiePerfumer.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePerfumer);
+
+void ZombiePerfumer::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePerfumer);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(int, _state);
+		REFLECTION_CLASSBUILDER_FIELD(bool, _startCharge);
+	REFLECTION_CLASSBUILDER_END(ZombiePerfumer);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Throw, ZS_Perfumer_Throw);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

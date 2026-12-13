@@ -16,3 +16,41 @@
 // TODO      8 B  TowerDefendProperties::IsAbstract                    _ZNK21TowerDefendProperties10IsAbstractEv
 // TODO      4 B  TowerDefendProperties::GetClass                      _ZNK21TowerDefendProperties8GetClassEv
 // TODO      4 B  TowerDefendProperties::GetModuleClass                _ZNK21TowerDefendProperties14GetModuleClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "TowerDefendModule.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(TowerDefendProperties);
+
+void TowerDefendProperties::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendPlantUpgradeInfo);
+		REFLECTION_CLASSBUILDER_FIELD(int, cost);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, name);
+		REFLECTION_CLASSBUILDER_FIELD(float, launchtimepercent);
+	REFLECTION_CLASSBUILDER_END(TowerDefendPlantUpgradeInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendPlantUpgradeTree);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TowerDefendPlantUpgradeInfo>, Infos);
+	REFLECTION_CLASSBUILDER_END(TowerDefendPlantUpgradeTree);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendRoad);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, Img);
+	REFLECTION_CLASSBUILDER_END(TowerDefendRoad);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendProperties);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(LevelModuleProperties);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, HitpointsPercentAddPerWave);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TowerDefendRoad>, Roads);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TowerDefendPlantUpgradeTree>, Trees);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<std::string>, BossSkills);
+	REFLECTION_CLASSBUILDER_END(TowerDefendProperties);
+}

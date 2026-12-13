@@ -10,8 +10,23 @@
 #include "ZombiePVPSeagull.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePVPSeagull);
+
+void ZombiePVPSeagull::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePVPSeagull);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombiePVPSeagull);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(BigFire, ZS_PVPSeagull_Fire);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

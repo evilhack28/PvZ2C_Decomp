@@ -10,8 +10,26 @@
 #include "ZombiePvpWizard.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombiePvpWizard);
+
+void ZombiePvpWizard::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombiePvpWizard);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_nextCastTime);
+		REFLECTION_CLASSBUILDER_FIELD(float, m_skillTime);
+	REFLECTION_CLASSBUILDER_END(ZombiePvpWizard);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Casting, ZS_DARKWIZARD_Casting);
+		STATEMACHINE_BUILDER_ADDSTATE(BigCasting, ZS_DARKWIZARD_BigCasting);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

@@ -62,3 +62,33 @@
 // TODO      4 B  AirMissileLauncher::onApplyCondition                 _ZN18AirMissileLauncher16onApplyConditionE16ZombieConditions
 // TODO      4 B  AirMissileLauncher::onEnterState_Die                 _ZN18AirMissileLauncher16onEnterState_DieE11ZombieState
 // TODO      4 B  AirMissileLauncher::GetClass                         _ZNK18AirMissileLauncher8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "ZombieAirMissile.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(AirMissileLauncher);
+
+void AirMissileLauncher::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(AirMissileLauncher);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, m_timeElapsed);
+		REFLECTION_CLASSBUILDER_FIELD(int32, m_oldState);
+	REFLECTION_CLASSBUILDER_END(AirMissileLauncher);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(PrepareLaunch, ZS_AirMissileLauncher_PrepareLaunch);
+		STATEMACHINE_BUILDER_ADDSTATE(RedEye, ZS_AirMissileLauncher_RedEye);
+		STATEMACHINE_BUILDER_ADDSTATE(Launching, ZS_AirMissileLauncher_Launching);
+		STATEMACHINE_BUILDER_ADDSTATE(Launched, ZS_AirMissileLauncher_Launched);
+		STATEMACHINE_BUILDER_ADDSTATE(Shake, ZS_AirMissileLauncher_Shake);
+	STATEMACHINE_BUILDER_END();
+}

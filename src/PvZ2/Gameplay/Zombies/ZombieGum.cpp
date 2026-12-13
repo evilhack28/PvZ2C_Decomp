@@ -10,6 +10,7 @@
 #include "ZombieGum.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieGumProps);
 
@@ -27,3 +28,19 @@ void ZombieGumProps::StaticClassInit()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieGum);
+
+void ZombieGum::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieGum);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Zombie>, m_owner);
+	REFLECTION_CLASSBUILDER_END(ZombieGum);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(GumIntro, ZS_GUM_GumIntro);
+		STATEMACHINE_BUILDER_ADDSTATE(GumDeath, ZS_GUM_GumDeath);
+	STATEMACHINE_BUILDER_END();
+}

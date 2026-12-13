@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ZombieLionDance.h"
+#include "StateMachineTableBuilder.h"
 
 ZombieLionDanceProps::~ZombieLionDanceProps()
 {
@@ -16,6 +17,21 @@ ZombieLionDanceProps::~ZombieLionDanceProps()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieLionDance);
+
+void ZombieLionDance::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieLionDance);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_bOnBoard);
+	REFLECTION_CLASSBUILDER_END(ZombieLionDance);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(MoveUpDown, ZS_LionDance_MoveUpDown);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

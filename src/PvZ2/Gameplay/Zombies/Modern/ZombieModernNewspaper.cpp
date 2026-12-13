@@ -10,8 +10,23 @@
 #include "ZombieModernNewspaper.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieModernNewspaper);
+
+void ZombieModernNewspaper::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieModernNewspaper);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieModernNewspaper);
+
+	STATEMACHINE_BUILDER_BEGIN(ModernNewspaperZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(BecomeEnraged, MNZS_NEWSPAPER_BecomeEnraged);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

@@ -19,3 +19,39 @@
 // TODO      4 B  BesiegeProperties::GatherResourceRequirements        _ZNK17BesiegeProperties26GatherResourceRequirementsERSt3setISsSt4lessISsESaISsEE
 // TODO      4 B  BesiegeProperties::GetClass                          _ZNK17BesiegeProperties8GetClassEv
 // TODO      4 B  BesiegeProperties::GetModuleClass                    _ZNK17BesiegeProperties14GetModuleClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "BesiegeModule.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(BesiegeProperties);
+
+void BesiegeProperties::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(BesiegeGrid);
+	REFLECTION_CLASSBUILDER_END(BesiegeGrid);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendPlantUpgradeInfo);
+		REFLECTION_CLASSBUILDER_FIELD(int, cost);
+		REFLECTION_CLASSBUILDER_FIELD(std::string, name);
+		REFLECTION_CLASSBUILDER_FIELD(float, launchtimepercent);
+	REFLECTION_CLASSBUILDER_END(TowerDefendPlantUpgradeInfo);
+
+	REFLECTION_CLASSBUILDER_BEGIN(TowerDefendPlantUpgradeTree);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TowerDefendPlantUpgradeInfo>, Infos);
+	REFLECTION_CLASSBUILDER_END(TowerDefendPlantUpgradeTree);
+
+	REFLECTION_CLASSBUILDER_BEGIN(BesiegeProperties);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(LevelModuleProperties);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, HPIncrease);
+		REFLECTION_CLASSBUILDER_FIELD(BesiegeGrid, TargetGrid);
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<TowerDefendPlantUpgradeTree>, Trees);
+	REFLECTION_CLASSBUILDER_END(BesiegeProperties);
+}

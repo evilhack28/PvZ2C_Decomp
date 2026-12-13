@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "DinosaurRunner.h"
+#include "StateMachineTableBuilder.h"
 
 DinosaurRunner::~DinosaurRunner()
 {
@@ -16,6 +17,23 @@ DinosaurRunner::~DinosaurRunner()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(DinosaurRunner);
+
+void DinosaurRunner::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(DinosaurRunner);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Dinosaur);
+
+		REFLECTION_CLASSBUILDER_FIELD(std::vector<BoardEntity*>, m_targetHistory);
+	REFLECTION_CLASSBUILDER_END(DinosaurRunner);
+
+	STATEMACHINE_BUILDER_BEGIN(DinoRunnerState);
+		STATEMACHINE_BUILDER_ADDSTATE(RunLeft, CS_DINORUNNER_RunLeft);
+		STATEMACHINE_BUILDER_ADDSTATE(TurnLeftToRight, CS_DINORUNNER_TurnLeftToRight);
+		STATEMACHINE_BUILDER_ADDSTATE(RunRight, CS_DINORUNNER_RunRight);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

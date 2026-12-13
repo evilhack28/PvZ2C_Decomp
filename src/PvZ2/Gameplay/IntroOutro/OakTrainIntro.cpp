@@ -46,3 +46,33 @@
 // TODO      4 B  OakTrainIntro::onExitState_START_GAME                _ZN13OakTrainIntro22onExitState_START_GAMEE8OTIState
 // TODO      4 B  OakTrainIntro::initializeModule                      _ZN13OakTrainIntro16initializeModuleEv
 // TODO      4 B  OakTrainIntro::GetClass                              _ZNK13OakTrainIntro8GetClassEv
+
+#include "SexyAppFramework/Common.h"
+
+#include "IntroOakTrain.h"
+#include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
+
+/////////////// Reflection ///////////////
+
+RT_CLASS_IMPLEMENT(OakTrainIntro);
+
+void OakTrainIntro::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(OakTrainIntro);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(StandardLevelIntro);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Effect_BouncingArrow>, m_arrow);
+	REFLECTION_CLASSBUILDER_END(OakTrainIntro);
+
+	STATEMACHINE_BUILDER_BEGIN(OTIState);
+		STATEMACHINE_BUILDER_ADDSTATE(HEAD_SHOOT, OTIState_HEAD_SHOOT);
+		STATEMACHINE_BUILDER_ADDSTATE(RELOAD_ARROW, OTIState_RELOAD_ARROW);
+		STATEMACHINE_BUILDER_ADDSTATE(GET_ARROW, OTIState_GET_ARROW);
+		STATEMACHINE_BUILDER_ADDSTATE(CHANGE_ARROW, OTIState_CHANGE_ARROW);
+		STATEMACHINE_BUILDER_ADDSTATE(MULTI_SHOT, OTIState_MULTI_SHOT);
+		STATEMACHINE_BUILDER_ADDSTATE(START_GAME, OTIState_START_GAME);
+	STATEMACHINE_BUILDER_END();
+}

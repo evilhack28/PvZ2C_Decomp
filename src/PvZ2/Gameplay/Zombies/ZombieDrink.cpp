@@ -11,8 +11,25 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieDrink);
+
+void ZombieDrink::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieDrink);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_bCrazy);
+	REFLECTION_CLASSBUILDER_END(ZombieDrink);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(BecomeCrazy, ZS_Drink_BecomeCrazy);
+		STATEMACHINE_BUILDER_ADDSTATE(Recover, ZS_Drink_Recover);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

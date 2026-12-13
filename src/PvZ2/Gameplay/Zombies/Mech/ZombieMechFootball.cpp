@@ -11,8 +11,25 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieMechFootball);
+
+void ZombieMechFootball::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieMechFootball);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ZombieMech);
+
+		REFLECTION_CLASSBUILDER_FIELD(int32, m_activeAnim);
+	REFLECTION_CLASSBUILDER_END(ZombieMechFootball);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Push, ZS_MF_Push);
+		STATEMACHINE_BUILDER_ADDSTATE(Throw, ZS_MF_Throw);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

@@ -10,8 +10,27 @@
 #include "ZombieEightiesBass.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieEightiesBass);
+
+void ZombieEightiesBass::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieEightiesBass);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<GridItem>, m_speaker);
+		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_shockWaveTimer);
+	REFLECTION_CLASSBUILDER_END(ZombieEightiesBass);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Falling, ZS_Bass_Falling);
+		STATEMACHINE_BUILDER_ADDSTATE(Dancing, ZS_Bass_Dancing);
+		STATEMACHINE_BUILDER_ADDSTATE(WreckingBass, ZS_Bass_WreckingBass);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

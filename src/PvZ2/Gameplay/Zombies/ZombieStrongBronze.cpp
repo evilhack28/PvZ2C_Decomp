@@ -11,8 +11,25 @@
 #include "ZombieStrongBronze.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieStrongBronze);
+
+void ZombieStrongBronze::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieStrongBronze);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(bool, m_bCrazy);
+	REFLECTION_CLASSBUILDER_END(ZombieStrongBronze);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(BecomeCrazy, ZS_StrongBronze_BecomeCrazy);
+		STATEMACHINE_BUILDER_ADDSTATE(Debut, ZS_StrongBronze_Debut);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

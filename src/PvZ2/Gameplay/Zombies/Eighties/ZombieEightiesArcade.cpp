@@ -10,8 +10,23 @@
 #include "ZombieEightiesArcade.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieEightiesArcade);
+
+void ZombieEightiesArcade::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieEightiesArcade);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ZombieWithPushingAction);
+
+	REFLECTION_CLASSBUILDER_END(ZombieEightiesArcade);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(PlayGame, ZS_EIGHTIES_ARCADE_PlayGame);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

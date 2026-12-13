@@ -10,8 +10,25 @@
 #include "ZombieEightiesPunk.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieEightiesPunk);
+
+void ZombieEightiesPunk::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieEightiesPunk);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(float, m_nextPushTime);
+	REFLECTION_CLASSBUILDER_END(ZombieEightiesPunk);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Push, ZS_PUNK_Push);
+		STATEMACHINE_BUILDER_ADDSTATE(Kick_Damage_Target, ZS_PUNK_Kick_Damage_Target);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

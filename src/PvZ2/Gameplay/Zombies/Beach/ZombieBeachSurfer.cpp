@@ -11,8 +11,25 @@
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieBeachSurfer);
+
+void ZombieBeachSurfer::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieBeachSurfer);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+	REFLECTION_CLASSBUILDER_END(ZombieBeachSurfer);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(Surfing, ZS_Surfer_Surfing);
+		STATEMACHINE_BUILDER_ADDSTATE(SlamBoard, ZS_Surfer_SlamBoard);
+		STATEMACHINE_BUILDER_ADDSTATE(SurfingToWalking, ZS_Surfer_SurfingToWalking);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 

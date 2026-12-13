@@ -10,8 +10,30 @@
 #include "ZombieBeachFisherman.h"
 
 #include "ReflectionBuilder.h"
+#include "StateMachineTableBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieBeachFisherman);
+
+void ZombieBeachFisherman::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ZombieBeachFisherman);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(Zombie);
+
+		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<FishHookProjectile>, m_hook);
+		REFLECTION_CLASSBUILDER_FIELD(SexyVector2, m_targetPos);
+	REFLECTION_CLASSBUILDER_END(ZombieBeachFisherman);
+
+	STATEMACHINE_BUILDER_BEGIN(ZombieState);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanIntro, ZS_FISHERMAN_FishermanIntro);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanIdle, ZS_FISHERMAN_FishermanIdle);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanCast, ZS_FISHERMAN_FishermanCast);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanWait, ZS_FISHERMAN_FishermanWait);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanReel, ZS_FISHERMAN_FishermanReel);
+		STATEMACHINE_BUILDER_ADDSTATE(FishermanAttackAdjacent, ZS_FISHERMAN_FishermanAttackAdjacent);
+	STATEMACHINE_BUILDER_END();
+}
 
 #include "ReflectionBuilder.h"
 
