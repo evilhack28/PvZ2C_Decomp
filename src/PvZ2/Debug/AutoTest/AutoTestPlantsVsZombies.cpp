@@ -19,6 +19,26 @@
 #include "CrazyNPCManager.h"
 #include "WorldData.h"
 #include "ReflectionBuilder.h"
+#include "TimeMgr.h"
+#include "WorldMap.h"
+#include "PlantType.h"
+#include "ZombieType.h"
+#include "ObjectTypeDirectory.h"
+#include "DebugLog.h"
+#include "GameStateMgr.h"
+#include "LevelUtils.h"
+
+static std::string sEmptyWorld;
+
+static bool isAutoTestPlant(PlantTypePtr i_type)
+{
+	return i_type->Enabled;
+}
+
+static bool isAutoTestZombie(ZombieTypePtr i_type, const std::string& i_world)
+{
+	return i_type->Placeable && i_type->HomeWorld == i_world && i_type->GetProps()->EnableAutoTest;
+}
 
 /////////////// Lifecycle ///////////////
 
@@ -38,6 +58,45 @@ AutoTestPlantsVsZombies::~AutoTestPlantsVsZombies()
 }
 
 /////////////// Logic ///////////////
+
+void AutoTestPlantsVsZombies::updateState(bool i_isOn)
+{
+	if (i_isOn)
+	{
+		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", true);
+		TimeMgr::GetInstancePtr()->SetTimeScale(5.0f);
+		gMessageRouter->Subscribe(&Message::LevelStarting, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::PlantsVsZombiesStart)));
+		gMessageRouter->Subscribe(&Message::PlantDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onPlantDied));
+		gMessageRouter->Subscribe(&Message::ZombieDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onZombieDied));
+		gMessageRouter->Subscribe(&Message::ZombieCloseToHouse, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::OnZombieCloseToHouse));
+		gMessageRouter->Subscribe(&Message::AutoTestShowOverWinUINotify, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoFinishWinLevel)));
+		gMessageRouter->Subscribe(&Message::AutoTestCloseOverUINotify, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoStartNextLevel)));
+		gMessageRouter->Subscribe(&Message::AirshipSetPercentage, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoTestSkyCityDamage));
+		if (gLawnApp->m_board)
+		{
+			gLawnApp->m_board->Quit();
+		}
+		else
+		{
+			WorldMap* worldMap = gLawnApp->GetWorldMap();
+			if (worldMap && worldMap->GetCurrentWorld())
+				AutoEnterLevel();
+		}
+	}
+	else
+	{
+		if (gLawnApp->m_board)
+			gLawnApp->m_board->Quit();
+		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", false);
+		gMessageRouter->Unsubscribe(&Message::LevelStarting, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::PlantsVsZombiesStart)));
+		gMessageRouter->Unsubscribe(&Message::PlantDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onPlantDied));
+		gMessageRouter->Unsubscribe(&Message::ZombieDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onZombieDied));
+		gMessageRouter->Unsubscribe(&Message::ZombieCloseToHouse, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::OnZombieCloseToHouse));
+		gMessageRouter->Unsubscribe(&Message::AutoTestShowOverWinUINotify, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoFinishWinLevel)));
+		gMessageRouter->Unsubscribe(&Message::AutoTestCloseOverUINotify, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoStartNextLevel)));
+		gMessageRouter->Unsubscribe(&Message::AirshipSetPercentage, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::AutoTestSkyCityDamage));
+	}
+}
 
 void AutoTestPlantsVsZombies::AutoStartNextLevel()
 {
@@ -187,6 +246,63 @@ void AutoTestPlantsVsZombies::PlantsVsZombiesUpdate()
 			}
 			checkAndTestNextPlant(false);
 		}
+	}
+}
+
+void AutoTestPlantsVsZombies::AutoEnterLevel()
+{
+	if (getWorld())
+	{
+		std::string world = gLawnApp->GetWorldMapList()->MapList[m_worldIndex].MapName;
+		std::string levelName = world + "_Test";
+		const LevelInfo* info = LevelUtils::GetInstance().GetLevelInfo(levelName.c_str());
+		if (!info)
+			levelName = "egypt_Test";
+		gGameStateMgr->StartLevel(sEmptyWorld, levelName, -1, GAMETRANSITION_QuickWhite, GAMETRANSITION_QuickWhite, LEVELSOURCE_Arcade);
+		std::string log = StrFormat("[AutoTest-- AllLevel: %s Level]", levelName.c_str());
+		DebugLog::GetInstancePtr()->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
+	}
+}
+
+void AutoTestPlantsVsZombies::changeStartWorld(const std::string& i_world)
+{
+	const WorldMapList* mapList = gLawnApp->GetWorldMapList();
+	int index = 1;
+	for (int i = 0; i < mapList->MapList.size(); i++)
+	{
+		if (mapList->MapList[i].MapName == i_world)
+		{
+			index = i;
+			break;
+		}
+	}
+	m_worldIndex = index;
+	CheatManager::GetInstancePtr()->SetToggleValue("PVZTest", true);
+}
+
+void AutoTestPlantsVsZombies::initByWorld()
+{
+	m_plantIndex = -1;
+	m_delayCheck = false;
+	m_plants.clear();
+	m_zombies.clear();
+
+	const std::string& world = gLawnApp->GetWorldMapList()->MapList[m_worldIndex].MapName;
+
+	int plantCount = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetCount();
+	for (int i = 0; i < plantCount; i++)
+	{
+		PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromIndex(i);
+		if (isAutoTestPlant(type))
+			m_plants.push_back(type);
+	}
+
+	int zombieCount = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetCount();
+	for (int i = 0; i < zombieCount; i++)
+	{
+		ZombieTypePtr type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromIndex(i);
+		if (isAutoTestZombie(type, world))
+			m_zombies.push_back(type);
 	}
 }
 

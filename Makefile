@@ -17,7 +17,7 @@ PLANT  ?=
 
 APK ?=
 
-.PHONY: all setup extract configure report badges check progress diff first-diff plant scaffold format clean help
+.PHONY: all setup extract configure report badges check progress diff first-diff plant flags scaffold format clean help
 
 all: check                    ## compile everything and verify nothing regressed
 
@@ -54,6 +54,10 @@ first-diff:                   ## largest not-yet-matching functions (PLANT= to f
 plant:                        ## one plant's methods:  make plant PLANT=Iceburg
 	@test -n "$(PLANT)" || { echo "usage: make plant PLANT=<Name>"; exit 2; }
 	$(PYTHON) tools/check.py plant $(PLANT) --todo
+
+flags:                        ## the exact compiler flags for one file:  make flags FILE=src/.../X.cpp
+	@test -n "$(FILE)" || { echo "usage: make flags FILE=<src/...cpp>"; exit 2; }
+	@$(PYTHON) tools/config.py $(FILE)
 
 scaffold:                     ## regenerate the src/ stubs + units.json
 	$(PYTHON) tools/setup.py scaffold

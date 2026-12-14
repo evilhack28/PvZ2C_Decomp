@@ -22,6 +22,7 @@
 #include "WorldMapUtils.h"
 #include "WorldData.h"
 #include "ReflectionBuilder.h"
+#include "UniverseWorldInfo.h"
 
 /////////////// Lifecycle ///////////////
 
@@ -99,6 +100,11 @@ void AutoTestAllLevelUnlock::ChangeWorldMap(const std::string& i_world)
 	gLawnApp->GetWorldMap()->GetUniverseMap()->TransitionToUniverse(false);
 	m_changWorldName = i_world;
 	CheatManager::GetInstancePtr()->SetToggleValue("AutoTestUnlockLevel", true);
+}
+
+void AutoTestAllLevelUnlock::ShowWorldPrebview()
+{
+	gLawnApp->GetWorldInfoUI()->ButtonDepress(1);
 }
 
 void AutoTestAllLevelUnlock::updateState(bool i_isOn)

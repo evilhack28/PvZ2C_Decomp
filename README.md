@@ -18,10 +18,10 @@ a local copy; that copy is read in place, never modified.
 <!-- status -->
 | | Code matched | Functions matched |
 |---|---|---|
-| PvZ2 | ![PvZ2 15.42%](https://img.shields.io/badge/PvZ2-15.42%25-orange) | 39,112 / 137,138 (28.52%) |
-| SexyAppFramework | ![SexyAppFramework 69.55%](https://img.shields.io/badge/SexyAppFramework-69.55%25-green) | 7,296 / 7,741 (94.25%) |
+| PvZ2 | ![PvZ2 15.45%](https://img.shields.io/badge/PvZ2-15.45%25-orange) | 39,132 / 137,137 (28.53%) |
+| SexyAppFramework | ![SexyAppFramework 69.61%](https://img.shields.io/badge/SexyAppFramework-69.61%25-green) | 7,308 / 7,741 (94.41%) |
 | Third party | ![Third party 80.16%](https://img.shields.io/badge/Third%20party-80.16%25-brightgreen) | 1,951 / 2,318 (84.17%) |
-| Total | ![Total 20.26%](https://img.shields.io/badge/Total-20.26%25-orange) | 48,359 / 147,197 (32.85%) |
+| Total | ![Total 20.29%](https://img.shields.io/badge/Total-20.29%25-orange) | 48,391 / 147,196 (32.88%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->
@@ -47,13 +47,21 @@ python tools/wd.py <sym> | <Class> <method>   # game vs ours, only what differs
 
 ## Credits
 
-- [LolHacksRule/Prime](https://github.com/LolHacksRule/Prime) (MIT): reference for `src/SexyAppFramework/`.
-- [DOCaCola/EAWebKit-DC](https://github.com/DOCaCola/EAWebKit-DC): EA packages in `src/SexyAppFramework/EATech/` (BSD-3).
-- C libraries in `src/ThirdParty/CLibraries/`, original sources compiled as C: libpng 1.0.5 (libpng license),
-  IJG libjpeg 6b (IJG license), [Lua 5.1.4](https://www.lua.org) (MIT),
-  [lua-cjson 2.1.0](https://github.com/mpx/lua-cjson) (MIT), tolua++ and toluafix from
-  [cocos2d-x](https://github.com/cocos2d/cocos2d-x) (MIT).
-- GCC 4.9 runtime as shipped in Android NDK r10e
-  ([AOSP toolchain/gcc](https://android.googlesource.com/toolchain/gcc)): libgcc (soft-fp, DWARF unwinder) in
-  `src/ThirdParty/CLibraries/libgcc/`, libsupc++ and libiberty `cp-demangle.c` in `src/ThirdParty/cxxabi/` and
-  `src/ThirdParty/std/` (GPL v3 with the GCC Runtime Library Exception).
+### Code from open-source projects
+
+| Project | License | Used for |
+|---|---|---|
+| [LolHacksRule/Prime](https://github.com/LolHacksRule/Prime) | MIT | `src/SexyAppFramework/` |
+| [LolHacksRule/sexy](https://github.com/LolHacksRule/sexy), [LolHacksRule/SexyToolsArchive](https://github.com/LolHacksRule/SexyToolsArchive) | PopCap Framework License | original SexyAppFramework 1.x functions |
+| [DOCaCola/EAWebKit-DC](https://github.com/DOCaCola/EAWebKit-DC) | BSD-3 | EA packages in `src/SexyAppFramework/EATech/` |
+| [chargrove-dev/feast](https://github.com/chargrove-dev/feast) | Public domain | `src/SexyAppFramework/Feast/` |
+| [jvanverth/essentialmath](https://github.com/jvanverth/essentialmath) | BSD-3 | `Sexy::Bezier` |
+| [open-source-parsers/jsoncpp](https://github.com/open-source-parsers/jsoncpp) | MIT | `Sexy::JsonReader` |
+| [google/open-vcdiff](https://github.com/google/open-vcdiff) | Apache 2.0 | `src/ThirdParty/open_vcdiff/` |
+| [chronic8000/BeOS4-Ressurected](https://github.com/chronic8000/BeOS4-Ressurected) | Bitstream | FontFusion in `src/ThirdParty/CLibraries/fontfusion/` |
+| [libpng 1.0.5](https://github.com/glennrp/libpng) | libpng | `src/ThirdParty/CLibraries/png/` |
+| IJG libjpeg 6b | IJG | `src/ThirdParty/CLibraries/jpeg/` |
+| [Lua 5.1.4](https://www.lua.org) | MIT | `src/ThirdParty/CLibraries/lua/` |
+| [mpx/lua-cjson 2.1.0](https://github.com/mpx/lua-cjson) | MIT | `src/ThirdParty/CLibraries/cjson/` |
+| [cocos2d/cocos2d-x](https://github.com/cocos2d/cocos2d-x) | MIT | tolua++ and toluafix in `src/ThirdParty/CLibraries/tolua/` |
+| [GCC 4.9, Android NDK r10e](https://android.googlesource.com/toolchain/gcc) | GPL v3 + GCC Runtime Library Exception | libgcc, libsupc++, libiberty `cp-demangle.c` in `src/ThirdParty/` |

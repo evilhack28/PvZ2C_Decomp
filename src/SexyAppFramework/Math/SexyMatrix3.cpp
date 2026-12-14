@@ -8,8 +8,6 @@
 #include "SexyAppFramework/Common.h"
 #include "SexyAppFramework/SexyMatrix.h"
 
-#pragma GCC optimize("fast-math")
-
 using namespace Sexy;
 
 /////////////// Matrix ///////////////

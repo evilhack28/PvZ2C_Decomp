@@ -8,8 +8,6 @@
 #include "SexyAppFramework/Common.h"
 #include "Bezier.h"
 
-#pragma GCC optimize("fast-math")
-
 using namespace Sexy;
 
 float Distance(const FPoint& a, const FPoint& b, bool root)

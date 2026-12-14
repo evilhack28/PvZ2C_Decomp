@@ -8,9 +8,27 @@
 #include "SexyAppFramework/Common.h"
 
 #include "PVZCheats.h"
+#include "ProfileMgr.h"
+
+/////////////// Accessors ///////////////
+
+bool CheatGameProfileLockToggle::GetValue() const
+{
+	if (!ProfileMgr::GetInstance().HasValidProfile())
+	{
+		return false;
+	}
+	return ProfileMgr::GetInstance().GetReadOnlyMode();
+}
+
+/////////////// Reflection ///////////////
 
 bool CheatGameProfileLockToggle::IsAbstract() const
 {
 	return false;
 }
 
+RtClass* CheatGameProfileLockToggle::GetClass() const
+{
+	return StaticGetClass();
+}

@@ -1478,6 +1478,31 @@ DeviceImage* SexyAppBase::CreateCrossfadeImage(Image* theImage1, const Rect& the
 	return anImage;
 }
 
+void SexyAppBase::MirrorImage(Image* theImage)
+{
+	MemoryImage* aSrcMemoryImage = theImage ? theImage->AsMemoryImage() : NULL;
+
+	uint32* aSrcBits = aSrcMemoryImage->GetBits();
+
+	int aPhysSrcWidth = aSrcMemoryImage->mWidth;
+	for (int y = 0; y < aSrcMemoryImage->mHeight; y++)
+	{
+		uint32* aLeftBits = aSrcBits + (y * aPhysSrcWidth);
+		uint32* aRightBits = aLeftBits + (aPhysSrcWidth - 1);
+
+		for (int x = 0; x < (aPhysSrcWidth >> 1); x++)
+		{
+			uint32 aSwap = *aLeftBits;
+
+			*(aLeftBits++) = *aRightBits;
+			*(aRightBits--) = aSwap;
+		}
+	}
+
+	aSrcMemoryImage->BitsChanged();
+}
+
+
 void SexyAppBase::FlipImage(Image* theImage)
 {
 	MemoryImage* aMemoryImage = theImage ? theImage->AsMemoryImage() : NULL;

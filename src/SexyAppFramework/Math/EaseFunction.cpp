@@ -8,8 +8,6 @@
 #include "SexyAppFramework/Common.h"
 #include "EaseFunction.h"
 
-#pragma GCC optimize("fast-math")
-
 namespace Sexy
 {
 

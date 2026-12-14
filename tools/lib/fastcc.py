@@ -20,7 +20,7 @@ import config
 def _flag_stamp():
     """A file whose mtime moves only when the compiler or its flags change, so another edit to config.py keeps every object."""
     path = os.path.join(config.BUILD, 'flags.stamp')
-    want = hashlib.sha256(repr((config.GXX, config.CXXFLAGS, config.DIR_FLAGS)).encode()).hexdigest()
+    want = hashlib.sha256(repr((config.GXX, config.CXXFLAGS, config.LIBRARY_FLAGS)).encode()).hexdigest()
     try:
         if open(path).read() == want:
             return path

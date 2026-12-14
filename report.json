@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-14T10:43:52+00:00",
+  "generated": "2026-12-14T14:09:47+00:00",
   "measures": {
-    "total_functions": 147197,
-    "matched_functions": 48359,
-    "matched_functions_percent": 32.85,
-    "total_code": 22274932,
-    "matched_code": 4511928,
-    "matched_code_percent": 20.26,
-    "fuzzy_match_percent": 20.99,
-    "started_units": 3048,
+    "total_functions": 147196,
+    "matched_functions": 48391,
+    "matched_functions_percent": 32.88,
+    "total_code": 22274888,
+    "matched_code": 4519020,
+    "matched_code_percent": 20.29,
+    "fuzzy_match_percent": 21.02,
+    "started_units": 3049,
     "total_units": 7894,
-    "started_code": 12416904,
-    "started_matched_code": 4511928,
-    "started_percent": 36.34,
+    "started_code": 12417412,
+    "started_matched_code": 4519020,
+    "started_percent": 36.39,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -170298,18 +170298,18 @@
     {
       "name": "src/PvZ2/Debug/AutoTest/AutoTestAllLevel.cpp",
       "total_code": 7824,
-      "matched_code": 2428,
-      "matched_code_percent": 31.03,
+      "matched_code": 5632,
+      "matched_code_percent": 71.98,
       "total_functions": 29,
-      "matched_functions": 23,
-      "matched_functions_percent": 79.31,
-      "fuzzy_match_percent": 31.03,
+      "matched_functions": 27,
+      "matched_functions_percent": 93.1,
+      "fuzzy_match_percent": 71.98,
       "functions": [
         {
           "name": "AutoTestAllLevel::updateState",
           "size": 2080,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestAllLevel::AutoTestInitPlantPlace",
@@ -170326,14 +170326,14 @@
         {
           "name": "AutoTestAllLevel::StartCurrentLevel",
           "size": 528,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestAllLevel::ChangeStartLevel",
           "size": 520,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestAllLevel::RefreshNewLevelList",
@@ -170416,8 +170416,8 @@
         {
           "name": "AutoTestAllLevel::SkipPooyan",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestAllLevel::StaticNew",
@@ -170484,12 +170484,12 @@
     {
       "name": "src/PvZ2/Debug/AutoTest/AutoTestAllLevelUnlock.cpp",
       "total_code": 3224,
-      "matched_code": 2104,
-      "matched_code_percent": 65.26,
+      "matched_code": 2152,
+      "matched_code_percent": 66.75,
       "total_functions": 17,
-      "matched_functions": 15,
-      "matched_functions_percent": 88.24,
-      "fuzzy_match_percent": 65.26,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 66.75,
       "functions": [
         {
           "name": "AutoTestAllLevelUnlock::UpdateUnlockState",
@@ -170554,8 +170554,8 @@
         {
           "name": "AutoTestAllLevelUnlock::ShowWorldPrebview",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestAllLevelUnlock::StaticNew",
@@ -170742,18 +170742,18 @@
     {
       "name": "src/PvZ2/Debug/AutoTest/AutoTestPlantsVsZombies.cpp",
       "total_code": 6580,
-      "matched_code": 2672,
-      "matched_code_percent": 40.61,
+      "matched_code": 5112,
+      "matched_code_percent": 77.69,
       "total_functions": 32,
-      "matched_functions": 24,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 40.61,
+      "matched_functions": 28,
+      "matched_functions_percent": 87.5,
+      "fuzzy_match_percent": 77.69,
       "functions": [
         {
           "name": "AutoTestPlantsVsZombies::updateState",
           "size": 1288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestPlantsVsZombies::checkAndTestNextPlant",
@@ -170764,14 +170764,14 @@
         {
           "name": "AutoTestPlantsVsZombies::initByWorld",
           "size": 452,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestPlantsVsZombies::AutoEnterLevel",
           "size": 440,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestPlantsVsZombies::GetZombies",
@@ -170800,8 +170800,8 @@
         {
           "name": "AutoTestPlantsVsZombies::changeStartWorld",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AutoTestPlantsVsZombies::PlantsVsZombiesUpdate",
@@ -170964,90 +170964,90 @@
     {
       "name": "src/PvZ2/Debug/Cheat/CheatGameAddZombieTitleCommand.cpp",
       "total_code": 552,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 552,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "CheatGameAddZombieTitleCommand::CheatAddZombieTitles",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::StaticGetClass",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::CheatGameAddZombieTitleCommand",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::CheatGameAddZombieTitleCommand",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::~CheatGameAddZombieTitleCommand",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::~CheatGameAddZombieTitleCommand",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::~CheatGameAddZombieTitleCommand",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameAddZombieTitleCommand::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Debug/Cheat/CheatGameProfileLockToggle.cpp",
       "total_code": 56,
-      "matched_code": 8,
-      "matched_code_percent": 14.29,
+      "matched_code": 56,
+      "matched_code_percent": 100.0,
       "total_functions": 3,
-      "matched_functions": 1,
-      "matched_functions_percent": 33.33,
-      "fuzzy_match_percent": 14.29,
+      "matched_functions": 3,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "CheatGameProfileLockToggle::GetValue",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CheatGameProfileLockToggle::IsAbstract",
@@ -171058,8 +171058,8 @@
         {
           "name": "CheatGameProfileLockToggle::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -349647,11 +349647,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/PVZ/PVZCheats.cpp",
-      "total_code": 34920,
-      "matched_code": 34920,
+      "total_code": 34876,
+      "matched_code": 34876,
       "matched_code_percent": 100.0,
-      "total_functions": 370,
-      "matched_functions": 370,
+      "total_functions": 369,
+      "matched_functions": 369,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -350971,12 +350971,6 @@
         },
         {
           "name": "CheatGameFeatureToggle::StaticNew",
-          "size": 44,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "CheatGameProfileLockToggle::GetValue",
           "size": 44,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -914547,12 +914541,12 @@
     {
       "name": "src/SexyAppFramework/App/SexyAppBase.cpp",
       "total_code": 25108,
-      "matched_code": 24524,
-      "matched_code_percent": 97.67,
+      "matched_code": 25108,
+      "matched_code_percent": 100.0,
       "total_functions": 224,
-      "matched_functions": 223,
-      "matched_functions_percent": 99.55,
-      "fuzzy_match_percent": 97.67,
+      "matched_functions": 224,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::SexyAppBase::ReadFromRegistry",
@@ -914635,8 +914629,8 @@
         {
           "name": "Sexy::SexyAppBase::MirrorImage",
           "size": 584,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SexyAppBase::KillDialog",
@@ -923217,12 +923211,12 @@
     {
       "name": "src/SexyAppFramework/EATech/Path/Path.cpp",
       "total_code": 6984,
-      "matched_code": 6844,
-      "matched_code_percent": 98.0,
+      "matched_code": 6984,
+      "matched_code_percent": 100.0,
       "total_functions": 162,
-      "matched_functions": 155,
-      "matched_functions_percent": 95.68,
-      "fuzzy_match_percent": 99.6,
+      "matched_functions": 162,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::IO::Path::ComputeRelative",
@@ -923623,44 +923617,44 @@
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::StrEnd",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::IO::Path::Normalize",
@@ -929330,12 +929324,12 @@
     {
       "name": "src/SexyAppFramework/EATech/Thread/Thread.cpp",
       "total_code": 7132,
-      "matched_code": 6840,
-      "matched_code_percent": 95.91,
+      "matched_code": 6960,
+      "matched_code_percent": 97.59,
       "total_functions": 106,
-      "matched_functions": 101,
-      "matched_functions_percent": 95.28,
-      "fuzzy_match_percent": 97.31,
+      "matched_functions": 105,
+      "matched_functions_percent": 99.06,
+      "fuzzy_match_percent": 97.59,
       "functions": [
         {
           "name": "EA::Thread::Thread::WaitForEnd",
@@ -929634,8 +929628,8 @@
         {
           "name": "EA::Thread::__atomic_swap_ex2",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 80.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EAMutexData::SimulateLock",
@@ -929652,8 +929646,8 @@
         {
           "name": "EA::Thread::__atomic_cmpxchg_ex2",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 87.5
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Thread::GetCallstackContext",
@@ -929718,14 +929712,14 @@
         {
           "name": "EA::Thread::__atomic_dec_ex2",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 83.33
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Thread::__atomic_inc_ex2",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 83.33
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Thread::EAThreadGlobalVars::EAThreadGlobalVars",

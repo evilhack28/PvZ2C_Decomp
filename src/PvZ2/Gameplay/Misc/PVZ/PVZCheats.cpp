@@ -205,15 +205,6 @@ void CheatGameFeatureToggle::SetValue(bool i_newValue)
 	CrashTracking::Log(StrFormat("PVZ_T: %f - [CHEAT] Cheat %s toggled with Value: %s", PVZ_T(), GetName().c_str(), GetValue() ? "true" : "false"));
 }
 
-bool CheatGameProfileLockToggle::GetValue() const
-{
-	if (!ProfileMgr::GetInstance().HasValidProfile())
-	{
-		return false;
-	}
-	return ProfileMgr::GetInstance().GetReadOnlyMode();
-}
-
 void CheatGameProfileLockToggle::SetValue(bool i_newValue)
 {
 	if (!ProfileMgr::GetInstance().HasValidProfile())

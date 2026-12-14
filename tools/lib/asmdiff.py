@@ -18,7 +18,7 @@ from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 _MD = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
 
 _IMM = re.compile(r'#(-?(?:0x)?[0-9a-f]+)')
-_ADDR = re.compile(r'#?(0x[0-9a-f]+)')
+_ADDR = re.compile(r'#(0x[0-9a-f]+|\d+)')  # capstone prints targets below 10 in decimal
 
 
 def _imm(text):
