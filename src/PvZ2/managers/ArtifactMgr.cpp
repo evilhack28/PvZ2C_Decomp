@@ -168,7 +168,7 @@ int ArtifactMgr::GetBoostRareByBoostId(int i_artifactId, int i_boostId)
 bool ArtifactMgr::IsDangerRoom()
 {
 	if (gLawnApp->m_board->IsDangerRoom())
-		return !DangerRoomManager::GetInstancePtr()->IsTrainingMode();
+		return !gDangerRoomMgr->IsTrainingMode();
 	return false;
 }
 
@@ -614,7 +614,7 @@ int ArtifactMgr::GetGlobalExtraValue(float& i_outValue, int i_plantId, int i_typ
 
 float ArtifactMgr::getExtraValue(const std::string& i_plantName, int i_currentArtifactId, int i_boostType)
 {
-	PlantTypePtr plantType = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(i_plantName);
+	PlantTypePtr plantType = gPlantTypeMgr->GetTypeFromTypeName(i_plantName);
 	ArtifactPropertiesPtr props = GetArtifactByTypeId(i_currentArtifactId);
 	float result = 0.0f;
 	if (props && hasPlantBoost(props->Boosts, i_boostType))

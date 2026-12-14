@@ -34,5 +34,5 @@ void Effect_MusicalBoom::StaticClassInit()
 void Effect_MusicalBoom::onUpdate()
 {
 	Effect_PopAnim::onUpdate();
-	GetPopAnimRig()->UpdateAnim(TimeMgr::GetInstancePtr()->CinematicT(), TimeMgr::GetInstancePtr()->CinematicDt());
+	GetPopAnimRig()->UpdateAnim(gTimeMgr->CinematicT(), gTimeMgr->CinematicDt());
 }

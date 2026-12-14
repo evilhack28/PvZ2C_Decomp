@@ -97,7 +97,7 @@ void PoolDaylightStage::ShowGuides(bool i_show)
 
 void PoolDaylightStage::onLevelEnded()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Bow_Wash_BG", NULL);
+	gAudioMgr->SendEvent("Stop_Bow_Wash_BG", NULL);
 }
 
 void PoolDaylightStage::initializeModule()
@@ -111,8 +111,8 @@ void PoolDaylightStage::initializeModule()
 
 void PoolDaylightStage::stopZombieGroans()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Seagull", NULL);
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Imp_Vox", NULL);
+	gAudioMgr->SendEvent("Stop_Seagull", NULL);
+	gAudioMgr->SendEvent("Stop_Imp_Vox", NULL);
 	StageModule::stopZombieGroans();
 }
 
@@ -154,9 +154,9 @@ void PoolDaylightStage::DropZombieInOcean(ZombiePtr i_zombie)
 	SpawnWaterSplashEffect(splashPoint, zombie->CalcRowPosition() - gLawnApp->m_board->GetGridBoundingRect().mHeight + RENDER_LAYER_GROUND);
 
 	if (i_zombie->GetType()->TypeName == "swashbuckler")
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Zombie_HitWater", zombie);
+		gAudioMgr->SendEvent("Play_Zombie_HitWater", zombie);
 	else
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Zombie_Splash", zombie);
+		gAudioMgr->SendEvent("Play_Zombie_Splash", zombie);
 
 	if (!zombie->IsDying())
 		gMessageRouter->Post(&Message::ZombieDied, zombie, nullptr);
@@ -289,24 +289,24 @@ void PoolDaylightStage::onZombieTypeCountChange(ZombieTypePtr i_type, int i_from
 {
 	StageModule::onZombieTypeCountChange(i_type, i_from, i_to);
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("seagull"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("seagull"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Seagull", NULL);
+			gAudioMgr->SendEvent("Stop_Seagull", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Seagull", NULL);
+			gAudioMgr->SendEvent("Play_Seagull", NULL);
 
-		AudioMgr::GetInstancePtr()->SetRTPCValue("SeagullZombieCount", (double)i_to);
+		gAudioMgr->SetRTPCValue("SeagullZombieCount", (double)i_to);
 	}
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("pirate_imp"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("pirate_imp"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Imp_Vox", NULL);
+			gAudioMgr->SendEvent("Stop_Imp_Vox", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Imp_Vox", NULL);
+			gAudioMgr->SendEvent("Play_Imp_Vox", NULL);
 
-		AudioMgr::GetInstancePtr()->SetRTPCValue("ImpZombieCount", (double)i_to);
+		gAudioMgr->SetRTPCValue("ImpZombieCount", (double)i_to);
 	}
 }
 
@@ -352,13 +352,13 @@ void PoolDaylightStage::onUpdate()
 		{
 			if (!m_playingCaptainAudio)
 			{
-				AudioMgr::GetInstancePtr()->SendEvent("Play_Captain_Parrot");
+				gAudioMgr->SendEvent("Play_Captain_Parrot");
 				m_playingCaptainAudio = true;
 			}
 		}
 		else if (m_playingCaptainAudio)
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Captain_Parrot");
+			gAudioMgr->SendEvent("Stop_Captain_Parrot");
 			m_playingCaptainAudio = false;
 		}
 	}
@@ -433,7 +433,7 @@ void PoolDaylightStage::showFloatIslandsUPDown(int x, int y, bool i_change)
 					std::vector<BoardEntity*> gridItems;
 					EntityFinder::GetEntitiesAtGridSquare(gridItems, ENTITYTYPE_GRIDITEM, col, row);
 					std::string typeName = plant->GetType()->TypeName;
-					PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(typeName);
+					PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(typeName);
 					int plantId = PlantNameMapper::GetInstance().GetIdForType(type);
 					int boost = (int)PlantBoostMgr::GetInstance().GetPlantBoostValue(plantId, WATER_MASTER);
 					const PlantPropertySheet* props = type.Get()->Properties;

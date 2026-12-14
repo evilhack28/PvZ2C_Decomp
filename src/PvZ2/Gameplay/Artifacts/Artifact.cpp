@@ -113,7 +113,7 @@ int Artifact::GetMaxUsedTimes()
 {
 	if (!ArtifactMgr::GetInstance().IsDangerRoom())
 		return m_commonData.MaxUsedTimes;
-	return DangerRoomManager::GetInstancePtr()->GetArtifactMaxTimes();
+	return gDangerRoomMgr->GetArtifactMaxTimes();
 }
 
 void Artifact::DoTrigger()
@@ -336,7 +336,7 @@ void Artifact::Activate()
 	m_commonData.MaxUsedTimes = (int)(GetBoostValue(Improved_UseTimes) + (float)m_commonData.MaxUsedTimes);
 	int usedTimes;
 	if (ArtifactMgr::GetInstance().IsDangerRoom()) {
-		usedTimes = DangerRoomManager::GetInstancePtr()->GetArtifactUsedTimes();
+		usedTimes = gDangerRoomMgr->GetArtifactUsedTimes();
 	} else {
 		usedTimes = 0;
 		if (RiftUtils::IsRiftTimedLevel())

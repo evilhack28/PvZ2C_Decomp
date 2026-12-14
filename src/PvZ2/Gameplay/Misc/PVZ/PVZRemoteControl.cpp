@@ -196,7 +196,7 @@ void PVZRemoteControl::AddCoins(int i_amt)
 	if (info)
 	{
 		info->AM_SetCoins(info->AM_GetCoins() + i_amt);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Buttonclick");
+		gAudioMgr->SendEvent("Play_Buttonclick");
 	}
 }
 
@@ -228,18 +228,18 @@ void PVZRemoteControl::NextWave()
 
 void PVZRemoteControl::ToggleHealthBars()
 {
-	CheatManager::GetInstancePtr()->ToggleCheat("HealthBars");
+	gCheats->ToggleCheat("HealthBars");
 }
 
 bool PVZRemoteControl::GetEasyPlantingMode()
 {
-	return CheatManager::GetInstancePtr()->GetToggleValue("FreePlanting");
+	return gCheats->GetToggleValue("FreePlanting");
 }
 
 void PVZRemoteControl::SetEasyPlantingMode(bool i_enabled)
 {
 	if (gLawnApp)
-		CheatManager::GetInstancePtr()->SetToggleValue("FreePlanting", i_enabled);
+		gCheats->SetToggleValue("FreePlanting", i_enabled);
 }
 
 std::string PVZRemoteControl::ToggleEasyPlanting()
@@ -275,7 +275,7 @@ std::string PVZRemoteControl::ToggleWavePause()
 
 std::string PVZRemoteControl::TogglePlantFoodMode()
 {
-	bool enabled = CheatManager::GetInstancePtr()->ToggleCheat("PlantfoodZombies");
+	bool enabled = gCheats->ToggleCheat("PlantfoodZombies");
 	if (enabled)
 		return "Plantfood Mode has been turned on.";
 	return "Plantfood Mode has been turned off.";
@@ -300,14 +300,14 @@ void PVZRemoteControl::SetDate(const std::string& i_date)
 {
 	if (i_date == "default")
 	{
-		TimeMgr::GetInstancePtr()->ClearDateOverride();
+		gTimeMgr->ClearDateOverride();
 	}
 	else
 	{
 		tm date;
 		memset(&date, 0, sizeof(date));
 		if (DateStringToTM(i_date, date))
-			TimeMgr::GetInstancePtr()->SetDateOverride(Sexy::GetTimegm(&date) - Sexy::GetBJTimeOffset());
+			gTimeMgr->SetDateOverride(Sexy::GetTimegm(&date) - Sexy::GetBJTimeOffset());
 	}
 }
 
@@ -329,7 +329,7 @@ void PVZRemoteControl::ForceUnloadPlantType(std::string& i_plantType)
 {
 	if (gLawnApp && gLawnApp->m_board)
 	{
-		PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(i_plantType);
+		PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(i_plantType);
 		if (type.IsValid())
 			gLawnApp->m_board->DeleteResourceGroupForGameplay(type->PlantFramework);
 	}
@@ -434,7 +434,7 @@ void PVZRemoteControl::ForceUnloadResourcesForZombie(std::string& i_zombieType)
 {
 	if (gLawnApp && gLawnApp->m_board)
 	{
-		ZombieTypePtr type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(i_zombieType);
+		ZombieTypePtr type = gZombieTypeMgr->GetTypeFromTypeName(i_zombieType);
 		if (!type.IsValid())
 			type = gLawnApp->m_board->GetStage()->ResolveZombieType(i_zombieType);
 
@@ -459,7 +459,7 @@ void PVZRemoteControl::GivePacket(std::string& i_packet)
 		return;
 	}
 
-	PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(i_packet);
+	PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(i_packet);
 	if (type.IsValid())
 	{
 		SeedChooser* chooser = gLawnApp->m_board->GetSeedChooser();

@@ -57,7 +57,7 @@ int GeneralTaskSpecialTravelLogListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt6", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowTravelLog();
+		gQuickJumpUtil->ShowTravelLog();
 		return 1;
 	}
 	return 0;

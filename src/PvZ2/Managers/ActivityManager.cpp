@@ -386,7 +386,7 @@ void ActivityManager::Initialse()
 
 #define REFRESH_CHRISTMAS_CHARGE(ID, HINT) \
 	if (changeList.find(ID) != changeList.end()) { \
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(ID); \
+		ActiveItem item = gActivityManager->GetActiveItem(ID); \
 		if (item.IsValid() && item.m_bOpen) { \
 			ChagreDoubleFesivalConfig config; \
 			if (item.GetDataSerialized(config)) { \
@@ -422,7 +422,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 	InitLevelOfTheDayActivity(Activity_ChildrenDay2019, changeList);
 	REFRESH_LEVEL_OF_THE_DAY(Activity_TimeTravel)
 	if (changeList.find(Activity_MiniGameRank) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_MiniGameRank);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_MiniGameRank);
 		if (item.IsValid() && item.m_bOpen) {
 			MiniGameRankItemConfig config;
 			if (item.GetDataSerialized(config) && !config.m_vecMiniGameAward.empty() && changeList.size() > 2) {
@@ -433,7 +433,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_Spring_ConsumeAndReceive) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_Spring_ConsumeAndReceive);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_Spring_ConsumeAndReceive);
 		if (item.m_bOpen) {
 			NetworkConsumeAndReceive data;
 			bool success = item.GetDataSerialized(data);
@@ -443,29 +443,29 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_HappyVaseBreaker) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_HappyVaseBreaker);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_HappyVaseBreaker);
 		if (item.IsValid() && item.m_bOpen)
-			HappyVaseBreakerTaskManager::GetInstancePtr()->Initialize();
+			gHappyVaseBreakerManager->Initialize();
 	}
 	if (changeList.find(Activity_PennyGuide) != changeList.end()) {
 		if (UISingletonDialog<UIPennyGuide>::GetSingletonPtr())
 			return;
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_PennyGuide);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_PennyGuide);
 		if (item.IsValid() && item.m_bOpen)
-			PennyTaskManager::GetInstancePtr()->Init();
+			gPennyTaskManager->Init();
 	}
 	if (changeList.find(Activity_RechargeDailySignActivity) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_RechargeDailySignActivity);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_RechargeDailySignActivity);
 		if (item.IsValid() && item.m_bOpen)
 			RechargeDailySignActivityManager::GetInstancePtr()->Init(item);
 	}
 	if (changeList.find(Activity_DiscountShopActivity) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_DiscountShopActivity);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_DiscountShopActivity);
 		if (item.IsValid() && item.m_bOpen)
 			DiscountShopActivityManager::GetInstancePtr()->Init(item);
 	}
 	if (changeList.find(Activity_PennyClassroom) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_PennyClassroom);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_PennyClassroom);
 		if (item.IsValid() && item.m_bOpen) {
 			NetworkPennyClassroomData data;
 			if (item.GetDataSerialized(data))
@@ -477,7 +477,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 	REFRESH_CHRISTMAS_CHARGE(Activity_RechargeReward, 0)
 	REFRESH_CHRISTMAS_CHARGE(Activity_NewYear_2018_Recharge, 0)
 	if (changeList.find(Activity_FestivalRechargeReward_2019) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_FestivalRechargeReward_2019);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_FestivalRechargeReward_2019);
 		if (item.IsValid() && item.m_bOpen) {
 			NewYearChargeConfig config;
 			if (item.GetDataSerialized(config)) {
@@ -490,7 +490,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_SpringDailyReward_2019) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_SpringDailyReward_2019);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_SpringDailyReward_2019);
 		if (item.IsValid()) {
 			SpringDailyLoginConfig config;
 			if (item.GetDataSerialized(config)) {
@@ -507,7 +507,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_LanternRiddle) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_LanternRiddle);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_LanternRiddle);
 		if (item.m_bOpen) {
 			LanternRiddlesInfo info;
 			if (item.GetDataSerialized(info)) {
@@ -518,7 +518,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_FirstRecharge) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_FirstRecharge);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_FirstRecharge);
 		if (item.IsValid() && item.m_bOpen) {
 			FirstRechargeExtraNetworkData data;
 			if (item.GetDataSerialized(data)) {
@@ -533,7 +533,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(Activity_MysteryStore) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_MysteryStore);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_MysteryStore);
 		if (item.m_bOpen)
 			MysteryCrystalMgr::GetInstance().Init(false);
 	}
@@ -546,7 +546,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 	changeList.find(Activity_NewPVP);
 	changeList.end();
 	if (changeList.find(10883) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(10883);
+		ActiveItem item = gActivityManager->GetActiveItem(10883);
 		if (item.IsValid() && item.m_bOpen) {
 			FutureGiftBoxData data;
 			if (item.GetDataSerialized(data))
@@ -554,7 +554,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(10884) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(10884);
+		ActiveItem item = gActivityManager->GetActiveItem(10884);
 		if (item.IsValid() && item.m_bOpen) {
 			PennyGiftBoxData data;
 			if (item.GetDataSerialized(data))
@@ -562,7 +562,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 		}
 	}
 	if (changeList.find(10890) != changeList.end()) {
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(10890);
+		ActiveItem item = gActivityManager->GetActiveItem(10890);
 		if (item.IsValid() && item.m_bOpen) {
 			AccumulatedLoginData data;
 			if (item.GetDataSerialized(data))
@@ -572,7 +572,7 @@ void ActivityManager::onNotifyRefreshActivityList(bool i_success,
 	if (changeList.find(Activity_Turn_charge) != changeList.end()) {
 		Sexy::OutputDebugStrF("ChristmasChargeManager::GetInstancePtr() Activity_Turn_charge ");
 		if (changeList.size() > 2) {
-			ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_Turn_charge);
+			ActiveItem item = gActivityManager->GetActiveItem(Activity_Turn_charge);
 			if (item.IsValid() && item.m_bOpen) {
 				ActivityTurnChangeConfig config;
 				if (item.GetDataSerialized(config))

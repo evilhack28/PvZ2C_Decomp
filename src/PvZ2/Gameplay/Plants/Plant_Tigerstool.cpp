@@ -183,7 +183,7 @@ void PlantTigerstool::Initialize()
 	m_UppercutCount = 0;
 	m_IsSupercut = false;
 	m_attackIntervalRate = 1.0f;
-	int level = m_plant->GetCurrentLevel();
+	int level = GetCurrentLevel();
 	if (level == 2)
 	{
 		m_count = 5;
@@ -234,7 +234,7 @@ void PlantTigerstool::DoSpecial(int i_extraParam)
 				Effect_PopAnim* effect = gLawnApp->m_board->AddEffect<Effect_PopAnim>();
 				effect->CreatePopAnimRig(GetPAMByName("POPANIM_EFFECTS_TIGERSTOOL_5"));
 				effect->SetBoardSpaceOrigin(SexyVector3((float)(int)effectX, (float)(int)effectY, 0.0f), -1);
-				if (m_plant->GetAvatarEnable())
+				if (GetAvatarEnable())
 					effect->SetCompletionCallback(OnStandaloneEffectCompleted(m_plant->GetPtr(), "onStandaloneEffectFinishedCallback"));
 				effect->SetRenderLayerOverride(799999);
 				std::vector<int> numbers;
@@ -287,7 +287,7 @@ void PlantTigerstool::DoSpecial(int i_extraParam)
 		}
 		else
 		{
-			if (!m_plant->GetAvatarEnable())
+			if (!GetAvatarEnable())
 				return;
 			Sexy::Rect searchRect(m_plant->m_column + 1, m_plant->m_row - 1, 3, 3);
 			std::vector<BoardEntity*> entities;

@@ -28,6 +28,7 @@
 #include "PvZ/TodLib/TodStringFile.h"
 #include "IdentifierMgr.h"
 #include "DefineIDMgr.h"
+#include "GameCommon.h"
 
 int CalReturnGoldBetweenVersionJune25AndAug05(PlayerInfo* i_profile);
 void ChangeMapDataForAug05(PlayerInfo* i_profile);
@@ -956,7 +957,7 @@ void ProfileMgr::Update()
 					LawnApp* app = gLawnApp;
 					if (app->canDealProfile())
 					{
-						PVZ2UIDialog* dialog = app->ShowPVZ2Dialog(L"[ICLOUD_PROFILE_ERROR]", TodReplaceNumberString(TodStringTranslate(L"[ICLOUD_PROFILE_ERROR_FOR_UPLOAD]"), L"{NUMBER}", 215));
+						PVZ2UIDialog* dialog = app->ShowPVZ2Dialog(L"[ICLOUD_PROFILE_ERROR]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[ICLOUD_PROFILE_ERROR_FOR_UPLOAD]"), L"{NUMBER}", 215));
 						dialog->AddButton(L"[CONTINUE_BUTTON]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &ProfileMgr::onDialogButtonPressed)));
 						m_checkErrorSave = true;
 					}
@@ -982,7 +983,7 @@ void ProfileMgr::Update()
 			app = gLawnApp;
 			if (now > m_lastCloudSaveTime + 60.0f && app->canDealProfile())
 			{
-				PVZ2UIDialog* dialog = app->ShowPVZ2Dialog(L"[ICLOUD_PROFILE_ERROR]", TodReplaceNumberString(TodStringTranslate(L"[ICLOUD_PROFILE_ERROR_FOR_UPLOAD]"), L"{NUMBER}", 215));
+				PVZ2UIDialog* dialog = app->ShowPVZ2Dialog(L"[ICLOUD_PROFILE_ERROR]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[ICLOUD_PROFILE_ERROR_FOR_UPLOAD]"), L"{NUMBER}", 215));
 				dialog->AddButton(L"[CONTINUE_BUTTON]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &ProfileMgr::onDialogButtonPressed)));
 				app = gLawnApp;
 				m_checkErrorSave = true;

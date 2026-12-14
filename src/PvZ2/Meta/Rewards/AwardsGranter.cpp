@@ -57,7 +57,7 @@ bool AwardsGranter::IsOwned(AwardType awardType, std::string awardParam, bool i_
 	case AWARD_Upgrade:
 	{
 		PlayerInfo* profile = ProfileMgr::GetInstance().GetCurrentProfile();
-		const CollectableUpgradeType* c = (const CollectableUpgradeType*)Identity(ObjectTypeDirectory<CollectableType>::GetInstancePtr()->GetTypeFromTypeName(awardParam).operator->());
+		const CollectableUpgradeType* c = (const CollectableUpgradeType*)Identity(gCollectableTypeMgr->GetTypeFromTypeName(awardParam).operator->());
 		GameFeatureTypePtr feature = GameFeatureType::GetGameFeatureTypeFromUnlockString(c->Upgrade);
 		bool r = profile->GameFeatureIsUnlocked(feature->Feature);
 		return r;
@@ -100,7 +100,7 @@ void AwardsGranter::GiveAward(AwardType i_awardType, std::string i_awardParam, i
 	case AWARD_Upgrade:
 	{
 		PlayerInfo* profile = ProfileMgr::GetInstance().GetCurrentProfile();
-		const std::string* unlockString = &((const CollectableUpgradeType*)Identity(ObjectTypeDirectory<CollectableType>::GetInstancePtr()->GetTypeFromTypeName(i_awardParam).operator->()))->Upgrade;
+		const std::string* unlockString = &((const CollectableUpgradeType*)Identity(gCollectableTypeMgr->GetTypeFromTypeName(i_awardParam).operator->()))->Upgrade;
 		GameFeatureTypePtr feature = GameFeatureType::GetGameFeatureTypeFromUnlockString(*unlockString);
 		profile->UnlockGameFeature(feature->Feature);
 		gMessageRouter->Broadcast(Message::AwardGiven, i_awardContext, i_awardParam.c_str(), i_awardCount);

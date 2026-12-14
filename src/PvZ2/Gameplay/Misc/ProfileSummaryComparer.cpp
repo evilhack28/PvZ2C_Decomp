@@ -168,7 +168,7 @@ void ProfileSummaryComparer::Draw(Sexy::Graphics* i_g)
 {
 	Sexy::Widget::Draw(i_g);
 	SexyString title(L"[SUMMARY_TITLE]");
-	Sexy::PrimeTypeface* font = PrimeText_Game::Typeface_FZShaoEr_34_ThickOutline->Typeface();
+	Sexy::PrimeTypeface* font = FONT_CHALLENGE_NAME;
 	font->DrawString_Line(i_g, (float)m_leftHeaderPosition.mX, (float)m_leftHeaderPosition.mY, (float)mWidth, TodStringTranslate(title), EA::Text::kHACenter, Color(PrimeText_Game::Color_DangerRoom_LargeLabel), NULL);
 	drawLocalSummary(i_g);
 	drawCloudSummary(i_g);
@@ -205,10 +205,10 @@ void ProfileSummaryComparer::setSummaryBtn(PVZ2UIButton* i_btn, Sexy::Image* i_i
 		PVZ2UIImage icon(i_image);
 		i_btn->AddImage(icon, BUTTON_JUST_CENTER);
 	}
-	i_btn->AddText(i_leftString, PrimeText_Game::Typeface_FZCuYuan_20->Typeface(), BUTTON_JUST_LEFT);
+	i_btn->AddText(i_leftString, FONT_SETTINGS_WIDGET_LABEL, BUTTON_JUST_LEFT);
 	PVZ2UIButton* rightBtn = new PVZ2UIButton(SUMMARYBUTTON_DELEGATE, this, SexyString(L""), Color(Color::White));
 	rightBtn->Resize(0, 0, i_btn->mWidth, i_btn->mHeight);
-	rightBtn->AddText(i_rightString, PrimeText_Game::Typeface_FZCuYuan_20->Typeface(), BUTTON_JUST_RIGHT);
+	rightBtn->AddText(i_rightString, FONT_SETTINGS_WIDGET_LABEL, BUTTON_JUST_RIGHT);
 	i_btn->AddWidget(rightBtn);
 }
 
@@ -257,27 +257,27 @@ void ProfileSummaryComparer::initCloudUIs()
 	}
 	m_btn_cloud_level = new PVZ2UIButton(SUMMARYBUTTON_CLOUD_LEVEL, this, SexyString(L""), Color(Color::White));
 	m_btn_cloud_level->Resize(m_leftLevelProgressTableBGRect.mX + m_cloudPanelToLeftDistance, m_contentRowHeight + m_gapHeightBetween2Rows + m_leftLevelProgressTableBGRect.mY, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_cloud_level, IMAGE_UI_PROFILE_SELECT_EGYPT_ICON, L"[SUMMARY_LEVEL]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_DAYS]"), L"{DAY_COUNT}", days));
+	setSummaryBtn(m_btn_cloud_level, IMAGE_UI_PROFILE_SELECT_EGYPT_ICON, L"[SUMMARY_LEVEL]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_DAYS]"), L"{DAY_COUNT}", days));
 	AddWidget(m_btn_cloud_level);
 
 	m_btn_cloud_coin_num = new PVZ2UIButton(SUMMARYBUTTON_CLOUD_COIN_NUM, this, SexyString(L""), Color(Color::White));
 	m_btn_cloud_coin_num->Resize(m_leftStarNumTableBGRect.mX + m_cloudPanelToLeftDistance, m_contentRowHeight + m_gapHeightBetween2Rows + m_leftStarNumTableBGRect.mY, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_cloud_coin_num, IMAGE_UI_PROFILE_SELECT_COIN_ICON, L"[COIN_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[HOW_MANY_COINS]"), L"{COIN_COUNT}", coins));
+	setSummaryBtn(m_btn_cloud_coin_num, IMAGE_UI_PROFILE_SELECT_COIN_ICON, L"[COIN_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[HOW_MANY_COINS]"), L"{COIN_COUNT}", coins));
 	AddWidget(m_btn_cloud_coin_num);
 
 	m_btn_cloud_gem_num = new PVZ2UIButton(SUMMARYBUTTON_CLOUD_GEM_NUM, this, SexyString(L""), Color(Color::White));
 	m_btn_cloud_gem_num->Resize(m_leftStarNumTableBGRect.mX + m_cloudPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 2, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_cloud_gem_num, IMAGE_UI_PROFILE_SELECT_GEM_ICON, L"[GEM_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[HOW_MANY_GEMS]"), L"{GEM_COUNT}", gems));
+	setSummaryBtn(m_btn_cloud_gem_num, IMAGE_UI_PROFILE_SELECT_GEM_ICON, L"[GEM_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[HOW_MANY_GEMS]"), L"{GEM_COUNT}", gems));
 	AddWidget(m_btn_cloud_gem_num);
 
 	m_btn_cloud_plant = new PVZ2UIButton(SUMMARYBUTTON_CLOUD_PLANT, this, SexyString(L""), Color(Color::White));
 	m_btn_cloud_plant->Resize(m_leftStarNumTableBGRect.mX + m_cloudPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 3, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_cloud_plant, IMAGE_UI_PROFILE_SELECT_PLANTS_ICON, L"[PLANT_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", plants));
+	setSummaryBtn(m_btn_cloud_plant, IMAGE_UI_PROFILE_SELECT_PLANTS_ICON, L"[PLANT_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", plants));
 	AddWidget(m_btn_cloud_plant);
 
 	m_btn_cloud_avatar = new PVZ2UIButton(SUMMARYBUTTON_CLOUD_AVATAR, this, SexyString(L""), Color(Color::White));
 	m_btn_cloud_avatar->Resize(m_leftStarNumTableBGRect.mX + m_cloudPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 4, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_cloud_avatar, IMAGE_UI_PROFILE_SELECT_AVATAR_ICON, L"[AVATAR_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", avatars));
+	setSummaryBtn(m_btn_cloud_avatar, IMAGE_UI_PROFILE_SELECT_AVATAR_ICON, L"[AVATAR_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", avatars));
 	AddWidget(m_btn_cloud_avatar);
 
 	m_btn_usecloud = new PVZ2UIButton(SUMMARYBUTTON_USECLOUD, this, SexyString(L""), Color(Color::White));
@@ -291,7 +291,7 @@ void ProfileSummaryComparer::initCloudUIs()
 		m_btn_usecloud->Resize(m_cloudPanelToLeftDistance + mWidth / 8, mHeight - UIScaleNum(90) - UIScaleNum(30), UIScaleNum(180), UIScaleNum(55));
 		m_btn_usecloud->SetDialogStates(PVZ2UIImage(IMAGE_UI_GENERIC_LIGHT_BUTTON_PURPLE, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(IMAGE_UI_GENERIC_LIGHT_BUTTON_PURPLE_DOWN, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
 	}
-	m_btn_usecloud->AddText(SexyString(L"[SUMMARY_USE_CLOUD]"), PrimeText_Game::Typeface_FZShaoEr_22_HardShadow->Typeface(), BUTTON_JUST_CENTER);
+	m_btn_usecloud->AddText(SexyString(L"[SUMMARY_USE_CLOUD]"), FONT_OPTIONS_UI, BUTTON_JUST_CENTER);
 	m_btn_usecloud->SetVisible(true);
 	if (AuthMgr::GetInstance().HasNoAuth())
 	{
@@ -333,27 +333,27 @@ void ProfileSummaryComparer::initLocalUIs()
 	}
 	m_btn_local_level = new PVZ2UIButton(SUMMARYBUTTON_LOCAL_LEVEL, this, SexyString(L""), Color(Color::White));
 	m_btn_local_level->Resize(m_leftLevelProgressTableBGRect.mX + m_localPanelToLeftDistance, m_contentRowHeight + m_gapHeightBetween2Rows + m_leftLevelProgressTableBGRect.mY, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_local_level, IMAGE_UI_PROFILE_SELECT_EGYPT_ICON, L"[SUMMARY_LEVEL]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_DAYS]"), L"{DAY_COUNT}", days));
+	setSummaryBtn(m_btn_local_level, IMAGE_UI_PROFILE_SELECT_EGYPT_ICON, L"[SUMMARY_LEVEL]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_DAYS]"), L"{DAY_COUNT}", days));
 	AddWidget(m_btn_local_level);
 
 	m_btn_local_coin_num = new PVZ2UIButton(SUMMARYBUTTON_LOCAL_COIN_NUM, this, SexyString(L""), Color(Color::White));
 	m_btn_local_coin_num->Resize(m_leftStarNumTableBGRect.mX + m_localPanelToLeftDistance, m_contentRowHeight + m_gapHeightBetween2Rows + m_leftStarNumTableBGRect.mY, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_local_coin_num, IMAGE_UI_PROFILE_SELECT_COIN_ICON, L"[COIN_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[HOW_MANY_COINS]"), L"{COIN_COUNT}", coins));
+	setSummaryBtn(m_btn_local_coin_num, IMAGE_UI_PROFILE_SELECT_COIN_ICON, L"[COIN_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[HOW_MANY_COINS]"), L"{COIN_COUNT}", coins));
 	AddWidget(m_btn_local_coin_num);
 
 	m_btn_local_gem_num = new PVZ2UIButton(SUMMARYBUTTON_LOCAL_GEM_NUM, this, SexyString(L""), Color(Color::White));
 	m_btn_local_gem_num->Resize(m_leftStarNumTableBGRect.mX + m_localPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 2, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_local_gem_num, IMAGE_UI_PROFILE_SELECT_GEM_ICON, L"[GEM_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[HOW_MANY_GEMS]"), L"{GEM_COUNT}", gems));
+	setSummaryBtn(m_btn_local_gem_num, IMAGE_UI_PROFILE_SELECT_GEM_ICON, L"[GEM_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[HOW_MANY_GEMS]"), L"{GEM_COUNT}", gems));
 	AddWidget(m_btn_local_gem_num);
 
 	m_btn_local_plant = new PVZ2UIButton(SUMMARYBUTTON_LOCAL_PLANT, this, SexyString(L""), Color(Color::White));
 	m_btn_local_plant->Resize(m_leftStarNumTableBGRect.mX + m_localPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 3, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_local_plant, IMAGE_UI_PROFILE_SELECT_PLANTS_ICON, L"[PLANT_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", plants));
+	setSummaryBtn(m_btn_local_plant, IMAGE_UI_PROFILE_SELECT_PLANTS_ICON, L"[PLANT_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", plants));
 	AddWidget(m_btn_local_plant);
 
 	m_btn_local_avatar = new PVZ2UIButton(SUMMARYBUTTON_LOCAL_AVATAR, this, SexyString(L""), Color(Color::White));
 	m_btn_local_avatar->Resize(m_leftStarNumTableBGRect.mX + m_localPanelToLeftDistance, m_leftStarNumTableBGRect.mY + (m_contentRowHeight + m_gapHeightBetween2Rows) * 4, m_contentRowWidth, m_contentRowHeight);
-	setSummaryBtn(m_btn_local_avatar, IMAGE_UI_PROFILE_SELECT_AVATAR_ICON, L"[AVATAR_NUM_TITLE]", TodReplaceNumberString(TodStringTranslate(L"[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", avatars));
+	setSummaryBtn(m_btn_local_avatar, IMAGE_UI_PROFILE_SELECT_AVATAR_ICON, L"[AVATAR_NUM_TITLE]", TodReplaceNumberString(LANG_TRANS_SEXY_STRING("[SUMMARY_STAR_AMOUNT]"), L"{STAR_COUNT}", avatars));
 	AddWidget(m_btn_local_avatar);
 
 	m_btn_uselocal = new PVZ2UIButton(SUMMARYBUTTON_USELOCAL, this, SexyString(L""), Color(Color::White));
@@ -367,7 +367,7 @@ void ProfileSummaryComparer::initLocalUIs()
 		m_btn_uselocal->Resize(m_localPanelToLeftDistance + mWidth / 8, mHeight - UIScaleNum(90) - UIScaleNum(30), UIScaleNum(180), UIScaleNum(55));
 		m_btn_uselocal->SetDialogStates(PVZ2UIImage(IMAGE_UI_GENERIC_LIGHT_BUTTON_BROWN, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(IMAGE_UI_GENERIC_LIGHT_BUTTON_BROWN_DOWN, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
 	}
-	m_btn_uselocal->AddText(SexyString(L"[SUMMARY_USE_LOCAL]"), PrimeText_Game::Typeface_FZShaoEr_22_HardShadow->Typeface(), BUTTON_JUST_CENTER);
+	m_btn_uselocal->AddText(SexyString(L"[SUMMARY_USE_LOCAL]"), FONT_OPTIONS_UI, BUTTON_JUST_CENTER);
 	m_btn_uselocal->SetVisible(true);
 	AddWidget(m_btn_uselocal);
 }
@@ -382,24 +382,24 @@ void ProfileSummaryComparer::drawCloudSummary(Sexy::Graphics* i_g)
 	Draw9SliceImage(i_g, starRect, IMAGE_UI_PROFILE_SELECT_SUMMARY_BG);
 
 	SexyString title(L"[SUMMARY_CLOUD]");
-	Sexy::PrimeTypeface* titleFont = PrimeText_Game::Typeface_FZCuYuan_32_ThickOutline->Typeface();
+	Sexy::PrimeTypeface* titleFont = FONT_CUYUAN_BIGNUM;
 	titleFont->DrawString_Line(i_g, (float)(m_leftProgressHeaderPosition.mX + m_cloudPanelToLeftDistance), (float)m_leftProgressHeaderPosition.mY, (float)m_leftProgressPanelBGRect.mWidth, TodStringTranslate(title), EA::Text::kHACenter, Color(PrimeText_Game::Color_Popover_Btn_Label), NULL);
 
 	struct tm* time = gLawnApp->BeijingTime(&m_cloudTime);
-	SexyString timeText = TodStringTranslate(L"[SUMMARY_LAST_TIME]");
+	SexyString timeText = LANG_TRANS_SEXY_STRING("[SUMMARY_LAST_TIME]");
 	timeText = TodReplaceNumberString(timeText, L"{MONTH}", time->tm_mon + 1);
 	timeText = TodReplaceNumberString(timeText, L"{DAY}", time->tm_mday);
 	timeText = TodReplaceNumberString(timeText, L"{HOUR}", time->tm_hour);
 	timeText = TodReplaceNumberString(timeText, L"{MIN}", time->tm_min);
-	Sexy::PrimeTypeface* timeFont = PrimeText_Game::Typeface_FZCuYuan_20->Typeface();
+	Sexy::PrimeTypeface* timeFont = FONT_SETTINGS_WIDGET_LABEL;
 	timeFont->DrawString_Line(i_g, (float)(m_leftTimePosition.mX + m_cloudPanelToLeftDistance), (float)m_leftTimePosition.mY, (float)panelRect.mWidth, TodStringTranslate(timeText), EA::Text::kHACenter, Color(PrimeText_Game::Color_Description_Brown), NULL);
 
 	SexyString levelLabel(L"[SUMMARY_LEVEL]");
-	Sexy::PrimeTypeface* labelFont = PrimeText_Game::Typeface_FZCuYuan_24->Typeface();
+	Sexy::PrimeTypeface* labelFont = FONT_OPTIONS_UI_OBJECTIVES;
 	labelFont->DrawString_Line(i_g, (float)(levelRect.mX + UIScaleNum(10)), (float)(levelRect.mY + UIScaleNum(3)), (float)levelRect.mWidth, TodStringTranslate(levelLabel), EA::Text::kHALeft, Color(PrimeText_Game::Color_Description_Brown), NULL);
 
 	SexyString starLabel(L"[SUMMARY_STAR]");
-	Sexy::PrimeTypeface* starFont = PrimeText_Game::Typeface_FZCuYuan_24->Typeface();
+	Sexy::PrimeTypeface* starFont = FONT_OPTIONS_UI_OBJECTIVES;
 	starFont->DrawString_Line(i_g, (float)(starRect.mX + UIScaleNum(10)), (float)(starRect.mY + UIScaleNum(3)), (float)starRect.mWidth, TodStringTranslate(starLabel), EA::Text::kHALeft, Color(PrimeText_Game::Color_Description_Brown), NULL);
 }
 
@@ -413,23 +413,23 @@ void ProfileSummaryComparer::drawLocalSummary(Sexy::Graphics* i_g)
 	Draw9SliceImage(i_g, starRect, IMAGE_UI_PROFILE_SELECT_SUMMARY_BG);
 
 	SexyString title(L"[SUMMARY_LOCAL]");
-	Sexy::PrimeTypeface* titleFont = PrimeText_Game::Typeface_FZCuYuan_32_ThickOutline->Typeface();
+	Sexy::PrimeTypeface* titleFont = FONT_CUYUAN_BIGNUM;
 	titleFont->DrawString_Line(i_g, (float)(m_leftProgressHeaderPosition.mX + m_localPanelToLeftDistance), (float)m_leftProgressHeaderPosition.mY, (float)panelRect.mWidth, TodStringTranslate(title), EA::Text::kHACenter, Color(PrimeText_Game::Color_Popover_Btn_Label), NULL);
 
 	struct tm* time = gLawnApp->BeijingTime(&m_localTime);
-	SexyString timeText = TodStringTranslate(L"[SUMMARY_LAST_TIME]");
+	SexyString timeText = LANG_TRANS_SEXY_STRING("[SUMMARY_LAST_TIME]");
 	timeText = TodReplaceNumberString(timeText, L"{MONTH}", time->tm_mon + 1);
 	timeText = TodReplaceNumberString(timeText, L"{DAY}", time->tm_mday);
 	timeText = TodReplaceNumberString(timeText, L"{HOUR}", time->tm_hour);
 	timeText = TodReplaceNumberString(timeText, L"{MIN}", time->tm_min);
-	Sexy::PrimeTypeface* timeFont = PrimeText_Game::Typeface_FZCuYuan_20->Typeface();
+	Sexy::PrimeTypeface* timeFont = FONT_SETTINGS_WIDGET_LABEL;
 	timeFont->DrawString_Line(i_g, (float)(m_leftTimePosition.mX + m_localPanelToLeftDistance), (float)m_leftTimePosition.mY, (float)panelRect.mWidth, TodStringTranslate(timeText), EA::Text::kHACenter, Color(PrimeText_Game::Color_Description_Brown), NULL);
 
 	SexyString levelLabel(L"[SUMMARY_LEVEL]");
-	Sexy::PrimeTypeface* labelFont = PrimeText_Game::Typeface_FZCuYuan_24->Typeface();
+	Sexy::PrimeTypeface* labelFont = FONT_OPTIONS_UI_OBJECTIVES;
 	labelFont->DrawString_Line(i_g, (float)(levelRect.mX + UIScaleNum(10)), (float)(levelRect.mY + UIScaleNum(3)), (float)levelRect.mWidth, TodStringTranslate(levelLabel), EA::Text::kHALeft, Color(PrimeText_Game::Color_Description_Brown), NULL);
 
 	SexyString starLabel(L"[SUMMARY_STAR]");
-	Sexy::PrimeTypeface* starFont = PrimeText_Game::Typeface_FZCuYuan_24->Typeface();
+	Sexy::PrimeTypeface* starFont = FONT_OPTIONS_UI_OBJECTIVES;
 	starFont->DrawString_Line(i_g, (float)(starRect.mX + UIScaleNum(10)), (float)(starRect.mY + UIScaleNum(3)), (float)starRect.mWidth, TodStringTranslate(starLabel), EA::Text::kHALeft, Color(PrimeText_Game::Color_Description_Brown), NULL);
 }

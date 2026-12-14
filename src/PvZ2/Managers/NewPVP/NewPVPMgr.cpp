@@ -53,7 +53,7 @@ void NewPVPMgr::updateFrameCalc()
 	if (m_nextFramesCalcTime == PVZ_EOT())
 		return;
 
-	float aFPS = TimeMgr::GetInstancePtr()->GetCurrentFPS();
+	float aFPS = gTimeMgr->GetCurrentFPS();
 	if (m_frames != aFPS)
 	{
 		m_frames = aFPS;

@@ -41,7 +41,7 @@ int GeneralTaskStarObtainWithCheckListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt3", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowStarConvert();
+		gQuickJumpUtil->ShowStarConvert();
 		return 1;
 	}
 	return 0;

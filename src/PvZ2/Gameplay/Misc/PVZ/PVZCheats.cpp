@@ -255,7 +255,7 @@ void CheatGameStartNarrative::startNarrative()
 
 void CheatGameSpawnCreatureCommand::spawnCreature()
 {
-	CreatureTypePtr type = ObjectTypeDirectory<CreatureType>::GetInstancePtr()->GetTypeFromTypeName(m_creatureTypeName);
+	CreatureTypePtr type = gCreatureTypeMgr->GetTypeFromTypeName(m_creatureTypeName);
 	if (type)
 	{
 		gLawnApp->m_board->CheatAddCreature(type, -1);
@@ -268,7 +268,7 @@ extern int cheat_spawn_zombie_level;
 
 void CheatGameSpawnZombieCommand::spawnZombie()
 {
-	ZombieTypePtr type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(m_zombieTypeName);
+	ZombieTypePtr type = gZombieTypeMgr->GetTypeFromTypeName(m_zombieTypeName);
 	if (type)
 	{
 		Zombie* zombie = gLawnApp->m_board->CheatAddZombie(type, cheat_spawn_zombie_row, true);
@@ -292,7 +292,7 @@ void CheatGameSpawnCollectable::spawnCollectable()
 
 void CheatGameSpawnPlantCommand::spawnPlant()
 {
-	PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(m_plantTypeName);
+	PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(m_plantTypeName);
 	if (type)
 	{
 		for (int x = 0; x < 5; x++)
@@ -681,31 +681,31 @@ void PVZCheats::CheatAdd50NationalMat()
 
 void PVZCheats::CheatArenaBattle()
 {
-	PVPManager::GetInstancePtr()->SetCurrentPVPType(Arena_PVP);
-	PVPManager::GetInstancePtr()->RequestGetPlayerProfile(0, 1);
+	gPVPManager->SetCurrentPVPType(Arena_PVP);
+	gPVPManager->RequestGetPlayerProfile(0, 1);
 }
 
 void PVZCheats::CheatArenaOccupy1()
 {
-	PVPManager::GetInstancePtr()->SetCurrentPVPType(Arena_Special);
-	PVPManager::GetInstancePtr()->RequestGetPlayerProfile(20055, 2);
+	gPVPManager->SetCurrentPVPType(Arena_Special);
+	gPVPManager->RequestGetPlayerProfile(20055, 2);
 }
 
 void PVZCheats::CheatArenaEditPlant()
 {
-	PVPManager::GetInstancePtr()->SetCurrentPVPType(Arena_PVP);
-	PVPManager::GetInstancePtr()->RequestGetEditPlant(0, 0, 1);
+	gPVPManager->SetCurrentPVPType(Arena_PVP);
+	gPVPManager->RequestGetEditPlant(0, 0, 1);
 }
 
 void PVZCheats::CheatArenaEditOccupyPlant1()
 {
-	PVPManager::GetInstancePtr()->SetCurrentPVPType(Arena_Special);
-	PVPManager::GetInstancePtr()->RequestGetEditPlant(0, 20055, 2);
+	gPVPManager->SetCurrentPVPType(Arena_Special);
+	gPVPManager->RequestGetEditPlant(0, 20055, 2);
 }
 
 void PVZCheats::CheatPVPPing(bool i_enabled)
 {
-	PVPManager::GetInstancePtr()->m_PingDisabled = i_enabled;
+	gPVPManager->m_PingDisabled = i_enabled;
 }
 
 void PVZCheats::CheatProfileReset()
@@ -1432,22 +1432,22 @@ void PVZCheats::CheatShowDailysignWith4399()
 
 void PVZCheats::CheatForceOpenBossChallenge(bool i_value)
 {
-	CheatManager::GetInstancePtr()->SetToggleValue("OpenBossChallenge", i_value);
+	gCheats->SetToggleValue("OpenBossChallenge", i_value);
 }
 
 void PVZCheats::CheatTestDailysignWith4399(bool i_enabled)
 {
-	CheatManager::GetInstancePtr()->SetToggleValue("TestDailysignWith4399", i_enabled);
+	gCheats->SetToggleValue("TestDailysignWith4399", i_enabled);
 }
 
 void PVZCheats::EnableLottery(bool i_enabled)
 {
-	CheatManager::GetInstancePtr()->SetToggleValue("EnableLottery", i_enabled);
+	gCheats->SetToggleValue("EnableLottery", i_enabled);
 }
 
 void PVZCheats::PopUpDisabled(bool i_disabled)
 {
-	CheatManager::GetInstancePtr()->SetToggleValue("PopUpDisabled", i_disabled);
+	gCheats->SetToggleValue("PopUpDisabled", i_disabled);
 }
 
 void PVZCheats::CheatSandboxCowboy()
@@ -1481,7 +1481,7 @@ void PVZCheats::CheatLose100Sun()
 
 void PVZCheats::CheatAccessoryPreview()
 {
-	PlantTypePtr plantType = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName("sunflower");
+	PlantTypePtr plantType = gPlantTypeMgr->GetTypeFromTypeName("sunflower");
 	gLawnApp->ShowPlantAccessoryUI(2, plantType);
 }
 
@@ -1549,7 +1549,7 @@ void PVZCheats::CheatAutoTestPlantLevelUp(bool i_enable)
 
 void PVZCheats::EasyAdventure(bool i_enabled)
 {
-	CheatManager::GetInstancePtr()->SetToggleValue("EasyAdventure", i_enabled);
+	gCheats->SetToggleValue("EasyAdventure", i_enabled);
 	gMessageRouter->Post(Message::RefreshAdventureEditor);
 }
 
@@ -1577,14 +1577,14 @@ void PVZCheats::updatePropertySheet()
 void PVZCheats::CheatFastMotion(bool i_enabled)
 {
 	if (i_enabled)
-		CheatManager::GetInstancePtr()->SetToggleValue("SlowMotion", false);
+		gCheats->SetToggleValue("SlowMotion", false);
 	gTimeMgr->SetTimeScale(i_enabled ? 2.0f : 1.0f);
 }
 
 void PVZCheats::CheatSlowMotion(bool i_enabled)
 {
 	if (i_enabled)
-		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", false);
+		gCheats->SetToggleValue("FastMotion", false);
 	gTimeMgr->SetTimeScale(i_enabled ? 0.5f : 1.0f);
 }
 
@@ -1881,8 +1881,8 @@ void PVZCheats::CheatCannonLevel1(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel2", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel3", false);
+		gCheats->SetToggleValue("SetCannonLevel2", false);
+		gCheats->SetToggleValue("SetCannonLevel3", false);
 		ProfileMgr::GetInstance().GetCurrentProfile()->SetReconstructionLevel("skycity", ReconstructionType_Cannon, 1);
 	}
 }
@@ -1891,8 +1891,8 @@ void PVZCheats::CheatCannonLevel2(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel3", false);
+		gCheats->SetToggleValue("SetCannonLevel1", false);
+		gCheats->SetToggleValue("SetCannonLevel3", false);
 		ProfileMgr::GetInstance().GetCurrentProfile()->SetReconstructionLevel("skycity", ReconstructionType_Cannon, 2);
 	}
 }
@@ -1901,8 +1901,8 @@ void PVZCheats::CheatCannonLevel3(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetCannonLevel2", false);
+		gCheats->SetToggleValue("SetCannonLevel1", false);
+		gCheats->SetToggleValue("SetCannonLevel2", false);
 		ProfileMgr::GetInstance().GetCurrentProfile()->SetReconstructionLevel("skycity", ReconstructionType_Cannon, 3);
 	}
 }
@@ -1934,10 +1934,10 @@ void PVZCheats::CheatPlantLevel1(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel2", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel3", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel4", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel5", false);
+		gCheats->SetToggleValue("SetPlantLevel2", false);
+		gCheats->SetToggleValue("SetPlantLevel3", false);
+		gCheats->SetToggleValue("SetPlantLevel4", false);
+		gCheats->SetToggleValue("SetPlantLevel5", false);
 	}
 }
 
@@ -1945,10 +1945,10 @@ void PVZCheats::CheatPlantLevel2(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel3", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel4", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel5", false);
+		gCheats->SetToggleValue("SetPlantLevel1", false);
+		gCheats->SetToggleValue("SetPlantLevel3", false);
+		gCheats->SetToggleValue("SetPlantLevel4", false);
+		gCheats->SetToggleValue("SetPlantLevel5", false);
 	}
 }
 
@@ -1956,10 +1956,10 @@ void PVZCheats::CheatPlantLevel3(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel2", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel4", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel5", false);
+		gCheats->SetToggleValue("SetPlantLevel1", false);
+		gCheats->SetToggleValue("SetPlantLevel2", false);
+		gCheats->SetToggleValue("SetPlantLevel4", false);
+		gCheats->SetToggleValue("SetPlantLevel5", false);
 	}
 }
 
@@ -1967,10 +1967,10 @@ void PVZCheats::CheatPlantLevel4(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel2", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel3", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel5", false);
+		gCheats->SetToggleValue("SetPlantLevel1", false);
+		gCheats->SetToggleValue("SetPlantLevel2", false);
+		gCheats->SetToggleValue("SetPlantLevel3", false);
+		gCheats->SetToggleValue("SetPlantLevel5", false);
 	}
 }
 
@@ -1978,10 +1978,10 @@ void PVZCheats::CheatPlantLevel5(bool i_enabled)
 {
 	if (i_enabled)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel1", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel2", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel3", false);
-		CheatManager::GetInstancePtr()->SetToggleValue("SetPlantLevel4", false);
+		gCheats->SetToggleValue("SetPlantLevel1", false);
+		gCheats->SetToggleValue("SetPlantLevel2", false);
+		gCheats->SetToggleValue("SetPlantLevel3", false);
+		gCheats->SetToggleValue("SetPlantLevel4", false);
 	}
 }
 
@@ -2008,7 +2008,7 @@ void PVZCheats::CheatSaveProfileInfo()
 		std::string md5;
 		std::string summary;
 		player->GetDeltaDataForServer(json, md5, summary);
-		DebugLog::GetInstancePtr()->LogFile(std::to_string(player->GetProfileId()) + ".dat", "w", json);
+		gDebugLog->LogFile(std::to_string(player->GetProfileId()) + ".dat", "w", json);
 	}
 }
 

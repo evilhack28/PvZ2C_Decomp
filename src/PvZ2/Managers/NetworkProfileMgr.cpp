@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <functional>
 #include <sstream>
+#include "FunctionUtil.h"
 
 /////////////// Lifecycle ///////////////
 
@@ -175,8 +176,8 @@ std::string NetworkProfileMgr::getMaterialList()
 	bool found = false;
 	result += "{";
 	std::vector<MaterialInfo> materials = ProfileMgr::GetInstance().GetCurrentProfile()->GetMaterialInfo();
-	std::sort(materials.begin(), materials.end(), std::bind(std::less<int>(), std::bind(&MaterialInfo::id, std::placeholders::_1), std::bind(&MaterialInfo::id, std::placeholders::_2)));
-	std::vector<MaterialInfo>::iterator newEnd = std::unique(materials.begin(), materials.end(), std::bind(std::equal_to<int>(), std::bind(&MaterialInfo::id, std::placeholders::_1), std::bind(&MaterialInfo::id, std::placeholders::_2)));
+	std::sort(materials.begin(), materials.end(), BIND_MEMBER_FUNC(std::less<int>(), MaterialInfo::id));
+	std::vector<MaterialInfo>::iterator newEnd = std::unique(materials.begin(), materials.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), MaterialInfo::id));
 	materials.erase(newEnd, materials.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<MaterialInfo>::iterator it = materials.begin();
@@ -214,8 +215,8 @@ std::string NetworkProfileMgr::getPlantList()
 	bool found = false;
 	result += "{";
 	std::vector<PlantStarLevel> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetPlantStarsInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<int>(), std::bind(&PlantStarLevel::iCurrentPlantId, std::placeholders::_1), std::bind(&PlantStarLevel::iCurrentPlantId, std::placeholders::_2)));
-	std::vector<PlantStarLevel>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<int>(), std::bind(&PlantStarLevel::iCurrentPlantId, std::placeholders::_1), std::bind(&PlantStarLevel::iCurrentPlantId, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<int>(), PlantStarLevel::iCurrentPlantId));
+	std::vector<PlantStarLevel>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), PlantStarLevel::iCurrentPlantId));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<PlantStarLevel>::iterator it = items.begin();
@@ -256,8 +257,8 @@ std::string NetworkProfileMgr::getPlantChipList()
 	bool found = false;
 	result += "{";
 	std::vector<PlantPieceRecord> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetPlantPiecesInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<int>(), std::bind(&PlantPieceRecord::PlantId, std::placeholders::_1), std::bind(&PlantPieceRecord::PlantId, std::placeholders::_2)));
-	std::vector<PlantPieceRecord>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<int>(), std::bind(&PlantPieceRecord::PlantId, std::placeholders::_1), std::bind(&PlantPieceRecord::PlantId, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<int>(), PlantPieceRecord::PlantId));
+	std::vector<PlantPieceRecord>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), PlantPieceRecord::PlantId));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<PlantPieceRecord>::iterator it = items.begin();
@@ -298,8 +299,8 @@ std::string NetworkProfileMgr::getNewAvatarChipList()
 	bool found = false;
 	result += "{";
 	std::vector<PlantNewAvatarPiecesInfo> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetPlantNewAvatarPiecesInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<int>(), std::bind(&PlantNewAvatarPiecesInfo::iPlantNewPiecesID, std::placeholders::_1), std::bind(&PlantNewAvatarPiecesInfo::iPlantNewPiecesID, std::placeholders::_2)));
-	std::vector<PlantNewAvatarPiecesInfo>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<int>(), std::bind(&PlantNewAvatarPiecesInfo::iPlantNewPiecesID, std::placeholders::_1), std::bind(&PlantNewAvatarPiecesInfo::iPlantNewPiecesID, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<int>(), PlantNewAvatarPiecesInfo::iPlantNewPiecesID));
+	std::vector<PlantNewAvatarPiecesInfo>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), PlantNewAvatarPiecesInfo::iPlantNewPiecesID));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<PlantNewAvatarPiecesInfo>::iterator it = items.begin();
@@ -337,8 +338,8 @@ std::string NetworkProfileMgr::getPendantChipList()
 	bool found = false;
 	result += "{";
 	std::vector<AccessoryPiece> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetAccessoryPiecesInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<std::string>(), std::bind(&AccessoryPiece::Type, std::placeholders::_1), std::bind(&AccessoryPiece::Type, std::placeholders::_2)));
-	std::vector<AccessoryPiece>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<std::string>(), std::bind(&AccessoryPiece::Type, std::placeholders::_1), std::bind(&AccessoryPiece::Type, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<std::string>(), AccessoryPiece::Type));
+	std::vector<AccessoryPiece>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<std::string>(), AccessoryPiece::Type));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<AccessoryPiece>::iterator it = items.begin();
@@ -375,8 +376,8 @@ std::string NetworkProfileMgr::getAvatarList()
 {
 	std::string result = "";
 	std::vector<PlantAvatarInfo> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetPlantAvatarInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<int>(), std::bind(&PlantAvatarInfo::iPlantID, std::placeholders::_1), std::bind(&PlantAvatarInfo::iPlantID, std::placeholders::_2)));
-	std::vector<PlantAvatarInfo>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<int>(), std::bind(&PlantAvatarInfo::iPlantID, std::placeholders::_1), std::bind(&PlantAvatarInfo::iPlantID, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<int>(), PlantAvatarInfo::iPlantID));
+	std::vector<PlantAvatarInfo>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), PlantAvatarInfo::iPlantID));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	result += "[";
@@ -407,8 +408,8 @@ std::string NetworkProfileMgr::getAvatarChipList()
 	bool found = false;
 	result += "{";
 	std::vector<PlantAvatarPiecesInfo> items = ProfileMgr::GetInstance().GetCurrentProfile()->GetPlantAvatarPiecesInfo();
-	std::sort(items.begin(), items.end(), std::bind(std::less<int>(), std::bind(&PlantAvatarPiecesInfo::iPlantID, std::placeholders::_1), std::bind(&PlantAvatarPiecesInfo::iPlantID, std::placeholders::_2)));
-	std::vector<PlantAvatarPiecesInfo>::iterator newEnd = std::unique(items.begin(), items.end(), std::bind(std::equal_to<int>(), std::bind(&PlantAvatarPiecesInfo::iPlantID, std::placeholders::_1), std::bind(&PlantAvatarPiecesInfo::iPlantID, std::placeholders::_2)));
+	std::sort(items.begin(), items.end(), BIND_MEMBER_FUNC(std::less<int>(), PlantAvatarPiecesInfo::iPlantID));
+	std::vector<PlantAvatarPiecesInfo>::iterator newEnd = std::unique(items.begin(), items.end(), BIND_MEMBER_FUNC(std::equal_to<int>(), PlantAvatarPiecesInfo::iPlantID));
 	items.erase(newEnd, items.end());
 	std::stringstream ss(std::ios_base::out | std::ios_base::in);
 	std::vector<PlantAvatarPiecesInfo>::iterator it = items.begin();

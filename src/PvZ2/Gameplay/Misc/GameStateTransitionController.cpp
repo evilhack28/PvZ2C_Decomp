@@ -112,14 +112,14 @@ void GameStateTransitionController::TransitionToState(GameState i_targetState, G
 			if (m_inTransition != GAMETRANSITION_None)
 			{
 				setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_In, TransitionIn));
-				AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_Screen_Dissolve");
+				gAudioMgr->SendEvent("Play_UI_Map_Screen_Dissolve");
 			}
 		}
 	}
 	else
 	{
 		setTransitionState(STATE_DEFINITION(GameTransitionState, GAMETRANSITIONSTATE_Out, TransitionOut));
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_Screen_Dissolve");
+		gAudioMgr->SendEvent("Play_UI_Map_Screen_Dissolve");
 	}
 }
 

@@ -756,7 +756,7 @@ DString MetricsCollectorNameSpace::GetMissionName(const std::string& i_missionNa
 	if (result.findString("dangerroom") != -1)
 	{
 		result += "_";
-		result += DangerRoomManager::GetInstancePtr()->GetNextLevel();
+		result += gDangerRoomMgr->GetNextLevel();
 	}
 	else if (result.findString("challenge") == -1)
 	{

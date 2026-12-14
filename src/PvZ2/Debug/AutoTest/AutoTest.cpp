@@ -33,7 +33,7 @@ void AutoTest::setIsOn(bool i_value)
 		{
 			gLawnApp->mInteractiveSoundManager->StopAll();
 			gLawnApp->mInteractiveSoundManager->Update();
-			AudioMgr::GetInstancePtr()->SetAudioDriver(NULL);
+			gAudioMgr->SetAudioDriver(NULL);
 			talkingGame::GetInstancePtr()->setPause(true);
 		}
 		else

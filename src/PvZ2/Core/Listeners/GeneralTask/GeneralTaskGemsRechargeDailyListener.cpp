@@ -35,7 +35,7 @@ GeneralTaskGemsRechargeDailyListener::~GeneralTaskGemsRechargeDailyListener()
 void GeneralTaskGemsRechargeDailyListener::RegisterListener(GeneralTask* i_task)
 {
 	GeneralTaskListener::RegisterListener(i_task);
-	ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_HappyVaseBreaker);
+	ActiveItem item = gActivityManager->GetActiveItem(Activity_HappyVaseBreaker);
 	if (item.IsValid() && item.m_bOpen)
 	{
 		HappyVaseBreakerData data;

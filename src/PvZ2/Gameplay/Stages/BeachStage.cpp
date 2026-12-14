@@ -244,7 +244,7 @@ void BeachStageEventZombieSpawner::AddResourceRequirements(std::set<std::string>
 {
 	const BeachStageEventZombieSpawnerProps* props = GetProps<BeachStageEventZombieSpawnerProps>();
 
-	const ZombieType* zombie = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(props->GetZombieName());
+	const ZombieType* zombie = gZombieTypeMgr->GetTypeFromTypeName(props->GetZombieName());
 	zombie->AddInGameResourceRequirements(io_resGroupNames);
 }
 
@@ -253,7 +253,7 @@ void BeachStageEventZombieSpawner::GetZombies(std::vector<const ZombieType*>& o_
 {
 	const BeachStageEventZombieSpawnerProps* props = GetProps<BeachStageEventZombieSpawnerProps>();
 
-	const ZombieType* zombie = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(props->GetZombieName());
+	const ZombieType* zombie = gZombieTypeMgr->GetTypeFromTypeName(props->GetZombieName());
 	for (int i = 0; i < props->ZombieCount; i++)
 		o_zombies.push_back(zombie);
 }
@@ -283,7 +283,7 @@ int BeachStageEventZombieSpawner::calculateNextRowToSpawnIn()
 void BeachStageEventZombieSpawner::spawnZombies(int i_count, int i_waveNumber, MTRand& i_random)
 {
 	const BeachStageEventZombieSpawnerProps* props = GetProps<BeachStageEventZombieSpawnerProps>();
-	RtWeakPtr<ZombieType> type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(props->GetZombieName());
+	RtWeakPtr<ZombieType> type = gZombieTypeMgr->GetTypeFromTypeName(props->GetZombieName());
 
 	i_count = std::min(i_count, props->ZombieCount - m_zombiesSpawned);
 	for (int i = 0; i < i_count; i++)
@@ -340,5 +340,5 @@ SexyString BeachStageEventZombieSpawnerProps::GetWaveStartMessage() const
 
 void BeachStageEventZombieSpawnerProps::GatherSpawnedZombieTypes(std::set<const ZombieType*>& o_zombies)
 {
-	o_zombies.insert(ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(GetZombieName()));
+	o_zombies.insert(gZombieTypeMgr->GetTypeFromTypeName(GetZombieName()));
 }

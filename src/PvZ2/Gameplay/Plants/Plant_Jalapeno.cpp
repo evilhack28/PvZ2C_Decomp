@@ -53,7 +53,7 @@ void PlantJalapeno::Draw(Graphics* g)
 
 bool PlantJalapeno::CanAttackInColumn()
 {
-	return m_plant->GetCurrentLevel() > 1;
+	return GetCurrentLevel() > 1;
 }
 
 void PlantJalapeno::onAnimStoppedCallback(const std::string& i_animLabel)

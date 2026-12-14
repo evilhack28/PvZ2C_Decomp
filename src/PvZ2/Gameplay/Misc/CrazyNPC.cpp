@@ -29,6 +29,7 @@ RT_CLASS_IMPLEMENT(CrazyNPC);
 
 #include "CrazyNPC.h"
 #include "GameEventMgr.h"
+#include "GameCommon.h"
 void CrazyNPC::Update()
 {
 	 CrazyNPC::updateStateMachine();
@@ -489,7 +490,7 @@ void CrazyNPC::onEnterState_HoldingEat(CrazyNPCState)
 	if (m_sheetPtr->DialogStyle == NPCTEXT_SPEECHBUBBLE)
 	{
 		m_popAnimRig->PlayAndStop(StrFormat("anim_%s_eat", m_holdingItem.c_str()), SELECT_EXACT, Sexy::MakeDelegate(*this, &CrazyNPC::onHoldingEatAnimFinished));
-		AudioMgr::GetInstancePtr()->SendEvent("Play_VO_CrazyDave_Taco_Chomp");
+		gAudioMgr->SendEvent("Play_VO_CrazyDave_Taco_Chomp");
 	}
 	m_messageText.clear();
 }
@@ -501,11 +502,11 @@ void CrazyNPC::onEnterState_Entering(CrazyNPCState)
 		m_popAnimRig->PlayAndStop(std::string("anim_enter"), SELECT_EXACT, Sexy::MakeDelegate(*this, &CrazyNPC::onEnteringAnimFinished));
 		if (GetNPCName() == "crazydave")
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_CrazyDave_Enter");
+			gAudioMgr->SendEvent("Play_CrazyDave_Enter");
 		}
 		else if (GetNPCName() == "winnie")
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_VO_TimeMachine_Arrive");
+			gAudioMgr->SendEvent("Play_VO_TimeMachine_Arrive");
 		}
 	}
 	else if (GetNPCName() == "crazydaveicon")
@@ -536,11 +537,11 @@ void CrazyNPC::onEnterState_Leaving(CrazyNPCState)
 		}
 		if (GetNPCName() == "crazydave")
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_CrazyDave_Leave");
+			gAudioMgr->SendEvent("Play_CrazyDave_Leave");
 		}
 		else if (GetNPCName() == "winnie")
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_VO_TimeMachine_Away");
+			gAudioMgr->SendEvent("Play_VO_TimeMachine_Away");
 		}
 	}
 	else if (GetNPCName() == "zombossicon" && m_popAnimRig)
@@ -738,7 +739,7 @@ void CrazyNPC::pickAndPlayTalkingVO(CrazyNPCMood i_mood, CrazyNPCLineLength i_di
 			break;
 		}
 	}
-	AudioMgr::GetInstancePtr()->SendEvent(eventName);
+	gAudioMgr->SendEvent(eventName);
 }
 
 void CrazyNPC::StaticClassInit()
@@ -953,7 +954,7 @@ void CrazyNPC::drawSpeechBubbleStyle(Graphics* i_g)
 			int tx = S(185);
 			int ty = S(-326);
 			int tw = S(280);
-			tapFont->DrawString_Line(i_g, (float)(tx + offset), (float)ty, (float)tw, TodStringTranslate(L"[CLICK_TO_CONTINUE]"), EA::Text::kHACenter, Color(PrimeText_Game::Color_Conversation_Tap_Text), NULL);
+			tapFont->DrawString_Line(i_g, (float)(tx + offset), (float)ty, (float)tw, LANG_TRANS_SEXY_STRING("[CLICK_TO_CONTINUE]"), EA::Text::kHACenter, Color(PrimeText_Game::Color_Conversation_Tap_Text), NULL);
 		}
 	}
 	i_g->mTransX = m_sheetPtr->ArtIsMirrored ? (float)gLawnApp->mWidth : 0.0f;

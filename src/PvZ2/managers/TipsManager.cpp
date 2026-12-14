@@ -139,7 +139,7 @@ void TipsManager::Draw(Graphics* i_g)
         {
             LawnApp* aApp = gLawnApp;
             Sexy::Rect aRect(0, (int)(UI_S(130.0f) + (float)aApp->mHeight * 0.5f), aApp->mWidth, (int)UI_S(50.0f));
-            WriteWordInRect(i_g, m_currentTip, aRect, PrimeText_Game::Typeface_FZCuYuan_26_Shaded->Typeface(), Sexy::Color(m_color), DS_ALIGN_CENTER_VERTICAL_MIDDLE, false);
+            WriteWordInRect(i_g, m_currentTip, aRect, FONT_MESSAGE_MAIN, Sexy::Color(m_color), DS_ALIGN_CENTER_VERTICAL_MIDDLE, false);
         }
         if (m_pBannerImg)
         {

@@ -52,8 +52,8 @@ void AutoTestAllLevel::updateState(bool i_isOn)
 	if (i_isOn)
 	{
 		PVZCheats::CheatSkipAllTutorials();
-		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", true);
-		TimeMgr::GetInstancePtr()->SetTimeScale(5.0f);
+		gCheats->SetToggleValue("FastMotion", true);
+		gTimeMgr->SetTimeScale(5.0f);
 		gMessageRouter->Subscribe(&Message::UniverseMapReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::AutoEnterWorld)));
 		gMessageRouter->Subscribe(&Message::SeedChooserReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::SkipSeedChooser)));
 		gMessageRouter->Subscribe(&Message::PooyanReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::SkipPooyan)));
@@ -89,7 +89,7 @@ void AutoTestAllLevel::updateState(bool i_isOn)
 	}
 	else
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", false);
+		gCheats->SetToggleValue("FastMotion", false);
 		gMessageRouter->Unsubscribe(&Message::UniverseMapReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::AutoEnterWorld)));
 		gMessageRouter->Unsubscribe(&Message::SeedChooserReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::SkipSeedChooser)));
 		gMessageRouter->Unsubscribe(&Message::PooyanReady, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestAllLevel::SkipPooyan)));
@@ -281,7 +281,7 @@ void AutoTestAllLevel::ChangeStartLevel(const std::string& i_level)
 			}
 			worldIndex++;
 		}
-		CheatManager::GetInstancePtr()->SetToggleValue("AutoTestAllLevel", true);
+		gCheats->SetToggleValue("AutoTestAllLevel", true);
 	}
 }
 
@@ -292,7 +292,7 @@ void AutoTestAllLevel::StartCurrentLevel(std::string strLevel)
 		if ("kongfu13" != strLevel)
 		{
 			std::string log = StrFormat("[AutoTest-- AllLevel: %s Level]", strLevel.c_str());
-			DebugLog::GetInstancePtr()->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
+			gDebugLog->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
 			gGameStateMgr->StartLevel(sEmptyWorld, strLevel, -1, GAMETRANSITION_QuickWhite, GAMETRANSITION_QuickWhite, LEVELSOURCE_Arcade);
 			m_strLevelName = strLevel;
 		}
@@ -302,7 +302,7 @@ void AutoTestAllLevel::StartCurrentLevel(std::string strLevel)
 			gGameStateMgr->StartLevel(sEmptyWorld, strLevel, -1, GAMETRANSITION_QuickWhite, GAMETRANSITION_QuickWhite, LEVELSOURCE_Arcade);
 			m_strLevelName = strLevel;
 			std::string log = StrFormat("[AutoTest-- AllLevel: %s Level]", strLevel.c_str());
-			DebugLog::GetInstancePtr()->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
+			gDebugLog->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
 		}
 	}
 }

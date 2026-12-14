@@ -113,7 +113,7 @@ void TGALogMgr::sendMsg()
 
 void TGALogMgr::sendLog(const DValue& value)
 {
-	if (value.isDValueVector() && !CheatManager::GetInstancePtr()->GetToggleValue("DisableTGALog"))
+	if (value.isDValueVector() && !gCheats->GetToggleValue("DisableTGALog"))
 	{
 		LogServer::Instance();
 

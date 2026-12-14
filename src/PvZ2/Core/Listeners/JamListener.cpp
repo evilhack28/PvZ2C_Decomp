@@ -11,10 +11,10 @@
 
 void JamListener::OnMusicSyncBeat(AudioGameObjectId i_id)
 {
-	AudioMgr::GetInstancePtr()->AddDataToCallbackQueue(Sexy::IACT_MusicSyncBeat);
+	gAudioMgr->AddDataToCallbackQueue(Sexy::IACT_MusicSyncBeat);
 }
 
 void JamListener::OnMusicSyncBar(AudioGameObjectId i_id)
 {
-	AudioMgr::GetInstancePtr()->AddDataToCallbackQueue(Sexy::IACT_MusicSyncBar);
+	gAudioMgr->AddDataToCallbackQueue(Sexy::IACT_MusicSyncBar);
 }

@@ -64,7 +64,7 @@ void PlantIceburg::Initialize()
 	m_exploded = false;
 	m_launchNumbers = 0;
 
-	if (m_plant->GetCurrentLevel() > 1)
+	if (GetCurrentLevel() > 1)
 	{
 		m_plant->m_isShooter = true;
 	}
@@ -99,7 +99,7 @@ void PlantIceburg::CancelPlantfood()
 	PlantFramework::CancelPlantfood();
 
 	m_plant->m_state = STATE_IDLE;
-	if (m_plant->GetAvatarEnable())
+	if (GetAvatarEnable())
 	{
 		setState(LaunchState_LAUNCHING);
 	}
@@ -112,7 +112,7 @@ void PlantIceburg::CancelPlantfood()
 
 bool PlantIceburg::FindTargetAndFire(PlantWeapon i_plantWeapon)
 {
-	if (m_plant->GetCurrentLevel() > 1 &&
+	if (GetCurrentLevel() > 1 &&
 	    (m_plant->m_state == STATE_SHOOT || m_plant->m_state == STATE_IDLE))
 	{
 		if (PlantFramework::FindTargetAndFire(WEAPON_AVATAR))
@@ -131,7 +131,7 @@ bool PlantIceburg::FindTargetAndFire(PlantWeapon i_plantWeapon)
 
 Projectile* PlantIceburg::Fire(ZombiePtr i_targetZombie, int i_row, PlantWeapon i_plantWeapon)
 {
-	if (m_plant->GetCurrentLevel() > 1)
+	if (GetCurrentLevel() > 1)
 	{
 		m_plant->m_currentPlantActionIdx = 2;
 		Projectile* projectile = PlantFramework::Fire(i_targetZombie, i_row, i_plantWeapon);
@@ -155,7 +155,7 @@ Sexy::Rect PlantIceburg::GetPlantAttackGridRect(PlantWeapon i_plantWeapon)
 		const PlantAction& action = props->Actions[i_plantWeapon];
 		if (action.Type == PLANT_ACTION_PROJECTILE && action.TriggerType == PLANT_ACTION_TRIGGER_GRID_RECT)
 		{
-			if (m_plant->GetCurrentLevel() > 2)
+			if (GetCurrentLevel() > 2)
 			{
 				rect.mWidth += 2;
 			}
@@ -175,7 +175,7 @@ Sexy::Rect PlantIceburg::GetPlantAttackRect(PlantWeapon i_plantWeapon)
 		const PlantAction& action = props->Actions[i_plantWeapon];
 		if (action.Type == PLANT_ACTION_PROJECTILE && action.TriggerType == PLANT_ACTION_TRIGGER_GRID_RECT)
 		{
-			if (m_plant->GetCurrentLevel() > 2)
+			if (GetCurrentLevel() > 2)
 			{
 				rect.mWidth += 2 * BoardConstants::GRIDSQUARE_WIDTH();
 			}
@@ -289,14 +289,14 @@ void PlantIceburg::LaunchSnowball(const SexyVector2& i_target)
 		"IMAGE_EFFECTS_POWER_UP_ICE_PROJECTILE2",
 		"IMAGE_EFFECTS_POWER_UP_ICE_PROJECTILE3",
 	};
-	projectile->SetRenderImage(GetImageByName(images[Rand() % (sizeof(images) / sizeof(images[0]))]));
+	projectile->SetRenderImage(GetImageByName(images[Rand() % LENGTH(images)]));
 
 	float apexHeight = RandRangeFloat(0.0f, 150.0f);
 	float timeToHit = RandRangeFloat(0.0f, 0.1f);
 	ProjectileHelpers::LaunchAt(projectile, SexyVector3(i_target.x, y, 0.0f),
 	                            apexHeight + 550.0f, timeToHit + 1.2f);
 
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_PowerUp_SnowBall_Fire", NULL);
+	gAudioMgr->SendEvent("Play_UI_PowerUp_SnowBall_Fire", NULL);
 }
 
 bool PlantIceburg::OnAnimCommand(const std::string& i_animCommand, const std::string& i_animCommandParam)

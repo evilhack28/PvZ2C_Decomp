@@ -92,18 +92,18 @@ void KongFuStage::onZombieTypeCountChange(ZombieTypePtr i_type, int i_from, int 
 {
 	StageModule::onZombieTypeCountChange(i_type, i_from, i_to);
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("pharaoh"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("pharaoh"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_KongFu_Sarcophagus_Mommy", NULL);
+			gAudioMgr->SendEvent("Stop_Zomb_KongFu_Sarcophagus_Mommy", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Zomb_KongFu_Sarcophagus_Mommy", NULL);
+			gAudioMgr->SendEvent("Play_Zomb_KongFu_Sarcophagus_Mommy", NULL);
 	}
 }
 
 void KongFuStage::stopZombieGroans()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_KongFu_Sarcophagus_Mommy", NULL);
+	gAudioMgr->SendEvent("Stop_Zomb_KongFu_Sarcophagus_Mommy", NULL);
 	StageModule::stopZombieGroans();
 }
 

@@ -48,6 +48,7 @@
 #include "PvZ/logServer/md5.h"
 #include <sstream>
 #include "PvZ/gameNetWork/pcpEncrypty/PCPEncrypt.h"
+#include "GameCommon.h"
 
 void MiniGameRewardEndMsg(bool) asm("_ZN7Message23NotifyMiniGameRewardEndEb");
 void WorldCupBeginGameMsg(bool) asm("_ZN7Message19GLWorldCupBeginGameEb");
@@ -203,7 +204,7 @@ std::string INetworkMsgProcess::GetServerSignature()
 
 void INetworkMsgProcess::SendHttpRequest(ParaMap& params, bool bWait, const std::string& i_hint, bool bPause, bool bFlush)
 {
-	params["ver_"] = PVPManager::GetInstancePtr()->GetProductVersion();
+	params["ver_"] = gPVPManager->GetProductVersion();
 
 	std::string req = params.find("req")->second;
 	if (bFlush)
@@ -295,7 +296,7 @@ void INetworkMsgProcess::onRequestPvpShop(const NetWorkMsg& i_data)
 	{
 		S2C_PvpShopData info;
 		info.SerializeJson(i_data.msg);
-		PVPManager::GetInstancePtr()->GetPVPShopConfigData().onResponseShopList(info);
+		gPVPManager->GetPVPShopConfigData().onResponseShopList(info);
 	}
 }
 
@@ -305,7 +306,7 @@ void INetworkMsgProcess::onRequestBuyPvpShopObject(const NetWorkMsg& i_data)
 	{
 		S2C_BuyPvpShopData info;
 		info.SerializeJson(i_data.msg);
-		PVPManager::GetInstancePtr()->GetPVPShopConfigData().onResponseBuyResult(info);
+		gPVPManager->GetPVPShopConfigData().onResponseBuyResult(info);
 	}
 }
 
@@ -588,7 +589,7 @@ void INetworkMsgProcess::onRequestPVPTrainingZombie(const NetWorkMsg& i_data)
 	{
 		S2C_PVP_TrainingZombie info;
 		info.SerializeJson(i_data.msg);
-		PVPManager::GetInstancePtr()->RefreshTrainingDatas(&info);
+		gPVPManager->RefreshTrainingDatas(&info);
 	}
 	else
 	{
@@ -927,7 +928,7 @@ void INetworkMsgProcess::onRequestPVPTrainingSell(const NetWorkMsg& i_data)
 	{
 		S2C_PVP_TrainingZombie info;
 		info.SerializeJson(i_data.msg);
-		PVPManager::GetInstancePtr()->RefreshTrainingDatas(&info);
+		gPVPManager->RefreshTrainingDatas(&info);
 		gMessageRouter->Broadcast(PVPTrainingSellMsg, true);
 	}
 	else
@@ -945,7 +946,7 @@ void INetworkMsgProcess::onRequestBossChallengeLevelEnd(const NetWorkMsg& i_data
 		info.SerializeJson(i_data.msg);
 	}
 	gMessageRouter->Broadcast(BossChallengeLevelEndMsg, i_data.erro, &info);
-	ActivityManager::GetInstancePtr()->Request(Activity_BossChallenge, true, 0);
+	gActivityManager->Request(Activity_BossChallenge, true, 0);
 }
 
 void INetworkMsgProcess::onRequestPVPPlantInfos(const NetWorkMsg& i_data)
@@ -973,7 +974,7 @@ void INetworkMsgProcess::onRequestBossChallengeReward(const NetWorkMsg& i_data)
 		profile->AddCoins(info.m_coin);
 	}
 	gMessageRouter->Broadcast(BossChallengeRewardMsg, i_data.erro, &info);
-	ActivityManager::GetInstancePtr()->Request(Activity_BossChallenge, true, 0);
+	gActivityManager->Request(Activity_BossChallenge, true, 0);
 }
 
 void INetworkMsgProcess::onRequestCompletePVPUpgrade(const NetWorkMsg& i_data)
@@ -1039,7 +1040,7 @@ void INetworkMsgProcess::OnRequestDangerRoomBoostEnd(const NetWorkMsg& i_data)
 		profile->SetGems(info.m_playerInfo.m_Gems);
 		profile->SetGiveGems(info.m_playerInfo.m_freeGem);
 		info.m_record.Decompress();
-		DangerRoomManager::GetInstancePtr()->SetRecord(info.m_record);
+		gDangerRoomMgr->SetRecord(info.m_record);
 		gMessageRouter->Broadcast(DangerRoomBoostEndMsg);
 	}
 }
@@ -1051,8 +1052,8 @@ void INetworkMsgProcess::OnRequestSecretAreaReward(const NetWorkMsg& i_data)
 	if (i_data.erro != 0)
 		return;
 	int rewardIndex = UISecretAreaReward::GetSingletonPtr()->Current_num;
-	std::string worldPrefix = UnchartedModeNetworkMgr::GetInstancePtr()->GetPrefixWorld();
-	UnchartedModeNetworkMgr::GetInstancePtr()->OnObtainStarReward(worldPrefix, rewardIndex);
+	std::string worldPrefix = gUnchartedModeNetworkMgr->GetPrefixWorld();
+	gUnchartedModeNetworkMgr->OnObtainStarReward(worldPrefix, rewardIndex);
 	gMessageRouter->Broadcast(BuySecretAreaRewardMsg, true, &info);
 }
 
@@ -1101,8 +1102,8 @@ void INetworkMsgProcess::onRequestBeginPVPUpgrade(const NetWorkMsg& i_data)
 	{
 		S2C_PVPBeinUpgradeData info;
 		info.SerializeJson(i_data.msg);
-		PVPManager::GetInstancePtr()->SetPVPMedal(info.m_medal);
-		PVPManager::GetInstancePtr()->SetPVPCoin(info.m_coin);
+		gPVPManager->SetPVPMedal(info.m_medal);
+		gPVPManager->SetPVPCoin(info.m_coin);
 		gMessageRouter->Broadcast(BeginPVPUpgradeMsg);
 	}
 	else if (i_data.erro != 20710)
@@ -1125,7 +1126,7 @@ void INetworkMsgProcess::onRequestPVPChangeEnemy(const NetWorkMsg& i_data)
 		{
 			if (info.m_mapInfo.occupyname == L"")
 			{
-				info.m_mapInfo.occupyname = TodStringTranslate(L"[PVP_MAP_NEW_NAME]");
+				info.m_mapInfo.occupyname = LANG_TRANS_SEXY_STRING("[PVP_MAP_NEW_NAME]");
 			}
 			PVPManager::GetInstance().AddPVPMapData(info.m_mapInfo);
 		}
@@ -1162,15 +1163,15 @@ void INetworkMsgProcess::onRequestPVPUpgradeCancel(const NetWorkMsg& i_data)
 			int gems = data.IntegerForPath("$.d.ag", -1);
 			if (gems > -1)
 			{
-				PVPManager::GetInstancePtr()->SetPVPCoin(gems);
+				gPVPManager->SetPVPCoin(gems);
 			}
 			int medals = data.IntegerForPath("$.d.am", -1);
 			if (medals > -1)
 			{
-				PVPManager::GetInstancePtr()->SetPVPMedal(medals);
+				gPVPManager->SetPVPMedal(medals);
 			}
 		}
-		PVPManager::GetInstancePtr()->GetLabData().SetUpgradeItem(LabItem_None, 0, 0);
+		gPVPManager->GetLabData().SetUpgradeItem(LabItem_None, 0, 0);
 	}
 	else
 	{
@@ -1359,8 +1360,8 @@ void INetworkMsgProcess::onRequestPVPCompensationNoticeInfos(const NetWorkMsg& i
 		info.SerializeJson(i_data.msg);
 		if (info.m_type == 2)
 		{
-			PVPManager::GetInstancePtr()->SetPVPMedal(PVPManager::GetInstancePtr()->GetPVPMedal() + info.m_medalNum);
-			PVPManager::GetInstancePtr()->SetPVPCoin(PVPManager::GetInstancePtr()->GetPVPCoin() + info.m_coinNum);
+			gPVPManager->SetPVPMedal(gPVPManager->GetPVPMedal() + info.m_medalNum);
+			gPVPManager->SetPVPCoin(gPVPManager->GetPVPCoin() + info.m_coinNum);
 		}
 		else if (info.m_type == 1)
 		{

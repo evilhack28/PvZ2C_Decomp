@@ -350,7 +350,7 @@ void GameStateMgr::onEnterState_DirtyAccount(GameState i_fromState)
 void GameStateMgr::onEnterState_PlantAdventure(GameState i_fromState)
 {
 	gLawnApp->ShowPlantAdventureUI();
-	CheatManager::GetInstancePtr()->SetCurrentContext(CHEATCONTEXT_Adventure);
+	gCheats->SetCurrentContext(CHEATCONTEXT_Adventure);
 }
 
 void GameStateMgr::onExitState_PlantTrial(GameState i_toState)
@@ -693,7 +693,7 @@ void GameStateMgr::onEnterState_Almanac(GameState i_fromState)
 	gLawnApp->LoadGroup("PowerUpIcons");
 	gLawnApp->LoadGroup("GameUpgrades");
 	gLawnApp->ShowAlmanac(m_queuedObjectForAlmanac);
-	CheatManager::GetInstancePtr()->SetCurrentContext(CHEATCONTEXT_Almanac);
+	gCheats->SetCurrentContext(CHEATCONTEXT_Almanac);
 }
 
 void GameStateMgr::onEnterState_Store(GameState i_fromState)
@@ -705,7 +705,7 @@ void GameStateMgr::onEnterState_Store(GameState i_fromState)
 	gLawnApp->LoadGroup("Effects_LevelUp");
 	gLawnApp->ApplyNetworkContentChanges();
 	gLawnApp->ShowStoreUI(m_queuedStorePanel);
-	CheatManager::GetInstancePtr()->SetCurrentContext(CHEATCONTEXT_Store);
+	gCheats->SetCurrentContext(CHEATCONTEXT_Store);
 }
 
 void GameStateMgr::onExitState_PVPMap(GameState i_toState)
@@ -721,7 +721,7 @@ void GameStateMgr::onExitState_PVPMap(GameState i_toState)
 
 void GameStateMgr::onEnterState_DangerRoomSkipLevel(GameState i_fromState)
 {
-	if (DangerRoomManager::GetInstancePtr()->GetDangerRoomType() == DangerRoom_Training)
+	if (gDangerRoomMgr->GetDangerRoomType() == DangerRoom_Training)
 	{
 		UIDangerRoomTrainingSkipLevel::ShowDialog();
 		return;
@@ -729,9 +729,9 @@ void GameStateMgr::onEnterState_DangerRoomSkipLevel(GameState i_fromState)
 	UIDangerRoomSkipLevel* dialog = UIDangerRoomSkipLevel::ShowDialog();
 	if (i_fromState == GAME_Game)
 	{
-		int currentLevel = DangerRoomManager::GetInstancePtr()->GetCurrentLevel();
-		int sunNum = DangerRoomManager::GetInstancePtr()->GetSunNum();
-		int levelSunAdd = DangerRoomManager::GetInstancePtr()->GetLevelSunAdd();
+		int currentLevel = gDangerRoomMgr->GetCurrentLevel();
+		int sunNum = gDangerRoomMgr->GetSunNum();
+		int levelSunAdd = gDangerRoomMgr->GetLevelSunAdd();
 		dialog->SkipToLevel(currentLevel, currentLevel + 1);
 		dialog->SetSun(sunNum - levelSunAdd);
 	}
@@ -762,7 +762,7 @@ void GameStateMgr::onEnterState_MainMenu(GameState i_fromState)
 	}
 	gLawnApp->LoadGroup("UI_Help");
 	gLawnApp->ShowMainMenu();
-	CheatManager::GetInstancePtr()->SetCurrentContext(CHEATCONTEXT_MainMenu);
+	gCheats->SetCurrentContext(CHEATCONTEXT_MainMenu);
 }
 
 void GameStateMgr::onEnterState_GenericGameState(GameState i_fromState)
@@ -900,7 +900,7 @@ void GameStateMgr::onEnterState_Game(GameState i_fromState)
 		gLawnApp->m_board->InitLevel(m_queuedLevel, getCurrentLevelIsHardMode());
 		m_queuedLevel = "";
 		m_queuedActiveStarIndex = -1;
-		CheatManager::GetInstancePtr()->SetCurrentContext(CHEATCONTEXT_Board);
+		gCheats->SetCurrentContext(CHEATCONTEXT_Board);
 	}
 }
 
@@ -919,15 +919,15 @@ void GameStateMgr::onExitState_Game(GameState i_toState)
 
 void GameStateMgr::ReturnFromBoard()
 {
-	if (PVPManager::GetInstancePtr()->GetPVPMapType() == Map_PVPEntry)
+	if (gPVPManager->GetPVPMapType() == Map_PVPEntry)
 	{
 		TranslateTo(GAME_PVPEntry, GAMETRANSITION_QuickSpiral, GAMETRANSITION_QuickSpiral);
 		gNetworkMgr->GetNewNetWorkProcess()->RequestPVPLogin();
 	}
-	else if (PVPManager::GetInstancePtr()->GetPVPMapType() == Map_PVPMap)
+	else if (gPVPManager->GetPVPMapType() == Map_PVPMap)
 	{
 		ShowPVPMap(GAMETRANSITION_None, GAMETRANSITION_None);
-		if (!PVPManager::GetInstancePtr()->IsEvilDavidBattle())
+		if (!gPVPManager->IsEvilDavidBattle())
 			NetworkMgr::Instance()->GetNewNetWorkProcess()->RequestPVPMapInfo();
 	}
 	else if (m_levelSource == LEVELSOURCE_Joust)
@@ -957,7 +957,7 @@ void GameStateMgr::ReturnFromBoard()
 				ShowPlantAdventure(GAMETRANSITION_None, GAMETRANSITION_None);
 				break;
 			case ReturnFromBoard_ShowPlantUp:
-				if (NewPlantUIMgr::GetInstancePtr()->IsNewUI())
+				if (gNewPlantUIMgr->IsNewUI())
 					ShowNewPlantUIEntryScreen(GAMETRANSITION_QuickSpiral, GAMETRANSITION_QuickSpiral);
 				else
 					ShowLevelUp(GAMETRANSITION_QuickSpiral, GAMETRANSITION_QuickSpiral);

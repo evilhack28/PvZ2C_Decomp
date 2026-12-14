@@ -11,6 +11,7 @@
 #include "PurchaseAdapters.h"
 #include "LawnApp.h"
 #include "TodLib/TodStringFile.h"
+#include "GameCommon.h"
 
 using namespace Sexy;
 
@@ -86,8 +87,8 @@ void TelecomPurchaseAdapter::RequestPay(const std::string& productId, const std:
 	__android_log_print(ANDROID_LOG_VERBOSE, "TelecomPurchase", "RequestPay( %s )", productId.c_str());
 	ProductInfo info = GetProductInfo(productId);
 	std::string productName = info.productName;
-	std::string tips = StrFormat(SexyStringToUTF8String(TodStringTranslate(L"[TELECOM_PURCHASE_TIPS]")).c_str(), info.productPrice, info.productName.c_str());
-	std::string success = StrFormat(SexyStringToUTF8String(TodStringTranslate(L"[TELECOM_PURCHASE_SUCCESS]")).c_str(), info.productName.c_str());
+	std::string tips = StrFormat(SexyStringToUTF8String(LANG_TRANS_SEXY_STRING("[TELECOM_PURCHASE_TIPS]")).c_str(), info.productPrice, info.productName.c_str());
+	std::string success = StrFormat(SexyStringToUTF8String(LANG_TRANS_SEXY_STRING("[TELECOM_PURCHASE_SUCCESS]")).c_str(), info.productName.c_str());
 	JNIEnv* env = Android::Util::GetJNIEnv();
 	jstring javaName = env->NewStringUTF(productName.c_str());
 	jstring javaCode = env->NewStringUTF(info.productCode.c_str());

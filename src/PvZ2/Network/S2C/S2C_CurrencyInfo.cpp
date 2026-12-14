@@ -39,12 +39,12 @@ void S2C_CurrencyInfo::SetToPlayerInfo()
 	}
 	if (m_pvpCoin >= 0)
 	{
-		PVPManager::GetInstancePtr()->SetPVPCoin(m_pvpCoin);
+		gPVPManager->SetPVPCoin(m_pvpCoin);
 		m_pvpCoin = -1;
 	}
 	if (m_pvpMedal >= 0)
 	{
-		PVPManager::GetInstancePtr()->SetPVPMedal(m_pvpMedal);
+		gPVPManager->SetPVPMedal(m_pvpMedal);
 		m_pvpMedal = -1;
 	}
 	int i = 0;

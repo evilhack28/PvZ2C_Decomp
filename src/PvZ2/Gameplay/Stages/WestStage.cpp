@@ -44,24 +44,24 @@ void WestStage::onZombieTypeCountChange(ZombieTypePtr i_type, int i_from, int i_
 {
 	StageModule::onZombieTypeCountChange(i_type, i_from, i_to);
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("chicken"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("chicken"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_WildWest_Chicken_Vox_Cluck", NULL);
+			gAudioMgr->SendEvent("Stop_Zomb_WildWest_Chicken_Vox_Cluck", NULL);
 	}
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("poncho_plate"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("poncho_plate"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_WildWest_Pancho_Vox", NULL);
+			gAudioMgr->SendEvent("Stop_Zomb_WildWest_Pancho_Vox", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Zomb_WildWest_Pancho_Vox", NULL);
+			gAudioMgr->SendEvent("Play_Zomb_WildWest_Pancho_Vox", NULL);
 	}
 }
 
 void WestStage::stopZombieGroans()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_WildWest_Chicken_Vox_Cluck", NULL);
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_WildWest_Pancho_Vox", NULL);
+	gAudioMgr->SendEvent("Stop_Zomb_WildWest_Chicken_Vox_Cluck", NULL);
+	gAudioMgr->SendEvent("Stop_Zomb_WildWest_Pancho_Vox", NULL);
 	StageModule::stopZombieGroans();
 }

@@ -118,7 +118,7 @@ void SpeedChange::Draw(Graphics* i_g)
 	UIWidget::Draw(i_g);
 	GraphicsAutoState state(i_g);
 	translateToWidgetPosition(i_g);
-	if (TimeMgr::GetInstancePtr()->GetTimeScale() != 1.0f)
+	if (gTimeMgr->GetTimeScale() != 1.0f)
 		i_g->DrawImage(IMAGE_UI_SPEEDCHANGE_X2, 0, 0);
 	else
 		i_g->DrawImage(IMAGE_UI_SPEEDCHANGE_X1, 0, 0);
@@ -136,7 +136,7 @@ void SpeedChange::OnMouseUp(const int i_mouseX, const int i_mouseY)
 		m_tutorialArrow = nullptr;
 		gMessageRouter->Post(&Message::TutorialFTUE, egypt1_speedup_buttonclick);
 	}
-	float newSpeed = TimeMgr::GetInstancePtr()->GetTimeScale() == 1.0f ? 2.0f : 1.0f;
+	float newSpeed = gTimeMgr->GetTimeScale() == 1.0f ? 2.0f : 1.0f;
 	gMessageRouter->Post(&Message::SpeedChangeButtonPressed, newSpeed);
 }
 

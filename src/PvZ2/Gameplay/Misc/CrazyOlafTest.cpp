@@ -96,7 +96,7 @@ void CrazyOlafTest::initializeModule()
 	{
 		for (size_t i = 0; i < props->PlantWhitelist.size(); ++i)
 		{
-			PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(props->PlantWhitelist[i]);
+			PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(props->PlantWhitelist[i]);
 			if (type->Enabled)
 				available.push_back(type);
 		}
@@ -108,7 +108,7 @@ void CrazyOlafTest::initializeModule()
 	size_t i;
 	while (i = next, next++, i < blacklist.size())
 	{
-		PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(blacklist[i]);
+		PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(blacklist[i]);
 		available.erase(std::remove(available.begin(), available.end(), type), available.end());
 	}
 
@@ -370,14 +370,14 @@ void CrazyOlafTest::plantAt(const std::vector<Point>& i_squares, PlantTypePtr i_
 		if (existing != nullptr && existing->GetType() == i_type)
 			existing->Destroy();
 
-		if (i_type == ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName("wallnut")
-			|| i_type == ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName("tallnut"))
+		if (i_type == gPlantTypeMgr->GetTypeFromTypeName("wallnut")
+			|| i_type == gPlantTypeMgr->GetTypeFromTypeName("tallnut"))
 		{
 			if (existing != nullptr && existing->GetType() == i_type)
 				existing->Destroy();
 		}
 
-		PlantTypePtr peapod = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName("peapod");
+		PlantTypePtr peapod = gPlantTypeMgr->GetTypeFromTypeName("peapod");
 		if (existing != nullptr && i_type == peapod)
 		{
 			existing->GetPlantFramework<PlantPeapod>()->Upgrade();

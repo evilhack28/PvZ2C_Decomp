@@ -151,13 +151,13 @@ void PirateStage::onUpdate()
 		{
 			if (!m_playingCaptainAudio)
 			{
-				AudioMgr::GetInstancePtr()->SendEvent("Play_Captain_Parrot");
+				gAudioMgr->SendEvent("Play_Captain_Parrot");
 				m_playingCaptainAudio = true;
 			}
 		}
 		else if (m_playingCaptainAudio)
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Captain_Parrot");
+			gAudioMgr->SendEvent("Stop_Captain_Parrot");
 			m_playingCaptainAudio = false;
 		}
 	}
@@ -204,7 +204,7 @@ void PirateStage::onLoadComplete()
 	m_breakerLeftAnim = PopAnimRig::CreateRig(GetPAMByName("POPANIM_EFFECTS_WATER_BREAKER"))->GetPtr();
 	m_nextLeftBreaker = PVZ_T() + 0.618034f * props->BreakerInterval;
 
-	AudioMgr::GetInstancePtr()->SendEvent("Play_Bow_Wash_BG");
+	gAudioMgr->SendEvent("Play_Bow_Wash_BG");
 	generatePlanks();
 }
 
@@ -287,7 +287,7 @@ void PirateStage::initializeModule()
 
 void PirateStage::onLevelEnded()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Bow_Wash_BG", NULL);
+	gAudioMgr->SendEvent("Stop_Bow_Wash_BG", NULL);
 	m_foamLeftAnim->Destroy();
 	m_foamRightAnim->Destroy();
 	m_breakerLeftAnim->Destroy();
@@ -363,32 +363,32 @@ void PirateStage::onZombieTypeCountChange(ZombieTypePtr i_type, int i_from, int 
 {
 	StageModule::onZombieTypeCountChange(i_type, i_from, i_to);
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("seagull"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("seagull"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Seagull", NULL);
+			gAudioMgr->SendEvent("Stop_Seagull", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Seagull", NULL);
+			gAudioMgr->SendEvent("Play_Seagull", NULL);
 
-		AudioMgr::GetInstancePtr()->SetRTPCValue("SeagullZombieCount", (double)i_to);
+		gAudioMgr->SetRTPCValue("SeagullZombieCount", (double)i_to);
 	}
 
-	if (i_type == ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("pirate_imp"))
+	if (i_type == gZombieTypeMgr->GetTypeFromTypeName("pirate_imp"))
 	{
 		if (i_from > 0 && i_to <= 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Stop_Imp_Vox", NULL);
+			gAudioMgr->SendEvent("Stop_Imp_Vox", NULL);
 		else if (i_from == 0 && i_to > 0)
-			AudioMgr::GetInstancePtr()->SendEvent("Play_Imp_Vox", NULL);
+			gAudioMgr->SendEvent("Play_Imp_Vox", NULL);
 
-		AudioMgr::GetInstancePtr()->SetRTPCValue("ImpZombieCount", (double)i_to);
+		gAudioMgr->SetRTPCValue("ImpZombieCount", (double)i_to);
 	}
 }
 
 
 void PirateStage::stopZombieGroans()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Seagull", NULL);
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Imp_Vox", NULL);
+	gAudioMgr->SendEvent("Stop_Seagull", NULL);
+	gAudioMgr->SendEvent("Stop_Imp_Vox", NULL);
 	StageModule::stopZombieGroans();
 }
 
@@ -421,10 +421,10 @@ void BoardRegionDeepWater::DoEntityEnteredEffects(const SexyVector3& i_boardLoca
 	std::string anim = Sexy::Rand(2) == 0 ? "water_splash_01" : "water_splash_02";
 	effect->PlaySingleAnimation(anim, SELECT_EXACT);
 
-	AudioMgr::GetInstancePtr()->RegisterForAudio(effect);
-	AudioMgr::GetInstancePtr()->SendPositionalAudioValue(effect, i_boardLocation);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_Zombie_Splash", effect);
-	AudioMgr::GetInstancePtr()->UnregisterForAudio(effect);
+	gAudioMgr->RegisterForAudio(effect);
+	gAudioMgr->SendPositionalAudioValue(effect, i_boardLocation);
+	gAudioMgr->SendEvent("Play_Zombie_Splash", effect);
+	gAudioMgr->UnregisterForAudio(effect);
 }
 
 void BoardRegionDeepWater::SetSplashHorizontalMinDistances(float i_leftSplashMinDistance, float i_rightSplashMinDistance)
@@ -503,14 +503,14 @@ void RaidingPartyZombieSpawner::WaveEnd(int i_waveNumber, MTRand& i_random)
 
 void RaidingPartyZombieSpawner::AddResourceRequirements(std::set<std::string>& io_resGroupNames)
 {
-	const ZombieType* swashbuckler = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("swashbuckler");
+	const ZombieType* swashbuckler = gZombieTypeMgr->GetTypeFromTypeName("swashbuckler");
 	swashbuckler->AddInGameResourceRequirements(io_resGroupNames);
 }
 
 
 void RaidingPartyZombieSpawner::GetZombies(std::vector<const ZombieType*>& o_zombies)
 {
-	const ZombieType* swashbuckler = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("swashbuckler");
+	const ZombieType* swashbuckler = gZombieTypeMgr->GetTypeFromTypeName("swashbuckler");
 
 	const RaidingPartyZombieSpawnerProps* props = GetProps<RaidingPartyZombieSpawnerProps>();
 	for (int i = 0; i < props->SwashbucklerCount; i++)
@@ -526,7 +526,7 @@ void RaidingPartyZombieSpawner::SetLoot(const std::vector<Loot>& i_loot)
 
 void RaidingPartyZombieSpawner::createZombies(int i_waveNumber, MTRand& i_random, int i_startIndex, int i_stopIndex)
 {
-	RtWeakPtr<ZombieType> type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("swashbuckler");
+	RtWeakPtr<ZombieType> type = gZombieTypeMgr->GetTypeFromTypeName("swashbuckler");
 
 	for (int i = i_startIndex; i < i_stopIndex; i++)
 	{
@@ -560,7 +560,7 @@ void RaidingPartyZombieSpawner::spawnAllTheThings(int i_waveNumber, MTRand& i_ra
 
 void RaidingPartyZombieSpawnerProps::GatherSpawnedZombieTypes(std::set<const ZombieType*>& o_zombies)
 {
-	o_zombies.insert(ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("swashbuckler"));
+	o_zombies.insert(gZombieTypeMgr->GetTypeFromTypeName("swashbuckler"));
 }
 
 void PirateStage::SpawnWaterSplashEffect(SexyVector2 i_splashPoint, int i_renderOrder)
@@ -587,9 +587,9 @@ void PirateStage::DropZombieInOcean(ZombiePtr i_zombie)
 	SpawnWaterSplashEffect(splashPoint, zombie->CalcRowPosition() - gLawnApp->m_board->GetGridBoundingRect().mHeight + RENDER_LAYER_GROUND);
 
 	if (i_zombie->GetType()->TypeName == "swashbuckler")
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Zombie_HitWater", zombie);
+		gAudioMgr->SendEvent("Play_Zombie_HitWater", zombie);
 	else
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Zombie_Splash", zombie);
+		gAudioMgr->SendEvent("Play_Zombie_Splash", zombie);
 
 	if (!zombie->IsDying())
 		gMessageRouter->Post(&Message::ZombieDied, zombie, nullptr);

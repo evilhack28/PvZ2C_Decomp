@@ -78,7 +78,7 @@ bool AndroidAntiHackDriver::IsPackageHacked()
 		0xbdcaffab, 0x1dd1d232, 0xc1129970, 0x8923cbb8,
 		0x3eddd200, 0x70213926, 0x09d1c4fd, 0xdbd513c1
 	};
-	int i_size = sizeof(validSignatures) / sizeof(validSignatures[0]);
+	int i_size = LENGTH(validSignatures);
 
 	unsigned int signature = GetDigitalSignature();
 	__android_log_print(ANDROID_LOG_VERBOSE, "CheckHacked", "Sign( %d )", signature);

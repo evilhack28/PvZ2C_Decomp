@@ -37,7 +37,7 @@ int GeneralTaskBuySecretStoreListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt14", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowSecretStore();
+		gQuickJumpUtil->ShowSecretStore();
 		return 1;
 	}
 	return 0;

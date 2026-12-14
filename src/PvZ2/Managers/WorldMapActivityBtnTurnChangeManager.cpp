@@ -24,7 +24,7 @@ void WorldMapActivityBtnTurnChangeManager::update()
 {
 	if (m_bIsInit)
 	{
-		if (!ActivityManager::GetInstancePtr()->IsInit())
+		if (!gActivityManager->IsInit())
 		{
 			setIsInit(false);
 		}

@@ -16,6 +16,7 @@
 #include "TodLib/TodCommon.h"
 #include "TodLib/TodStringFile.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
+#include "GameCommon.h"
 
 
 AccountRemove::~AccountRemove()
@@ -113,7 +114,7 @@ void AccountRemove::InitUI(AccountStatus i_status)
 		title->setString("账号已停用");
 		SexyString account = UTF8StringToSexyString(UserInfo::getInstance()->getName());
 		SexyString time = StringToSexyString(AccountRemoveMgr::GetInstance().GetDeletedTime());
-		SexyString text = TodReplaceString(TodStringTranslate(_S("[ACCOUNT_REMOVE_CONTENT_5]")), _S("{ACCOUNT}"), account);
+		SexyString text = TodReplaceString(LANG_TRANS_SEXY_STRING("[ACCOUNT_REMOVE_CONTENT_5]"), _S("{ACCOUNT}"), account);
 		text = TodReplaceString(text, _S("{TIME}"), time);
 		DString str(SexyStringToUTF8String(text));
 		content->setString(str);

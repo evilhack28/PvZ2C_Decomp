@@ -29,9 +29,9 @@ bool NewPVPUtils::IsPlayingNewPVPTutorial()
 
 bool NewPVPUtils::IsPlayingWithCPU()
 {
-	if (NewPVPMgr::GetInstancePtr()->GetMainEntryData().m_playerInfo.m_fightCount != 0)
+	if (gNewPVPMgr->GetMainEntryData().m_playerInfo.m_fightCount != 0)
 		return false;
-	if (GetCurrentCPULevel() >= NewPVPMgr::GetInstancePtr()->GetCPUInfoSize())
+	if (GetCurrentCPULevel() >= gNewPVPMgr->GetCPUInfoSize())
 		return false;
 	return !IsPlayingNewPVPTutorial();
 }
@@ -44,7 +44,7 @@ bool NewPVPUtils::IsPlayingFakeMatch()
 int NewPVPUtils::GetTutorialStep()
 {
 	if (IsPlayingNewPVPTutorial())
-		return NewPVPMgr::GetInstancePtr()->GetTutorialStep();
+		return gNewPVPMgr->GetTutorialStep();
 	return -1;
 }
 

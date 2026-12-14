@@ -185,8 +185,8 @@ bool androidNetworkMsgProcess::ICloudRequstLogin(const std::string& defineId)
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 			dialog->SetHeaderLabel(SexyString(L"[MD5_CHECK_FAILED_TITLE]"));
 			dialog->SetFooterLabel(SexyString(L"[MD5_CHECK_FAILED_DESC]"));
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-			dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+			dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 			dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(gLawnApp->GetMainMenu(), &MainMenu::OnCheckMD5Failed)));
 			return false;
 		}
@@ -212,7 +212,7 @@ bool androidNetworkMsgProcess::ICloudRequstLogin(const std::string& defineId)
 	if (gLawnApp->IsAndroidSDKInitEnd() == 1 && gLawnApp->GetAndroidSDKInitStatus() == 0)
 		params["oi"] = ProfileMgr::GetInstance().GetPurchaseBroker()->GetUniqueID().c_str();
 
-	std::string fullVersionString = Sexy::StrFormat("%s.%d", PVPManager::GetInstancePtr()->GetProductVersion().c_str(), Android::Info::SysGetProductVersionCode());
+	std::string fullVersionString = Sexy::StrFormat("%s.%d", gPVPManager->GetProductVersion().c_str(), Android::Info::SysGetProductVersionCode());
 	params["cv"] = fullVersionString;
 	Sexy::OutputDebugStrF("androidNetworkMsgProcess::ICloudRequstLogin %d, fullVersionString = %s", Android::Info::SysGetProductVersionCode(), fullVersionString.c_str());
 
@@ -584,7 +584,7 @@ void androidNetworkMsgProcess::RequestUUIDLogin()
 	stream << GetRandom();
 	params["r"] = stream.str();
 	params["s"] = GetClientSignature(IdentifierMgr::GetInstance().GetUUID());
-	params["cv"] = PVPManager::GetInstancePtr()->GetProductVersion();
+	params["cv"] = gPVPManager->GetProductVersion();
 	params["ci"] = PurchaseMgr::GetInstance().GetChannelId();
 	if (gLawnApp->IsAndroidSDKInitEnd() == 1 && gLawnApp->GetAndroidSDKInitStatus() == 0)
 	{
@@ -617,7 +617,7 @@ void androidNetworkMsgProcess::RequestUpdateChargeInfo(const std::string& produc
 	params["req"] = m_pktID.ID_REQUEST_UPDATE_CHARGE_INFO;
 	params["ui"] = m_UserId;
 	params["sk"] = m_sk;
-	params["ver_"] = PVPManager::GetInstancePtr()->GetProductVersion();
+	params["ver_"] = gPVPManager->GetProductVersion();
 	PaymentResultInfo paymentInfo(gLawnApp->GetPaymentResultInfo());
 	params["r"] = paymentInfo.orderId;
 	params["oi"] = "";
@@ -1517,9 +1517,9 @@ void androidNetworkMsgProcess::ShowClearProfileHint()
 	if (box)
 	{
 		box->SetShowType(UIMessageBox::Type_ShowOK);
-		SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-		SexyString message = TodStringTranslate(L"[BIND_UNIQUE_ID_CLEAR_PROFILE]");
-		SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+		SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+		SexyString message = LANG_TRANS_SEXY_STRING("[BIND_UNIQUE_ID_CLEAR_PROFILE]");
+		SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 		box->SetMessage(message, title);
 		box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 		box->GetButtonOK()->mLabel = ok;
@@ -2165,8 +2165,8 @@ void androidNetworkMsgProcess::OnICloudRequestUpLoadProfile(const NetWorkMsg& da
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 		dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 		dialog->SetFooterLabel(SexyString(L"[PVZ_LOGIN_LOW_VERSION]"));
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true);
 		dialog->AddButton(SexyString(L"[PVZ_LOGIN_GO_UPDATE]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::OnHandleUpdateGame)));
 		dialog->SetAlwaysExist(true);
@@ -2421,8 +2421,8 @@ void androidNetworkMsgProcess::onRequestSyncPlayerData(const NetWorkMsg& data)
 				PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 				dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 				dialog->SetFooterLabel(SexyString(L"[PVZ_LOGIN_LOW_VERSION]"));
-				dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-				dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+				dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+				dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 				dialog->SetBackgroundDarken(true);
 				dialog->AddButton(SexyString(L"[PVZ_LOGIN_GO_UPDATE]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::OnHandleUpdateGame)));
 				dialog->SetAlwaysExist(true);
@@ -2561,11 +2561,11 @@ void androidNetworkMsgProcess::onRequestUUIDLogin(const NetWorkMsg& data)
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 		std::string uid = GetEncryptIDString(GetNetworkCacheQueue()->getUserID(), SettingsDialog::GetEncryptIndex());
 		SexyString uidText = Sexy::ToWString(uid);
-		SexyString footer = TodReplaceString(TodStringTranslate(L"[PVZ_LOGIN_CHEAT_ERROR]"), L"{UID}", uidText);
+		SexyString footer = TodReplaceString(LANG_TRANS_SEXY_STRING("[PVZ_LOGIN_CHEAT_ERROR]"), L"{UID}", uidText);
 		dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 		dialog->SetFooterLabel(footer);
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true);
 		dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 	}
@@ -2576,8 +2576,8 @@ void androidNetworkMsgProcess::onRequestUUIDLogin(const NetWorkMsg& data)
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 			dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 			dialog->SetFooterLabel(SexyString(L"[PVZ_LOGIN_LOW_VERSION]"));
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-			dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+			dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 			dialog->SetBackgroundDarken(true);
 			dialog->AddButton(SexyString(L"[PVZ_LOGIN_GO_UPDATE]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::OnHandleUpdateGame)));
 			dialog->SetAlwaysExist(true);
@@ -2643,11 +2643,11 @@ void androidNetworkMsgProcess::OnICloudRequstLogin(const NetWorkMsg& data)
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 		std::string uid = GetEncryptIDString(GetNetworkCacheQueue()->getUserID(), SettingsDialog::GetEncryptIndex());
 		SexyString uidText = Sexy::ToWString(uid);
-		SexyString footer = TodReplaceString(TodStringTranslate(L"[PVZ_LOGIN_CHEAT_ERROR]"), L"{UID}", uidText);
+		SexyString footer = TodReplaceString(LANG_TRANS_SEXY_STRING("[PVZ_LOGIN_CHEAT_ERROR]"), L"{UID}", uidText);
 		dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 		dialog->SetFooterLabel(footer);
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true);
 		dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 	}
@@ -2658,8 +2658,8 @@ void androidNetworkMsgProcess::OnICloudRequstLogin(const NetWorkMsg& data)
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 			dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 			dialog->SetFooterLabel(SexyString(L"[PVZ_LOGIN_ERROR_TOKEN]"));
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-			dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+			dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 			dialog->SetBackgroundDarken(true);
 			dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 			return;
@@ -2669,8 +2669,8 @@ void androidNetworkMsgProcess::OnICloudRequstLogin(const NetWorkMsg& data)
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 			dialog->SetHeaderLabel(SexyString(L"[REVIVE_TIP]"));
 			dialog->SetFooterLabel(SexyString(L"[PVZ_LOGIN_LOW_VERSION]"));
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-			dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+			dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 			dialog->SetBackgroundDarken(true);
 			dialog->AddButton(SexyString(L"[PVZ_LOGIN_GO_UPDATE]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::OnHandleUpdateGame)));
 			dialog->SetAlwaysExist(true);

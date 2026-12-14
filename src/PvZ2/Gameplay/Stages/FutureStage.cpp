@@ -150,7 +150,7 @@ void FutureStage::initializeModule()
 	const FutureStageProperties* props = getProps<FutureStageProperties>();
 	for (int i = 0; i < props->FactoryArmZombieTypes.size(); i++)
 	{
-		ZombieTypePtr type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(props->FactoryArmZombieTypes[i]);
+		ZombieTypePtr type = gZombieTypeMgr->GetTypeFromTypeName(props->FactoryArmZombieTypes[i]);
 		m_factoryArmZombieTypes.push_back(type);
 	}
 	m_isBossFight = false;

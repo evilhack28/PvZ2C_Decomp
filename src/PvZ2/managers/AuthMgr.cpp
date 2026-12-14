@@ -164,8 +164,8 @@ bool AuthMgr::HandleReachLimit()
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 		dialog->SetHeaderLabel(Sexy::StringToWString("[AUTH_LIMIT_TITLE]"));
 		dialog->SetFooterLabel(limitDesc);
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &AuthMgr::OnReachLimit)));
 		return true;
 	}

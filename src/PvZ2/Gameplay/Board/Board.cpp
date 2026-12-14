@@ -839,7 +839,7 @@ EffectObject* Board::AddEffectObject(EffectObjectTypePtr i_type, int i_gridX, in
 
 EffectObject* Board::AddEffectObject(const std::string& i_effectObjectTypeName, int i_gridX, int i_gridY)
 {
-	EffectObjectTypePtr type = ObjectTypeDirectory<EffectObjectType>::GetInstancePtr()->GetTypeFromTypeName(i_effectObjectTypeName);
+	EffectObjectTypePtr type = gEffectObjectTypeMgr->GetTypeFromTypeName(i_effectObjectTypeName);
 	return AddEffectObject(type, i_gridX, i_gridY);
 }
 
@@ -852,19 +852,19 @@ GridItem* Board::AddGridItem(GridItemTypePtr i_gridItemType, int i_gridX, int i_
 
 GridItem* Board::AddGridItem(const std::string& i_gridItemTypeName, int i_gridX, int i_gridY, int i_level)
 {
-	GridItemTypePtr type = ObjectTypeDirectory<GridItemType>::GetInstancePtr()->GetTypeFromTypeName(i_gridItemTypeName);
+	GridItemTypePtr type = gGridItemTypeMgr->GetTypeFromTypeName(i_gridItemTypeName);
 	return AddGridItem(type, i_gridX, i_gridY, i_level);
 }
 
 Plant* Board::AddPlant(int i_gridX, int i_gridY, const std::string& i_plantTypeName, int i_level, bool i_useBoost, bool duplicate, bool ignore_plantfood, bool i_extraFlag)
 {
-	PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(i_plantTypeName);
+	PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(i_plantTypeName);
 	return AddPlant(i_gridX, i_gridY, type, true, true, i_level, i_useBoost, true, true, duplicate, ignore_plantfood, 0, 0.0f, i_extraFlag);
 }
 
 std::vector<Plant*> Board::AddPlants(const std::string& i_plantTypeName, int i_minColumn, int i_maxColumn, int i_count, int i_level)
 {
-	PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(i_plantTypeName);
+	PlantTypePtr type = gPlantTypeMgr->GetTypeFromTypeName(i_plantTypeName);
 	if (!type.IsValid())
 		return std::vector<Plant*>();
 	return AddPlants(type, i_minColumn, i_maxColumn, i_count, i_level);
@@ -884,7 +884,7 @@ GridItem* Board::AddGridItemUnbounded(GridItemTypePtr i_gridItemType, int i_grid
 
 GridItem* Board::AddGridItemUnbounded(const std::string& i_gridItemTypeName, int i_gridX, int i_gridY, int i_level)
 {
-	GridItemTypePtr type = ObjectTypeDirectory<GridItemType>::GetInstancePtr()->GetTypeFromTypeName(i_gridItemTypeName);
+	GridItemTypePtr type = gGridItemTypeMgr->GetTypeFromTypeName(i_gridItemTypeName);
 	return AddGridItemUnbounded(type, i_gridX, i_gridY, 1);
 }
 
@@ -918,12 +918,12 @@ void Board::SunIsInsufficient()
 {
 	gMessageRouter->Post(&Message::SunIsInsufficient);
 	DisplayAdvice(SexyString(L"[ADVICE_NOT_ENOUGH_SUN]"), MESSAGE_STYLE_HINT_FAST, ADVICE_PRIORITY_LOW);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_Buzzer");
+	gAudioMgr->SendEvent("Play_Buzzer");
 }
 
 void Board::OnChangeSpeedButtonPressed(float i_speed)
 {
-	TimeMgr::GetInstancePtr()->SetTimeScale(i_speed);
+	gTimeMgr->SetTimeScale(i_speed);
 	if (i_speed == 1.0f)
 		Message::ToggleOverrideSet("FastForward", true);
 	else
@@ -932,7 +932,7 @@ void Board::OnChangeSpeedButtonPressed(float i_speed)
 
 void Board::OnArenaChangeSpeedButtonPressed(float i_speed)
 {
-	TimeMgr::GetInstancePtr()->SetTimeScale(i_speed);
+	gTimeMgr->SetTimeScale(i_speed);
 	if (i_speed == 1.0f)
 		Message::ToggleOverrideSet("ArenaFastForward", true);
 	else
@@ -1683,7 +1683,7 @@ int Board::GetCurrentWave()
 SunCurrency Board::GetSunCurrencyMax()
 {
 	if (GetLevelDefinition() && GetLevelDefinition()->IsArenaEdit)
-		return PVPManager::GetInstancePtr()->GetPVPSunMax();
+		return gPVPManager->GetPVPSunMax();
 	return m_boardProps->MaxSunCurrency;
 }
 
@@ -1720,7 +1720,7 @@ void Board::OnZombieWarned(int i_row, int i_col, const std::string& i_narrativeI
 void Board::OnZombieAddedToBoard(Zombie* i_zombie)
 {
 	if (i_zombie->GetHasPlantFood())
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Zomb_Global_Nitro_Mvmt_Glow", nullptr);
+		gAudioMgr->SendEvent("Play_Zomb_Global_Nitro_Mvmt_Glow", nullptr);
 }
 
 const std::string Board::GetLevelPowerupSet()
@@ -1857,7 +1857,7 @@ void Board::StartBoardFade(const Color& i_startColor, const Color& i_endColor, p
 	m_boardFadeStartTime = gTimeMgr->CinematicT();
 	m_boardFadeEndTime = gTimeMgr->CinematicT() + i_duration;
 	m_onBoardFadeEnd = i_onCompletion;
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_Screen_Dissolve");
+	gAudioMgr->SendEvent("Play_UI_Map_Screen_Dissolve");
 }
 
 void Board::StartBoardFade(const Color& i_endColor, pvztime_t i_duration, Delegate0 i_onCompletion)
@@ -1924,7 +1924,7 @@ void Board::ClearAdvice(const SexyString& i_advice)
 
 ZombieTypePtr Board::GetZombieType(const std::string& i_zombieName)
 {
-	ZombieTypePtr zombieType = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(i_zombieName);
+	ZombieTypePtr zombieType = gZombieTypeMgr->GetTypeFromTypeName(i_zombieName);
 	if (!zombieType.IsValid())
 		zombieType = gLawnApp->m_board->GetStage()->ResolveZombieType(i_zombieName);
 	return zombieType;
@@ -1939,13 +1939,13 @@ void Board::Pause(bool i_pauseGame)
 			gMessageRouter->Post(&Message::GamePaused);
 			if (m_levelModuleManager)
 				m_levelModuleManager->OnPauseStateChange(i_pauseGame);
-			TimeMgr::GetInstancePtr()->Pause(i_pauseGame);
+			gTimeMgr->Pause(i_pauseGame);
 			gLawnApp->GetTransitionOverlay()->WillStopTransition();
 		}
 	}
 	else if (m_paused)
 	{
-		TimeMgr::GetInstancePtr()->Pause(i_pauseGame);
+		gTimeMgr->Pause(i_pauseGame);
 		gMessageRouter->Post(&Message::GameUnpaused);
 		if (m_levelModuleManager)
 			m_levelModuleManager->OnPauseStateChange(i_pauseGame);
@@ -2306,7 +2306,7 @@ void Board::updateZombiePlantFoodAudio()
 		if (entity->CastChecked<Zombie>()->GetHasPlantFood())
 			goto done;
 	}
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Zomb_Global_Nitro_Mvmt_Glow");
+	gAudioMgr->SendEvent("Stop_Zomb_Global_Nitro_Mvmt_Glow");
 done:
 	return;
 }

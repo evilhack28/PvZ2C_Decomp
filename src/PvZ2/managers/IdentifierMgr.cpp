@@ -19,6 +19,7 @@
 #include "gameNetWork/NetworkMgr.h"
 #include "gameNetWork/NetworkMsgProcess.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
+#include "GameCommon.h"
 
 /////////////// Statics ///////////////
 
@@ -254,8 +255,8 @@ void IdentifierMgr::onBindTipOK()
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(500), UIScaleNum(220));
 	dialog->SetHeaderLabel(SexyString(L"[SETTINGS_UUID_BIND_TITLE]"));
 	dialog->SetFooterLabel(SexyString(L"[UUID_BIND_TIP_DOUBLE_CONTENT]"));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(SexyString(L"[UUID_BIND_TIP_CANCEL]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &IdentifierMgr::onBindDoubleTipCancel)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_SECONDARY);
 	dialog->AddButton(SexyString(L"[UUID_BIND_DOUBLE_TIP_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &IdentifierMgr::onBindDoubleTipOK)));
@@ -276,7 +277,7 @@ void IdentifierMgr::onBindDoubleTipOK()
 		NetworkMgr::Instance()->GetNewNetWorkProcess()->RequestUUIDBind();
 	}
 	m_TimeOut = PVZ_T();
-	gLawnApp->ShowWaitingDialog(TodStringTranslate(L"[CONNECTING]"), 30, 300, 400);
+	gLawnApp->ShowWaitingDialog(LANG_TRANS_SEXY_STRING("[CONNECTING]"), 30, 300, 400);
 }
 
 void IdentifierMgr::TryBind()
@@ -286,8 +287,8 @@ void IdentifierMgr::TryBind()
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(500), UIScaleNum(220));
 		dialog->SetHeaderLabel(SexyString(L"[SETTINGS_UUID_BIND_TITLE]"));
 		dialog->SetFooterLabel(SexyString(L"[UUID_BIND_TIP_CONTENT]"));
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true, 0.5f);
 		dialog->AddButton(SexyString(L"[UUID_BIND_TIP_CANCEL]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &IdentifierMgr::onBindTipCancel)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_SECONDARY);
 		dialog->AddButton(SexyString(L"[UUID_BIND_TIP_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &IdentifierMgr::onBindTipOK)));

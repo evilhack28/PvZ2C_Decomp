@@ -347,7 +347,7 @@ void LawnMowerModule::onUpdate()
 	if (__builtin_expect(!!(buyRow < 0), 0))
 		return;
 	bool canBuyMower = CustomLevelUtils::IsCustomLevel() && gLawnApp->m_board->GetLevelModuleByClass<CustomLevelEncourageModule>()
-		&& CustomLevelSettingManager::GetInstancePtr()->NeedShowAds()
+		&& gCustomLevelSettingMgr->NeedShowAds()
 		&& gGameStateMgr->GetLevelSource() == LEVELSOURCE_CustomLevelDownload
 		&& gLawnApp->m_board->GetLevelModuleByClass<CustomLevelEncourageModule>()->CanBuyMower();
 	bool isDangerRoom = gLawnApp->m_board && gLawnApp->m_board->IsDangerRoom();

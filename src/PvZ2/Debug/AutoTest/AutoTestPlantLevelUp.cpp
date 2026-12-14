@@ -69,7 +69,7 @@ void AutoTestPlantLevelUp::PlantTestLevelUpOver()
 
 void AutoTestPlantLevelUp::PlantTestSelectedOk()
 {
-	if (!CheatManager::GetInstancePtr()->GetToggleValue("AutoTestPlantLevelUp") || m_bLevelUping)
+	if (!gCheats->GetToggleValue("AutoTestPlantLevelUp") || m_bLevelUping)
 		return;
 
 	PlantLevelUpListView* listView = gLawnApp->GetPlantLevelUpListView();
@@ -94,7 +94,7 @@ void AutoTestPlantLevelUp::PlantTestSelectedOk()
 		profile->SetCoins(coins);
 
 		std::string log = StrFormat("[AutoTest-- Plant: %s Level:%d]", props->ObjectItem.c_str(), m_curLevel);
-		DebugLog::GetInstancePtr()->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
+		gDebugLog->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
 		if (m_curLevel <= 0)
 		{
 			m_bLevelUping = true;
@@ -102,7 +102,7 @@ void AutoTestPlantLevelUp::PlantTestSelectedOk()
 		}
 		else
 		{
-			RtWeakPtr<const PlantType> type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(props->ObjectItem);
+			RtWeakPtr<const PlantType> type = gPlantTypeMgr->GetTypeFromTypeName(props->ObjectItem);
 			int maxLevel = type->GetProps()->MaxLevel;
 			if (maxLevel > 4)
 				maxLevel = 4;
@@ -114,7 +114,7 @@ void AutoTestPlantLevelUp::PlantTestSelectedOk()
 					listView->AutoTestPlantLevelUp();
 				}
 			}
-			else if (m_curPlantIndex < ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetCount())
+			else if (m_curPlantIndex < gPlantTypeMgr->GetCount())
 			{
 				m_bLevelUping = false;
 				m_curPlantIndex++;
@@ -127,7 +127,7 @@ void AutoTestPlantLevelUp::PlantTestSelectedOk()
 void AutoTestPlantLevelUp::PlantTestAddPiceceToServer()
 {
 	PlayerInfo* profile = ProfileMgr::GetInstance().GetCurrentProfile();
-	if (profile && ObjectTypeDirectory<PlantType>::GetInstancePtr())
+	if (profile && gPlantTypeMgr)
 	{
 		std::map<std::string, int> pieceCounts;
 		pieceCounts.clear();
@@ -135,7 +135,7 @@ void AutoTestPlantLevelUp::PlantTestAddPiceceToServer()
 		for (size_t i = 0; i < category->Products.size(); i++)
 		{
 			const MagentoProductPropsPtr& product = category->Products[i];
-			RtWeakPtr<const PlantType> type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(product->ObjectItem);
+			RtWeakPtr<const PlantType> type = gPlantTypeMgr->GetTypeFromTypeName(product->ObjectItem);
 			profile->GetPlantPieceCount(type->TypeName);
 			unsigned int need = AutoTestPlantGetNeedPieceCountToMaxLevel(profile, type, product);
 			if (PlantChipNameMapperServerID::GetInstance().GetIdForName(product->ObjectItem) - 111135U < 5)
@@ -149,7 +149,7 @@ void AutoTestPlantLevelUp::PlantTestAddPiceceToServer()
 
 void AutoTestPlantLevelUp::PlantTestSyncPlantFinish(bool i_success)
 {
-	if (CheatManager::GetInstancePtr()->GetToggleValue("AutoTestPlantLevelUp"))
+	if (gCheats->GetToggleValue("AutoTestPlantLevelUp"))
 	{
 		if (i_success)
 		{
@@ -159,9 +159,9 @@ void AutoTestPlantLevelUp::PlantTestSyncPlantFinish(bool i_success)
 		{
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2DialogOneLine(L"Sync Server Plant Data Failed !Please Try");
 			dialog->AddButton(L"[BUTTON_OK]", Sexy::MakeDelegate(*this, &AutoTestPlantLevelUp::AutoConfirmOver), PVZ2UIDialog::BUTTON_TYPE_GENERIC_SECONDARY);
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+			dialog->SetHeaderFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 			dialog->SetBackgroundDarken(true);
-			CheatManager::GetInstancePtr()->SetToggleValue("AutoTestPlantLevelUp", false);
+			gCheats->SetToggleValue("AutoTestPlantLevelUp", false);
 		}
 	}
 }

@@ -14,6 +14,7 @@
 #include "SexyAppFramework/SexyAppBase.h"
 #include "TodLib/TodStringFile.h"
 #include "TimeMgr.h"
+#include "GameCommon.h"
 
 /////////////// Lifecycle ///////////////
 
@@ -226,7 +227,7 @@ void ContentDownloader::ServiceRequestFailed(const Sexy::StructuredData* i_respo
 		if (errorID > 0)
 			onDownloadFailed(Sexy::UTF8StringToWString(error), errorID + 10000);
 		else
-			onDownloadFailed(TodStringTranslate(_S("[DOWNLOAD_FAILED_BODY]")) + Sexy::StrFormat(_S(" (%d)"), errorID), errorID + 10000);
+			onDownloadFailed(LANG_TRANS_SEXY_STRING("[DOWNLOAD_FAILED_BODY]") + Sexy::StrFormat(_S(" (%d)"), errorID), errorID + 10000);
 	}
 	else
 	{

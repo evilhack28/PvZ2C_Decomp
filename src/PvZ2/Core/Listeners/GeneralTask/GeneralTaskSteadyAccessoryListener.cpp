@@ -37,7 +37,7 @@ int GeneralTaskSteadyAccessoryListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt5", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowAvatarListView();
+		gQuickJumpUtil->ShowAvatarListView();
 		return 1;
 	}
 	return 0;

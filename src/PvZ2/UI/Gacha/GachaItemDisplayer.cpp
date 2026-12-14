@@ -20,6 +20,7 @@
 #include "PvZ/PVZ2UIButton.h"
 #include "PvZ/TodLib/TodStringFile.h"
 #include "UIEditor/StringHelper.h"
+#include "GameCommon.h"
 
 namespace GachaItemConfig
 {
@@ -58,22 +59,22 @@ GachaItemDisplayer::GachaItemDisplayer(GachaType i_type, const Rect& i_rect)
     switch (i_type)
     {
     case GACHA_NORMAL:
-        m_headerLabel = TodStringTranslate(L"[GACHA_ITEM_NORMAL_HEADER]");
+        m_headerLabel = LANG_TRANS_SEXY_STRING("[GACHA_ITEM_NORMAL_HEADER]");
         m_descriptionLabel = StringHelper::ReplaceNumberString(std::string("[GACHA_ITEM_NORMAL_DES]"), L"{NUMBER}", coin);
         m_backgroundImage = IMAGE_UI_DIALOG_ASSET_BG_BLUE;
         break;
     case GACHA_RARE:
-        m_headerLabel = TodStringTranslate(L"[GACHA_ITEM_RARE_HEADER]");
+        m_headerLabel = LANG_TRANS_SEXY_STRING("[GACHA_ITEM_RARE_HEADER]");
         m_descriptionLabel = StringHelper::ReplaceNumberString(std::string("[GACHA_ITEM_RARE_DES]"), L"{NUMBER}", coin);
         m_backgroundImage = IMAGE_UI_DIALOG_ASSET_BG_PURPLE;
         break;
     case GACHA_LEGEND:
-        m_headerLabel = TodStringTranslate(L"[GACHA_ITEM_LEGEND_HEADER]");
+        m_headerLabel = LANG_TRANS_SEXY_STRING("[GACHA_ITEM_LEGEND_HEADER]");
         m_descriptionLabel = StringHelper::ReplaceNumberString(std::string("[GACHA_ITEM_LEGEND_DES]"), L"{NUMBER}", coin);
         m_backgroundImage = IMAGE_UI_CARDS_STORE_STORE_COIN_CARD;
         break;
     case GACHA_AVATAR:
-        m_headerLabel = TodStringTranslate(L"[GACHA_ITEM_AVATAR_HEADER]");
+        m_headerLabel = LANG_TRANS_SEXY_STRING("[GACHA_ITEM_AVATAR_HEADER]");
         m_descriptionLabel = StringHelper::ReplaceNumberString(std::string("[GACHA_ITEM_AVATAR_DES]"), L"{NUMBER}", coin);
         m_backgroundImage = IMAGE_UI_DIALOG_ASSET_CARD_PURPLE;
         break;
@@ -88,7 +89,7 @@ GachaItemDisplayer::GachaItemDisplayer(GachaType i_type, const Rect& i_rect)
     AddWidget(m_card);
     AddWidget(UIGachaChest::create(i_type, Rect(0, 0, (int)INV_UI_S((float)i_rect.mWidth), (int)INV_UI_S((float)i_rect.mHeight))));
     m_buyButton = new PVZ2UIButton(101, this, SexyString(L""), Color(Color::White));
-    m_buyButton->AddText(TodStringTranslate(L"[GACHA_ITEM_PREVIEW]"), PrimeText_Game::Typeface_FZShaoEr_24_Outline->Typeface(), BUTTON_JUST_CENTER);
+    m_buyButton->AddText(LANG_TRANS_SEXY_STRING("[GACHA_ITEM_PREVIEW]"), FONT_COPA_WARNING, BUTTON_JUST_CENTER);
     m_buyButton->SetDialogStates(PVZ2UIImage(normalImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(downImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
     AddWidget(m_buyButton);
     Resize(i_rect.mX, i_rect.mY, i_rect.mWidth, i_rect.mHeight);
@@ -182,8 +183,8 @@ void GachaItemDisplayer::Draw(Sexy::Graphics* i_g)
     Rect rect(UI_S(4), 0, mWidth - UI_S(8), mHeight);
     Draw9SliceImage(i_g, rect, m_backgroundImage);
     Rect headerRect(rect.mX + UI_S(10), (int)UI_S(15.0f), rect.mWidth - UI_S(20), m_headerHeightScaled);
-    WriteWordInRect(i_g, m_headerLabel, headerRect, PrimeText_Game::Typeface_FZShaoEr_28_ThickOutline->Typeface(), Color(Color::White), DS_ALIGN_CENTER_VERTICAL_MIDDLE, true);
+    WriteWordInRect(i_g, m_headerLabel, headerRect, FONT_REWARD_DIALOG_TITLE, Color(Color::White), DS_ALIGN_CENTER_VERTICAL_MIDDLE, true);
     int y = UI_S(194) + m_headerHeightScaled + UI_S(35);
-    Rect descRect(rect.mX + UI_S(10), y, rect.mWidth - UI_S(20), (int)(PrimeText_Game::Typeface_FZCuYuan_18->Typeface()->GetLineHeight() * 4.0f));
-    WriteWordInRect(i_g, m_descriptionLabel, descRect, PrimeText_Game::Typeface_FZCuYuan_18->Typeface(), PrimeText_Game::Color_Description_Brown, m_drawAlign, true);
+    Rect descRect(rect.mX + UI_S(10), y, rect.mWidth - UI_S(20), (int)(FONT_CARD_DESCRIPTION->GetLineHeight() * 4.0f));
+    WriteWordInRect(i_g, m_descriptionLabel, descRect, FONT_CARD_DESCRIPTION, PrimeText_Game::Color_Description_Brown, m_drawAlign, true);
 }

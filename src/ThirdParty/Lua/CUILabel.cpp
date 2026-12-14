@@ -110,6 +110,6 @@ void CUILabel::DrawAll(ModalFlags* i_flags, Graphics* i_g)
 	if (m_typeface)
 		m_typeface->DrawString_Line(i_g, 0, 0, mWidth, m_text, m_hAlignment, m_textColor);
 	else
-		WriteWordInRect(i_g, m_text, Rect(0, 0, mWidth, mHeight), PrimeText_Game::Typeface_FZCuYuan_28->Typeface(), PrimeText_Game::Color_Description_Brown, DS_ALIGN_CENTER, true);
+		WriteWordInRect(i_g, m_text, Rect(0, 0, mWidth, mHeight), FONT_WELCOME, PrimeText_Game::Color_Description_Brown, DS_ALIGN_CENTER, true);
 	Widget::DrawAll(i_flags, i_g);
 }

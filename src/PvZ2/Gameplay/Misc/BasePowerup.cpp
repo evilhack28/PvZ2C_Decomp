@@ -170,7 +170,7 @@ void BasePowerup::onExitState_Selected(PowerupState i_toState)
 
 void BasePowerup::onEnterState_Activated(PowerupState i_fromState)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_PowerUp_Menu_Select");
+	gAudioMgr->SendEvent("Play_UI_PowerUp_Menu_Select");
 }
 
 void BasePowerup::updateState_Activated()
@@ -180,7 +180,7 @@ void BasePowerup::updateState_Activated()
 		m_timeRemaining -= PVZ_Dt();
 		if (m_timeRemaining <= 0.f)
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_UI_PowerUp_Menu_TimeUp");
+			gAudioMgr->SendEvent("Play_UI_PowerUp_Menu_TimeUp");
 			Deactivate();
 		}
 	}

@@ -453,7 +453,7 @@ PopAnimRig* WorldMap::GetPopAnimRigByID(const int16 i_popAnimID)
 
 void WorldMap::onWorldMapShown()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_World_Map_Events", NULL);
+	gAudioMgr->SendEvent("Play_World_Map_Events", NULL);
 }
 
 void WorldMap::onServerTimeReceived()
@@ -513,7 +513,7 @@ void WorldMap::DrawZombossHologram(Graphics* i_g, WorldMapCamera* i_camera, floa
 
 void WorldMap::cleanupZombossSoundRTPC()
 {
-	AudioMgr::GetInstancePtr()->UnregisterForAudio(m_zombossSoundID);
+	gAudioMgr->UnregisterForAudio(m_zombossSoundID);
 }
 
 void WorldMap::remapWorldMapEvents()
@@ -547,7 +547,7 @@ void WorldMap::loadMap(const std::string& i_worldName)
 
 void WorldMap::PlayZombossSound(const std::string& i_sampleName)
 {
-	AudioMgr::GetInstancePtr()->SendEventThrottled(i_sampleName, 0.0f, m_zombossSoundID);
+	gAudioMgr->SendEventThrottled(i_sampleName, 0.0f, m_zombossSoundID);
 }
 
 void WorldMap::QueueForLoadLevel(const std::string& i_levelName, const LevelSource i_levelSource)

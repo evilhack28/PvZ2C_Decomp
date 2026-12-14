@@ -291,8 +291,8 @@ float PlantFramework::GetRefundSunAmount()
 
 void PlantFramework::SetAvatarEnable(bool bAvatar)
 {
-	if (PVPManager::GetInstancePtr()->IsLoadServerPlantData() != Server_Plant_Battle &&
-		PVPManager::GetInstancePtr()->IsLoadServerPlantData() != Server_Plant_Occupy_Edit &&
+	if (gPVPManager->IsLoadServerPlantData() != Server_Plant_Battle &&
+		gPVPManager->IsLoadServerPlantData() != Server_Plant_Occupy_Edit &&
 		!CustomLevelUtils::IsCustomLevel() && !NewPVPUtils::IsPlayingNewPVP())
 	{
 		bAvatar = m_plant->GetPlantAvatarShowIndex() >= 0;
@@ -397,10 +397,10 @@ void PlantFramework::Initialize()
 
 	bool avatarEnable;
 
-	if (PVPManager::GetInstancePtr()->IsLoadServerPlantData() == Server_Plant_Battle ||
-		PVPManager::GetInstancePtr()->IsLoadServerPlantData() == Server_Plant_Occupy_Edit)
+	if (gPVPManager->IsLoadServerPlantData() == Server_Plant_Battle ||
+		gPVPManager->IsLoadServerPlantData() == Server_Plant_Occupy_Edit)
 	{
-		avatarEnable = PVPManager::GetInstancePtr()->GetTargetPlantAvatar(m_plant->GetType());
+		avatarEnable = gPVPManager->GetTargetPlantAvatar(m_plant->GetType());
 	}
 	else if (CustomLevelUtils::IsCustomLevel() || NewPVPUtils::IsPlayingNewPVP())
 	{

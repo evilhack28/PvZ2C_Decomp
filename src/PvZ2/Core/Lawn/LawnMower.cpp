@@ -216,7 +216,7 @@ void LawnMower::updateGroundEffect()
 			TideModule* tideModule = gLawnApp->m_board->GetLevelModuleByClass<TideModule>();
 			if (tideModule)
 			{
-				AudioMgr::GetInstancePtr()->SetRTPCValue("Board_WaterOnTiles", tideModule->GetWaveCoveredTiles(), this);
+				gAudioMgr->SetRTPCValue("Board_WaterOnTiles", tideModule->GetWaveCoveredTiles(), this);
 				PlayPositionalSound("Play_UI_Game_Mower_Beach_TurnOn", 0.0f);
 			}
 			m_popAnimRig->PlayAndContinue("attack2");

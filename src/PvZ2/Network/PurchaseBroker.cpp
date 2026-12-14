@@ -606,13 +606,13 @@ void PurchaseBroker::UpdateDialog()
 			SexyString footer;
 			if (m_lostProductId == "")
 			{
-				header = TodStringTranslate(L"[PURCHASE_DIALOG_HEADER]");
-				footer = TodStringTranslate(L"[PURCHASE_DIALOG_BODY_CONNECT]");
+				header = LANG_TRANS_SEXY_STRING("[PURCHASE_DIALOG_HEADER]");
+				footer = LANG_TRANS_SEXY_STRING("[PURCHASE_DIALOG_BODY_CONNECT]");
 			}
 			else
 			{
-				header = TodStringTranslate(L"[PURCHASE_RESTORE_DIALOG_HEADER]");
-				footer = TodStringTranslate(L"[PURCHASE_RESTORE_DIALOG_BODY_CONNECT]");
+				header = LANG_TRANS_SEXY_STRING("[PURCHASE_RESTORE_DIALOG_HEADER]");
+				footer = LANG_TRANS_SEXY_STRING("[PURCHASE_RESTORE_DIALOG_BODY_CONNECT]");
 			}
 			m_watingTimes = m_watingTimes % 60;
 			for (int i = 0; i <= m_watingTimes; i += 10)
@@ -947,8 +947,8 @@ void PurchaseBroker::LostPurchaseSuccessed(std::string sku_id)
 		{
 			SexyString header;
 			SexyString body;
-			header = TodStringTranslate(L"[PURCHASE_DIALOG_CONFIRMED_HEADER]");
-			body = TodReplaceString(TodStringTranslate(L"[PURCHASE_COMPLETE]"), L"{PRODUCT_NAME}", TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str());
+			header = LANG_TRANS_SEXY_STRING("[PURCHASE_DIALOG_CONFIRMED_HEADER]");
+			body = TodReplaceString(LANG_TRANS_SEXY_STRING("[PURCHASE_COMPLETE]"), L"{PRODUCT_NAME}", TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str());
 			dialog->SetHeaderLabel(header);
 			dialog->SetFooterLabel(body);
 			dialog->AddButton(SexyString(L"[CONTINUE_BUTTON]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &PurchaseBroker::onLostPurchaseDialogButtonPressed)));
@@ -997,7 +997,7 @@ void PurchaseBroker::PurchaseSuccessed(std::string orderNumber, std::string sku_
 			player->AddRechargeCurrency((int)product->GetPriceInUSD(false));
 			NDREChargeReward((int)product->GetPriceInUSD(false), sku_id);
 			ChristmasChargeManager::GetInstancePtr()->NewYearChargeAward();
-			HappyVaseCheckBilling::GetInstancePtr()->CheckBillingPoint(sku_id);
+			gHappyVaseCheckBilling->CheckBillingPoint(sku_id);
 			LimitGroupBuyManager::GetInstancePtr()->AddDaveTicket((int)product->GetPriceInUSD(false));
 			gMessageRouter->Post(Message::GetOppoRechargeReward);
 			ActiveItem treasure = gActivityManager->GetActiveItem(Activity_DaveTreasure);
@@ -1082,21 +1082,21 @@ finish:
 			SexyString body;
 			if (m_lostProductId == "")
 			{
-				header = TodStringTranslate(L"[PURCHASE_DIALOG_CONFIRMED_HEADER]");
+				header = LANG_TRANS_SEXY_STRING("[PURCHASE_DIALOG_CONFIRMED_HEADER]");
 				if (player->IsShowRechargeDoubleDialog())
 				{
-					body = Sexy::StrFormat(TodStringTranslate(L"[PURCHASE_DOUBLE_COMPLETE]").c_str(), TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str());
+					body = Sexy::StrFormat(LANG_TRANS_SEXY_STRING("[PURCHASE_DOUBLE_COMPLETE]").c_str(), TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str());
 					player->SetShowRechargeDoubleDialog(false);
 				}
 				else
 				{
-					body = TodReplaceString(TodStringTranslate(L"[PURCHASE_COMPLETE]"), L"{PRODUCT_NAME}", SexyString(TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str()));
+					body = TodReplaceString(LANG_TRANS_SEXY_STRING("[PURCHASE_COMPLETE]"), L"{PRODUCT_NAME}", SexyString(TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str()));
 				}
 			}
 			else
 			{
-				header = TodStringTranslate(L"[PURCHASE_RESTORE_DIALOG_HEADER]");
-				body = TodReplaceString(TodStringTranslate(L"[PURCHASE_RESTORE_DIALOG_DESC]"), L"{PRODUCT_NAME}", SexyString(TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str()));
+				header = LANG_TRANS_SEXY_STRING("[PURCHASE_RESTORE_DIALOG_HEADER]");
+				body = TodReplaceString(LANG_TRANS_SEXY_STRING("[PURCHASE_RESTORE_DIALOG_DESC]"), L"{PRODUCT_NAME}", SexyString(TodStringTranslate(Sexy::UTF8StringToWString(product->GetLocalizedShortDescription())).c_str()));
 			}
 			dialog->SetHeaderLabel(header);
 			dialog->SetFooterLabel(body);
@@ -1209,7 +1209,7 @@ void PurchaseBroker::onSyncPayment(const std::string& i_orderNumber, const std::
 		NetworkMgr::Instance()->GetNewNetWorkProcess()->RequestActivityList(activities, 0, true);
 	}
 	else if (i_skuId == "com.popcap.ios.chs.PVZ2.TimeMystery45")
-		UnchartedModeNetworkMgr::GetInstancePtr()->RequestNetwork();
+		gUnchartedModeNetworkMgr->RequestNetwork();
 	else if (i_skuId == "com.popcap.ios.chs.PVZ2.EasterEgg06")
 	{
 		std::vector<std::pair<int, int>> activities;

@@ -294,7 +294,7 @@ void PowerupManager::addPowerupSet(const std::string& levelPowerupSet)
 	RtWeakPtr<LevelPowerupSet> set(setId);
 	for (std::string name : set->Powerups)
 	{
-		RtWeakPtr<PowerupType> type = ObjectTypeDirectory<PowerupType>::GetInstancePtr()->GetTypeFromTypeName(name);
+		RtWeakPtr<PowerupType> type = gPowerupTypeMgr->GetTypeFromTypeName(name);
 		if (type && profile->GetPowerupUnlockState(name))
 			AddPowerup(name, false);
 	}
@@ -303,7 +303,7 @@ void PowerupManager::addPowerupSet(const std::string& levelPowerupSet)
 void PowerupManager::AddConveyorPowerup(const std::string& i_powerupName)
 {
 	BasePowerup* powerup = NULL;
-	PowerupTypePtr type = ObjectTypeDirectory<PowerupType>::GetInstancePtr()->GetTypeFromTypeName(i_powerupName);
+	PowerupTypePtr type = gPowerupTypeMgr->GetTypeFromTypeName(i_powerupName);
 	RtClass* powerupClass = RtClass::StaticGetClassNamed(type->ClassName.c_str());
 	for (size_t i = 0; i < m_powerups.size(); i++)
 	{
@@ -321,7 +321,7 @@ void PowerupManager::AddConveyorPowerup(const std::string& i_powerupName)
 
 void PowerupManager::AddPowerup(const std::string& i_powerupName, bool i_isLocked)
 {
-	PowerupTypePtr type = ObjectTypeDirectory<PowerupType>::GetInstancePtr()->GetTypeFromTypeName(i_powerupName);
+	PowerupTypePtr type = gPowerupTypeMgr->GetTypeFromTypeName(i_powerupName);
 	size_t i = 0;
 	while (i < m_powerups.size())
 	{
@@ -333,7 +333,7 @@ void PowerupManager::AddPowerup(const std::string& i_powerupName, bool i_isLocke
 	powerup->SetPowerupType(type);
 	m_powerups.push_back(powerup->GetPtr());
 	if (type->TypeName == "powerupdangerroomtacticalcuke")
-		m_powerupTimes = DangerRoomManager::GetInstancePtr()->GetCukeUsedCount();
+		m_powerupTimes = gDangerRoomMgr->GetCukeUsedCount();
 	UIWidget* holder = UIWidget::GetWidgetBySheetName("UIPowerupHolder");
 	PowerupHolderUI* holderUI;
 	if (holder)
@@ -347,7 +347,7 @@ void PowerupManager::AddPowerup(const std::string& i_powerupName, bool i_isLocke
 
 void PowerupManager::RemovePowerup(const std::string& i_powerupName)
 {
-	PowerupTypePtr type = ObjectTypeDirectory<PowerupType>::GetInstancePtr()->GetTypeFromTypeName(i_powerupName);
+	PowerupTypePtr type = gPowerupTypeMgr->GetTypeFromTypeName(i_powerupName);
 	for (int i = 0; i < m_powerups.size(); i++)
 	{
 		if (type == m_powerups[i]->GetType())
@@ -485,13 +485,13 @@ void PowerupManager::ActivatePowerup()
 	PlayerInfo* profile = ProfileMgr::GetInstance().GetCurrentProfile();
 	if (m_activePowerup->GetType()->TypeName == "powerupdangerroomtacticalcuke")
 	{
-		int cukeCount = DangerRoomManager::GetInstancePtr()->GetCukeCount();
+		int cukeCount = gDangerRoomMgr->GetCukeCount();
 		if (cukeCount > 0)
 		{
 			int remaining = cukeCount - 1;
-			DangerRoomManager::GetInstancePtr()->SetCukeCount(remaining);
+			gDangerRoomMgr->SetCukeCount(remaining);
 			gMessageRouter->Post(&Message::UseGemFinish, true);
-			if (remaining == 0 && !DangerRoomManager::GetInstancePtr()->IsTrainingMode())
+			if (remaining == 0 && !gDangerRoomMgr->IsTrainingMode())
 				m_activePowerup->SetIgnoreCost(false);
 		}
 		else

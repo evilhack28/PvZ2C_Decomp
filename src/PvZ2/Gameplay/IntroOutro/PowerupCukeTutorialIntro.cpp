@@ -434,7 +434,7 @@ void PowerupCukeTutorialIntro::onEnterState_ArrowAlert(PowerupCukeTutorialState)
 {
 	ProfileUtils::Profile()->ModifyPowerupUses(sPowerupName, 3);
 	pointArrowAtPowerupButton();
-	gLawnApp->m_board->GetPowerupManager()->GetBasePowerup(ObjectTypeDirectory<PowerupType>::GetInstancePtr()->GetTypeFromTypeName(sPowerupName))->SetIgnoreCost(true);
+	gLawnApp->m_board->GetPowerupManager()->GetBasePowerup(gPowerupTypeMgr->GetTypeFromTypeName(sPowerupName))->SetIgnoreCost(true);
 }
 
 void PowerupCukeTutorialIntro::onEnterState_Plantfood(PowerupCukeTutorialState)

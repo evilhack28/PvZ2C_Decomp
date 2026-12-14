@@ -43,7 +43,7 @@ int GeneralTaskTransgenosisWithCheckListener::JumpToTargetTask()
 {
 	if (GetSecondWorldLevelCompleted(3))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowTransgenosis();
+		gQuickJumpUtil->ShowTransgenosis();
 		return 1;
 	}
 	return 0;

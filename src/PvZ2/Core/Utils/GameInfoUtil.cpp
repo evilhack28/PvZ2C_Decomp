@@ -29,7 +29,7 @@ bool GameInfoUtil::GetRareByAccessaryName(std::string name, int& rare)
 bool GameInfoUtil::GetRareByPlantName(std::string name, int& rare)
 {
     bool found = false;
-    RtWeakPtr<const PlantType> type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(name);
+    RtWeakPtr<const PlantType> type = gPlantTypeMgr->GetTypeFromTypeName(name);
     if (type.IsValid())
     {
         found = true;
@@ -41,9 +41,9 @@ bool GameInfoUtil::GetRareByPlantName(std::string name, int& rare)
 SexyString GameInfoUtil::GetDescriptionById(int id)
 {
     if (id == COINS_ID)
-        return TodStringTranslate(_S("[COIN_STORE]"));
+        return LANG_TRANS_SEXY_STRING("[COIN_STORE]");
     if (id == GEMS_ID)
-        return TodStringTranslate(_S("[GEM_STORE]"));
+        return LANG_TRANS_SEXY_STRING("[GEM_STORE]");
     {
         GameItemInfo info;
         if (GetItemInfoById(id, info))

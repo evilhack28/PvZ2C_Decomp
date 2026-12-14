@@ -37,7 +37,7 @@ int GeneralTaskPlantFamilyRefreshWithCheckListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt10", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowPlantFamily();
+		gQuickJumpUtil->ShowPlantFamily();
 		return 1;
 	}
 	return 0;

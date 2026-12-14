@@ -34,14 +34,14 @@ bool WorldMap_GiftFoReturn::CheckActivated()
 		SetVisible(false);
 		return false;
 	}
-	ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_GiftFoReturn);
+	ActiveItem item = gActivityManager->GetActiveItem(Activity_GiftFoReturn);
 	SetVisible(item.m_bOpen);
 	return item.m_bOpen;
 }
 
 void WorldMap_GiftFoReturn::onButtonClicked()
 {
-	ActivityManager::GetInstancePtr()->Request(Activity_GiftFoReturn, true, false);
+	gActivityManager->Request(Activity_GiftFoReturn, true, false);
 	m_bRequested = true;
 }
 

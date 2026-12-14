@@ -78,7 +78,7 @@ void UI::Dialog::Draw(Sexy::Graphics* i_g)
 
 void UI::Dialog::AttachLawnApp()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Dialog_Open", NULL);
+	gAudioMgr->SendEvent("Play_UI_Dialog_Open", NULL);
 	gLawnApp->mWidgetManager->AddWidget(this);
 	gLawnApp->mWidgetManager->SetFocus(this);
 	gLawnApp->mWidgetManager->BringToFront(this);
@@ -89,7 +89,7 @@ void UI::Dialog::DetachLawnApp()
 {
 	if (gLawnApp->mWidgetManager->HasWidget(this))
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Dialog_Close", NULL);
+		gAudioMgr->SendEvent("Play_UI_Dialog_Close", NULL);
 		gLawnApp->mWidgetManager->RemoveWidget(this);
 		gLawnApp->SafeDeleteWidget(this);
 	}

@@ -166,6 +166,7 @@
 #include "SocialShareMgr.h"
 #include "NewPVPGame.h"
 #include "AdsRewardUI.h"
+#include "GameCommon.h"
 
 namespace RiftUtils { bool IsPlayingRiftLevel(); bool IsRiftTimedLevel(); }
 
@@ -1437,9 +1438,9 @@ void LawnApp::ShowPvpCoinStore()
 	if (box)
 	{
 		box->SetShowType(UIMessageBox::Type_ShowCancel);
-		SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-		SexyString message = TodStringTranslate(L"[PVP_STORE_CLOSE]");
-		SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+		SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+		SexyString message = LANG_TRANS_SEXY_STRING("[PVP_STORE_CLOSE]");
+		SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 		box->SetMessage(message, title);
 		box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 		box->GetButtonCancel()->mLabel = ok;
@@ -1451,7 +1452,7 @@ void LawnApp::ShowPvpCoinBuyConfirm()
 	UIMessageBox* box = UISingletonDialog<UIMessageBox>::ShowDialog();
 	if (box)
 	{
-		box->SetMessage(TodStringTranslate(L"[PVP_COIN_LACK_TIP]"), TodStringTranslate(L"[PVP_COIN_LACK_TITLE]"));
+		box->SetMessage(LANG_TRANS_SEXY_STRING("[PVP_COIN_LACK_TIP]"), LANG_TRANS_SEXY_STRING("[PVP_COIN_LACK_TITLE]"));
 		box->SetShowType(UIMessageBox::Type_ShowOK | UIMessageBox::Type_ShowCancel);
 		box->SetBackground("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_PURPLE");
 		box->SetBackgroundDarken(true, 0.5f);
@@ -1461,7 +1462,7 @@ void LawnApp::ShowPvpCoinBuyConfirm()
 
 void LawnApp::ShowPlantAvatarPackageView(MagentoProductPropsPtr i_props)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1479,7 +1480,7 @@ void LawnApp::ShowPlantAvatarPackageView(MagentoProductPropsPtr i_props)
 
 void LawnApp::ShowPlantRewardDialog(PlantTypePtr i_awardedPlant, bool i_starReward, int i_starNum, bool i_isToPiece, bool i_view)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1495,7 +1496,7 @@ void LawnApp::ShowPlantRewardDialog(PlantTypePtr i_awardedPlant, bool i_starRewa
 
 void LawnApp::ShowAccessoryAwardDialog(Image* i_qualityImg, Image* i_displayImg, SexyString i_name, SexyString i_description, SexyString i_boostDescription)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
 	PVZ2UIAccessoryObjectDisplayer* displayer = new PVZ2UIAccessoryObjectDisplayer(i_qualityImg, i_displayImg, i_name, i_description, i_boostDescription);
 	dialog->SetContents(displayer);
@@ -1505,7 +1506,7 @@ void LawnApp::ShowAccessoryAwardDialog(Image* i_qualityImg, Image* i_displayImg,
 
 void LawnApp::ShowAvatarRewardDialog(PlantTypePtr i_awardedPlant, const std::string& title, const std::string& desc, bool i_starReward, int i_starNum, PlantAvatarType eAvatar, int avatarIndex)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1524,14 +1525,14 @@ void LawnApp::ShowStarConvert()
 {
 	if (!m_starConvert)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_starConvert = new StarConvert();
 		m_isStarConvertOpened = true;
 		mWidgetManager->AddWidget(m_starConvert);
 	}
 	mWidgetManager->BringToFront(m_starConvert);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_starConvert);
 	mWidgetManager->SetFocus(m_starConvert);
 	gMessageRouter->Post(&Message::OpenUI, "StarConvert");
@@ -1548,7 +1549,7 @@ void LawnApp::ShowCBTutorialUI()
 			profile->CompleteTutorial(TUTORIAL_COBCANNON);
 		if (!m_cbTutorialUI)
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+			gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 			m_cbTutorialUI = new CBTutorialUI();
 			mWidgetManager->AddWidget(m_cbTutorialUI);
 		}
@@ -1567,7 +1568,7 @@ void LawnApp::ShowCBTutorialUI()
 
 void LawnApp::ShowBuyPlantDialog(MagentoProductPropsPtr i_props, bool i_quick)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1584,7 +1585,7 @@ void LawnApp::ShowBuyPlantDialog(MagentoProductPropsPtr i_props, bool i_quick)
 
 void LawnApp::ShowBuyAvatarDialog(MagentoProductPropsPtr i_props, bool i_quick)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1601,7 +1602,7 @@ void LawnApp::ShowBuyAvatarDialog(MagentoProductPropsPtr i_props, bool i_quick)
 
 void LawnApp::ShowBuyGachaDialog(MagentoProductPropsPtr i_props, bool i_quick)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1618,7 +1619,7 @@ void LawnApp::ShowBuyGachaDialog(MagentoProductPropsPtr i_props, bool i_quick)
 
 void LawnApp::ShowBuyGiftDialog(MagentoProductPropsPtr i_props, bool i_quick)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1635,7 +1636,7 @@ void LawnApp::ShowBuyGiftDialog(MagentoProductPropsPtr i_props, bool i_quick)
 
 void LawnApp::ShowPlantAvatarInfoDialog(MagentoProductPropsPtr i_props, bool i_showNotice)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1717,8 +1718,8 @@ PVZ2WaitingDialog* LawnApp::ShowWaitingDialog(const SexyString& i_headLabel, int
 void LawnApp::ShareWeChatNewWorld()
 {
 	ShowShareDialog(L"WORLD");
-	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareTitle = Sexy::WStringToUTF8String(TodStringTranslate(L"[SHARE_UNLOCK_NEW_WORLD]"));
-	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareDesc = Sexy::WStringToUTF8String(TodStringTranslate(L"[SHARE_UNLOCK_NEW_WORLD]"));
+	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareTitle = Sexy::WStringToUTF8String(LANG_TRANS_SEXY_STRING("[SHARE_UNLOCK_NEW_WORLD]"));
+	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareDesc = Sexy::WStringToUTF8String(LANG_TRANS_SEXY_STRING("[SHARE_UNLOCK_NEW_WORLD]"));
 	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareUrl = "http://www.qq.com";
 	Sexy::LazySingleton<SocialMgr>::GetInstance().m_cacheShareInfo.shareImageUrl = "http://mat1.gtimg.com/www/images/qq2012/qqlogo_1x.png";
 }
@@ -1727,14 +1728,14 @@ void LawnApp::ShowPlantLevelUpListView()
 {
 	if (!m_plantLevelUpListView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_plantLevelUpListView = new PlantLevelUpListView("", false);
 		mWidgetManager->AddWidget(m_plantLevelUpListView);
 	}
 	mWidgetManager->BringToFront(m_plantLevelUpListView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_plantLevelUpListView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	gMessageRouter->Post(&Message::AutoTestPlantUIShow);
 }
 
@@ -1761,13 +1762,13 @@ void LawnApp::ShowAdventureTeamEditorUI(WorldDungeonInfo i_dungeonInfo)
 {
 	if (!m_TeamEditorUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_TeamEditorUI = new AdventureTeamEditorUI(i_dungeonInfo);
 		mWidgetManager->AddWidget(m_TeamEditorUI);
 	}
 	mWidgetManager->BringToFront(m_TeamEditorUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_TeamEditorUI);
 	mWidgetManager->SetFocus(m_TeamEditorUI);
 	m_TeamEditorUI->TriggerTutorial();
@@ -1797,7 +1798,7 @@ bool LawnApp::SetWidthHeight(int inNewHeight)
 
 bool LawnApp::OpenURL(const std::string& theURL, bool shutdownOnOpen)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 	DoDialog(0, true, L"[OPENING_BROWSER]", L"[OPENING_BROWSER]", L"", 0);
 	return SexyAppBase::OpenURL(theURL, shutdownOnOpen);
 }
@@ -1829,7 +1830,7 @@ void LawnApp::URLOpenFailed(const std::string& theURL)
 	KillDialog(0);
 	CopyToClipboard(theURL);
 	SexyString message = Sexy::StrFormat(L"[OPEN_URL %ls]", Sexy::UTF8StringToWString(theURL).c_str());
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 	DoDialog(0, true, L"[OPEN_BROWSER]", message, L"[DIALOG_STRING_OK]", 3);
 }
 
@@ -1838,8 +1839,8 @@ void LawnApp::ShowMessageDialog(const std::string& title, const std::string& det
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->AddButton(SexyString(L"[BUTTON_OK]"), delegate, PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 }
 
@@ -1848,8 +1849,8 @@ void LawnApp::ShowMessageDialogWithOKButton(const std::string& title, const std:
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->AddButton(SexyString(L"[BUTTON_OK]"), delegate, PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 	dialog->AddButton(SexyString(L"[BUTTON_CANCEL]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::KillPVZ2Dialog)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 }
@@ -1859,8 +1860,8 @@ void LawnApp::ShowMessageDialogNoCallback(const std::string& title, const std::s
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::KillPVZ2Dialog)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 }
 
@@ -1877,7 +1878,7 @@ void LawnApp::OnFinishedInitDangerRoom(bool i_success)
 
 void LawnApp::ShowPlantLevelUpInfoDialog(MagentoProductPropsPtr i_props, bool ShowNotice, bool ShowSpecialPiece, int SpecialPieceId)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -1894,7 +1895,7 @@ void LawnApp::ShowPlantLevelUpInfoDialog(MagentoProductPropsPtr i_props, bool Sh
 
 SexyString LawnApp::GetMoneyString(int i_amount)
 {
-	SexyString result = TodReplaceString(TodStringTranslate(L"[CURRENCY_STRING]"), L"{CURRENCY_SYMBOL}", TodStringTranslate(L"[CURRENCY_SYMBOL]").c_str());
+	SexyString result = TodReplaceString(LANG_TRANS_SEXY_STRING("[CURRENCY_STRING]"), L"{CURRENCY_SYMBOL}", LANG_TRANS_SEXY_STRING("[CURRENCY_SYMBOL]").c_str());
 	result = TodReplaceString(result, L"{AMOUNT}", Sexy::CommaSeparate(i_amount).c_str());
 	return result;
 }
@@ -3199,7 +3200,7 @@ void LawnApp::KillBuyItemUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_BuyItemUI);
 		mWidgetManager->RemoveBaseModal(m_BuyItemUI);
 		SafeDeleteWidget(m_BuyItemUI);
@@ -3216,7 +3217,7 @@ void LawnApp::KillCoinStore()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_coinStore);
 		mWidgetManager->RemoveBaseModal(m_coinStore);
 		SafeDeleteWidget(m_coinStore);
@@ -3233,7 +3234,7 @@ void LawnApp::KillDaveClubUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pDaveClubUI);
 		mWidgetManager->RemoveBaseModal(m_pDaveClubUI);
 		SafeDeleteWidget(m_pDaveClubUI);
@@ -3250,7 +3251,7 @@ void LawnApp::KillFestivalEntranceUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_festivalEntranceUI);
 		mWidgetManager->RemoveBaseModal(m_festivalEntranceUI);
 		SafeDeleteWidget(m_festivalEntranceUI);
@@ -3267,7 +3268,7 @@ void LawnApp::KillNewerPresentUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_newerPresentUI);
 		mWidgetManager->RemoveBaseModal(m_newerPresentUI);
 		SafeDeleteWidget(m_newerPresentUI);
@@ -3311,7 +3312,7 @@ void LawnApp::KillStarLevelChallengeUI()
 
 void LawnApp::ShowBirthdayRewardDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_pBirthdayRewardDialog)
 		KillBirthdayRewardDialog();
 	m_pBirthdayRewardDialog = new BirthdayRewardDialog();
@@ -3333,7 +3334,7 @@ void LawnApp::ShowOppoNewerEventUI()
 	mWidgetManager->BringToFront(m_OppoNewerEventUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_OppoNewerEventUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_OppoNewerEventUI);
 }
 
@@ -3341,7 +3342,7 @@ void LawnApp::KillBirthdayRewardDialog()
 {
 	if (m_pBirthdayRewardDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pBirthdayRewardDialog);
 		mWidgetManager->RemoveBaseModal(m_pBirthdayRewardDialog);
 		SafeDeleteWidget(m_pBirthdayRewardDialog);
@@ -3405,7 +3406,7 @@ void LawnApp::KillConsumptionRewardDialog()
 {
 	if (m_pConsumptionRewardDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pConsumptionRewardDialog);
 		mWidgetManager->RemoveBaseModal(m_pConsumptionRewardDialog);
 		SafeDeleteWidget(m_pConsumptionRewardDialog);
@@ -3417,7 +3418,7 @@ void LawnApp::KillDailyAchievement()
 {
 	if (m_dailyAchievement)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_dailyAchievement);
 		mWidgetManager->RemoveBaseModal(m_dailyAchievement);
 		SafeDeleteWidget(m_dailyAchievement);
@@ -3430,7 +3431,7 @@ void LawnApp::KillLanternRiddlesUI()
 {
 	if (m_lanternRiddlesUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_lanternRiddlesUI);
 		mWidgetManager->RemoveBaseModal(m_lanternRiddlesUI);
 		SafeDeleteWidget(m_lanternRiddlesUI);
@@ -3442,7 +3443,7 @@ void LawnApp::KillLevelOfTheDayProgressiveAwardDialog()
 {
 	if (m_pLevelOfTheDay_ProgressiveAwardDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pLevelOfTheDay_ProgressiveAwardDialog);
 		mWidgetManager->RemoveBaseModal(m_pLevelOfTheDay_ProgressiveAwardDialog);
 		SafeDeleteWidget(m_pLevelOfTheDay_ProgressiveAwardDialog);
@@ -3454,7 +3455,7 @@ void LawnApp::KillLevelOfTheDayRewardDialog()
 {
 	if (m_pLevelOfTheDayRewardDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pLevelOfTheDayRewardDialog);
 		mWidgetManager->RemoveBaseModal(m_pLevelOfTheDayRewardDialog);
 		SafeDeleteWidget(m_pLevelOfTheDayRewardDialog);
@@ -3479,7 +3480,7 @@ void LawnApp::KillLotteryUI()
 {
 	if (m_LotteryUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_LotteryUI);
 		mWidgetManager->RemoveBaseModal(m_LotteryUI);
 		SafeDeleteWidget(m_LotteryUI);
@@ -3491,7 +3492,7 @@ void LawnApp::KillPVPZombieLevelUpDialog()
 {
 	if (m_pPVPZombieLevelUpDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pPVPZombieLevelUpDialog);
 		mWidgetManager->RemoveBaseModal(m_pPVPZombieLevelUpDialog);
 		SafeDeleteWidget(m_pPVPZombieLevelUpDialog);
@@ -3503,7 +3504,7 @@ void LawnApp::KillPlantAccessoryUI()
 {
 	if (m_plantAccessoryUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_plantAccessoryUI);
 		mWidgetManager->RemoveBaseModal(m_plantAccessoryUI);
 		SafeDeleteWidget(m_plantAccessoryUI);
@@ -3580,7 +3581,7 @@ void LawnApp::KillRedPackUI()
 {
 	if (m_redPackUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_redPackUI);
 		mWidgetManager->RemoveBaseModal(m_redPackUI);
 		SafeDeleteWidget(m_redPackUI);
@@ -3596,7 +3597,7 @@ void LawnApp::KillAdventureBonusUI()
 {
 	if (m_AdventureBonusUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_AdventureBonusUI);
 		SafeDeleteWidget(m_AdventureBonusUI);
 		m_AdventureBonusUI = NULL;
@@ -3607,7 +3608,7 @@ void LawnApp::KillAdventureOpenedUI()
 {
 	if (m_AdventureOpenedUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_AdventureOpenedUI);
 		SafeDeleteWidget(m_AdventureOpenedUI);
 		m_AdventureOpenedUI = NULL;
@@ -3618,7 +3619,7 @@ void LawnApp::KillAdventureSurpriseUI()
 {
 	if (m_AdventureSurpriseUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_AdventureSurpriseUI);
 		SafeDeleteWidget(m_AdventureSurpriseUI);
 		m_AdventureSurpriseUI = NULL;
@@ -3629,7 +3630,7 @@ void LawnApp::KillAdventureTeamEditorUI()
 {
 	if (m_TeamEditorUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_TeamEditorUI);
 		SafeDeleteWidget(m_TeamEditorUI);
 		m_TeamEditorUI = NULL;
@@ -3640,7 +3641,7 @@ void LawnApp::KillArtifactCultivationListView()
 {
 	if (m_artifactCultivationListView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_artifactCultivationListView);
 		SafeDeleteWidget(m_artifactCultivationListView);
 		m_artifactCultivationListView = NULL;
@@ -3651,7 +3652,7 @@ void LawnApp::KillGoldenEggOpenUI()
 {
 	if (m_goldenEggOpenUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_goldenEggOpenUI);
 		SafeDeleteWidget(m_goldenEggOpenUI);
 		m_goldenEggOpenUI = NULL;
@@ -3663,7 +3664,7 @@ void LawnApp::KillLevelofDayEntrance()
 {
 	if (m_levelofDayEntrance)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_levelofDayEntrance);
 		SafeDeleteWidget(m_levelofDayEntrance);
 		m_levelofDayEntrance = NULL;
@@ -3674,7 +3675,7 @@ void LawnApp::KillNostalgiaPVZGameView()
 {
 	if (m_nostalgiaPVZGameView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Stop_Music_Anniversary");
+		gAudioMgr->SendEvent("Stop_Music_Anniversary");
 		mWidgetManager->RemoveWidget(m_nostalgiaPVZGameView);
 		SafeDeleteWidget(m_nostalgiaPVZGameView);
 		m_nostalgiaPVZGameView = NULL;
@@ -3685,7 +3686,7 @@ void LawnApp::KillPlantGeneEnhancementView()
 {
 	if (m_plantGeneEnhancementView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_plantGeneEnhancementView);
 		SafeDeleteWidget(m_plantGeneEnhancementView);
 		m_plantGeneEnhancementView = NULL;
@@ -3708,7 +3709,7 @@ void LawnApp::KillRechargeGiftUI()
 {
 	if (m_RechargeGiftUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_RechargeGiftUI);
 		SafeDeleteWidget(m_RechargeGiftUI);
 		m_RechargeGiftUI = NULL;
@@ -3719,7 +3720,7 @@ void LawnApp::KillRedeemRewardUI()
 {
 	if (m_RedeemRewardUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_RedeemRewardUI);
 		SafeDeleteWidget(m_RedeemRewardUI);
 		m_RedeemRewardUI = NULL;
@@ -3730,7 +3731,7 @@ void LawnApp::KillStarConvert()
 {
 	if (m_starConvert)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_starConvert);
 		SafeDeleteWidget(m_starConvert);
 		m_starConvert = NULL;
@@ -3741,7 +3742,7 @@ void LawnApp::KillTGAvatarPieceTableUI()
 {
 	if (m_tgAvatarPieceTableUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_tgAvatarPieceTableUI);
 		SafeDeleteWidget(m_tgAvatarPieceTableUI);
 		m_tgAvatarPieceTableUI = NULL;
@@ -3752,7 +3753,7 @@ void LawnApp::KillTGPieceTableUI()
 {
 	if (m_tgPieceTableUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_tgPieceTableUI);
 		SafeDeleteWidget(m_tgPieceTableUI);
 		m_tgPieceTableUI = NULL;
@@ -4084,12 +4085,12 @@ void LawnApp::KillWelfareChooseDialog()
 
 void LawnApp::KillPlantLevelUpListView()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_plantLevelUpListView);
 	SafeDeleteWidget(m_plantLevelUpListView);
 	m_plantLevelUpListView = NULL;
-	if (CheatManager::GetInstancePtr() && CheatManager::GetInstancePtr()->GetToggleValue("AutoTestPlantLevelUp"))
-		CheatManager::GetInstancePtr()->SetToggleValue("AutoTestPlantLevelUp", false);
+	if (gCheats && gCheats->GetToggleValue("AutoTestPlantLevelUp"))
+		gCheats->SetToggleValue("AutoTestPlantLevelUp", false);
 }
 
 void LawnApp::KillWorldMap()
@@ -4116,7 +4117,7 @@ void LawnApp::KillGachaUI()
 {
 	if (m_gachaUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		if (mWidgetManager->HasWidget(m_gachaUI))
 		{
 			mWidgetManager->RemoveWidget(m_gachaUI);
@@ -4131,7 +4132,7 @@ void LawnApp::KillGachaUI()
 
 void LawnApp::KillPowerPKView()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	if (m_board)
 	{
 		ResumeMusic();
@@ -4150,7 +4151,7 @@ void LawnApp::KillCollectableAdUI()
 {
 	if (m_CollectableAdUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_CollectableAdUI);
 		SafeDeleteWidget(m_CollectableAdUI);
@@ -4162,7 +4163,7 @@ void LawnApp::KillDailySignActivityRewardView()
 {
 	if (m_DailySignRewardView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_DailySignRewardView);
 		SafeDeleteWidget(m_DailySignRewardView);
@@ -4174,7 +4175,7 @@ void LawnApp::KillDangerRoomSpecialOfferUI()
 {
 	if (m_DangerRoomSpecialOfferUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_DangerRoomSpecialOfferUI);
 		SafeDeleteWidget(m_DangerRoomSpecialOfferUI);
@@ -4186,7 +4187,7 @@ void LawnApp::KillExpPlantRewardView()
 {
 	if (m_ExpPlantRewardView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_ExpPlantRewardView);
 		SafeDeleteWidget(m_ExpPlantRewardView);
@@ -4198,13 +4199,13 @@ void LawnApp::ShowGLDeliveryUI()
 {
 	if (!m_GLDeliveryUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_GLDeliveryUI = new GLDeliveryInfoWidget();
 		mWidgetManager->AddWidget(m_GLDeliveryUI);
 	}
 	mWidgetManager->BringToFront(m_GLDeliveryUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_GLDeliveryUI);
 	mWidgetManager->SetFocus(m_GLDeliveryUI);
 	if (m_GLDeliveryUI)
@@ -4227,7 +4228,7 @@ void LawnApp::KillGLDeliveryUI()
 	if (m_GLDeliveryUI)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_GLDeliveryUI);
 		SafeDeleteWidget(m_GLDeliveryUI);
 		m_GLDeliveryUI = NULL;
@@ -4238,13 +4239,13 @@ void LawnApp::ShowGLStoneLotInfoWidget()
 {
 	if (!m_GLGLStoneLotUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_GLGLStoneLotUI = new GLStoneLotInfoWidget();
 		mWidgetManager->AddWidget(m_GLGLStoneLotUI);
 	}
 	mWidgetManager->BringToFront(m_GLGLStoneLotUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_GLGLStoneLotUI);
 	mWidgetManager->SetFocus(m_GLGLStoneLotUI);
 	if (m_GLGLStoneLotUI)
@@ -4267,7 +4268,7 @@ void LawnApp::KillGLStoneLotInfoWidget()
 	if (m_GLGLStoneLotUI)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_GLGLStoneLotUI);
 		SafeDeleteWidget(m_GLGLStoneLotUI);
 		m_GLGLStoneLotUI = NULL;
@@ -4278,7 +4279,7 @@ void LawnApp::KillGemOfferHintUI()
 {
 	if (m_GemOfferHintUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_GemOfferHintUI);
 		SafeDeleteWidget(m_GemOfferHintUI);
@@ -4290,7 +4291,7 @@ void LawnApp::KillLostNetActivityUI()
 {
 	if (m_lostNetActivityUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_lostNetActivityUI);
 		SafeDeleteWidget(m_lostNetActivityUI);
@@ -4302,7 +4303,7 @@ void LawnApp::KillPlantBundleUI()
 {
 	if (m_PlantBundleUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_PlantBundleUI);
 		SafeDeleteWidget(m_PlantBundleUI);
@@ -4314,7 +4315,7 @@ void LawnApp::KillPlantSpecialOfferUI()
 {
 	if (m_PlantSpecialOfferUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_PlantSpecialOfferUI);
 		SafeDeleteWidget(m_PlantSpecialOfferUI);
@@ -4326,7 +4327,7 @@ void LawnApp::KillRecallOfferUI()
 {
 	if (m_RecallOfferUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_RecallOfferUI);
 		SafeDeleteWidget(m_RecallOfferUI);
@@ -4338,7 +4339,7 @@ void LawnApp::KillRechargeRewardUI()
 {
 	if (m_RechargeRewardUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_RechargeRewardUI);
 		SafeDeleteWidget(m_RechargeRewardUI);
@@ -4351,7 +4352,7 @@ void LawnApp::KillSalesUI()
 	if (m_salesUI)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_salesUI);
 		SafeDeleteWidget(m_salesUI);
 		m_salesUI = NULL;
@@ -4362,7 +4363,7 @@ void LawnApp::KillSevenDaysRewardView()
 {
 	if (m_NDDailyLoginRewardView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_NDDailyLoginRewardView);
 		SafeDeleteWidget(m_NDDailyLoginRewardView);
@@ -4374,7 +4375,7 @@ void LawnApp::KillShareRewardView()
 {
 	if (m_ShareRewardView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_ShareRewardView);
 		SafeDeleteWidget(m_ShareRewardView);
@@ -4386,7 +4387,7 @@ void LawnApp::KillShareWechatUI()
 {
 	if (m_ShareWechatUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_ShareWechatUI);
 		SafeDeleteWidget(m_ShareWechatUI);
@@ -4398,7 +4399,7 @@ void LawnApp::RefreshTransGenosisUI()
 {
 	if (m_transGenosisUI)
 	{
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_TransGenosis);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_TransGenosis);
 		if (item.IsValid())
 		{
 			TGConfig config;
@@ -4414,18 +4415,18 @@ void LawnApp::ShowTransGenosisUI(bool i_refreshByNetwork)
 {
 	if (!m_transGenosisUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_transGenosisUI = new TransGenosisUI();
 		mWidgetManager->AddWidget(m_transGenosisUI);
 	}
 	mWidgetManager->BringToFront(m_transGenosisUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_transGenosisUI);
 	mWidgetManager->SetFocus(m_transGenosisUI);
 	if (m_transGenosisUI)
 	{
-		bool disabled = CheatManager::GetInstancePtr()->GetToggleValue("DisableNetworkRefresh");
+		bool disabled = gCheats->GetToggleValue("DisableNetworkRefresh");
 		if (__builtin_expect(!!(!(i_refreshByNetwork && !disabled)), 1))
 			m_transGenosisUI->ShowWindow();
 		else
@@ -4443,7 +4444,7 @@ void LawnApp::KillTransGenosisUI()
 	if (m_transGenosisUI)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_transGenosisUI);
 		SafeDeleteWidget(m_transGenosisUI);
 		m_transGenosisUI = NULL;
@@ -4454,7 +4455,7 @@ void LawnApp::KillTwoYearBirthday()
 {
 	if (m_TwoYearBirthday)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_TwoYearBirthday);
 		SafeDeleteWidget(m_TwoYearBirthday);
@@ -4504,7 +4505,7 @@ void LawnApp::KillWaitingDialog()
 
 void LawnApp::KillPvpCoinStore()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_pvpCoinStore);
 	mWidgetManager->RemoveBaseModal(m_pvpCoinStore);
 	SafeDeleteWidget(m_pvpCoinStore);
@@ -4513,7 +4514,7 @@ void LawnApp::KillPvpCoinStore()
 
 void LawnApp::KillPvpUpgrade()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_pvpUpgrade);
 	mWidgetManager->RemoveBaseModal(m_pvpUpgrade);
 	SafeDeleteWidget(m_pvpUpgrade);
@@ -4533,7 +4534,7 @@ void LawnApp::KillJoustLeagueInfoScreen()
 
 void LawnApp::KillAlmanac()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Almanac_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Almanac_Close");
 	mWidgetManager->RemoveWidget(m_almanac);
 	SafeDeleteWidget(m_almanac);
 	m_almanac = NULL;
@@ -4541,7 +4542,7 @@ void LawnApp::KillAlmanac()
 
 void LawnApp::KillAwakenWidget()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Almanac_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Almanac_Close");
 	mWidgetManager->RemoveWidget(m_awakenWidget);
 	SafeDeleteWidget(m_awakenWidget);
 	m_awakenWidget = NULL;
@@ -4561,7 +4562,7 @@ void LawnApp::KillNewOptionsDialog()
 
 void LawnApp::KillPlantAvatarListView()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_plantAvatarListView);
 	SafeDeleteWidget(m_plantAvatarListView);
 	m_plantAvatarListView = NULL;
@@ -4569,7 +4570,7 @@ void LawnApp::KillPlantAvatarListView()
 
 void LawnApp::KillPlantTrialView()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_pPlantTrialView);
 	SafeDeleteWidget(m_pPlantTrialView);
 	m_pPlantTrialView = NULL;
@@ -4577,7 +4578,7 @@ void LawnApp::KillPlantTrialView()
 
 void LawnApp::KillStoreUI()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 	mWidgetManager->RemoveWidget(m_storeUI);
 	SafeDeleteWidget(m_storeUI);
 	m_storeUI = NULL;
@@ -4589,7 +4590,7 @@ void LawnApp::KillGameMaskUI()
 	if (m_pGameMaskUI)
 	{
 		mWidgetManager->BringToBack(m_pGameMaskUI);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		m_pGameMaskUI->DoClose();
 		m_pGameMaskUI = NULL;
 	}
@@ -4677,18 +4678,18 @@ void LawnApp::ShowGeilivableLottery(bool i_refreshByNetwork)
 	{
 		if (!m_geilivableLottery)
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+			gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 			m_geilivableLottery = new GeilivableLottery();
 			mWidgetManager->AddWidget(m_geilivableLottery);
 		}
 		mWidgetManager->BringToFront(m_geilivableLottery);
 		PushOverlaysToTop();
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+		gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 		mWidgetManager->AddBaseModal(m_geilivableLottery);
 		mWidgetManager->SetFocus(m_geilivableLottery);
 		if (m_geilivableLottery)
 		{
-			if (CheatManager::GetInstancePtr()->GetToggleValue("DisableNetworkRefresh") || !i_refreshByNetwork)
+			if (gCheats->GetToggleValue("DisableNetworkRefresh") || !i_refreshByNetwork)
 				m_geilivableLottery->ShowWindow();
 			else
 			{
@@ -4715,18 +4716,18 @@ void LawnApp::ShowStoneLottery(bool i_refreshByNetwork)
 	}
 	if (!m_pStoneLottery)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_pStoneLottery = new StoneLottery();
 		mWidgetManager->AddWidget(m_pStoneLottery);
 	}
 	mWidgetManager->BringToFront(m_pStoneLottery);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_pStoneLottery);
 	mWidgetManager->SetFocus(m_pStoneLottery);
 	if (m_pStoneLottery)
 	{
-		if (CheatManager::GetInstancePtr()->GetToggleValue("DisableNetworkRefresh") || !i_refreshByNetwork)
+		if (gCheats->GetToggleValue("DisableNetworkRefresh") || !i_refreshByNetwork)
 			m_pStoneLottery->ShowWindow();
 		else
 		{
@@ -4750,7 +4751,7 @@ void LawnApp::KillGeilivableLottery()
 	if (m_geilivableLottery)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_geilivableLottery);
 		SafeDeleteWidget(m_geilivableLottery);
 		m_geilivableLottery = NULL;
@@ -4761,7 +4762,7 @@ void LawnApp::RefreshGeilivableLottery()
 {
 	if (m_geilivableLottery)
 	{
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_Consumption_Reward);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_Consumption_Reward);
 		if (item.IsValid())
 		{
 			GeilivableLotteryConfig config;
@@ -4786,7 +4787,7 @@ void LawnApp::RefreshStoneLottery()
 {
 	if (m_pStoneLottery)
 	{
-		ActiveItem item = ActivityManager::GetInstancePtr()->GetActiveItem(Activity_NationdayWheelLuck2018);
+		ActiveItem item = gActivityManager->GetActiveItem(Activity_NationdayWheelLuck2018);
 		if (item.IsValid())
 		{
 			StoneLotteryConfig config;
@@ -4853,10 +4854,10 @@ void LawnApp::UIOrientationChanged(UI_ORIENTATION theOrientation)
 
 void LawnApp::ShowFakeAlert(int32 i_errorCode)
 {
-	SexyString message = TodStringTranslate(L"[DIA_FAKE_SAVE_WARNING]");
+	SexyString message = LANG_TRANS_SEXY_STRING("[DIA_FAKE_SAVE_WARNING]");
 	message += Sexy::StrFormat(L"\n Error Code : [%d]", i_errorCode);
 	std::string text = Sexy::SexyStringToUTF8String(message);
-	std::string ok = Sexy::SexyStringToUTF8String(TodStringTranslate(L"[BUTTON_OK]"));
+	std::string ok = Sexy::SexyStringToUTF8String(LANG_TRANS_SEXY_STRING("[BUTTON_OK]"));
 	Android::UI::ShowAlertDialog("", text, ok, false);
 }
 
@@ -4868,7 +4869,7 @@ void LawnApp::KillStoneLottery()
 	if (m_pStoneLottery)
 	{
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_pStoneLottery);
 		SafeDeleteWidget(m_pStoneLottery);
 		m_pStoneLottery = NULL;
@@ -4879,7 +4880,7 @@ void LawnApp::KillCBTutorialUI()
 {
 	if (m_cbTutorialUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_cbTutorialUI);
 		SafeDeleteWidget(m_cbTutorialUI);
 		m_cbTutorialUI = NULL;
@@ -4892,7 +4893,7 @@ void LawnApp::KillPlantAdventureUI()
 {
 	if (m_PlantAdventureUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_PlantAdventureUI);
 		SafeDeleteWidget(m_PlantAdventureUI);
 		m_PlantAdventureUI = NULL;
@@ -5126,12 +5127,12 @@ void LawnApp::SetAdsStatus(AdvertisementType adsType, bool status)
 
 void LawnApp::MuteMusic()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Mute_Music_Bus");
+	gAudioMgr->SendEvent("Mute_Music_Bus");
 }
 
 void LawnApp::UnmuteMusic()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Unmute_Music_Bus");
+	gAudioMgr->SendEvent("Unmute_Music_Bus");
 }
 
 std::string LawnApp::GetDeviceType()
@@ -5146,7 +5147,7 @@ std::string LawnApp::GetPackageName(const std::string& i_defaultIOS)
 
 void LawnApp::TouchesCanceled()
 {
-	CheatUIPanel::GetInstancePtr()->TouchesCanceled();
+	gCheatUI->TouchesCanceled();
 	SexyAppBase::TouchesCanceled();
 }
 
@@ -5340,7 +5341,7 @@ void LawnApp::StopMusic(const char* i_event)
 {
 	m_MusicPausedCount = 0;
 	m_isMusicPlaying = false;
-	AudioMgr::GetInstancePtr()->SendEvent(i_event);
+	gAudioMgr->SendEvent(i_event);
 	Sexy::OutputDebugStrF("============= StopMusic - %s\n", i_event);
 }
 
@@ -5348,7 +5349,7 @@ void LawnApp::PlayMusic(const char* i_event)
 {
 	m_MusicPausedCount = 0;
 	m_isMusicPlaying = true;
-	AudioMgr::GetInstancePtr()->SendEvent(i_event);
+	gAudioMgr->SendEvent(i_event);
 	Sexy::OutputDebugStrF("=============PlayMusic - %s\n", i_event);
 }
 
@@ -5389,7 +5390,7 @@ void LawnApp::PlayMusicCallback(const char* i_event, IInteractiveAudioCallbackLi
 {
 	m_MusicPausedCount = 0;
 	m_isMusicPlaying = true;
-	m_callbackEventID = AudioMgr::GetInstancePtr()->SendEventCallback(i_event, IACT_MusicSyncAll, i_listener);
+	m_callbackEventID = gAudioMgr->SendEventCallback(i_event, IACT_MusicSyncAll, i_listener);
 }
 
 void LawnApp::onConfirmExitGame()
@@ -5534,7 +5535,7 @@ bool LawnApp::IsConnectOnWifi()
 
 void LawnApp::UpdateFrames()
 {
-	TimeMgr::GetInstancePtr()->Update();
+	gTimeMgr->Update();
 	SexyApp::UpdateFrames();
 	DTimerManager::getInstane()->update();
 	m_gameStateMgr.Update();
@@ -5552,8 +5553,8 @@ void LawnApp::UpdateFrames()
 	NetworkMgr::Instance()->Update();
 	Sexy::LazySingleton<Lua::CLuaEngine>::GetInstancePtr()->Update();
 	ServerTime::Instance()->Update(0.0f);
-	PVPManager::GetInstancePtr()->Update();
-	ActivityManager::GetInstancePtr()->Update();
+	gPVPManager->Update();
+	gActivityManager->Update();
 	IdentifierMgr::GetInstancePtr()->Update();
 	GemOfferMgr::GetInstance().Update();
 	AuthMgr::GetInstance().Update(PVZ_RealDt());
@@ -5561,7 +5562,7 @@ void LawnApp::UpdateFrames()
 	TutorialEffectMgr::GetInstance().Update();
 	TGALogMgr::GetInstance().UpdateFrame();
 	SocialShareMgr::GetInstance().Update();
-	NewPVPMgr::GetInstancePtr()->Update();
+	gNewPVPMgr->Update();
 }
 
 bool LawnApp::IsAdActivated()
@@ -5576,21 +5577,21 @@ bool LawnApp::HasAnyServiceAvailable()
 
 void LawnApp::TouchBegan(const Sexy::Touch& i_touch)
 {
-	if (!CheatUIPanel::GetInstancePtr()->TouchBegan(i_touch))
+	if (!gCheatUI->TouchBegan(i_touch))
 		SexyAppBase::TouchBegan(i_touch);
 	Sexy::LazySingleton<CustomLevelMgr>::GetInstance().TryResetTutorialSkipTimer();
 }
 
 void LawnApp::TouchMoved(const Sexy::Touch& i_touch)
 {
-	if (!CheatUIPanel::GetInstancePtr()->TouchMoved(i_touch))
+	if (!gCheatUI->TouchMoved(i_touch))
 		SexyAppBase::TouchMoved(i_touch);
 }
 
 void LawnApp::TouchEnded(const Sexy::Touch& i_touch)
 {
 	m_lastTouchEndTimne = PVZ_RealT();
-	if (!CheatUIPanel::GetInstancePtr()->TouchEnded(i_touch))
+	if (!gCheatUI->TouchEnded(i_touch))
 		SexyAppBase::TouchEnded(i_touch);
 }
 
@@ -5941,7 +5942,7 @@ void LawnApp::PauseMusic()
 		else
 		{
 			Sexy::OutputDebugStrF("LawnApp::PauseMusic\n");
-			AudioMgr::GetInstancePtr()->SendEvent("Pause_Master_Audio_Bus");
+			gAudioMgr->SendEvent("Pause_Master_Audio_Bus");
 			m_MusicPausedCount = 1;
 		}
 	}
@@ -5956,7 +5957,7 @@ void LawnApp::ResumeMusic()
 		if (m_MusicPausedCount == 0)
 		{
 			Sexy::OutputDebugStrF("LawnApp::ResumeMusic\n");
-			AudioMgr::GetInstancePtr()->SendEvent("Resume_Master_Audio_Bus");
+			gAudioMgr->SendEvent("Resume_Master_Audio_Bus");
 		}
 	}
 	Sexy::OutputDebugStrF("LawnApp::ResumeMusic m_bIsMusicPlaying=%d, m_MusicPausedCount=%d\n", m_isMusicPlaying, m_MusicPausedCount);
@@ -6015,7 +6016,7 @@ bool LawnApp::CheckNetWork()
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(SexyString(L"[NETWORK_NOT_CONNECTED_TITLE]"), SexyString(L"[NETWORK_NOT_CONNECTED_TEXT]"));
 		dialog->SetBackgroundDarken(true, 0.5f);
 		dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnCancelStore)));
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+		gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 		if (m_board)
 		{
 			m_board->ClearCursors();
@@ -6192,7 +6193,7 @@ void LawnApp::CreateGoldenEggOpenUI()
 {
 	if (!m_goldenEggOpenUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_goldenEggOpenUI = new GoldenEggOpenUI();
 		m_goldenEggOpenUI->InitView();
 		mWidgetManager->AddWidget(m_goldenEggOpenUI);
@@ -6313,7 +6314,7 @@ void LawnApp::KillLoginReward()
 {
 	if (m_loginReward)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_loginReward);
 		mWidgetManager->RemoveBaseModal(m_loginReward);
 		SafeDeleteWidget(m_loginReward);
@@ -6326,7 +6327,7 @@ void LawnApp::KillDailySignReward()
 {
 	if (m_dailySignReward)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_dailySignReward);
 		mWidgetManager->RemoveBaseModal(m_dailySignReward);
 		SafeDeleteWidget(m_dailySignReward);
@@ -6345,7 +6346,7 @@ void LawnApp::killPlantDefenceEntrance()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_plantDefenceEntrance);
 		mWidgetManager->RemoveBaseModal(m_plantDefenceEntrance);
 		SafeDeleteWidget(m_plantDefenceEntrance);
@@ -6355,7 +6356,7 @@ void LawnApp::killPlantDefenceEntrance()
 
 void LawnApp::ShowChoosePlantsDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_ChoosePlantsDialog)
 		m_ChoosePlantsDialog = new WorldMapChooseDialog(eDialog_Type_Plant);
 	mWidgetManager->AddWidget(m_ChoosePlantsDialog);
@@ -6366,7 +6367,7 @@ void LawnApp::ShowChoosePlantsDialog()
 
 void LawnApp::ShowChooseRiddlesDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_ChooseRiddlesDialog)
 		m_ChooseRiddlesDialog = new WorldMapChooseDialog(eDialog_Type_Riddles);
 	mWidgetManager->AddWidget(m_ChooseRiddlesDialog);
@@ -6377,7 +6378,7 @@ void LawnApp::ShowChooseRiddlesDialog()
 
 void LawnApp::ShowChooseWelfareDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_ChooseWelfaleDialog)
 		m_ChooseWelfaleDialog = new WorldMapChooseDialog(eDialog_Type_Welfare);
 	mWidgetManager->AddWidget(m_ChooseWelfaleDialog);
@@ -6388,7 +6389,7 @@ void LawnApp::ShowChooseWelfareDialog()
 
 void LawnApp::ShowChallengeChooseDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_challengeChooseDialog)
 		m_challengeChooseDialog = new WorldMapChallengeChooseDialog(1);
 	mWidgetManager->AddWidget(m_challengeChooseDialog);
@@ -6399,7 +6400,7 @@ void LawnApp::ShowChallengeChooseDialog()
 
 void LawnApp::ShowWelfareChooseDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_welfareChooseDialog)
 		m_welfareChooseDialog = new WorldMapWelfareChooseDialog(1);
 	mWidgetManager->AddWidget(m_welfareChooseDialog);
@@ -6410,7 +6411,7 @@ void LawnApp::ShowWelfareChooseDialog()
 
 void LawnApp::ShowShopChooseDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_shopChooseDialog)
 		m_shopChooseDialog = new WorldMapShopChooseDialog(1);
 	mWidgetManager->AddWidget(m_shopChooseDialog);
@@ -6421,7 +6422,7 @@ void LawnApp::ShowShopChooseDialog()
 
 void LawnApp::ShowDailyActivityChooseDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_dailyActivityChooseDialog)
 		m_dailyActivityChooseDialog = new WorldMapDailyActivityChooseDialog(1);
 	mWidgetManager->AddWidget(m_dailyActivityChooseDialog);
@@ -6432,7 +6433,7 @@ void LawnApp::ShowDailyActivityChooseDialog()
 
 void LawnApp::ShowChooseActivityLevelsDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_ChooseActivityLevelsDialog)
 		m_ChooseActivityLevelsDialog = new WorldMapChooseDialog(eDialog_Type_ActivityLevel);
 	mWidgetManager->AddWidget(m_ChooseActivityLevelsDialog);
@@ -6465,7 +6466,7 @@ void LawnApp::ShowRechargeBundleUI()
 	mWidgetManager->BringToFront(m_RechargeBundleUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_RechargeBundleUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_RechargeBundleUI);
 }
 
@@ -6473,7 +6474,7 @@ void LawnApp::KillRechargeBundleUI()
 {
 	if (m_RechargeBundleUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		gMessageRouter->Post(&Message::ActivePopupUIClosed);
 		mWidgetManager->RemoveWidget(m_RechargeBundleUI);
 		SafeDeleteWidget(m_RechargeBundleUI);
@@ -6483,7 +6484,7 @@ void LawnApp::KillRechargeBundleUI()
 
 void LawnApp::ShowActivityHomeExtra()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_activityHomeExtra)
 		m_activityHomeExtra = new WorldMapActivityHomeExtra(1);
 	mWidgetManager->AddWidget(m_activityHomeExtra);
@@ -6538,7 +6539,7 @@ void LawnApp::ShowPlantOfferOpenUI(const std::map<int, int>& i_prizePool, SexySt
 
 void LawnApp::ShowNewPlayerCollection()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_newPlayerCollection)
 	{
 		m_newPlayerCollection = new UINewPlayerCollection();
@@ -6590,10 +6591,10 @@ void LawnApp::ShowHintUI(int i_index)
 {
 	if (!IsHintUIValid(i_index))
 		return;
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	mWidgetManager->BringToFront(GetHintUI(i_index));
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(GetHintUI(i_index));
 	mWidgetManager->SetFocus(GetHintUI(i_index));
 	GetHintUI(i_index)->ShowHintUI();
@@ -6604,7 +6605,7 @@ void LawnApp::KillHintUI(int i_index)
 	if (IsHintUIValid(i_index))
 	{
 		HintUI* hintUI = GetHintUI(i_index);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(hintUI);
 		SafeDeleteWidget(hintUI);
 		m_hintUICollector[i_index] = nullptr;
@@ -6634,7 +6635,7 @@ void LawnApp::ShowGemOfferHintUI()
 	mWidgetManager->BringToFront(m_GemOfferHintUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_GemOfferHintUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_GemOfferHintUI);
 }
 
@@ -6682,7 +6683,7 @@ void LawnApp::killTimeTravelEntranceUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_timeTravelEntranceUI);
 		mWidgetManager->RemoveBaseModal(m_timeTravelEntranceUI);
 		SafeDeleteWidget(m_timeTravelEntranceUI);
@@ -6699,7 +6700,7 @@ void LawnApp::killSummerEventEntranceUI()
 			ResumeMusic();
 			m_board->Pause(false);
 		}
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Close");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Close");
 		mWidgetManager->RemoveWidget(m_summerEventEntranceUI);
 		mWidgetManager->RemoveBaseModal(m_summerEventEntranceUI);
 		SafeDeleteWidget(m_summerEventEntranceUI);
@@ -6798,7 +6799,7 @@ void LawnApp::ShowGoldenEggOpenUI()
 {
 	mWidgetManager->BringToFront(m_goldenEggOpenUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_goldenEggOpenUI);
 	mWidgetManager->SetFocus(m_goldenEggOpenUI);
 	if (m_goldenEggOpenUI)
@@ -6808,7 +6809,7 @@ void LawnApp::ShowGoldenEggOpenUI()
 
 void LawnApp::ShowPVPZombieLevelUpDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_pPVPZombieLevelUpDialog)
 		KillPVPZombieLevelUpDialog();
 	m_pPVPZombieLevelUpDialog = new PVPZombieLevelUpDlg();
@@ -6821,7 +6822,7 @@ void LawnApp::ShowPVPZombieLevelUpDialog()
 
 void LawnApp::ShowConsumptionRewardDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_pConsumptionRewardDialog)
 		KillConsumptionRewardDialog();
 	m_pConsumptionRewardDialog = new ConsumptionRewardDialog();
@@ -6834,7 +6835,7 @@ void LawnApp::ShowConsumptionRewardDialog()
 
 void LawnApp::ShowLevelOfTheDayRewardDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_pLevelOfTheDayRewardDialog)
 		KillLevelOfTheDayRewardDialog();
 	m_pLevelOfTheDayRewardDialog = new LevelOfTheDayRewardDialog();
@@ -6847,7 +6848,7 @@ void LawnApp::ShowLevelOfTheDayRewardDialog()
 
 void LawnApp::ShowLevelOfTheDayProgressiveAwardDialog()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_pLevelOfTheDay_ProgressiveAwardDialog)
 		KillLevelOfTheDayProgressiveAwardDialog();
 	m_pLevelOfTheDay_ProgressiveAwardDialog = new LevelOfTheDay_ProgressiveAwardDialog();
@@ -6879,7 +6880,7 @@ void LawnApp::ShowPlantBundleUI()
 	mWidgetManager->BringToFront(m_PlantBundleUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_PlantBundleUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_PlantBundleUI);
 }
 
@@ -6892,7 +6893,7 @@ void LawnApp::ShowShareWechatUI()
 	mWidgetManager->BringToFront(m_ShareWechatUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_ShareWechatUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_ShareWechatUI);
 }
 
@@ -6905,7 +6906,7 @@ void LawnApp::ShowTwoYearBirthday()
 	mWidgetManager->BringToFront(m_TwoYearBirthday);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_TwoYearBirthday);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_TwoYearBirthday);
 }
 
@@ -6918,7 +6919,7 @@ void LawnApp::ShowRechargeRewardUI()
 	mWidgetManager->BringToFront(m_RechargeRewardUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_RechargeRewardUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_RechargeRewardUI);
 }
 
@@ -6931,14 +6932,14 @@ void LawnApp::ShowRecallOfferUI()
 	mWidgetManager->BringToFront(m_RecallOfferUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_RecallOfferUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_RecallOfferUI);
 	m_RecallOfferUI->RefreshActivity();
 }
 
 void LawnApp::ShowPlantFamilyUI(int i_type)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_pPlantFamilyUI)
 		m_pPlantFamilyUI = new PlantFamilyUI(i_type);
 	mWidgetManager->AddWidget(m_pPlantFamilyUI);
@@ -6952,7 +6953,7 @@ void LawnApp::ShowNostalgiaPVZGameView()
 {
 	if (!m_nostalgiaPVZGameView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_Music_Anniversary");
+		gAudioMgr->SendEvent("Play_Music_Anniversary");
 		m_nostalgiaPVZGameView = new NostalgiaPVZGameView();
 		m_nostalgiaPVZGameView->InitView();
 		mWidgetManager->AddWidget(m_nostalgiaPVZGameView);
@@ -6967,14 +6968,14 @@ void LawnApp::ShowAdventureBonusUI(int i_dungeonId, SexyString i_dungeonName)
 {
 	if (!m_AdventureBonusUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_AdventureBonusUI = new AdventureBonusUI(i_dungeonId, i_dungeonName);
 		mWidgetManager->AddWidget(m_AdventureBonusUI);
 	}
 	m_AdventureBonusUI->SetVisible(true);
 	mWidgetManager->BringToFront(m_AdventureBonusUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_AdventureBonusUI);
 	mWidgetManager->SetFocus(m_AdventureBonusUI);
 	gMessageRouter->Post(&Message::OpenUI, "AdventureBonusUI");
@@ -6987,7 +6988,7 @@ void LawnApp::ShowAdventureBonusUI()
 		m_AdventureBonusUI->SetVisible(true);
 		mWidgetManager->BringToFront(m_AdventureBonusUI);
 		PushOverlaysToTop();
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+		gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 		mWidgetManager->AddBaseModal(m_AdventureBonusUI);
 		mWidgetManager->SetFocus(m_AdventureBonusUI);
 		gMessageRouter->Post(&Message::OpenUI, "AdventureBonusUI");
@@ -7010,14 +7011,14 @@ void LawnApp::ShowSalesUI()
 	}
 	if (!m_salesUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_salesUI = new SalesUI();
 		m_salesUI->Init();
 		mWidgetManager->AddWidget(m_salesUI);
 	}
 	mWidgetManager->BringToFront(m_salesUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_salesUI);
 	mWidgetManager->SetFocus(m_salesUI);
 	gMessageRouter->Post(&Message::SummerActivity, "TimeLimited_Sales");
@@ -7030,7 +7031,7 @@ void LawnApp::ShowSalesUI()
 
 void LawnApp::ShowRedPackUI(FestivalEventType i_type)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_redPackUI)
 		KillRedPackUI();
 	m_redPackUI = new RedPackUI(i_type);
@@ -7043,7 +7044,7 @@ void LawnApp::ShowRedPackUI(FestivalEventType i_type)
 
 void LawnApp::ShowLanternRiddlesUI(bool i_canRiddle)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_lanternRiddlesUI)
 		KillLanternRiddlesUI();
 	m_lanternRiddlesUI = new LanternRiddlesUI(i_canRiddle);
@@ -7056,7 +7057,7 @@ void LawnApp::ShowLanternRiddlesUI(bool i_canRiddle)
 
 bool LawnApp::ShowDailySignReward(bool i_action)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_dailySignReward)
 		KillDailySignReward();
 	m_dailySignReward = new DailySignReward(i_action);
@@ -7102,7 +7103,7 @@ void LawnApp::ShowStoreUINow(const std::string& i_focusPanel)
 {
 	if (!m_storeUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_storeUI = new StoreUI(i_focusPanel);
 		mWidgetManager->AddWidget(m_storeUI);
 	}
@@ -7115,7 +7116,7 @@ void LawnApp::ShowStoreUINow(const std::string& i_focusPanel)
 
 void LawnApp::ShowLotteryUI(bool i_canDoLottery)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (!m_LotteryUI)
 		m_LotteryUI = new LotteryUI(i_canDoLottery);
 	mWidgetManager->AddWidget(m_LotteryUI);
@@ -7146,14 +7147,14 @@ void LawnApp::ShowRechargeGiftUI(const std::string& name)
 {
 	if (!m_RechargeGiftUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_RechargeGiftUI = new RechargeGiftUI(name);
 		mWidgetManager->AddWidget(m_RechargeGiftUI);
 	}
 	mWidgetManager->BringToFront(m_RechargeGiftUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_RechargeGiftUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_RechargeGiftUI);
 	mWidgetManager->SetFocus(m_RechargeGiftUI);
 	gMessageRouter->Post(&Message::OpenUI, "RechargeGift");
@@ -7161,7 +7162,7 @@ void LawnApp::ShowRechargeGiftUI(const std::string& name)
 
 void LawnApp::ShowChristmasLotteryReward(std::string i_plantName, bool i_IsPlant, int i_nRewardNum)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_pChristmasLotteryReward)
 		m_pChristmasLotteryReward = new ChristmasLotteryReward(i_plantName, i_IsPlant, i_nRewardNum);
 	mWidgetManager->AddWidget(m_pChristmasLotteryReward);
@@ -7194,7 +7195,7 @@ ShareRewardView* LawnApp::ShowShareRewardView()
 	mWidgetManager->BringToFront(m_ShareRewardView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_ShareRewardView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_ShareRewardView);
 	return m_ShareRewardView;
 }
@@ -7208,7 +7209,7 @@ void LawnApp::ShowExpPlantRewardView(const std::string& i_plantName)
 	mWidgetManager->BringToFront(m_ExpPlantRewardView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_ExpPlantRewardView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_ExpPlantRewardView);
 }
 
@@ -7221,7 +7222,7 @@ void LawnApp::ShowCollectableAdUI()
 	mWidgetManager->BringToFront(m_CollectableAdUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_CollectableAdUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_CollectableAdUI);
 	m_CollectableAdUI->RefreshActivity(CollectableAdBoxMgr::GetInstance().GetReward());
 }
@@ -7230,7 +7231,7 @@ void LawnApp::ShowPlantAvatarListView()
 {
 	if (!m_plantAvatarListView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_plantAvatarListView = new PlantAvatarListView();
 		mWidgetManager->AddWidget(m_plantAvatarListView);
 	}
@@ -7238,21 +7239,21 @@ void LawnApp::ShowPlantAvatarListView()
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_plantAvatarListView);
 	m_plantAvatarListView->TriggerTutorial();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 }
 
 void LawnApp::ShowArtifactCultivationListView()
 {
 	if (!m_artifactCultivationListView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_artifactCultivationListView = new ArtifactCultivationListView();
 		mWidgetManager->AddWidget(m_artifactCultivationListView);
 	}
 	mWidgetManager->BringToFront(m_artifactCultivationListView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_artifactCultivationListView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 }
 
 void LawnApp::Init()
@@ -7268,7 +7269,7 @@ bool LawnApp::IsInWatchADBlackList(const std::string packageName)
 void LawnApp::StartInitialLoad()
 {
 	PrepareLoadGroups(gAlwaysLoadedGroups);
-	Sexy::Locale::SetSeperators(TodStringTranslate(L"[NUMBER_FORMAT_SEPARATOR_COUNT]"), TodStringTranslate(L"[NUMBER_FORMAT_SEPARATOR]"));
+	Sexy::Locale::SetSeperators(LANG_TRANS_SEXY_STRING("[NUMBER_FORMAT_SEPARATOR_COUNT]"), LANG_TRANS_SEXY_STRING("[NUMBER_FORMAT_SEPARATOR]"));
 }
 
 std::string LawnApp::GetNetworkType()
@@ -7333,7 +7334,7 @@ Sexy::Dialog* LawnApp::NewDialog(int i_dialogId, bool isModal, const SexyString&
 
 void LawnApp::ShowDailyAchievement()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_dailyAchievement)
 		KillDailyAchievement();
 	m_dailyAchievement = new DailyAchievement();
@@ -7346,7 +7347,7 @@ void LawnApp::ShowDailyAchievement()
 
 void LawnApp::ShowLoginReward()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_loginReward)
 		KillLoginReward();
 	m_loginReward = new LoginReward();
@@ -7394,14 +7395,14 @@ void LawnApp::ShowPlantTrialView(const std::string strPlantName)
 {
 	if (!m_pPlantTrialView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_pPlantTrialView = new PlantTrialViewUI(strPlantName);
 		mWidgetManager->AddWidget(m_pPlantTrialView);
 	}
 	mWidgetManager->BringToFront(m_pPlantTrialView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_pPlantTrialView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 }
 
 bool LawnApp::IsNationalDay(bool i_canUseLocalTime)
@@ -7513,7 +7514,7 @@ void LawnApp::ShowPlantGeneEnhancementView()
 {
 	if (!m_plantGeneEnhancementView)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_plantGeneEnhancementView = new PlantGeneEnhancementView();
 		m_plantGeneEnhancementView->InitView();
 		mWidgetManager->AddWidget(m_plantGeneEnhancementView);
@@ -7521,7 +7522,7 @@ void LawnApp::ShowPlantGeneEnhancementView()
 	mWidgetManager->BringToFront(m_plantGeneEnhancementView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_plantGeneEnhancementView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	PlayerInfo* profile = Sexy::LazySingleton<ProfileMgr>::GetInstance().GetCurrentProfile();
 	if (PassThrough(profile->m_activeTutorial) == TUTORIAL_GENEENHANCEMENT_NEW)
 		m_plantGeneEnhancementView->StartToturial();
@@ -7757,7 +7758,7 @@ void LawnApp::CheckForUpdates()
 
 void LawnApp::ShowActivityHome()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_activityHome)
 		m_activityHome = new WorldMapActivityHome(1);
 	mWidgetManager->AddWidget(m_activityHome);
@@ -7795,7 +7796,7 @@ void LawnApp::ShowCoinStore(StoreType type)
 {
 	if (m_coinStore)
 		KillCoinStore();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -7896,7 +7897,7 @@ void LawnApp::OnLuaNotify(const std::string& rStrEvent)
 {
 	if (__builtin_expect(!!(rStrEvent == "OpenTrainingRoom"), 1))
 	{
-		DangerRoomManager::GetInstancePtr()->SetMainDialogVisible(false);
+		gDangerRoomMgr->SetMainDialogVisible(false);
 		GetWorldMap()->GetUniverseMap()->TransitionToUniverse(true);
 	}
 	else if (!(rStrEvent != "OpenUI"))
@@ -7933,7 +7934,7 @@ void LawnApp::OnLuaNotify(const std::string& rStrEvent)
 
 void LawnApp::ShowPowerPKView()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (!m_powerPKView)
 		m_powerPKView = new PowerPKWidget();
 	if (m_board)
@@ -8025,7 +8026,7 @@ void LawnApp::goToMainMenu()
 
 void LawnApp::ShowActivityCollection()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_activityCollection)
 	{
 		m_activityCollection = new UIActivityCollection();
@@ -8039,7 +8040,7 @@ void LawnApp::ShowActivityCollection()
 
 void LawnApp::ShowLinkageActivityCollection()
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (!m_activityCollection)
 	{
 		m_activityCollection = new UILinkageActivityCollection();
@@ -8053,7 +8054,7 @@ void LawnApp::ShowLinkageActivityCollection()
 
 void LawnApp::ShowGachaUI(const std::string& i_objectItem, bool bDiamond)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (!m_gachaUI)
 		m_gachaUI = new GachaUI(i_objectItem, bDiamond);
 	m_gachaUI->Init();
@@ -8066,7 +8067,7 @@ void LawnApp::ShowGachaUI(const std::string& i_objectItem, bool bDiamond)
 
 void LawnApp::ShowGachaUI(const std::string& i_objectItem, bool bDiamond, GachaType i_type)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (!m_gachaUI)
 		m_gachaUI = new GachaUI(i_objectItem, bDiamond, i_type);
 	m_gachaUI->Init();
@@ -8116,7 +8117,7 @@ void LawnApp::ShowDangerRoomSpecialOfferUI()
 	mWidgetManager->BringToFront(m_DangerRoomSpecialOfferUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_DangerRoomSpecialOfferUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_DangerRoomSpecialOfferUI);
 	m_DangerRoomSpecialOfferUI->RefreshActivity();
 }
@@ -8130,7 +8131,7 @@ void LawnApp::ShowPlantSpecialOfferUI()
 	mWidgetManager->BringToFront(m_PlantSpecialOfferUI);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_PlantSpecialOfferUI);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_PlantSpecialOfferUI);
 	m_PlantSpecialOfferUI->RefreshActivity();
 }
@@ -8150,7 +8151,7 @@ void LawnApp::ShowBoardZombieAlmanacUI(const std::vector<std::string>& i_zombieL
 {
 	if (!m_boardZombieAlmanacUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_boardZombieAlmanacUI = new BoardZombieAlmanacUI(i_zombieList);
 		mWidgetManager->AddWidget(m_boardZombieAlmanacUI);
 		mWidgetManager->BringToFront(m_boardZombieAlmanacUI);
@@ -8170,7 +8171,7 @@ void LawnApp::ShowDailySignActivityRewardView(const std::vector<NDLoginRewardBon
 	mWidgetManager->BringToFront(m_DailySignRewardView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_DailySignRewardView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_DailySignRewardView);
 }
 
@@ -8178,7 +8179,7 @@ void LawnApp::ShowGachaDisplayerDialog(GachaType i_type)
 {
 	if (!m_gachaDisplayerDialog)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_gachaDisplayerDialog = new GachaDisplayerDialog(i_type);
 		mWidgetManager->AddWidget(m_gachaDisplayerDialog);
 		mWidgetManager->BringToFront(m_gachaDisplayerDialog);
@@ -8198,7 +8199,7 @@ void LawnApp::ShowSevenDaysRewardView(const std::vector<NDLoginRewardBonus>& i_r
 	mWidgetManager->BringToFront(m_NDDailyLoginRewardView);
 	PushOverlaysToTop();
 	mWidgetManager->SetFocus(m_NDDailyLoginRewardView);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_NDDailyLoginRewardView);
 }
 
@@ -8206,7 +8207,7 @@ void LawnApp::ShowDaveClubUI(bool i_refreshByNetwork)
 {
 	if (m_pDaveClubUI)
 		KillDaveClubUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8225,7 +8226,7 @@ void LawnApp::ShowPlantDefenceEntrance()
 {
 	if (m_plantDefenceEntrance)
 		killPlantDefenceEntrance();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8244,7 +8245,7 @@ void LawnApp::ShowSummerEventEntranceUI()
 {
 	if (m_summerEventEntranceUI)
 		killSummerEventEntranceUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8263,7 +8264,7 @@ void LawnApp::ShowTimeTravelEventEntranceUI()
 {
 	if (m_timeTravelEntranceUI)
 		killSummerEventEntranceUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8280,7 +8281,7 @@ void LawnApp::ShowTimeTravelEventEntranceUI()
 
 void LawnApp::ShowAlmanac(ObjectTypeDescriptorPtr i_objectType)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Almanac_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Almanac_Open");
 	m_almanac = new AlmanacWidget(i_objectType);
 	mWidgetManager->AddWidget(m_almanac);
 	mWidgetManager->BringToFront(m_almanac);
@@ -8290,7 +8291,7 @@ void LawnApp::ShowAlmanac(ObjectTypeDescriptorPtr i_objectType)
 
 void LawnApp::ShowAwakenWidget(ObjectTypeDescriptorPtr i_objectType)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Almanac_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Almanac_Open");
 	m_awakenWidget = new ArenaAwakenWidget(i_objectType);
 	mWidgetManager->AddWidget(m_awakenWidget);
 	mWidgetManager->BringToFront(m_awakenWidget);
@@ -8339,13 +8340,13 @@ void LawnApp::ShowAdventureOpenedUI()
 {
 	if (!m_AdventureOpenedUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_AdventureOpenedUI = new AdventureOpenedUI();
 		mWidgetManager->AddWidget(m_AdventureOpenedUI);
 	}
 	mWidgetManager->BringToFront(m_AdventureOpenedUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_AdventureOpenedUI);
 	mWidgetManager->SetFocus(m_AdventureOpenedUI);
 	gMessageRouter->Post(&Message::OpenUI, "AdventureOpenUI");
@@ -8355,13 +8356,13 @@ void LawnApp::ShowPlantAdventureUI()
 {
 	if (!m_PlantAdventureUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_PlantAdventureUI = new PlantAdventureUI();
 		mWidgetManager->AddWidget(m_PlantAdventureUI);
 	}
 	mWidgetManager->BringToFront(m_PlantAdventureUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_PlantAdventureUI);
 	mWidgetManager->SetFocus(m_PlantAdventureUI);
 	gMessageRouter->Post(&Message::OpenUI, "PlantAdventureUI");
@@ -8371,7 +8372,7 @@ void LawnApp::ShowNewerPresentUI(int itype)
 {
 	if (m_newerPresentUI)
 		KillNewerPresentUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8408,7 +8409,7 @@ void LawnApp::ShowFestivalEntranceUI(FestivalGameMode i_mode)
 {
 	if (m_festivalEntranceUI)
 		KillFestivalEntranceUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8426,7 +8427,7 @@ void LawnApp::ShowFestivalEntranceUI(FestivalGameMode i_mode)
 
 void LawnApp::ShowFestivalEntranceUINow(FestivalGameMode i_mode)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8446,13 +8447,13 @@ void LawnApp::ShowAdventureSurpriseUI(int i_dungeonId)
 {
 	if (!m_AdventureSurpriseUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_AdventureSurpriseUI = new AdventureSurpriseUI(i_dungeonId);
 		mWidgetManager->AddWidget(m_AdventureSurpriseUI);
 	}
 	mWidgetManager->BringToFront(m_AdventureSurpriseUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_AdventureSurpriseUI);
 	mWidgetManager->SetFocus(m_AdventureSurpriseUI);
 	gMessageRouter->Post(&Message::OpenUI, "AdventureSurpriseUI");
@@ -8462,7 +8463,7 @@ void LawnApp::ShowRedeemRewardUI(const std::string& payTime, const std::string& 
 {
 	if (!m_RedeemRewardUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_RedeemRewardUI = new RedeemRewardUI(payTime, payCode, orderNumber);
 		mWidgetManager->AddWidget(m_RedeemRewardUI);
 	}
@@ -8470,7 +8471,7 @@ void LawnApp::ShowRedeemRewardUI(const std::string& payTime, const std::string& 
 		m_RedeemRewardUI->updateRewardList(payTime, payCode, orderNumber);
 	mWidgetManager->BringToFront(m_RedeemRewardUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_RedeemRewardUI);
 	mWidgetManager->SetFocus(m_RedeemRewardUI);
 	m_RedeemRewardUI->showRewardList();
@@ -8480,7 +8481,7 @@ void LawnApp::ShowBuyItemUI(int i_type)
 {
 	if (m_BuyItemUI)
 		return;
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8532,7 +8533,7 @@ LawnApp::~LawnApp()
 			m_metricsCollector = NULL;
 		}
 	}
-	AudioMgr::GetInstancePtr()->Term();
+	gAudioMgr->Term();
 	if (m_board)
 	{
 		m_board->EndLevel();
@@ -8719,7 +8720,7 @@ Image* LawnApp::GetUpdateActivityImage(ActivityImageType i_type, const std::stri
 
 void LawnApp::ShowPlantSkillTipsUI(SexyString& sTips, int iPositonX, int iPostionY, int eType, std::function<void(Widget*)> adjust, bool isResumePause)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board && !isResumePause)
 	{
 		m_board->ClearCursors();
@@ -8735,7 +8736,7 @@ void LawnApp::ShowPlantSkillTipsUI(SexyString& sTips, int iPositonX, int iPostio
 
 void LawnApp::ShowPlantLevelUpCheckDialog(MagentoProductPropsPtr i_props)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -8754,14 +8755,14 @@ void LawnApp::ShowTGPieceTableUI()
 {
 	if (!m_tgPieceTableUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_tgPieceTableUI = new TGPieceTableUI();
 		m_tgPieceTableUI->InitView();
 		mWidgetManager->AddWidget(m_tgPieceTableUI);
 	}
 	mWidgetManager->BringToFront(m_tgPieceTableUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_tgPieceTableUI);
 	mWidgetManager->SetFocus(m_tgPieceTableUI);
 	if (m_tgPieceTableUI)
@@ -8775,14 +8776,14 @@ void LawnApp::ShowTGAvatarPieceTableUI()
 {
 	if (!m_tgAvatarPieceTableUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_tgAvatarPieceTableUI = new TGAvatarPieceTableUI();
 		m_tgAvatarPieceTableUI->InitView();
 		mWidgetManager->AddWidget(m_tgAvatarPieceTableUI);
 	}
 	mWidgetManager->BringToFront(m_tgAvatarPieceTableUI);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_tgAvatarPieceTableUI);
 	mWidgetManager->SetFocus(m_tgAvatarPieceTableUI);
 	if (m_tgAvatarPieceTableUI)
@@ -8845,7 +8846,7 @@ bool LawnApp::PhysicalKeyDown(int theKey)
 void LawnApp::ShowGameMaskUI(Sexy::SexyVector2 maskTargetPos, int maskTargetRadius, Sexy::Widget* event, std::string lawnDesc)
 {
 	KillGameMaskUI();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	m_pGameMaskUI = new GameMaskUI(maskTargetPos, maskTargetRadius, event, lawnDesc);
 	mWidgetManager->AddWidget(m_pGameMaskUI);
 	mWidgetManager->PutInfront(m_pGameMaskUI, event);
@@ -8857,13 +8858,13 @@ void LawnApp::ShowLevelofDayEntrance()
 {
 	if (!m_levelofDayEntrance)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_levelofDayEntrance = new LevelOfDayEntrance();
 		mWidgetManager->AddWidget(m_levelofDayEntrance);
 	}
 	mWidgetManager->BringToFront(m_levelofDayEntrance);
 	PushOverlaysToTop();
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	mWidgetManager->AddBaseModal(m_levelofDayEntrance);
 	mWidgetManager->SetFocus(m_levelofDayEntrance);
 	gMessageRouter->Post(&Message::OpenUI, "LevelofDayEntrance");
@@ -8873,7 +8874,7 @@ void LawnApp::ShowLevelofDayEntrance()
 
 void LawnApp::ShowPlantAccessoryUI(int iInitTab, PlantTypePtr i_plantType)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+	gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 	if (m_plantAccessoryUI)
 		KillPlantAccessoryUI();
 	m_plantAccessoryUI = new PlantAccessoryUI(i_plantType);
@@ -8903,12 +8904,12 @@ void LawnApp::RequestGetRechargeAmoutFromServer()
 	m_bRechargeCheckCompleted = false;
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
 	dialog->SetHeaderLabel(L"[NEED_CONNTECT_INTERNET_FOR_RECHARGE_CHECK_HEAD]");
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[NEED_CONNTECT_INTERNET_FOR_RECHARGE_CHECK_TEXT]");
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[DIALOG_STRING_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::StartRechargeCheck)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }
 
 void LawnApp::ShowRechargeNotice()
@@ -8923,7 +8924,7 @@ void LawnApp::ShowRechargeNotice()
 	dialog->SetFooterAlign(DS_ALIGN_LEFT_VERTICAL_MIDDLE);
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[BUTTON_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::KillPVZ2Dialog)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }
 
 void LawnApp::ShowFakeSaveWarning(int32 i_errorCode)
@@ -8932,12 +8933,12 @@ void LawnApp::ShowFakeSaveWarning(int32 i_errorCode)
 	gLawnApp->KillPVZ2Dialog();
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
 	dialog->SetHeaderLabel(L"[DIALOG_WARNING]");
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(Sexy::StrFormat(L"[DIA_FAKE_SAVE_WARNING_%d]", i_errorCode));
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[DIALOG_STRING_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::onCopySaveWarningOK)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }
 
 void LawnApp::ShowYetiEscapeDialog()
@@ -8946,19 +8947,19 @@ void LawnApp::ShowYetiEscapeDialog()
 		m_board->Pause(true);
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
 	dialog->SetHeaderLabel(L"[YETI_ESCAPE_DIALOG_TITLE]");
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[YETI_ESCAPE_DIALOG_TEXT]");
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[RESTART_BUTTON]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::YetiEscapeRestartLevel)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }
 
 void LawnApp::ShowLostNetActivityUI()
 {
 	if (!m_lostNetActivityUI)
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Store_Open");
+		gAudioMgr->SendEvent("Play_UI_Menu_Store_Open");
 		m_lostNetActivityUI = new LostNetActivityUI();
 		mWidgetManager->AddWidget(m_lostNetActivityUI);
 	}
@@ -8994,12 +8995,12 @@ bool LawnApp::CheckVersion()
 	{
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
 		dialog->SetHeaderLabel(L"[VERSION_FORCE_UPDATE_HEAD]");
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 		dialog->SetFooterLabel(L"[VERSION_FORCE_UPDATE_TEXT]");
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true, 0.5f);
 		dialog->AddButton(L"[DIALOG_STRING_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::VersionForceUpdate)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+		gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 		return false;
 	}
 	return true;
@@ -9183,7 +9184,7 @@ void LawnApp::LaunchTmallSotreWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[TMALL_STORE_URL]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[TMALL_STORE_URL]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9209,7 +9210,7 @@ void LawnApp::LaunchPrivacyWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_PRIVACY_URL_ANDROID]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_PRIVACY_URL_ANDROID]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9235,7 +9236,7 @@ void LawnApp::LaunchEULAWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_EULA_URL_ANDROID]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_EULA_URL_ANDROID]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9261,7 +9262,7 @@ void LawnApp::LaunchTermsOfServiceWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_TERMSOFSERVICE_URL_ANDROID]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_TERMSOFSERVICE_URL_ANDROID]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9287,7 +9288,7 @@ void LawnApp::LaunchPersonalWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_PERSONAL_URL_ANDROID]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_PERSONAL_URL_ANDROID]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9313,7 +9314,7 @@ void LawnApp::LaunchInventoryWebpage()
 		if (locale.empty())
 			locale = language;
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_INVENTORY_URL_ANDROID]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_INVENTORY_URL_ANDROID]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALE}", locale);
 	OpenURL(url, false);
@@ -9334,7 +9335,7 @@ void LawnApp::LaunchFAQWebpage()
 			language.erase(2);
 		locale = localeMap[language];
 	}
-	std::string urlTemplate = Sexy::WStringToString(TodStringTranslate(L"[SETTINGS_HELP_URL]"));
+	std::string urlTemplate = Sexy::WStringToString(LANG_TRANS_SEXY_STRING("[SETTINGS_HELP_URL]"));
 	std::string url = urlTemplate;
 	url = TodReplaceString(url, "{LOCALEINSERT}", locale);
 	url = TodReplaceString(url, "{PCPID}", Sexy::LazySingleton<ProfileMgr>::GetInstance().GetAccountName());
@@ -9354,8 +9355,8 @@ PVZ2UIDialog* LawnApp::ShowDataErrorDialog()
 	int height = ::UIScaleNum(250);
 	int width = ::UIScaleNum(400);
 	m_dataErrorDialog = new PVZ2UIDialog();
-	m_dataErrorDialog->SetHeaderLabel(TodStringTranslate(L"[DATA_ERROR_HEADER]"));
-	m_dataErrorDialog->SetFooterLabel(TodStringTranslate(L"[DATA_ERROR_CONTENT]"));
+	m_dataErrorDialog->SetHeaderLabel(LANG_TRANS_SEXY_STRING("[DATA_ERROR_HEADER]"));
+	m_dataErrorDialog->SetFooterLabel(LANG_TRANS_SEXY_STRING("[DATA_ERROR_CONTENT]"));
 	m_dataErrorDialog->AddButton(L"[DIALOG_STRING_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::LaunchFAQWebpage)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 	m_dataErrorDialog->Resize((mScreenBounds.mWidth - width) / 2, (mScreenBounds.mHeight - height) / 2, width, height);
 	mWidgetManager->AddWidget(m_dataErrorDialog);
@@ -9371,13 +9372,13 @@ void LawnApp::ShowConfirmExitGame()
 	gLawnApp->KillPVZ2Dialog();
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
 	dialog->SetHeaderLabel(L"[EXIT_GAME_HEADER]");
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[EXIT_GAME_INFO]");
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[BUTTON_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::onConfirmExitGame)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 	dialog->AddButton(L"[BUTTON_CANCEL]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::onCancelExitGame)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }
 
 void LawnApp::CheckNetWorkWifiIssue()
@@ -9387,12 +9388,12 @@ void LawnApp::CheckNetWorkWifiIssue()
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 		dialog->SetHeaderLabel(L"[NETWORK_NOT_CONNECTED_TITLE]");
 		dialog->SetFooterLabel(L"[NETWORK_NOT_CONNECTED_TEXT_FOR_SYNC_PLAYERINFO]");
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true, 0.5f);
 		dialog->AddButton(L"[SETTINGS_TITLE]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnOpenSystemSetting)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 		dialog->AddButton(L"[DIALOG_YES_SKIP_TUTORIAL]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnCancelStartGameOffLine)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+		gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 	}
 }
 
@@ -9405,12 +9406,12 @@ bool LawnApp::CheckNetWork(const SexyString& i_errorTitle, const SexyString& i_e
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 		dialog->SetHeaderLabel(i_errorTitle);
 		dialog->SetFooterLabel(i_errorText);
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+		dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 		dialog->SetBackgroundDarken(true, 0.5f);
 		dialog->AddButton(L"[SETTINGS_TITLE]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnOpenSystemSetting)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 		dialog->AddButton(L"[DIALOG_YES_SKIP_TUTORIAL]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnCancelStore)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-		AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+		gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 		if (m_board)
 		{
 			m_board->ClearCursors();
@@ -9456,8 +9457,8 @@ void LawnApp::OnHandleUpdateGame()
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
 	dialog->SetHeaderLabel(L"[REVIVE_TIP]");
 	dialog->SetFooterLabel(L"[PVZ_LOGIN_LOW_VERSION_WWAN]");
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), PrimeText_Game::Color_Generic_Title);
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_19_HardShadow->Typeface(), Sexy::Color(Sexy::Color::White));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+	dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color(Sexy::Color::White));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[PVZ_LOGIN_LOW_SETTING_WIFI]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnOpenSystemSettingUpdateGame)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_SECONDARY);
 	PVZ2UIButton* updateButton = dialog->AddButton(L"[PVZ_LOGIN_LOW_ALSO_UPDATE]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::goToUpdateGame)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
@@ -9527,7 +9528,7 @@ bool LawnApp::IsWorldHaveMower(std::string theWorldName)
 void LawnApp::Shutdown()
 {
 	SaveGameMgr::GetInstance().TrySaveGame(false);
-	AudioMgr::GetInstancePtr()->SendEvent("Stop_Master_Audio_Bus");
+	gAudioMgr->SendEvent("Stop_Master_Audio_Bus");
 	TGALogMgr::GetInstance().Log("10002", std::vector<std::string>());
 	if (m_titleScreen)
 	{
@@ -9645,13 +9646,13 @@ void LawnApp::LogGroupLoadCounts() const
 
 void LawnApp::ShowAccessorySwitchDialog(PlantTypePtr i_plant)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
 	PVZ2UIRewardObjectDisplayer* displayer = new PVZ2UIRewardObjectDisplayer(i_plant);
 	SexyString plantName = Plant::GetFormattedNameString(i_plant);
 	displayer->SetOverlayTitleText(L"");
-	displayer->SetName(TodStringTranslate(L"[SWITCH_CONFIRM_TITLE]"));
-	SexyString message = TodStringTranslate(L"[SWITCH_CONFIRM_MESSAGE]");
+	displayer->SetName(LANG_TRANS_SEXY_STRING("[SWITCH_CONFIRM_TITLE]"));
+	SexyString message = LANG_TRANS_SEXY_STRING("[SWITCH_CONFIRM_MESSAGE]");
 	message = TodReplaceString(message, L"{PLANT_NAME_1}", plantName.c_str());
 	message = TodReplaceString(message, L"{PLANT_NAME_2}", plantName.c_str());
 	displayer->SetDescription(message);
@@ -9712,7 +9713,7 @@ void LawnApp::ShowNewWorldDialog(std::string i_newLevelName)
 {
 	m_newLevelToJump = i_newLevelName;
 	gLawnApp->LoadGroup("UI_WorldPreview");
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Map_PopUp_Reward");
+	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
 	if (m_board)
 	{
 		m_board->ClearCursors();
@@ -9791,5 +9792,5 @@ void LawnApp::ShowGemStoreConfirm(StoreType i_type, bool i_quick)
 		dialog->AddButton(L"[STONE_NOT_ENOUGH_DIALOG_YES]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnConfirmGemStore)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 	else
 		dialog->AddButton(L"[GEM_NOT_ENOUGH_DIALOG_YES]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::OnConfirmGemStore)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_PopUp_General");
+	gAudioMgr->SendEvent("Play_UI_Menu_PopUp_General");
 }

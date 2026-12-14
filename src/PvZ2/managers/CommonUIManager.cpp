@@ -124,11 +124,11 @@ void CommonUIManager::ShowCheatingCheckWarning(int warningLevel)
 	if (box != nullptr)
 	{
 		box->SetShowType(UIMessageBox::Type_ShowCancel);
-		SexyString title = TodStringTranslate(L"[PVZ2_CHEATING_CHECK_TITLE]");
+		SexyString title = LANG_TRANS_SEXY_STRING("[PVZ2_CHEATING_CHECK_TITLE]");
 		SexyString message = TodStringTranslate(Sexy::StrFormat(L"[PVZ2_CHEATING_WARNING_%d]", (warningLevel > 4 ? 4 : warningLevel)));
 		box->SetMessage(message, title);
 		box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_ROUND_GREEN", false));
-		SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+		SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 		box->GetButtonCancel()->mLabel = ok;
 		if (warningLevel > 3)
 		{

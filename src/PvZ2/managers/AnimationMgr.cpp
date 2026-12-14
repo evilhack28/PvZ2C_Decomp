@@ -124,7 +124,7 @@ void AnimationMgr::Update()
 		m_removing = false;
 	}
 
-	m_time += TimeMgr::GetInstancePtr()->Dt();
+	m_time += gTimeMgr->Dt();
 }
 
 void AnimationMgr::AddToRenderQueue(RenderQueue* i_queue)

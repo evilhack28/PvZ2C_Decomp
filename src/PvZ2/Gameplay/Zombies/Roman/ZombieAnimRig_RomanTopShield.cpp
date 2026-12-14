@@ -33,7 +33,7 @@ void ZombieAnimRig_RomanTopShield::StaticClassInit()
 
 ZombieParticle* ZombieAnimRig_RomanTopShield::CreateProjectileParticle()
 {
-	ZombieAnimRig* aRig = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("roman")->CreateAnimRig();
+	ZombieAnimRig* aRig = gZombieTypeMgr->GetTypeFromTypeName("roman")->CreateAnimRig();
 	return aRig->SpawnProjectileParticle();
 }
 

@@ -313,7 +313,7 @@ PVZ2UIButton* FishingModuleEditor::InitButton(const std::string& name, int id)
     normal.m_imageType = PVZ2UIIMAGE_SINGLE_STRETCHED;
     down.m_imageType = PVZ2UIIMAGE_SINGLE_STRETCHED;
     button->SetDialogStates(normal, down);
-    button->SetFont(PrimeText_Game::Typeface_FZCuYuan_18->Typeface());
+    button->SetFont(FONT_MESSAGE_SMALL);
     button->mId = id;
     button->mButtonListener = this;
     return button;
@@ -326,7 +326,7 @@ void FishingModuleEditor::NewItem()
     ItemData data;
     m_Tabs[m_iCurTab].InitData(data, m_iCurTab == 1 ? 100 : 3000);
     data.m_pBtn = new PVZ2UIButton(data.m_id, this, Sexy::StringToSexyString(data.m_name), Sexy::Color(Sexy::Color::White));
-    data.m_pBtn->SetFont(PrimeText_Game::Typeface_FZCuYuan_18->Typeface());
+    data.m_pBtn->SetFont(FONT_MESSAGE_SMALL);
     data.m_Points.push_back(Sexy::SexyVector2());
     m_Tabs[m_iCurTab].AddItem(data);
     m_Tabs[m_iCurTab].LayoutPanel();
@@ -346,7 +346,7 @@ void FishingModuleEditor::Draw(Sexy::Graphics* i_g)
         i_g->FillRect(rect);
         SexyString label = Sexy::StrFormat(L"%d(%d,%d)", i, (int)m_drawPoints[i].x, (int)m_drawPoints[i].y);
         Sexy::Rect labelRect(rect.mX - 10, rect.mY - 20, 200, 20);
-        WriteWordInRect(i_g, label, labelRect, PrimeText_Game::Typeface_FZCuYuan_18->Typeface(), Sexy::Color(Sexy::Color::Red), DS_ALIGN_LEFT, true);
+        WriteWordInRect(i_g, label, labelRect, FONT_MESSAGE_SMALL, Sexy::Color(Sexy::Color::Red), DS_ALIGN_LEFT, true);
     }
 }
 
@@ -428,7 +428,7 @@ void FishingModuleEditor::ButtonDepress(int i_id)
 
 void FishingModuleEditor::LoadProperty()
 {
-    m_DefaultZombieType = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("skycity");
+    m_DefaultZombieType = gZombieTypeMgr->GetTypeFromTypeName("skycity");
     FishingProperties* props = GetProps();
     if (!props)
         return;
@@ -441,7 +441,7 @@ void FishingModuleEditor::LoadProperty()
         data.m_name = group.GroupName;
         data.m_id = id;
         data.m_pBtn = new PVZ2UIButton(data.m_id, this, Sexy::StringToSexyString(data.m_name), Sexy::Color(Sexy::Color::White));
-        data.m_pBtn->SetFont(PrimeText_Game::Typeface_FZCuYuan_18->Typeface());
+        data.m_pBtn->SetFont(FONT_MESSAGE_SMALL);
         data.m_pBtn->mWidgetName = data.m_name;
         std::vector<FishingZombieInfo>::iterator zit = group.Zombies.begin();
         std::vector<FishingZombieInfo>::iterator zend = group.Zombies.end();
@@ -468,7 +468,7 @@ void FishingModuleEditor::LoadProperty()
         data.m_name = path.PathType;
         data.m_id = id;
         data.m_pBtn = new PVZ2UIButton(data.m_id, this, Sexy::StringToSexyString(data.m_name), Sexy::Color(Sexy::Color::White));
-        data.m_pBtn->SetFont(PrimeText_Game::Typeface_FZCuYuan_18->Typeface());
+        data.m_pBtn->SetFont(FONT_MESSAGE_SMALL);
         data.m_pBtn->mWidgetName = data.m_name;
         data.m_Points = path.PathPoints;
         pathPanel.AddItem(data);

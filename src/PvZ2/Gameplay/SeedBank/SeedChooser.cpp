@@ -37,6 +37,7 @@
 #include "PlantViewSubWidgets.h"
 #include "PVZ2UIPlantCard.h"
 #include "ReflectionBuilder.h"
+#include "GameCommon.h"
 
 static float UIScaleNum(float i_num)
 {
@@ -400,7 +401,7 @@ void SeedChooser::onPanBoardRightFinished()
 void SeedChooser::drawHeroPlant(Sexy::Graphics* i_graphics, const Point& i_position) const
 {
 	Draw3SliceImage(i_graphics, Rect(UIScaleNum(20) + i_position.mX, UIScaleNum(15) + i_position.mY, UIScaleNum(100), UIScaleNum(130)), IMAGE_UI_DIALOG_ASSET_BG_GREEN_SHORT);
-	WriteWordInRect(i_graphics, TodStringTranslate(L"[HERO]"), Rect(UIScaleNum(20) + i_position.mX, UIScaleNum(17) + i_position.mY, UIScaleNum(95), UIScaleNum(30)), PrimeText_Game::Typeface_FZShaoEr_24_Outline->Typeface(), Color(Color::White), DS_ALIGN_CENTER_VERTICAL_MIDDLE, true);
+	WriteWordInRect(i_graphics, LANG_TRANS_SEXY_STRING("[HERO]"), Rect(UIScaleNum(20) + i_position.mX, UIScaleNum(17) + i_position.mY, UIScaleNum(95), UIScaleNum(30)), FONT_COPA_WARNING, Color(Color::White), DS_ALIGN_CENTER_VERTICAL_MIDDLE, true);
 	Rect frameRect(UIScaleNum(34) + i_position.mX, UIScaleNum(60) + i_position.mY, UIScaleNum(70), UIScaleNum(70));
 	Draw9SliceImage(i_graphics, Rect(frameRect), IMAGE_UI_ARTIFACT_ITEMBG);
 	if (m_heroPlantImage)
@@ -422,7 +423,7 @@ void SeedChooser::drawAccessoryButton(Sexy::Graphics* i_graphics) const
 bool SeedChooser::isPlantTypeATrialPlant(const PlantType* i_plantType) const
 {
 	int plantId = PlantNameMapperServerID::GetInstance().GetIdForName(i_plantType->TypeName);
-	return TrialCardManager::GetInstancePtr()->IsTrialingPlant(plantId);
+	return gTrialCardManager->IsTrialingPlant(plantId);
 }
 
 /////////////// Packets ///////////////
@@ -1076,7 +1077,7 @@ PlantTypeList SeedChooser::createSortedPlantList()
 	}
 	if (favoritesEnabled)
 		MoveMatchesToFront(plantList, [this](PlantTypePtr i_plantType) { return isPlantTypeAFavorite(i_plantType.Get()); });
-	MoveMatchesToFront(plantList, [](PlantTypePtr i_plantType) { return TrialCardManager::GetInstancePtr()->IsTrialingPlant(PlantNameMapperServerID::GetInstance().GetIdForName(i_plantType->TypeName)); });
+	MoveMatchesToFront(plantList, [](PlantTypePtr i_plantType) { return gTrialCardManager->IsTrialingPlant(PlantNameMapperServerID::GetInstance().GetIdForName(i_plantType->TypeName)); });
 	if (isPvZ1Level)
 		MoveMatchesToFront(plantList, [this](PlantTypePtr i_plantType) { return isPlantTypeAPvZ1Plant(i_plantType.Get()); });
 	return plantList;
@@ -1170,8 +1171,8 @@ void SeedChooser::VerifyAndSelectSeeds()
 	if (PVZ1ModeUtils::IsPlayingPVZ1Level() && PVZ1ModeUtils::IsHardMode() && nonPvZ1Count > 2)
 	{
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(500), UIScaleNum(240));
-		dialog->SetHeaderLabel(TodStringTranslate(L"[SEED_CHOOSER_WARNING_TITLE]"));
-		dialog->SetFooterLabel(TodStringTranslate(L"[PVZ1MODE_HARDMODE_SELECT_PLANT_TIPS]"));
+		dialog->SetHeaderLabel(LANG_TRANS_SEXY_STRING("[SEED_CHOOSER_WARNING_TITLE]"));
+		dialog->SetFooterLabel(LANG_TRANS_SEXY_STRING("[PVZ1MODE_HARDMODE_SELECT_PLANT_TIPS]"));
 		dialog->AddButton(SexyString(L"[BUTTON_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &SeedChooser::onRepickButtonPressed)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 		dialog->SetBackgroundDarken(true, 0.5f);
 		return;
@@ -1181,7 +1182,7 @@ void SeedChooser::VerifyAndSelectSeeds()
 	if (!noWarnings)
 	{
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(500), UIScaleNum(240));
-		dialog->SetHeaderLabel(TodStringTranslate(L"[SEED_CHOOSER_WARNING_TITLE]"));
+		dialog->SetHeaderLabel(LANG_TRANS_SEXY_STRING("[SEED_CHOOSER_WARNING_TITLE]"));
 		dialog->SetFooterLabel(warnings);
 		dialog->AddButton(SexyString(L"[REPICK_BUTTON]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &SeedChooser::onRepickButtonPressed)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_SECONDARY);
 		dialog->AddButton(SexyString(L"[START_GAME_BUTTON]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &SeedChooser::onPlayButtonPressed)), (PVZ2UIDialog::DialogButtonType)noWarnings);
@@ -1286,9 +1287,9 @@ void SeedChooser::toggleSelectArtifact()
 		if (box)
 		{
 			box->SetShowType(UIMessageBox::Type_ShowCancel);
-			SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-			SexyString message = TodStringTranslate(L"[ARTIFACT_NO_ARTIFACT]");
-			SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+			SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+			SexyString message = LANG_TRANS_SEXY_STRING("[ARTIFACT_NO_ARTIFACT]");
+			SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 			box->SetMessage(message, title);
 			box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 			box->GetButtonCancel()->mLabel = ok;
@@ -1309,9 +1310,9 @@ void SeedChooser::ShowArtifactDetails()
 		if (box)
 		{
 			box->SetShowType(UIMessageBox::Type_ShowCancel);
-			SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-			SexyString message = TodStringTranslate(L"[ARTIFACT_NO_DETAILS]");
-			SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+			SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+			SexyString message = LANG_TRANS_SEXY_STRING("[ARTIFACT_NO_DETAILS]");
+			SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 			box->SetMessage(message, title);
 			box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 			box->GetButtonCancel()->mLabel = ok;
@@ -1332,9 +1333,9 @@ void SeedChooser::toggleSelectHeroPlant()
 		if (box)
 		{
 			box->SetShowType(UIMessageBox::Type_ShowCancel);
-			SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-			SexyString message = TodStringTranslate(L"[HEROPLANT_NO_HEROPLANT]");
-			SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+			SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+			SexyString message = LANG_TRANS_SEXY_STRING("[HEROPLANT_NO_HEROPLANT]");
+			SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 			box->SetMessage(message, title);
 			box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 			box->GetButtonCancel()->mLabel = ok;
@@ -1351,9 +1352,9 @@ void SeedChooser::ShowHeroPlantDetails()
 		if (box)
 		{
 			box->SetShowType(UIMessageBox::Type_ShowCancel);
-			SexyString title = TodStringTranslate(L"[REVIVE_TIP]");
-			SexyString message = TodStringTranslate(L"[HEROPLANT_NO_DETAILS]");
-			SexyString ok = TodStringTranslate(L"[BUTTON_OK]");
+			SexyString title = LANG_TRANS_SEXY_STRING("[REVIVE_TIP]");
+			SexyString message = LANG_TRANS_SEXY_STRING("[HEROPLANT_NO_DETAILS]");
+			SexyString ok = LANG_TRANS_SEXY_STRING("[BUTTON_OK]");
 			box->SetMessage(message, title);
 			box->SetBackground(StringHelper::ToImage("IMAGE_UI_DIALOG_ASSET_BG_LIGHT_GREEN", false));
 			box->GetButtonCancel()->mLabel = ok;

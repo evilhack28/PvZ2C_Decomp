@@ -588,7 +588,7 @@ void MainMenu::createMainButtons()
 	else
 		Sexy::OutputDebugStrF("ACLog - createMainButtons, profile name -Invalid-");
 	m_changeNameButton = new PVZ2UIButton(MAINMENUBUTTON_CHANGENAME, this, aProfileName, Sexy::Color::Black);
-	m_changeNameButton->SetFont(PrimeText_Game::Typeface_FZCuYuan_28->Typeface());
+	m_changeNameButton->SetFont(FONT_WELCOME);
 	PVZ2UIButton* aNameButton = m_changeNameButton;
 	aNameButton->SetNormalStates(PVZ2UIImage(sChangeNameButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage((Sexy::Image*)NULL, PVZ2UIIMAGE_SINGLE));
 	aNameButton = m_changeNameButton;

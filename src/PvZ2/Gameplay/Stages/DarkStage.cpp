@@ -70,7 +70,7 @@ ZombieTypePtr DarkStage::GetArmor3ZombieType()
 	if (m_armor3ZombieType != ZombieTypePtr())
 		return m_armor3ZombieType;
 
-	m_armor3ZombieType = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName(
+	m_armor3ZombieType = gZombieTypeMgr->GetTypeFromTypeName(
 		getProps<DarkStageProperties>()->Armor3ZombieTypeName);
 	return m_armor3ZombieType;
 }

@@ -16,7 +16,7 @@ extern const float k_timeOutAfter;
 
 PvZ2NetworkServiceListener::PvZ2NetworkServiceListener()
 {
-	m_lastSet = TimeMgr::GetInstancePtr()->RealT();
+	m_lastSet = gTimeMgr->RealT();
 	m_blocked = false;
 }
 
@@ -24,14 +24,14 @@ void PvZ2NetworkServiceListener::SetBlocked()
 {
 	if (!m_blocked)
 	{
-		m_lastSet = TimeMgr::GetInstancePtr()->RealT();
+		m_lastSet = gTimeMgr->RealT();
 	}
 	m_blocked = true;
 }
 
 bool PvZ2NetworkServiceListener::IsBlocked()
 {
-	if (TimeMgr::GetInstancePtr()->RealT() >= k_timeOutAfter + m_lastSet)
+	if (gTimeMgr->RealT() >= k_timeOutAfter + m_lastSet)
 	{
 		logFailMessage("forced an unblock of the", NULL);
 	}

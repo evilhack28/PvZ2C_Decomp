@@ -103,7 +103,7 @@ void PowerupTacticalCuke::updateState_Activated()
 		m_TCGameObject->Update();
 		if (!m_TCGameObject->IsActive())
 		{
-			AudioMgr::GetInstancePtr()->SendEvent("Play_UI_PowerUp_Menu_TimeUp");
+			gAudioMgr->SendEvent("Play_UI_PowerUp_Menu_TimeUp");
 			Deactivate();
 		}
 	}

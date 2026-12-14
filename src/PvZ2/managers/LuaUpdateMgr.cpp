@@ -16,6 +16,7 @@
 #include "PrimeText_Game.h"
 #include "PlatformInterface.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
+#include "GameCommon.h"
 
 namespace Lua
 {
@@ -150,9 +151,9 @@ void LuaUpdateMgr::onLuaUpdateOK()
 	{
 		m_AssetsManagerEx->update();
 	}
-	m_waitingDLG = gLawnApp->ShowWaitingDialog(TodStringTranslate(L"[LUA_UPDATE_TIP]"), 120, 250, 400);
-	m_waitingDLG->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), Sexy::Color(Sexy::Color::White));
-	m_waitingDLG->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_26->Typeface(), Sexy::Color(97, 52, 0, 255));
+	m_waitingDLG = gLawnApp->ShowWaitingDialog(LANG_TRANS_SEXY_STRING("[LUA_UPDATE_TIP]"), 120, 250, 400);
+	m_waitingDLG->SetHeaderFont(FONT_CONFIRM_TITLE, Sexy::Color(Sexy::Color::White));
+	m_waitingDLG->SetFooterFont(FONT_SETTINGS_ABOUT_TEXT, Sexy::Color(97, 52, 0, 255));
 	m_waitingDLG->SetShowWaiting(false);
 	m_waitingDLG->SetCloseCallBack(Sexy::Delegate0(Sexy::MakeDelegate(*this, &LuaUpdateMgr::onWaitingDialogClose)));
 	m_waitingDLG->SetFooterLabel(SexyString(L"[DIALOG_WAITING]"));
@@ -168,8 +169,8 @@ void LuaUpdateMgr::DoUpdate()
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 	dialog->SetHeaderLabel(SexyString(L"[LUA_UPDATE_TIP]"));
 	dialog->SetFooterLabel(TodReplaceString(L"[LUA_UPDATE_CONTENT]", L"{NUMBER}", Sexy::StrFormat(L"%.1f", m_totalFileSize)));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), Sexy::Color(Sexy::Color::White));
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_26->Typeface(), Sexy::Color(97, 52, 0, 255));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_SETTINGS_ABOUT_TEXT, Sexy::Color(97, 52, 0, 255));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	if (!gLawnApp->IsServiceAvailable(Service_ForceLua))
 	{
@@ -208,8 +209,8 @@ void LuaUpdateMgr::dispatchEvent(AssetsManagerEx* manager, EventCode code, float
 		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 		dialog->SetHeaderLabel(SexyString(L"[LUA_UPDATE_TIP]"));
 		dialog->SetFooterLabel(SexyString(L"[LUA_UPDATE_SUCCEED]"));
-		dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), Sexy::Color(Sexy::Color::White));
-		dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_26->Typeface(), Sexy::Color(97, 52, 0, 255));
+		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, Sexy::Color(Sexy::Color::White));
+		dialog->SetFooterFont(FONT_SETTINGS_ABOUT_TEXT, Sexy::Color(97, 52, 0, 255));
 		dialog->AddButton(SexyString(L"[DIALOG_STRING_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 		if (m_AssetsManagerEx != NULL)
 		{
@@ -259,8 +260,8 @@ void LuaUpdateMgr::dispatchEvent(AssetsManagerEx* manager, EventCode code, float
 			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 			dialog->SetHeaderLabel(SexyString(L"[LUA_UPDATE_TIP]"));
 			dialog->SetFooterLabel(SexyString(L"[LUA_UPDATE_FAIL]"));
-			dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), Sexy::Color(Sexy::Color::White));
-			dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_26->Typeface(), Sexy::Color(97, 52, 0, 255));
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, Sexy::Color(Sexy::Color::White));
+			dialog->SetFooterFont(FONT_SETTINGS_ABOUT_TEXT, Sexy::Color(97, 52, 0, 255));
 			dialog->AddButton(SexyString(L"[DIALOG_STRING_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 		}
 		break;

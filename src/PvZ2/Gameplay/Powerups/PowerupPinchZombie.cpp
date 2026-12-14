@@ -141,7 +141,7 @@ void PowerupPinchZombie::handlePinch(Sexy::Point i_center, int i_distanceBetween
 				effect->SetOrientation(RandRangeFloat(0.0f, 6.2831855f));
 				if (!isPad)
 					effect->SetScale(1.5f);
-				AudioMgr::GetInstancePtr()->SendEvent("Play_UI_PowerUP_Pincher", NULL);
+				gAudioMgr->SendEvent("Play_UI_PowerUP_Pincher", NULL);
 			}
 		}
 	}

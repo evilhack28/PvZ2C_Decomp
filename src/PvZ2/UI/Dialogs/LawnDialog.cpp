@@ -132,12 +132,12 @@ void LawnDialog::OrderInManagerChanged()
 
 void LawnDialog::ButtonPress(int i_id)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_UI_Menu_Button_Select", NULL);
+	gAudioMgr->SendEvent("Play_UI_Menu_Button_Select", NULL);
 }
 
 void LawnDialog::CheckboxChecked(int i_id, bool cheked)
 {
-	AudioMgr::GetInstancePtr()->SendEvent("Play_Buttonclick", NULL);
+	gAudioMgr->SendEvent("Play_Buttonclick", NULL);
 }
 
 void LawnDialog::CalcSize(int i_extraX, int i_extraY, bool i_padDialogWidth)

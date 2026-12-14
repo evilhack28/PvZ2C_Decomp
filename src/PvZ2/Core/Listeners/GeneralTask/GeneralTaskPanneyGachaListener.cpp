@@ -46,7 +46,7 @@ int GeneralTaskPanneyGachaListener::JumpToTargetTask()
 {
 	if (ProfileUtils::HasCompletedLevel("egypt4", false, ProfileMgr::GetInstance().GetCurrentProfile()))
 	{
-		QuickJumpUtil::GetInstancePtr()->ShowGachaStore();
+		gQuickJumpUtil->ShowGachaStore();
 		return 1;
 	}
 	return 0;

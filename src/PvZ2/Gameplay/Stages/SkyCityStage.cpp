@@ -182,7 +182,7 @@ void SkyCityStage::onLevelLoaded()
 	PlayerInfo* player = ProfileMgr::GetInstance().GetCurrentProfile();
 	if (player)
 	{
-		if (CheatManager::GetInstancePtr() && CheatManager::GetInstancePtr()->GetToggleValue("AutoTestAllLevel"))
+		if (gCheats && gCheats->GetToggleValue("AutoTestAllLevel"))
 		{
 			player->UnlockGameFeature(FEATURE_CANNON_INTRO);
 		}
@@ -581,7 +581,7 @@ void SkyCityStage::onCannonFireAnimCommand(const std::string& i_animLabel, pvzti
 					float len = speed.Magnitude();
 					projectile->SetVelocity(SexyVector3(len * cosR, -(sinf(rotation)) * len, 0.0f));
 					m_indexProjectile++;
-					AudioMgr::GetInstancePtr()->SendEvent("Play_CherryBomb");
+					gAudioMgr->SendEvent("Play_CherryBomb");
 				}
 			}
 		}
@@ -761,7 +761,7 @@ void SkyCityStage::autoFire()
 		break;
 	case CannonType_Level1:
 	{
-		AudioMgr::GetInstancePtr()->SendEvent("Play_CherryBomb");
+		gAudioMgr->SendEvent("Play_CherryBomb");
 		SexyVector3 delta = target->CalcPositionInTime(0.6f) - target->GetPosition();
 		CannonRocket* rocket = GameObject::Create<CannonRocket>(PVZDB::TABLE_BOARDENTITIES);
 		rocket->InitializeRocketController(Sexy::Point((int)(delta.x + targetPos.x), (int)targetPos.y), 0.0f);
@@ -1179,13 +1179,13 @@ void SkyCityStage::onProgressMeterSetFlagCount(int i_flagCount)
 {
 	if (m_IsCannonIntro)
 	{
-		ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("skycity")->EnsureResourceGroupsLoaded();
+		gZombieTypeMgr->GetTypeFromTypeName("skycity")->EnsureResourceGroupsLoaded();
 
-		ZombiePtr zombie1 = gLawnApp->m_board->AddZombieInRow(ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("skycity"), 2, 0)->GetPtr();
+		ZombiePtr zombie1 = gLawnApp->m_board->AddZombieInRow(gZombieTypeMgr->GetTypeFromTypeName("skycity"), 2, 0)->GetPtr();
 		zombie1->SetPosition(SexyVector3(BoardTransforms::GridToBoardSpaceX(6), BoardTransforms::GridToBoardSpaceY(2), 0));
 		zombie1->SetIdleState();
 
-		ZombiePtr zombie2 = gLawnApp->m_board->AddZombieInRow(ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromTypeName("skycity"), 3, 0)->GetPtr();
+		ZombiePtr zombie2 = gLawnApp->m_board->AddZombieInRow(gZombieTypeMgr->GetTypeFromTypeName("skycity"), 3, 0)->GetPtr();
 		zombie2->SetPosition(SexyVector3(BoardTransforms::GridToBoardSpaceX(5), BoardTransforms::GridToBoardSpaceY(3), 0));
 		zombie2->SetIdleState();
 

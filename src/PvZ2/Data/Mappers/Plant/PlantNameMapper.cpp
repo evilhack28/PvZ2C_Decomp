@@ -319,7 +319,7 @@ int PlantNameMapper::GetIdForType(const PlantType* i_plantType)
 PlantTypePtr PlantNameMapper::GetTypeForID(int i_plantID)
 {
     std::string name = GetNameForId(i_plantID);
-    return ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromTypeName(name);
+    return gPlantTypeMgr->GetTypeFromTypeName(name);
 }
 
 bool PlantNameMapper::IsIDValid(int i_id)

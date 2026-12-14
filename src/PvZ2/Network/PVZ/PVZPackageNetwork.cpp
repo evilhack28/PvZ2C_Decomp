@@ -131,16 +131,16 @@ void PVZPackageNetworkManager::ApplyChanges()
 		switch (m_indicesToApply[i])
 		{
 		case PVZDB::TABLE_PRESENTTYPES:
-			ObjectTypeDirectory<PresentType>::GetInstancePtr()->Clear();
-			ObjectTypeDirectory<PresentType>::GetInstancePtr()->Init(PVZDB::TABLE_PRESENTTYPES);
+			gPresentTypeMgr->Clear();
+			gPresentTypeMgr->Init(PVZDB::TABLE_PRESENTTYPES);
 			break;
 		case PVZDB::TABLE_PLANTTYPES:
-			ObjectTypeDirectory<PlantType>::GetInstancePtr()->Clear();
-			ObjectTypeDirectory<PlantType>::GetInstancePtr()->Init(PVZDB::TABLE_PLANTTYPES);
+			gPlantTypeMgr->Clear();
+			gPlantTypeMgr->Init(PVZDB::TABLE_PLANTTYPES);
 			break;
 		case PVZDB::TABLE_ZOMBIETYPES:
-			ObjectTypeDirectory<ZombieType>::GetInstancePtr()->Clear();
-			ObjectTypeDirectory<ZombieType>::GetInstancePtr()->Init(PVZDB::TABLE_ZOMBIETYPES);
+			gZombieTypeMgr->Clear();
+			gZombieTypeMgr->Init(PVZDB::TABLE_ZOMBIETYPES);
 			break;
 		case PVZDB::TABLE_DROP_ITEM_GROUPS:
 			ProfileMgr::GetInstance().GetCurrentProfile()->forceRefreshYetiCount();
@@ -152,7 +152,7 @@ void PVZPackageNetworkManager::ApplyChanges()
 
 	RtId propsId = PVZDB::GetInstance().GetIdByAlias(PVZDB::TABLE_PROPERTYSHEETS, RtName(L"DefaultGameProps"));
 	GamePropertySheet* gameProps = RtDb::GetDb()->GetObjectForId(propsId)->Cast<GamePropertySheet>();
-	ObjectTypeDirectory<PlantType>::GetInstancePtr()->SortTypes(gameProps->PlantTypeOrder);
+	gPlantTypeMgr->SortTypes(gameProps->PlantTypeOrder);
 	m_indicesToApply.clear();
 	m_jsonToApply.clear();
 	m_completedRequests = 0;

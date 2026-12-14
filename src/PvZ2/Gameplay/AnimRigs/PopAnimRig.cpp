@@ -737,7 +737,7 @@ void PopAnimRig::PopAnimPlaySample(const std::string& i_sampleName, int i_pan, d
 	if (m_audioObject.IsValid())
 		m_audioObject->PlayPositionalSound(i_sampleName, 0.0f);
 	else
-		AudioMgr::GetInstancePtr()->SendEvent(i_sampleName, NULL);
+		gAudioMgr->SendEvent(i_sampleName, NULL);
 }
 
 void PopAnimRig::DrawReplaceLayerWithImage(Graphics* i_g, const SexyTransform2D& i_transform, const std::string& i_layerName, Image* i_replaceImage)

@@ -13,6 +13,7 @@
 #include "ActivityManager.h"
 #include "TodLib/TodStringFile.h"
 #include "TodLib/TodCommon.h"
+#include "GameCommon.h"
 
 /////////////// Time checks ///////////////
 
@@ -113,7 +114,7 @@ SexyString TimeUtil::GetTimeCountdownFormat(pvztime_t i_time, TimeLayout i_layou
 	if (i_layout == Layout_ddhh_hhmm_mmss)
 	{
 		if (seconds == INT_MAX)
-			result = TodStringTranslate(_S("[UNLIMITED]"));
+			result = LANG_TRANS_SEXY_STRING("[UNLIMITED]");
 		else
 		{
 			if (seconds <= 86400)
@@ -122,7 +123,7 @@ SexyString TimeUtil::GetTimeCountdownFormat(pvztime_t i_time, TimeLayout i_layou
 				{
 					if (seconds < 0)
 					{
-						result = TodStringTranslate(_S("[UNKNOWN]"));
+						result = LANG_TRANS_SEXY_STRING("[UNKNOWN]");
 						return result;
 					}
 					SexyString text = TodReplaceNumberString(SexyString(_S("[MIN_SEC]")), _S("{NUM1}"), seconds / 60);

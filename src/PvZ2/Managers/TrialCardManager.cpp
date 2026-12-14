@@ -18,6 +18,7 @@
 #include "NameMapperEnum.h"
 #include "gameNetWork/PacketID.h"
 #include "DNode/DNodeWidget.h"
+#include "GameCommon.h"
 
 namespace RiftUtils { bool IsPlayingRiftLevel(); }
 
@@ -83,7 +84,7 @@ SexyString TrialCardManager::GetTrialCardUse(int i_id)
 
 SexyString TrialCardManager::GetTrialCardGetWay(int i_id)
 {
-	return TodStringTranslate(_S("[TEMPLATE_TRIAL_CARD_GET_WAY]"));
+	return LANG_TRANS_SEXY_STRING("[TEMPLATE_TRIAL_CARD_GET_WAY]");
 }
 
 TrialCardConfig TrialCardManager::GetConfigForBestTrialStatus(int i_plantId)

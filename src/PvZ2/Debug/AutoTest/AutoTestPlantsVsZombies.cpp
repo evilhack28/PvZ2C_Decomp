@@ -63,8 +63,8 @@ void AutoTestPlantsVsZombies::updateState(bool i_isOn)
 {
 	if (i_isOn)
 	{
-		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", true);
-		TimeMgr::GetInstancePtr()->SetTimeScale(5.0f);
+		gCheats->SetToggleValue("FastMotion", true);
+		gTimeMgr->SetTimeScale(5.0f);
 		gMessageRouter->Subscribe(&Message::LevelStarting, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::PlantsVsZombiesStart)));
 		gMessageRouter->Subscribe(&Message::PlantDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onPlantDied));
 		gMessageRouter->Subscribe(&Message::ZombieDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onZombieDied));
@@ -87,7 +87,7 @@ void AutoTestPlantsVsZombies::updateState(bool i_isOn)
 	{
 		if (gLawnApp->m_board)
 			gLawnApp->m_board->Quit();
-		CheatManager::GetInstancePtr()->SetToggleValue("FastMotion", false);
+		gCheats->SetToggleValue("FastMotion", false);
 		gMessageRouter->Unsubscribe(&Message::LevelStarting, Sexy::Delegate0(Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::PlantsVsZombiesStart)));
 		gMessageRouter->Unsubscribe(&Message::PlantDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onPlantDied));
 		gMessageRouter->Unsubscribe(&Message::ZombieDied, Sexy::MakeDelegate(*this, &AutoTestPlantsVsZombies::onZombieDied));
@@ -260,7 +260,7 @@ void AutoTestPlantsVsZombies::AutoEnterLevel()
 			levelName = "egypt_Test";
 		gGameStateMgr->StartLevel(sEmptyWorld, levelName, -1, GAMETRANSITION_QuickWhite, GAMETRANSITION_QuickWhite, LEVELSOURCE_Arcade);
 		std::string log = StrFormat("[AutoTest-- AllLevel: %s Level]", levelName.c_str());
-		DebugLog::GetInstancePtr()->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
+		gDebugLog->SendLog(log, DebugLog_LoadGroup, DebugPath_File);
 	}
 }
 
@@ -277,7 +277,7 @@ void AutoTestPlantsVsZombies::changeStartWorld(const std::string& i_world)
 		}
 	}
 	m_worldIndex = index;
-	CheatManager::GetInstancePtr()->SetToggleValue("PVZTest", true);
+	gCheats->SetToggleValue("PVZTest", true);
 }
 
 void AutoTestPlantsVsZombies::initByWorld()
@@ -289,18 +289,18 @@ void AutoTestPlantsVsZombies::initByWorld()
 
 	const std::string& world = gLawnApp->GetWorldMapList()->MapList[m_worldIndex].MapName;
 
-	int plantCount = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetCount();
+	int plantCount = gPlantTypeMgr->GetCount();
 	for (int i = 0; i < plantCount; i++)
 	{
-		PlantTypePtr type = ObjectTypeDirectory<PlantType>::GetInstancePtr()->GetTypeFromIndex(i);
+		PlantTypePtr type = gPlantTypeMgr->GetTypeFromIndex(i);
 		if (isAutoTestPlant(type))
 			m_plants.push_back(type);
 	}
 
-	int zombieCount = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetCount();
+	int zombieCount = gZombieTypeMgr->GetCount();
 	for (int i = 0; i < zombieCount; i++)
 	{
-		ZombieTypePtr type = ObjectTypeDirectory<ZombieType>::GetInstancePtr()->GetTypeFromIndex(i);
+		ZombieTypePtr type = gZombieTypeMgr->GetTypeFromIndex(i);
 		if (isAutoTestZombie(type, world))
 			m_zombies.push_back(type);
 	}

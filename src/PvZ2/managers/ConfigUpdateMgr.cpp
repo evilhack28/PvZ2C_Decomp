@@ -89,8 +89,8 @@ void ConfigUpdateMgr::ForceRestart()
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UIScaleNum(400), UIScaleNum(250));
 	dialog->SetHeaderLabel(SexyString(L"[LUA_UPDATE_TIP]"));
 	dialog->SetFooterLabel(SexyString(L"[CONFIG_UPDATE_RESTART]"));
-	dialog->SetHeaderFont(PrimeText_Game::Typeface_FZShaoEr_28_Outline->Typeface(), Sexy::Color(Sexy::Color::White));
-	dialog->SetFooterFont(PrimeText_Game::Typeface_FZCuYuan_26->Typeface(), Sexy::Color(97, 52, 0, 255));
+	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, Sexy::Color(Sexy::Color::White));
+	dialog->SetFooterFont(FONT_SETTINGS_ABOUT_TEXT, Sexy::Color(97, 52, 0, 255));
 	dialog->AddButton(SexyString(L"[DIALOG_STRING_OK]"), Sexy::Delegate0(Sexy::MakeDelegate(*this, &ConfigUpdateMgr::onRestart)));
 }
 

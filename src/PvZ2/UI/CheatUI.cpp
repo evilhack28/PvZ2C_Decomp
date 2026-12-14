@@ -238,7 +238,7 @@ void CheatAdjusterWidget::onCreate(const std::string& i_name, float i_value, Sex
 	m_pEditWidget = new EditWidget(0, i_pEditListener);
 	m_pEditWidget->SetText(Sexy::ToSexyString(StrFormat("%f", (double)i_value)), true);
 	m_pEditWidget->Resize(mWidth / 3, UI_S(0), mWidth - mWidth / 3 - mHeight, mHeight);
-	m_pEditWidget->SetFont(PrimeText_Game::Typeface_FZCuYuan_24->Typeface(), NULL);
+	m_pEditWidget->SetFont(FONT_OPTIONS_UI_OBJECTIVES, NULL);
 	AddWidget(m_pEditWidget);
 
 	m_pCloseButton = new PVZ2UIButton(2, i_pButtonListener, L"", Color(Color::White));
@@ -258,7 +258,7 @@ void CheatAdjusterWidget::Draw(Graphics* g)
 	g->FillRect(GetClipRect());
 	SexyString name = Sexy::ToSexyString(m_name);
 	Rect nameRect = getNameDrawRect();
-	PrimeTypeface* typeface = PrimeText_Game::Typeface_FZCuYuan_24->Typeface();
+	PrimeTypeface* typeface = FONT_OPTIONS_UI_OBJECTIVES;
 	WriteWordInRect(g, name, nameRect, typeface, Color(Color::Cyan), DS_ALIGN_LEFT_VERTICAL_MIDDLE, false);
 }
 
