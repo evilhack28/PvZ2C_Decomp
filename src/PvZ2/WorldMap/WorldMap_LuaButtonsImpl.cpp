@@ -9,9 +9,29 @@
 
 #include "WorldMap_LuaButtonsDelegate.h"
 
+static WorldMap_LuaButtonsImpl* gWorldMapLuaButtonsImpl;
+
+/////////////// Lifecycle ///////////////
+
+WorldMap_LuaButtonsImpl::WorldMap_LuaButtonsImpl()
+{
+	gWorldMapLuaButtonsImpl = this;
+}
+
+WorldMap_LuaButtonsImpl::~WorldMap_LuaButtonsImpl()
+{
+	gWorldMapLuaButtonsImpl = NULL;
+}
+
 /////////////// Logic ///////////////
 
 void WorldMap_LuaButtonsImpl::RegisterHandler(int nHandler)
 {
 	m_luaHandler = nHandler;
+}
+
+void NotifyLuaImpl(const char* pszEvent, int nData)
+{
+	if (gWorldMapLuaButtonsImpl)
+		gWorldMapLuaButtonsImpl->NotifyLua(pszEvent, nData);
 }

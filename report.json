@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-14T19:50:42+00:00",
+  "generated": "2026-12-15T01:23:58+00:00",
   "measures": {
-    "total_functions": 147196,
-    "matched_functions": 48388,
-    "matched_functions_percent": 32.87,
-    "total_code": 22274888,
-    "matched_code": 4515412,
-    "matched_code_percent": 20.27,
-    "fuzzy_match_percent": 21.05,
-    "started_units": 3050,
+    "total_functions": 147207,
+    "matched_functions": 48569,
+    "matched_functions_percent": 32.99,
+    "total_code": 22275456,
+    "matched_code": 4554452,
+    "matched_code_percent": 20.45,
+    "fuzzy_match_percent": 21.22,
+    "started_units": 3053,
     "total_units": 7894,
-    "started_code": 12425084,
-    "started_matched_code": 4515412,
-    "started_percent": 36.34,
+    "started_code": 12448848,
+    "started_matched_code": 4554452,
+    "started_percent": 36.59,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -908228,13 +908228,13 @@
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMap.cpp",
-      "total_code": 89156,
-      "matched_code": 3696,
-      "matched_code_percent": 4.15,
-      "total_functions": 266,
-      "matched_functions": 135,
-      "matched_functions_percent": 50.75,
-      "fuzzy_match_percent": 4.21,
+      "total_code": 89772,
+      "matched_code": 16596,
+      "matched_code_percent": 18.49,
+      "total_functions": 283,
+      "matched_functions": 196,
+      "matched_functions_percent": 69.26,
+      "fuzzy_match_percent": 18.55,
       "functions": [
         {
           "name": "WorldMap::initLoadedWorldResources",
@@ -908461,14 +908461,14 @@
         {
           "name": "WorldMap::doRiftLevelPopup",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::hasRequiredResources",
           "size": 420,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::initSpecialWorldResourcesGroupList",
@@ -908485,20 +908485,20 @@
         {
           "name": "WorldMap::updateMapPaths",
           "size": 412,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::doPVZ1LevelPopup",
           "size": 408,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::setupMapUI",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::ScrollToPosition",
@@ -908533,14 +908533,14 @@
         {
           "name": "WorldMap::onStartPVZ1ModeLevel",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::showRiftOverNotice",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::getPrevLevelOnPath",
@@ -908551,8 +908551,8 @@
         {
           "name": "WorldMap::DrawTransitionEffect",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::updateAudioRTPC",
@@ -908593,8 +908593,8 @@
         {
           "name": "WorldMap::onLevelNodeClearedAnimFinished",
           "size": 312,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onLevelNodeUnlockAnimFinished",
@@ -908611,14 +908611,14 @@
         {
           "name": "WorldMap::SetMapPathAnimationState",
           "size": 308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::updateState_WaitingToDie",
           "size": 308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::handleTouchBegan",
@@ -908641,8 +908641,8 @@
         {
           "name": "WorldMap::DoSharedHUDWidgetCreation",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onStartCardGameLevel",
@@ -908671,20 +908671,20 @@
         {
           "name": "WorldMap::pushUIStateAndDisableAll",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SwitchToAlmanac",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::popUIState",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::showLevelArrow",
@@ -908695,8 +908695,8 @@
         {
           "name": "WorldMap::unloadFromLoadedWorldResourcesGroupList",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::updateZombossSoundRTPC",
@@ -908707,20 +908707,20 @@
         {
           "name": "WorldMap::purgeMapPathGroups",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::findBestWorldIntersection",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::ZoomOut",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::activateStarGateAnimation",
@@ -908731,8 +908731,8 @@
         {
           "name": "WorldMap::prepEditedWorld",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::showFlashingArrow",
@@ -908749,20 +908749,20 @@
         {
           "name": "WorldMap::updateAllAudioRTPCs",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::recalculateCameraBounds",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::cleanupAllAudioRTPCs",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SetupTutorial",
@@ -908773,14 +908773,14 @@
         {
           "name": "WorldMap::onStartPVZ2UnchartedModeLevel",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onStartRiftLevel",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::scrollScreens",
@@ -908791,20 +908791,20 @@
         {
           "name": "WorldMap::CenterOnPoint",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SetCameraPosition",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::GetMapSpaceOffsetFromCameraCenter",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::OnBackButtonPressed",
@@ -908821,20 +908821,20 @@
         {
           "name": "WorldMap::UnloadResources",
           "size": 220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::snapWorldToGrid",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::CheckTutorialFinished",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::handledPopupDialogsMouseMove",
@@ -908845,14 +908845,14 @@
         {
           "name": "WorldMap::PlayLevelOfTheDay",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SwitchToGameLevel",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::UpdateTransitionEffect",
@@ -908863,122 +908863,122 @@
         {
           "name": "WorldMap::addToLoadingResourcesGroupList",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::lastLevelCompletedIsMinibossEvent",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onStartPlantWarsLevel",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onYetiPlayLevelButtonPressed",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::EditorGetEventNamePrefix",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::onFirstYetiSpawned",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::ZoomIn",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::OnLoadingWorldAssets",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SwitchToAlmanacFromPlantInfoPopup",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::updateState_Initializing",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::doCardGameLevelPopup",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::doPVZ2UnchartedLevelPopup",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::doPlantWarsLevelPopup",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::EditorAppendToSelectionGroup",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::cleanupAudioRTPC",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::setRiftPlayerBank",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::SetCameraBoundsToWorld",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::TouchEnded",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::TouchMoved",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::getWorldCoordinateFromGrid",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::TouchBegan",
@@ -909025,14 +909025,14 @@
         {
           "name": "WorldMap::EditorGetEventNamePrefix",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::closeMapPopups",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::EditorClearSelectionGroup",
@@ -909043,8 +909043,8 @@
         {
           "name": "WorldMap::onContinueButtonPressed",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap::updateState_Loading",
@@ -909143,6 +909143,24 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "WorldMapAsset::operator=",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldMapAsset::operator=",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::operator=",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "WorldMap::IsLoaded",
           "size": 60,
           "matched": true,
@@ -909153,6 +909171,30 @@
           "size": 60,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "WorldMapAsset::WorldMapAsset",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldMapAsset::WorldMapAsset",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldMapAsset::WorldMapAsset",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldMapAsset::WorldMapAsset",
+          "size": 60,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
         },
         {
           "name": "WorldMap::CanBeClosed",
@@ -909270,6 +909312,30 @@
         },
         {
           "name": "WorldMap::~WorldMap",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
           "size": 36,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -909575,6 +909641,30 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::WorldResourceLoadState",
+          "size": 8,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "WorldResourceLoadState::~WorldResourceLoadState",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "WorldResourceLoadState::~WorldResourceLoadState",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "WorldMap::DoWorldMapPlantRewardDialog",
           "size": 4,
           "matched": true,
@@ -909831,6 +909921,18 @@
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "WorldMapAsset::~WorldMapAsset",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "WorldMapAsset::~WorldMapAsset",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -909950,13 +910052,13 @@
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMapActivityHome.cpp",
-      "total_code": 13944,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 27,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 13928,
+      "matched_code": 7764,
+      "matched_code_percent": 55.74,
+      "total_functions": 25,
+      "matched_functions": 21,
+      "matched_functions_percent": 84.0,
+      "fuzzy_match_percent": 55.74,
       "functions": [
         {
           "name": "WorldMapActivityHome::FillState",
@@ -909973,38 +910075,38 @@
         {
           "name": "WorldMapActivityHome::PrepareActivityConfig",
           "size": 2252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::ButtonDepress",
           "size": 2004,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::WorldMapActivityHome",
           "size": 512,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::WorldMapActivityHome",
           "size": 512,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::~WorldMapActivityHome",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::~WorldMapActivityHome",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::DrawAll",
@@ -910015,26 +910117,26 @@
         {
           "name": "WorldMapActivityHome::InitDangerRoomTutotrial",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::InitJoustTutotrial",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::InitView",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::Draw",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::KillMyChildren",
@@ -910045,92 +910147,80 @@
         {
           "name": "WorldMapActivityHome::GetAssociatedMainWidget",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetPanelHeight",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetBaseHeight",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::~WorldMapActivityHome",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::ButtonPress",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetItemCount",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetItemHInterval",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetItemLeftMargin",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::GetItemRightMargin",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::OnOK",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHome::onCloseDialog",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn216_N20WorldMapActivityHome11ButtonPressEi",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn216_N20WorldMapActivityHome13ButtonDepressEi",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMapActivityHomeExtra.cpp",
-      "total_code": 8104,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 26,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 8088,
+      "matched_code": 4076,
+      "matched_code_percent": 50.4,
+      "total_functions": 24,
+      "matched_functions": 19,
+      "matched_functions_percent": 79.17,
+      "fuzzy_match_percent": 50.4,
       "functions": [
         {
           "name": "WorldMapActivityHomeExtra::LayoutItems",
@@ -910147,8 +910237,8 @@
         {
           "name": "WorldMapActivityHomeExtra::PrepareActivityConfig",
           "size": 620,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::ButtonDepress",
@@ -910159,26 +910249,26 @@
         {
           "name": "WorldMapActivityHomeExtra::WorldMapActivityHomeExtra",
           "size": 572,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::WorldMapActivityHomeExtra",
           "size": 572,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::~WorldMapActivityHomeExtra",
           "size": 500,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::~WorldMapActivityHomeExtra",
           "size": 500,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::DrawAll",
@@ -910189,20 +910279,20 @@
         {
           "name": "WorldMapActivityHomeExtra::InitDangerRoomTutotrial",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::InitView",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::Draw",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::KillMyChildren",
@@ -910213,110 +910303,98 @@
         {
           "name": "WorldMapActivityHomeExtra::GetAssociatedMainWidget",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetPanelHeight",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetBaseHeight",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::~WorldMapActivityHomeExtra",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::ButtonPress",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetItemCount",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetItemHInterval",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetItemLeftMargin",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::GetItemRightMargin",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::OnOK",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapActivityHomeExtra::onCloseDialog",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn216_N25WorldMapActivityHomeExtra11ButtonPressEi",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn216_N25WorldMapActivityHomeExtra13ButtonDepressEi",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMapCamera.cpp",
       "total_code": 4464,
-      "matched_code": 2552,
-      "matched_code_percent": 57.17,
+      "matched_code": 4464,
+      "matched_code_percent": 100.0,
       "total_functions": 24,
-      "matched_functions": 19,
-      "matched_functions_percent": 79.17,
-      "fuzzy_match_percent": 66.58,
+      "matched_functions": 24,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMapCamera::DrawImageRotated",
           "size": 496,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapCamera::DrawImage",
           "size": 472,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapCamera::DrawPopAnimRig",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 91.3
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapCamera::DrawTexturedQuad",
@@ -910327,8 +910405,8 @@
         {
           "name": "WorldMapCamera::DrawString",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapCamera::DrawImageRotated",
@@ -910393,8 +910471,8 @@
         {
           "name": "WorldMapCamera::TransformPointFromCamera",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMapCamera::TransformPointToCamera",
@@ -910815,42 +910893,42 @@
     {
       "name": "src/PvZ2/WorldMap/WorldMap_LevelofDay.cpp",
       "total_code": 2764,
-      "matched_code": 372,
-      "matched_code_percent": 13.46,
+      "matched_code": 2764,
+      "matched_code_percent": 100.0,
       "total_functions": 21,
-      "matched_functions": 8,
-      "matched_functions_percent": 38.1,
-      "fuzzy_match_percent": 13.46,
+      "matched_functions": 21,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMap_LevelofDay::OnLevelofDayOpening",
           "size": 636,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::Draw",
           "size": 508,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::updateButtonStates",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::WorldMap_LevelofDay",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::WorldMap_LevelofDay",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::StaticClassInit",
@@ -910867,26 +910945,26 @@
         {
           "name": "WorldMap_LevelofDay::CheckActivated",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::OnButtonClicked",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::~WorldMap_LevelofDay",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::~WorldMap_LevelofDay",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::StaticNew",
@@ -910897,26 +910975,26 @@
         {
           "name": "WorldMap_LevelofDay::~WorldMap_LevelofDay",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::OnMouseDown",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::OnMouseMove",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::OnMouseUp",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LevelofDay::IsAbstract",
@@ -910953,36 +911031,36 @@
     {
       "name": "src/PvZ2/WorldMap/WorldMap_LuaButtonsDelegate.cpp",
       "total_code": 2368,
-      "matched_code": 364,
-      "matched_code_percent": 15.37,
+      "matched_code": 2368,
+      "matched_code_percent": 100.0,
       "total_functions": 25,
-      "matched_functions": 6,
-      "matched_functions_percent": 24.0,
-      "fuzzy_match_percent": 15.37,
+      "matched_functions": 25,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMap_LuaButtonsDelegate::TouchEnded",
           "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::OnMouseDown",
           "size": 220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::WorldMap_LuaButtonsDelegate",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::WorldMap_LuaButtonsDelegate",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::StaticClassInit",
@@ -910993,32 +911071,32 @@
         {
           "name": "WorldMap_LuaButtonsDelegate::Draw",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::OnMouseMove",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::onUpdate",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::~WorldMap_LuaButtonsDelegate",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::~WorldMap_LuaButtonsDelegate",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::StaticGetClass",
@@ -911029,14 +911107,14 @@
         {
           "name": "WorldMap_LuaButtonsDelegate::GetBtnContainer",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::TouchesCanceled",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::StaticNew",
@@ -911047,50 +911125,50 @@
         {
           "name": "WorldMap_LuaButtonsDelegate::TouchBegan",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::TouchMoved",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::IsMouseOver",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::onClickableStateChanged",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::~WorldMap_LuaButtonsDelegate",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::CheckActivated",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::onVisibleStateChange",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::onWorldLoaded",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsDelegate::IsAbstract",
@@ -911115,12 +911193,12 @@
     {
       "name": "src/PvZ2/WorldMap/WorldMap_LuaButtonsImpl.cpp",
       "total_code": 292,
-      "matched_code": 8,
-      "matched_code_percent": 2.74,
+      "matched_code": 124,
+      "matched_code_percent": 42.47,
       "total_functions": 7,
-      "matched_functions": 1,
-      "matched_functions_percent": 14.29,
-      "fuzzy_match_percent": 2.74,
+      "matched_functions": 6,
+      "matched_functions_percent": 85.71,
+      "fuzzy_match_percent": 42.47,
       "functions": [
         {
           "name": "WorldMap_LuaButtonsImpl::NotifyLua",
@@ -911131,32 +911209,32 @@
         {
           "name": "WorldMap_LuaButtonsImpl::~WorldMap_LuaButtonsImpl",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsImpl::WorldMap_LuaButtonsImpl",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsImpl::WorldMap_LuaButtonsImpl",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsImpl::~WorldMap_LuaButtonsImpl",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsImpl::~WorldMap_LuaButtonsImpl",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_LuaButtonsImpl::RegisterHandler",
@@ -911169,24 +911247,24 @@
     {
       "name": "src/PvZ2/WorldMap/WorldMap_Minimap.cpp",
       "total_code": 2632,
-      "matched_code": 900,
-      "matched_code_percent": 34.19,
+      "matched_code": 2632,
+      "matched_code_percent": 100.0,
       "total_functions": 21,
-      "matched_functions": 16,
-      "matched_functions_percent": 76.19,
-      "fuzzy_match_percent": 41.64,
+      "matched_functions": 21,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMap_Minimap::Draw",
           "size": 1020,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_Minimap::calcTransforms",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SimpleMatrix::RotateRad",
@@ -911197,8 +911275,8 @@
         {
           "name": "Sexy::SimpleMatrix::Concat",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 70.27
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_Minimap::StaticGetClass",
@@ -911209,8 +911287,8 @@
         {
           "name": "WorldMap_Minimap::getMinimapRect",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::SimpleMatrix::Invert",
@@ -911221,8 +911299,8 @@
         {
           "name": "Sexy::SimpleMatrix::TransformPoint",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 95.83
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_Minimap::WorldMap_Minimap",
@@ -911306,127 +911384,115 @@
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMap_NewYearGoods.cpp",
-      "total_code": 1148,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 15,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 1132,
+      "matched_code": 1132,
+      "matched_code_percent": 100.0,
+      "total_functions": 13,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMap_NewYearGoods::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::onNotifyRefreshActivityListReal",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::WorldMap_NewYearGoods",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::WorldMap_NewYearGoods",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::CheckActivated",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::onButtonClicked",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::~WorldMap_NewYearGoods",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::~WorldMap_NewYearGoods",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::~WorldMap_NewYearGoods",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn16_N21WorldMap_NewYearGoodsD0Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZThn16_N21WorldMap_NewYearGoodsD1Ev",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_NewYearGoods::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/WorldMap/WorldMap_ScrollBarSpeaker.cpp",
       "total_code": 1920,
-      "matched_code": 528,
-      "matched_code_percent": 27.5,
+      "matched_code": 1920,
+      "matched_code_percent": 100.0,
       "total_functions": 17,
-      "matched_functions": 9,
-      "matched_functions_percent": 52.94,
-      "fuzzy_match_percent": 27.5,
+      "matched_functions": 17,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "WorldMap_ScrollBarSpeaker::Draw",
           "size": 524,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::ScrollText",
           "size": 248,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::StaticClassInit",
@@ -911437,14 +911503,14 @@
         {
           "name": "WorldMap_ScrollBarSpeaker::Reset",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::onUpdate",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::StaticGetClass",
@@ -911455,26 +911521,26 @@
         {
           "name": "WorldMap_ScrollBarSpeaker::restartScrollingText",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::WorldMap_ScrollBarSpeaker",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::WorldMap_ScrollBarSpeaker",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::doesCurScrollEnd",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_ScrollBarSpeaker::~WorldMap_ScrollBarSpeaker",
@@ -911523,12 +911589,12 @@
     {
       "name": "src/PvZ2/WorldMap/WorldMap_StarConvert.cpp",
       "total_code": 4164,
-      "matched_code": 360,
-      "matched_code_percent": 8.65,
+      "matched_code": 3372,
+      "matched_code_percent": 80.98,
       "total_functions": 17,
-      "matched_functions": 5,
-      "matched_functions_percent": 29.41,
-      "fuzzy_match_percent": 8.65,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 80.98,
       "functions": [
         {
           "name": "WorldMap_StarConvert::RefreshShouldDrawBubble",
@@ -911539,26 +911605,26 @@
         {
           "name": "WorldMap_StarConvert::Draw",
           "size": 772,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::WorldMap_StarConvert",
           "size": 616,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::WorldMap_StarConvert",
           "size": 616,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::CheckActivated",
           "size": 448,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::StaticClassInit",
@@ -911569,14 +911635,14 @@
         {
           "name": "WorldMap_StarConvert::~WorldMap_StarConvert",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::~WorldMap_StarConvert",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::StaticGetClass",
@@ -911587,20 +911653,20 @@
         {
           "name": "WorldMap_StarConvert::onUpdate",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::ShouldDrawBubble",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::OnRefreshStarConvert",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::StaticNew",
@@ -911611,14 +911677,14 @@
         {
           "name": "WorldMap_StarConvert::~WorldMap_StarConvert",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::OnButtonClicked",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldMap_StarConvert::IsAbstract",
@@ -950732,12 +950798,12 @@
     {
       "name": "src/SexyAppFramework/StructuredData/StructuredData.cpp",
       "total_code": 12948,
-      "matched_code": 10120,
-      "matched_code_percent": 78.16,
+      "matched_code": 10728,
+      "matched_code_percent": 82.85,
       "total_functions": 109,
-      "matched_functions": 102,
-      "matched_functions_percent": 93.58,
-      "fuzzy_match_percent": 78.16,
+      "matched_functions": 103,
+      "matched_functions_percent": 94.5,
+      "fuzzy_match_percent": 82.85,
       "functions": [
         {
           "name": "Sexy::StructuredData::ReplaceChild",
@@ -950748,8 +950814,8 @@
         {
           "name": "Sexy::StructuredData::Value::WriteToConsole",
           "size": 608,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StructuredData::Value::AppendToQueryString",

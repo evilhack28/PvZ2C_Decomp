@@ -77,6 +77,11 @@ Sexy::FPoint WorldMapCamera::TransformPointToCamera(float i_X, float i_Y)
 	return Sexy::FPoint((i_X - m_cameraCenter.mX) * m_cameraScale.mX + m_cameraCenter.mX, (i_Y - m_cameraCenter.mY) * m_cameraScale.mY + m_cameraCenter.mY);
 }
 
+Sexy::FPoint WorldMapCamera::TransformPointFromCamera(float i_X, float i_Y)
+{
+	return Sexy::FPoint((i_X - m_cameraCenter.mX) / m_cameraScale.mX + m_cameraCenter.mX, (i_Y - m_cameraCenter.mY) / m_cameraScale.mY + m_cameraCenter.mY);
+}
+
 /////////////// Drawing ///////////////
 
 void WorldMapCamera::DrawLine(float i_startX, float i_startY, float i_endX, float i_endY)
@@ -122,6 +127,36 @@ void WorldMapCamera::DrawImage(Sexy::Image* i_image, float i_posX, float i_posY,
 	DrawImage(i_image, srcRect, destRect, i_isMirrored);
 }
 
+void WorldMapCamera::DrawImage(Sexy::Image* i_image, Sexy::Rect i_srcRect, Sexy::FRect i_destRect, bool i_isMirrored)
+{
+	Sexy::FPoint pos = TransformPointToCamera(i_destRect.mX, i_destRect.mY);
+	pos.mX += i_destRect.mWidth * m_cameraScale.mX * 0.5f;
+	pos.mY += i_destRect.mHeight * m_cameraScale.mY * 0.5f;
+
+	Sexy::SexyTransform2D transform;
+	float scaleX = i_destRect.mWidth / i_srcRect.mWidth * m_cameraScale.mX;
+	float scaleY = i_destRect.mHeight / i_srcRect.mHeight * m_cameraScale.mY;
+
+	if (m_useClipViewport)
+	{
+		int width = scaleX * i_destRect.mWidth;
+		int height = scaleY * i_destRect.mHeight;
+		Sexy::Rect drawRect;
+		drawRect.mX = pos.mX + m_graphics->mTransX - (float)(width / 2);
+		drawRect.mY = pos.mY + m_graphics->mTransY - (float)(height / 2);
+		drawRect.mWidth = width;
+		drawRect.mHeight = height;
+		if (!m_clipViewportRect.Intersects(drawRect))
+			return;
+	}
+
+	if (i_isMirrored)
+		scaleX = -scaleX;
+	transform.Scale(scaleX, scaleY);
+	transform.Translate(pos.mX, pos.mY);
+	m_graphics->DrawImageMatrix(i_image, transform, i_srcRect);
+}
+
 void WorldMapCamera::DrawImageRotated(Sexy::Image* i_image, float i_posX, float i_posY, float i_rotationAngle, bool i_isMirrored, float i_width, float i_height)
 {
 	if (i_width < 0.0f)
@@ -131,6 +166,37 @@ void WorldMapCamera::DrawImageRotated(Sexy::Image* i_image, float i_posX, float 
 	Sexy::FRect destRect(i_posX, i_posY, i_width, i_height);
 	Sexy::Rect srcRect(0, 0, i_image->GetWidth(), i_image->GetHeight());
 	DrawImageRotated(i_image, srcRect, destRect, i_rotationAngle, i_isMirrored);
+}
+
+void WorldMapCamera::DrawImageRotated(Sexy::Image* i_image, Sexy::Rect i_srcRect, Sexy::FRect i_destRect, float i_rotationAngle, bool i_isMirrored)
+{
+	Sexy::FPoint pos = TransformPointToCamera(i_destRect.mX, i_destRect.mY);
+	pos.mX += i_destRect.mWidth * m_cameraScale.mX * 0.5f;
+	pos.mY += i_destRect.mHeight * m_cameraScale.mY * 0.5f;
+
+	Sexy::SexyTransform2D transform;
+	float scaleX = i_destRect.mWidth / i_srcRect.mWidth * m_cameraScale.mX;
+	float scaleY = i_destRect.mHeight / i_srcRect.mHeight * m_cameraScale.mY;
+
+	if (m_useClipViewport)
+	{
+		int width = scaleX * i_destRect.mWidth;
+		int height = scaleY * i_destRect.mHeight;
+		Sexy::Rect drawRect;
+		drawRect.mX = pos.mX + m_graphics->mTransX - (float)(width / 2);
+		drawRect.mY = pos.mY + m_graphics->mTransY - (float)(height / 2);
+		drawRect.mWidth = width;
+		drawRect.mHeight = height;
+		if (!m_clipViewportRect.Intersects(drawRect))
+			return;
+	}
+
+	if (i_isMirrored)
+		scaleX = -scaleX;
+	transform.Scale(scaleX, scaleY);
+	transform.RotateDeg(i_rotationAngle);
+	transform.Translate(pos.mX, pos.mY);
+	m_graphics->DrawImageMatrix(i_image, transform, i_srcRect);
 }
 
 void WorldMapCamera::DrawTexturedQuad(Sexy::Image* i_texture, Sexy::Point* i_vertexList, int i_numVertices)
@@ -148,6 +214,37 @@ void WorldMapCamera::DrawTexturedQuad(Sexy::Image* i_texture, Sexy::Point* i_ver
 	m_graphics->DrawTrianglesTex(i_texture, vertices, 2);
 }
 
+void WorldMapCamera::DrawString(Sexy::PrimeTypeface* font, const SexyString& i_text, int i_posX, int i_posY, int i_wrapWidth, int i_lineSpacing, int i_justification, int* i_maxWidth)
+{
+	EA::Text::HAlignment alignment;
+	switch (i_justification)
+	{
+	case 0:
+		alignment = EA::Text::kHACenter;
+		break;
+	case 1:
+		alignment = EA::Text::kHARight;
+		break;
+	default:
+		alignment = EA::Text::kHALeft;
+		break;
+	}
+
+	Sexy::PrimeTextExtraParameters params;
+	const float scale = m_cameraScale.mX;
+	params.scaleX = scale;
+	params.scaleY = m_cameraScale.mY;
+
+	Sexy::FPoint pos = TransformPointToCamera(i_posX, i_posY);
+	if (m_useClipViewport)
+	{
+		if (!m_clipViewportRect.Contains((int)((pos.mX + m_graphics->mTransX) * m_cameraScale.mX), (int)((pos.mY + m_graphics->mTransY) * m_cameraScale.mY)))
+			return;
+	}
+
+	font->DrawString_Line(m_graphics, pos.mX, pos.mY, (int)(i_wrapWidth * scale), i_text, alignment, m_graphics->GetColor(), &params);
+}
+
 void WorldMapCamera::DrawPopAnimRig(PopAnimRig* i_animRig, float i_posX, float i_posY, float i_scaleX, float i_scaleY, float i_rotation)
 {
 	Sexy::FPoint pos = TransformPointToCamera(i_posX, i_posY);
@@ -158,8 +255,8 @@ void WorldMapCamera::DrawPopAnimRig(PopAnimRig* i_animRig, float i_posX, float i
 		int width = pam->mAnimRect.mWidth * m_cameraScale.mX;
 		int height = pam->mAnimRect.mHeight * m_cameraScale.mY;
 		Sexy::Rect drawRect;
-		drawRect.mX = (m_graphics->mTransX + pos.mX) - (float)(width / 2);
-		drawRect.mY = (m_graphics->mTransY + pos.mY) - (float)(height / 2);
+		drawRect.mX = pos.mX + m_graphics->mTransX - (float)(width / 2);
+		drawRect.mY = pos.mY + m_graphics->mTransY - (float)(height / 2);
 		drawRect.mWidth = width;
 		drawRect.mHeight = height;
 		if (!m_clipViewportRect.Intersects(drawRect))
