@@ -1323,11 +1323,11 @@ void androidNetworkMsgProcess::OnICloudRequestGetProfile(const NetWorkMsg& data)
 		result.SerializeJson(data.msg);
 		std::string profileJson = base64_decode_url_safe(result.m_profile.profile);
 		MD5 md5(profileJson);
-		bool mismatch = md5.toString() != result.m_profile.md5;
-		bool success = false;
-		if (!mismatch)
+		if (md5.toString() != result.m_profile.md5)
+			gMessageRouter->Post(&Message::SyncProfileFromServerFinish, false);
+		else
 		{
-			PlayerInfo* playerInfo = ProfileUtils::Profile();
+					PlayerInfo* playerInfo = ProfileUtils::Profile();
 			if (playerInfo != NULL)
 			{
 				PlayerInfo downloaded;
@@ -1337,9 +1337,8 @@ void androidNetworkMsgProcess::OnICloudRequestGetProfile(const NetWorkMsg& data)
 				playerInfo->UpdateDeltaDataFromServer(profileJson, result.m_profile.md5, result.m_profile.lastUpdateTime);
 				playerInfo->ResetStarTotal();
 			}
-			success = true;
+			gMessageRouter->Post(&Message::SyncProfileFromServerFinish, true);
 		}
-		gMessageRouter->Post(&Message::SyncProfileFromServerFinish, success);
 	}
 	else
 		gMessageRouter->Post(&Message::SyncProfileFromServerFinish, false);
@@ -1780,10 +1779,12 @@ bool androidNetworkMsgProcess::ICloudRequestSyncWithNameAndSource(const std::str
 	if (i_objectName == "gems")
 	{
 	}
-	else if (PlantChipNameMapperServerID::GetInstance().ContainsName(i_objectName) || PlantAccessoryInfoMapper::GetInstance().ContainsName(i_objectName))
+	else if (PlantChipNameMapperServerID::GetInstance().ContainsName(i_objectName))
 		objectId = PlantChipNameMapperServerID::GetInstance().GetIdForName(i_objectName);
 	else if (AvatarChipNameMapperServerID::GetInstance().ContainsName(i_objectName))
 		objectId = AvatarChipNameMapperServerID::GetInstance().GetIdForName(i_objectName);
+	else if (PlantAccessoryInfoMapper::GetInstance().ContainsName(i_objectName))
+		objectId = PlantChipNameMapperServerID::GetInstance().GetIdForName(i_objectName);
 	else
 	{
 		objectId = 0;

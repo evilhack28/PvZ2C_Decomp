@@ -10,16 +10,27 @@
 #include "WGPlatform.h"
 #include "WGPlatformObserver.h"
 
+/////////////// Lifecycle ///////////////
+
 WGPlatform::~WGPlatform()
 {
 }
 
-WGPlatform WGPlatform::m_Instance;
+/////////////// Accessors ///////////////
 
 WGPlatform *WGPlatform::GetInstance()
 {
     return &m_Instance;
 }
+
+WGPlatformObserver *WGPlatform::GetObserver() const
+{
+    return m_pNotify;
+}
+
+/////////////// Logic ///////////////
+
+WGPlatform WGPlatform::m_Instance;
 
 void WGPlatform::init(JavaVM *pVM, WGPlatformObserver *pNotify)
 {
@@ -31,11 +42,6 @@ void WGPlatform::init(JavaVM *pVM, WGPlatformObserver *pNotify)
 void WGPlatform::setVM(JavaVM *pVM)
 {
     m_pVM = pVM;
-}
-
-WGPlatformObserver *WGPlatform::GetObserver() const
-{
-    return m_pNotify;
 }
 
 WakeupRet &WGPlatform::getWakeup()
@@ -236,7 +242,7 @@ void WGPlatform::WGSetObserver(WGPlatformObserver *pNotify)
     }
     else if (needDelayLoginNotify)
     {
-        for (size_t i = 0; i < m_lastLoginRet.token.size(); i++)
+        for (int i = 0; i < m_lastLoginRet.token.size(); i++)
         {
             LOGD("WGPlatform::WGSetObserver login delay notify type:%d; value:%s", m_lastLoginRet.token.at(i).type, m_lastLoginRet.token.at(i).value.c_str());
         }
@@ -319,7 +325,7 @@ void WGPlatform::WGTestSpeed(std::vector<std::string> &addrList)
     jmethodID listSize = env->GetMethodID(listCls, "size", "()I");
     jmethodID listAdd = env->GetMethodID(listCls, "add", "(Ljava/lang/Object;)Z");
     jobject list = env->NewObject(listCls, listInit);
-    size_t i = 0;
+    int i = 0;
     while (i++ < addrList.size())
     {
         JNIEnv *e = env;
@@ -347,7 +353,7 @@ const int WGPlatform::WGGetBestSchedulingIp(SchedulingInfo &ipPort, std::vector<
     jmethodID listAdd = env->GetMethodID(listCls, "add", "(Ljava/lang/Object;)Z");
     jmethodID listGet = env->GetMethodID(listCls, "get", "(I)Ljava/lang/Object;");
     jobject list = env->NewObject(listCls, listInit);
-    size_t i = 0;
+    int i = 0;
     while (i++ < denyIpList.size())
     {
         JNIEnv *e = env;

@@ -262,140 +262,6 @@ IPurchaseAdapter* PurchaseBroker::GetPurchaseAdapter(PurchaseChannel i_purchaseC
 	return NULL;
 }
 
-IPurchaseAdapter* PurchaseBroker::CreatePurchaseAdapter()
-{
-	IPurchaseAdapter* adapter;
-	Buffer buffer;
-	std::string archive;
-	std::string path = gLawnApp->mFileDriver->GetLoadDataPath() + "PurchaseChannel.xml";
-	long offset = 0;
-	long size = 0;
-	if (__builtin_expect(Android::Resources::GetAssetFileInfo(path, archive, offset, size), 0))
-		goto readbody;
-readfail:
-	TodHesitationTrace("PurchaseBroker::CreatePurchaseAdapter read config file failed");
-	adapter = new TWPurchaseAdapter();
-	goto done;
-readbody:
-	{
-		uchar* data = new uchar[size];
-		FILE* fp = fopen(archive.c_str(), "rb");
-		if (fp)
-		{
-			fseek(fp, offset, SEEK_SET);
-			if (fread(data, 1, size, fp) == (size_t)size)
-			{
-				buffer.Clear();
-				buffer.SetData(data, size);
-				fclose(fp);
-				delete[] data;
-				PropertiesParser parser(gLawnApp);
-				if (!parser.ParsePropertiesBuffer(buffer))
-				{
-					TodHesitationTrace("PurchaseBroker::CreatePurchaseAdapter parse config file failed");
-					adapter = NULL;
-				}
-				else
-				{
-					bool wechat = gLawnApp->GetBoolean("WechatPurchase", false);
-					bool unicom = gLawnApp->GetBoolean("UnicomPurchase", false);
-					unsigned char telecom = gLawnApp->GetBoolean("TelecomPurchase", false);
-					m_bChinaMobilePurchase = gLawnApp->GetBoolean("ChinaMobilePurchase", false);
-					m_bChinaMobileMMPurchase = gLawnApp->GetBoolean("ChinaMobileMMPurchase", false);
-					bool qq = gLawnApp->GetBoolean("QQGameCenterPurchase", false);
-					bool multi = gLawnApp->GetBoolean("MultiPurchase", false);
-					bool wideband = gLawnApp->GetBoolean("UnicomWidebandPurchase", false);
-					unsigned char unicom3 = gLawnApp->GetBoolean("Unicom3ChannelPurchase", false);
-					m_bTWPurchase = gLawnApp->GetBoolean("TWPurchase", false);
-					unsigned int card = Android::Diag::GetMobileCardType();
-					if (!multi)
-					{
-						if (wechat)
-							{ adapter = new WeChatPurchaseAdapter(); goto parserEnd; }
-						if (m_bTWPurchase)
-							{ adapter = new TWPurchaseAdapter(); goto parserEnd; }
-						if (m_bChinaMobilePurchase)
-							{ adapter = new ChinaMobilePurchaseAdapter(); goto parserEnd; }
-						if (unicom3 < telecom)
-						{
-							if (card & 4)
-								{ adapter = new TelecomPurchaseAdapter(); goto parserEnd; }
-							if (unicom && (card & 2))
-								goto unicomChannel;
-							if (m_bChinaMobileMMPurchase && (card & 1))
-								goto mmChannel;
-							goto nullAdapter;
-						}
-						if (unicom3 < (unsigned char)m_bChinaMobileMMPurchase)
-							{ adapter = new ChinaMobileMMPurchaseAdapter(); goto parserEnd; }
-						if (unicom3 && unicom)
-						{
-							int platform = gLawnApp->GetPlatform();
-							if (platform == 10)
-								goto unicomChannel;
-							if (gLawnApp->GetPlatform() == 2 || gLawnApp->GetPlatform() == 8)
-								{ adapter = new UnicomPurchaseAdapter(); goto parserEnd; }
-							goto nullAdapter;
-						}
-						if (qq)
-						{
-							card = Android::Diag::GetMobileCardType();
-							if (card & 1)
-								{ adapter = new QQGameCenterPurchaseAdapter(); goto parserEnd; }
-							if (card & 2)
-								{ adapter = new QQGameCenterUnicomPurchaseAdapter(); goto parserEnd; }
-							goto nullAdapter;
-						}
-						if (wideband)
-							{ adapter = new UnicomWidebandPurchaseAdapter(); goto parserEnd; }
-						goto nullAdapter;
-					}
-					{
-						if (card & 1)
-						{
-							if (m_bChinaMobileMMPurchase)
-							{
-								if (m_bChinaMobilePurchase)
-								{
-									int platform = gLawnApp->GetPlatform();
-									if (m_bChinaMobileMMPurchase && (platform - 0xfU < 0x2b || platform - 0x43U < 0x70))
-										InitIMSIData();
-									m_purchaseChannel = GetPurchaseChannel();
-									{ adapter = GetPurchaseAdapter(m_purchaseChannel); goto parserEnd; }
-								}
-								goto mmChannel;
-							}
-							if (m_bChinaMobilePurchase)
-								{ adapter = new ChinaMobileChannelPurchaseAdapter(); goto parserEnd; }
-							goto nullAdapter;
-						}
-						if (telecom && (card & 4))
-							{ adapter = new TelecomChannelPurchaseAdapter(); goto parserEnd; }
-						if (unicom && (card & 2))
-							goto unicomChannel;
-						goto nullAdapter;
-					}
-unicomChannel:
-					adapter = new UnicomChannelPurchaseAdapter();
-					goto parserEnd;
-mmChannel:
-					adapter = new ChinaMobileMMChannelPurchaseAdapter();
-					goto parserEnd;
-nullAdapter:
-					adapter = NULL;
-parserEnd:;
-				}
-				goto done;
-			}
-			fclose(fp);
-		}
-		delete[] data;
-		goto readfail;
-	}
-done:
-	return adapter;
-}
-
 void PurchaseBroker::ResetPurchaseAdapter()
 {
 	if (DRIVER->GetPurchaseAdapter() && m_purchaseChannel == PURCHASE_NULL)
@@ -730,18 +596,21 @@ void PurchaseBroker::onNotifyLostPurchase(const std::vector<NetworkPaymentInfo>&
 void PurchaseBroker::NDREChargeReward(int price, std::string sku_id)
 {
 	ActiveItem item = gActivityManager->GetActiveItem(Activity_Spring_RechargeReward);
-	if (__builtin_expect(item.IsValid(), 1))
+	if (item.IsValid())
 	{
 		NDRechargeRewardConfig config;
-		if (__builtin_expect(item.GetDataSerialized(config), 1) && __builtin_expect(item.m_bOpen, 0) && config.canAwardTimes > 0)
-		{ if (__builtin_expect(price > 29, 0)) {
-			NetworkMgr::Instance()->GetNewNetWorkProcess()->ICloudRequestGetRechargeReward(price);
-			TGADailyRechargeReward reward;
-			reward._step = DString(2).c_str();
-			reward._buyItemID = sku_id;
-			reward._cost = DString(price).c_str();
-			TGALogMgr::GetInstance().LogDailyRechargeReward(reward);
-		} }
+		if (item.GetDataSerialized(config) && item.m_bOpen && config.canAwardTimes > 0)
+		{
+			if (price > 29)
+			{
+				NetworkMgr::Instance()->GetNewNetWorkProcess()->ICloudRequestGetRechargeReward(price);
+				TGADailyRechargeReward reward;
+				reward._step = DString(2).c_str();
+				reward._buyItemID = sku_id;
+				reward._cost = DString(price).c_str();
+				TGALogMgr::GetInstance().LogDailyRechargeReward(reward);
+			}
+		}
 	}
 }
 
@@ -961,7 +830,6 @@ void ObtainDaveTreasureIntegralMsg(int) asm("_ZN7Message26ObtainDaveTreasureInte
 void RichmanDiceShopBuyFinishMsg(int) asm("_ZN7Message24RichmanDiceShopBuyFinishEi");
 void LimitLotteryBuyCoinMsg(int, int) asm("_ZN7Message19LimitLotteryBuyCoinEii");
 
-#define LIMIT_LOTTERY_BUY(count, coins) 	{ 		PlayerInfo* lotteryPlayer = ProfileMgr::GetInstance().GetCurrentProfile(); 		gMessageRouter->Post(LimitLotteryBuyCoinMsg, count, coins); 		ProfileChangeItemAmount(id_coin_gold, coins, false); 		ProfileChangeItemAmount(id_mat_limitlottery_crystal, product->ObjectCount, false); 		S2C_LimitLotteryCrystalBuy crystalData; 		crystalData.leftCrystalNum = lotteryPlayer->GetMaterialNum(id_mat_limitlottery_crystal); 		gMessageRouter->Post(Message::NotifyLimitLotteryBuyCrystalFinish, true, &crystalData); 	}
 
 void PurchaseBroker::PurchaseSuccessed(std::string orderNumber, std::string sku_id, const std::vector<PaymentBundleInfo>& i_bundleInfos, bool i_lostPurchase)
 {
@@ -1059,11 +927,35 @@ void PurchaseBroker::PurchaseSuccessed(std::string orderNumber, std::string sku_
 			else if (sku_id == "com.popcap.pvz2.battlez.6")
 				gMessageRouter->Post(Message::GLBuyZMatchTicket, true);
 			else if (sku_id == "com.popcap.ios.chs.PVZ2.Lottery6")
-				LIMIT_LOTTERY_BUY(6, 6000)
+				{
+					PlayerInfo* lotteryPlayer = ProfileMgr::GetInstance().GetCurrentProfile();
+					gMessageRouter->Post(LimitLotteryBuyCoinMsg, 6, 6000);
+					ProfileChangeItemAmount(id_coin_gold, 6000, false);
+					ProfileChangeItemAmount(id_mat_limitlottery_crystal, product->ObjectCount, false);
+					S2C_LimitLotteryCrystalBuy crystalData;
+					crystalData.leftCrystalNum = lotteryPlayer->GetMaterialNum(id_mat_limitlottery_crystal);
+					gMessageRouter->Post(Message::NotifyLimitLotteryBuyCrystalFinish, true, &crystalData);
+				}
 			else if (sku_id == "com.popcap.ios.chs.PVZ2.Lottery25")
-				LIMIT_LOTTERY_BUY(25, 30000)
+				{
+					PlayerInfo* lotteryPlayer = ProfileMgr::GetInstance().GetCurrentProfile();
+					gMessageRouter->Post(LimitLotteryBuyCoinMsg, 25, 30000);
+					ProfileChangeItemAmount(id_coin_gold, 30000, false);
+					ProfileChangeItemAmount(id_mat_limitlottery_crystal, product->ObjectCount, false);
+					S2C_LimitLotteryCrystalBuy crystalData;
+					crystalData.leftCrystalNum = lotteryPlayer->GetMaterialNum(id_mat_limitlottery_crystal);
+					gMessageRouter->Post(Message::NotifyLimitLotteryBuyCrystalFinish, true, &crystalData);
+				}
 			else if (sku_id == "com.popcap.ios.chs.PVZ2.Lottery328")
-				LIMIT_LOTTERY_BUY(328, 396000)
+				{
+					PlayerInfo* lotteryPlayer = ProfileMgr::GetInstance().GetCurrentProfile();
+					gMessageRouter->Post(LimitLotteryBuyCoinMsg, 328, 396000);
+					ProfileChangeItemAmount(id_coin_gold, 396000, false);
+					ProfileChangeItemAmount(id_mat_limitlottery_crystal, product->ObjectCount, false);
+					S2C_LimitLotteryCrystalBuy crystalData;
+					crystalData.leftCrystalNum = lotteryPlayer->GetMaterialNum(id_mat_limitlottery_crystal);
+					gMessageRouter->Post(Message::NotifyLimitLotteryBuyCrystalFinish, true, &crystalData);
+				}
 			else if (sku_id == "com.popcap.ios.chs.PVZ2.Bank30")
 				NetworkMgr::Instance()->GetNewNetWorkProcess()->RequestBuyShopItem(PIGGY_BANK_2019, 1, 1, GachaRewardCode_RMB, 30);
 		}

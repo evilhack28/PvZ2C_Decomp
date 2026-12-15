@@ -50,57 +50,166 @@
 #include "PvZ/gameNetWork/pcpEncrypty/PCPEncrypt.h"
 #include "GameCommon.h"
 
+/////////////// Lifecycle ///////////////
+
+INetworkMsgProcess::INetworkMsgProcess()
+{
+	m_pHttpRequest = 0;
+	m_isNewAccount = 0;
+	m_needPurge = 0;
+	m_nCloudLoginCount = 0;
+	m_waitingPurgeResponse = 0;
+	m_waitingPVPResponse = 0;
+	m_ICIoudState = INIT;
+	m_random = 0;
+}
+
+/////////////// Accessors ///////////////
+
+INetworkMsgProcess::ICloudState INetworkMsgProcess::GetICloudState() const
+{
+	return m_ICIoudState;
+}
+
+void INetworkMsgProcess::SetICloudState(const ICloudState& state)
+{
+	m_ICIoudState = state;
+}
+
+int INetworkMsgProcess::GetMsgID(const std::string& i_msgID)
+{
+	return atoi(&i_msgID[1]);
+}
+
+bool INetworkMsgProcess::IsJsonObj(const std::string& i_text)
+{
+	const char* text = i_text.c_str();
+	return text[0] == '[' || text[0] == '{' || text[i_text.size() - 1] == ']' || text[i_text.size() - 1] == '}';
+}
+
+bool S2C_PVP_BigMapPVPInfo::IsEvilDavid()
+{
+	return iDavidMaxCompleteCount != 0;
+}
+
+int S2C_PVP_BigMapPVPInfo::GetHouseID()
+{
+	if (zoneId == 1)
+		return zonePos - 1;
+	return (zoneId - 2) * 3 + zonePos + 4;
+}
+
+int S2C_PVP_BigMapInfo::GetHouseID()
+{
+	if (zoneId == 1)
+		return zonePos - 1;
+	return (zoneId - 2) * 3 + zonePos + 4;
+}
+
+/////////////// Logic ///////////////
+
 void MiniGameRewardEndMsg(bool) asm("_ZN7Message23NotifyMiniGameRewardEndEb");
+
 void WorldCupBeginGameMsg(bool) asm("_ZN7Message19GLWorldCupBeginGameEb");
+
 void BuyWorldCupTicketMsg(bool) asm("_ZN7Message19GLBuyWorldCupTicketEb");
+
 void Verify2015NewTearChargeMsg(bool) asm("_ZN7Message23Verify2015NewTearChargeEb");
+
 void NotifyLevelupBookMsg(bool) asm("_ZN7Message17NotifyLevelupBookEb");
+
 void AcFirstRechargeSucMsg(bool) asm("_ZN7Message18AcFirstRechargeSucEb");
+
 void ComposePlantMsg(bool) asm("_ZN7Message12ComposePlantEb");
+
 void BoardInfoGetRewardMsg(const S2C_NoticeInfoGet*) asm("_ZN7Message24NotifyBoardInfoGetRewardEPK17S2C_NoticeInfoGet");
+
 void RefreshActivityLevelEndMsg(int, S2C_VacationLevelEndData*) asm("_ZN7Message29NotifyRefreshActivityLevelEndEiP24S2C_VacationLevelEndData");
+
 void BoardInfoListMsg(const S2C_NoticeInfoList*) asm("_ZN7Message19NotifyBoardInfoListEPK18S2C_NoticeInfoList");
+
 void CodeRewardResultMsg(bool, const S2C_CodeRewardResult*) asm("_ZN7Message22NotifyCodeRewardResultEbPK20S2C_CodeRewardResult");
+
 void WechatRewardResultMsg(bool, const S2C_WechatShareResult*) asm("_ZN7Message24NotifyWechatRewardResultEbPK21S2C_WechatShareResult");
+
 void ChallengeRewardMsg(const std::string&) asm("_ZN7Message21NotifyChallengeRewardERKSs");
+
 void PVPCompleteUpgradeGemSuccessMsg(int) asm("_ZN7Message31GetPVPCompleteUpgradeGemSuccessEi");
+
 void PVPPingMsg(bool) asm("_ZN7Message15PVP_PingSuccessEb");
+
 void SubPvpCoinMsg(int, int) asm("_ZN7Message16NotifyPvpSubCoinEii");
+
 void AchievementRewardMsg(int, int) asm("_ZN7Message23NotifyAchievementRewardEii");
+
 void PlatformGiftListMsg(bool, const S2C_PlatformGiftData*) asm("_ZN7Message22NotifyPlatformGiftListEbPK20S2C_PlatformGiftData");
+
 void BillingRewardMsg(bool, const S2C_BillingReward*) asm("_ZN7Message19NotifyBillingRewardEbPK17S2C_BillingReward");
+
 void LimitLotteryCrystalBuyMsg(bool, const S2C_LimitLotteryCrystalBuy*) asm("_ZN7Message34NotifyLimitLotteryBuyCrystalFinishEbPK26S2C_LimitLotteryCrystalBuy");
+
 void LimitLotteryCupShopMsg(bool, const S2C_S2C_LimitLotteryCupShop*) asm("_ZN7Message34NotifyLimitLotteryBuyCupShopFinishEbPK27S2C_S2C_LimitLotteryCupShop");
+
 void PiggyBankRewardMsg(bool, const S2C_PiggyBankReward*) asm("_ZN7Message35NotifySpringOutingConsumeAndReceiveEbPK19S2C_PiggyBankReward");
+
 void LimitLotteryRewardMsg(bool, const S2C_LimitLotteryReward*) asm("_ZN7Message24NotifyLimitLotteryRewardEbPK22S2C_LimitLotteryReward");
+
 void UnlockWorldCupTeamMsg(bool) asm("_ZN7Message20GLUnlockWorldCupTeamEb");
+
 void SummeryLotteryMsg(int, const S2C_SummeryLotteryData&) asm("_ZN7Message20NotifySummeryLotteryEiRK22S2C_SummeryLotteryData");
+
 void SummeryLottery2018Msg(int, const S2C_SummeryLotteryData2018&) asm("_ZN7Message24NotifySummeryLottery2018EiRK26S2C_SummeryLotteryData2018");
+
 void BattleZRankListEffectMsg(const std::vector<int>&) asm("_ZN7Message27NotifyBattleZRankListEffectERKSt6vectorIiSaIiEE");
+
 void PVPTrainingFinishGemsMsg(int) asm("_ZN7Message21PVPTrainingFinishGemsEi");
+
 void StaticConfigMsg(int, const S2C_StaticConfig*) asm("_ZN7Message18NotifyStaticConfigEiPK16S2C_StaticConfig");
+
 void PVPTrainingSellMsg(bool) asm("_ZN7Message21PVPTrainingSellResultEb");
+
 void BossChallengeLevelEndMsg(int, const S2C_BossChallengeLevelEndData*) asm("_ZN7Message27NotifyBossChallengeLevelEndEiPK29S2C_BossChallengeLevelEndData");
+
 void BossChallengeRewardMsg(int, const S2C_BossChallengteReward*) asm("_ZN7Message25NotifyBossChallengeRewardEiPK24S2C_BossChallengteReward");
+
 void SavePVPPlayerInfoMsg(bool, int) asm("_ZN7Message17SavePVPPlayerInfoEbi");
+
 void PVPCompleteUpgradeMsg(S2C_PVPCompleteUpgradeData*) asm("_ZN7Message24GetPVPCompletePVPUpgradeEP26S2C_PVPCompleteUpgradeData");
+
 void LanternRiddlesResultMsg(const S2C_LanternRiddlesResult&) asm("_ZN7Message28CompeleteTodayLanternRiddlesERK24S2C_LanternRiddlesResult");
+
 void UnlockNewAvatarMsg(bool, int) asm("_ZN7Message21NotifyUnlockNewAvatarEbi");
+
 void DangerRoomBoostEndMsg() asm("_ZN7Message18DangerRoomBoostEndEv");
+
 void BuySecretAreaRewardMsg(bool, const New_S2C_BuySecretAreaReward*) asm("_ZN7Message29NotifySecretAreaRewardDetailsEbPK27New_S2C_BuySecretAreaReward");
+
 void UnEquipArtifactMsg(int) asm("_ZN7Message15UnEquipArtifactEi");
+
 void EquipArtifactMsg(int) asm("_ZN7Message13EquipArtifactEi");
+
 void SpringBuyPlantMsg(bool, int) asm("_ZN7Message12GLBuyPlantIDEbi");
+
 void BeginPVPUpgradeMsg() asm("_ZN7Message22BeginPVPUpgradeSuccessEv");
+
 void EquipCollectionMsg(int, int) asm("_ZN7Message21NotifyEquipCollectionEii");
+
 void PlantTrialMsg() asm("_ZN7Message20PlantTrialPaySuccessEv");
+
 void CRChargeRewardPlantIDMsg(bool) asm("_ZN7Message21CRChargeRewardPlantIDEb");
+
 void ChangePlantSuccessMsg(const std::string&) asm("_ZN7Message18ChangePlantSuccessERKSs");
+
 void DailySignWithTWMsg(bool, const S2C_DailySignWithTW*) asm("_ZN7Message27NotifyDailySignWithTwResultEbPK19S2C_DailySignWithTW");
+
 void PVPCompensationNoticeMsg(int, int, int) asm("_ZN7Message21PVPCompensationRewardEiii");
+
 void LoginReward7DaysMsg(bool, const S2C_7DaysLoginReward*) asm("_ZN7Message18GL7DaysLoginRewardEbPK20S2C_7DaysLoginReward");
+
 void LoginRewardSpringMsg(bool, const S2C_7DaysLoginSpringReward*) asm("_ZN7Message24GL7DaysLoginSpringRewardEbPK26S2C_7DaysLoginSpringReward");
+
 void BuyZMatchTicketMsg(bool) asm("_ZN7Message17GLBuyZMatchTicketEb");
+
 void DeliverySendMsg(bool) asm("_ZN7Message14GLDeliverySendEb");
 
 void INetworkMsgProcess::OnRequestLuaGeneral(const NetWorkMsg& data)
@@ -113,16 +222,6 @@ void INetworkMsgProcess::OnRequestDinosaurDanger(const NetWorkMsg& data)
 
 void INetworkMsgProcess::OnICloudRequestNoviceSevenDaysTrigger(const NetWorkMsg& data)
 {
-}
-
-INetworkMsgProcess::ICloudState INetworkMsgProcess::GetICloudState() const
-{
-	return m_ICIoudState;
-}
-
-void INetworkMsgProcess::SetICloudState(const ICloudState& state)
-{
-	m_ICIoudState = state;
 }
 
 AString INetworkMsgProcess::getUserID()
@@ -160,11 +259,6 @@ void INetworkMsgProcess::flushCache()
 bool INetworkMsgProcess::isSessionKeyValid()
 {
 	return m_sk.size() > 31;
-}
-
-int INetworkMsgProcess::GetMsgID(const std::string& i_msgID)
-{
-	return atoi(&i_msgID[1]);
 }
 
 static __attribute__((noinline)) unsigned long SeedFromTime(unsigned long t) { return t; }
@@ -254,12 +348,6 @@ void INetworkMsgProcess::SendHttpRequest(std::string& req, const std::string& ms
 	int msgID = GetMsgID(req);
 	std::string body = PCPEncryptSendDataStr(msg.c_str(), msg.size(), msgID, req);
 	m_pHttpRequest->StartRequest(req, body);
-}
-
-bool INetworkMsgProcess::IsJsonObj(const std::string& i_text)
-{
-	const char* text = i_text.c_str();
-	return text[0] == '[' || text[0] == '{' || text[i_text.size() - 1] == ']' || text[i_text.size() - 1] == '}';
 }
 
 void INetworkMsgProcess::SaveCache()
@@ -1518,18 +1606,6 @@ void INetworkMsgProcess::onRequestUserInfo(const NetWorkMsg& i_data)
 	}
 }
 
-INetworkMsgProcess::INetworkMsgProcess()
-{
-	m_pHttpRequest = 0;
-	m_isNewAccount = 0;
-	m_needPurge = 0;
-	m_nCloudLoginCount = 0;
-	m_waitingPurgeResponse = 0;
-	m_waitingPVPResponse = 0;
-	m_ICIoudState = INIT;
-	m_random = 0;
-}
-
 void INetworkMsgProcess::ICloudRequestClearNotifyThirdPartPlatforms()
 {
 	ParaMap params;
@@ -1539,9 +1615,19 @@ void INetworkMsgProcess::ICloudRequestClearNotifyThirdPartPlatforms()
 	SendHttpRequest(params);
 }
 
-
-bool S2C_PVP_BigMapPVPInfo::IsEvilDavid()
+bool S2C_PVP_BigMapPVPInfo::CheckTime()
 {
-	return iDavidMaxCompleteCount != 0;
+	if (status == 2 || status == 4)
+	{
+		long long now = gLawnApp->GetRealServerTime();
+		if ((now > 0) & (time > 0))
+		{
+			if (time <= now)
+			{
+				time = 0;
+				return true;
+			}
+		}
+	}
+	return false;
 }
-

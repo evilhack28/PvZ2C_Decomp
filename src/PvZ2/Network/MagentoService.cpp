@@ -146,15 +146,8 @@ std::string MagentoCategoryProps::CalAllPriceSign()
 				if (product.IsValid())
 				{
 					stream << product->ObjectCount;
-					size_t j = 0;
-					size_t k;
-					goto test;
-body:
-					stream << product->Prices[k].Price;
-test:
-					k = j++;
-					if (k < product->Prices.size())
-						goto body;
+					for (int j = 0; j < product->Prices.size(); j++)
+						stream << product->Prices[j].Price;
 				}
 			}
 		}
@@ -232,14 +225,15 @@ test:
 
 bool MagentoProductProps::ContainsItem(const std::string& i_objectType, const std::string& i_objectItem)
 {
+	bool found = false;
 	if (i_objectType == ObjectType && i_objectItem == ObjectItem)
-		return true;
-	for (size_t i = 0; i < BundleProps.size(); i++)
+		found = true;
+	for (int i = 0; !found && i < BundleProps.size(); i++)
 	{
 		if (i_objectType == BundleProps[i]->ObjectType && i_objectItem == BundleProps[i]->ObjectItem)
-			return true;
+			found = true;
 	}
-	return false;
+	return found;
 }
 
 /////////////// Magento ///////////////
@@ -266,7 +260,7 @@ MagentoCategoryPropsPtr Magento::GetStoreCategory(const std::string& i_storeName
 	MagentoCategoryPropsPtr result;
 	if (store.IsValid())
 	{
-		size_t i = 0;
+		int i = 0;
 		size_t k;
 		while ((k = i++) < store->ChildCategories.size())
 		{
@@ -299,7 +293,7 @@ MagentoProductPropsPtr Magento::FindStoreProduct(const std::string& i_storeName,
 
 MagentoProductPropsPtr Magento::GetGesturePtr(const std::string& i_productId)
 {
-	size_t i = 0;
+	int i = 0;
 	MagentoProductPropsPtr result;
 	MagentoCategoryPropsPtr category = GetStoreCategory("iOS PvZ2 Gesture Store", "Gestures");
 	while (category.IsValid() && i < category->Products.size())
@@ -346,7 +340,7 @@ MagentoCategoryPropsPtr Magento::GetPlantLevelUp()
 
 MagentoProductPropsPtr Magento::GetPlantLevelUpPlant(const std::string& sPlantName)
 {
-	size_t i = 0;
+	int i = 0;
 	MagentoCategoryPropsPtr category;
 	MagentoProductPropsPtr result;
 	category = GetPlantLevelUp();
@@ -405,7 +399,7 @@ MagentoCategoryPropsPtr Magento::GetPlantPieceProductsData(bool bIsAvatar)
 
 MagentoProductPropsPtr Magento::GetBundleProductPtrByPrice(float i_price)
 {
-	size_t i = 0;
+	int i = 0;
 	MagentoProductPropsPtr result;
 	MagentoCategoryPropsPtr category = GetStoreCategory("iOS PvZ2 Gem Store", "Bundles");
 	while (category.IsValid() && i < category->Products.size())
@@ -422,7 +416,7 @@ MagentoProductPropsPtr Magento::GetBundleProductPtrByPrice(float i_price)
 
 MagentoProductPropsPtr Magento::EventGetBundleProductPtrByPrice(float i_price)
 {
-	size_t i = 0;
+	int i = 0;
 	MagentoProductPropsPtr result;
 	MagentoCategoryPropsPtr category = GetStoreCategory("iOS PvZ2 Gem Store", "Event Bundles");
 	if (category)
@@ -443,7 +437,7 @@ MagentoProductPropsPtr Magento::EventGetBundleProductPtrByPrice(float i_price)
 MagentoProductPropsPtr Magento::GetProductPtr(const std::string& i_productId)
 {
 	MagentoProductPropsPtr result;
-	size_t i;
+	int i;
 	MagentoCategoryPropsPtr category = GetStoreCategory("iOS PvZ2 Gem Store", "Gems");
 	i = 0;
 	while (category.IsValid() && i < category->Products.size())
