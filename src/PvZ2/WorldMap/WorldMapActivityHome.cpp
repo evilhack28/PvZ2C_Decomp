@@ -65,30 +65,25 @@ WorldMapActivityHome::~WorldMapActivityHome()
 
 /////////////// Accessors ///////////////
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-	return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 float WorldMapActivityHome::GetItemLeftMargin()
 {
-	return UIScaleNum(16);
+	return UI_S(16);
 }
 
 float WorldMapActivityHome::GetItemHInterval()
 {
-	return UIScaleNum(16);
+	return UI_S(16);
 }
 
 float WorldMapActivityHome::GetItemRightMargin()
 {
-	return UIScaleNum(16);
+	return UI_S(16);
 }
 
 int WorldMapActivityHome::GetBaseHeight()
 {
 	Sexy::Image* image = IMAGE_UI_HUD_WORLDMAP_ACTIVITY_HOME_PANEL;
-	return UIScaleNum(20) + image->mHeight;
+	return UI_S(20) + image->mHeight;
 }
 
 int WorldMapActivityHome::GetPanelHeight()
@@ -205,13 +200,13 @@ void WorldMapActivityHome::InitView()
 {
 	if (LayoutItems() >= 0)
 	{
-		int offset = UIScaleNum(0);
+		int offset = UI_S(0);
 		Resize(offset, offset, m_iBgWidth, m_iBgHeight);
 		UIWidget* widget = GetAssociatedMainWidget();
 		if (widget)
 		{
 			Sexy::Point pos = widget->GetCenterPointOnScreen();
-			Move(pos.mX, pos.mY + (UIScaleNum(20) + IMAGE_UI_HUD_WORLDMAP_ACTIVITY_HOME_PANEL->mHeight) * 0.5f - UIScaleNum(10));
+			Move(pos.mX, pos.mY + (UI_S(20) + IMAGE_UI_HUD_WORLDMAP_ACTIVITY_HOME_PANEL->mHeight) * 0.5f - UI_S(10));
 		}
 	}
 }
@@ -220,9 +215,9 @@ void WorldMapActivityHome::InitView()
 
 void WorldMapActivityHome::Draw(Sexy::Graphics* i_g)
 {
-	int height = m_iBgHeight - UIScaleNum(20);
+	int height = m_iBgHeight - UI_S(20);
 	Widget::Draw(i_g);
-	Draw9SliceImage(i_g, Sexy::Rect(UIScaleNum(0), UIScaleNum(20), m_iBgWidth, height), IMAGE_UI_HUD_WORLDMAP_ACTIVITY_HOME_PANEL);
+	Draw9SliceImage(i_g, Sexy::Rect(UI_S(0), UI_S(20), m_iBgWidth, height), IMAGE_UI_HUD_WORLDMAP_ACTIVITY_HOME_PANEL);
 }
 
 /////////////// Tutorial ///////////////
@@ -240,7 +235,7 @@ void WorldMapActivityHome::InitDangerRoomTutotrial()
 		GameMaskUI* mask = GameMaskUI::ShowMask(btn, GameMaskUI::Arrow_Down, "[ADVICE_GOTO_DANGER_ROOM]");
 		if (mask)
 		{
-			mask->SetDialogOffset(UIScaleNum(-250), UIScaleNum(-150));
+			mask->SetDialogOffset(UI_S(-250), UI_S(-150));
 		}
 	}
 	else
@@ -266,7 +261,7 @@ void WorldMapActivityHome::InitJoustTutotrial()
 		GameMaskUI* mask = GameMaskUI::ShowMask(btn, GameMaskUI::Arrow_Down, "");
 		if (mask)
 		{
-			mask->SetDialogOffset(UIScaleNum(-250), UIScaleNum(-150));
+			mask->SetDialogOffset(UI_S(-250), UI_S(-150));
 		}
 	}
 	else

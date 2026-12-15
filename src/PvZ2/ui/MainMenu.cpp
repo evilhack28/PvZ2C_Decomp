@@ -49,11 +49,6 @@ float MainMenu::GetSecondDecompressTotalAmount()
 	return 0.8f;
 }
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-	return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 void MainMenu::SetBindBtnEnable(bool show)
 {
 	if (m_bindUniqueIDButton)
@@ -300,13 +295,13 @@ void MainMenu::onPlayerInfoSyncFinish()
 
 void MainMenu::ShowBindUniqueIDHint()
 {
-	int aWidth = ::UIScaleNum(450);
-	int aHeight = ::UIScaleNum(220);
+	int aWidth = UI_S(450);
+	int aHeight = UI_S(220);
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(aWidth, aHeight);
 	dialog->SetHeaderLabel(L"[BIND_UNIQUE_ID_TITLE]");
 	dialog->SetFooterLabel(L"[BIND_UNIQUE_ID_HINT]");
 	dialog->SetFooterAlign(DS_ALIGN_CENTER_VERTICAL_MIDDLE);
-	dialog->SetFooterBottomPadding(::UIScaleNum(2));
+	dialog->SetFooterBottomPadding(UI_S(2));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[OVERVIEW_CONFIRM]", Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 }
@@ -317,19 +312,19 @@ void MainMenu::ShowBindUniqueID()
 	int aHeight;
 	if (IsDeviceIPad())
 	{
-		aWidth = ::UIScaleNum(600);
-		aHeight = ::UIScaleNum(320);
+		aWidth = UI_S(600);
+		aHeight = UI_S(320);
 	}
 	else
 	{
-		aWidth = ::UIScaleNum(650);
-		aHeight = ::UIScaleNum(320);
+		aWidth = UI_S(650);
+		aHeight = UI_S(320);
 	}
 	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(aWidth, aHeight);
 	dialog->SetHeaderLabel(L"[BIND_UNIQUE_ID_TITLE]");
 	dialog->SetFooterLabel(L"[BIND_UNIQUE_ID_DESC]");
 	dialog->SetFooterAlign(DS_ALIGN_LEFT_VERTICAL_MIDDLE);
-	dialog->SetFooterBottomPadding(::UIScaleNum(2));
+	dialog->SetFooterBottomPadding(UI_S(2));
 	dialog->SetBackgroundDarken(true, 0.5f);
 	dialog->AddButton(L"[OVERVIEW_CONFIRM]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &MainMenu::RequesBindUniqueID)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 }
@@ -487,9 +482,9 @@ void MainMenu::CreateComplainButton()
 		return;
 	PVZ2UIButton* button = new PVZ2UIButton(MAINMENUBUTTON_COMPLAIN, this, L"[COMPLAIN_TITLE]");
 	button->SetDialogStates(PVZ2UIImage(sRedeemButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(sRedeemButtonDownImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
-	int aWidth = ::UIScaleNum(118);
+	int aWidth = UI_S(118);
 	int aHeight = sRedeemButtonImage->GetHeight();
-	button->Resize(mWidth - aWidth - ::UIScaleNum(20), ::UIScaleNum(412), aWidth, aHeight);
+	button->Resize(mWidth - aWidth - UI_S(20), UI_S(412), aWidth, aHeight);
 	AddWidget(button);
 	if (gLawnApp->GetPlatform() == 27 || gLawnApp->GetPlatform() == 79)
 		button->SetVisible(false);
@@ -501,9 +496,9 @@ void MainMenu::CreateRedeemButton()
 	{
 		m_redeemButton = new PVZ2UIButton(MAINMENUBUTTON_REDEEM, this, L"[REDEEM_TITLE]");
 		m_redeemButton->SetDialogStates(PVZ2UIImage(sRedeemButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(sRedeemButtonDownImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
-		int aWidth = ::UIScaleNum(84);
+		int aWidth = UI_S(84);
 		int aHeight = sRedeemButtonImage->GetHeight();
-		m_redeemButton->Resize(mWidth - aWidth - ::UIScaleNum(240), ::UIScaleNum(412), aWidth, aHeight);
+		m_redeemButton->Resize(mWidth - aWidth - UI_S(240), UI_S(412), aWidth, aHeight);
 		AddWidget(m_redeemButton);
 	}
 }
@@ -513,9 +508,9 @@ PVZ2UIButton* MainMenu::createBottomButton(const int i_xPos, const MainMenuButto
 	PVZ2UIButton* button = new PVZ2UIButton(i_button, this, L"");
 	button->SetDialogStates(PVZ2UIImage(sRedeemButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(sRedeemButtonDownImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
 	if (i_fromLeft)
-		button->Resize(i_xPos + (i_buttonIcon->GetWidth() - ::UIScaleNum(68)) / 2, ::UIScaleNum(412), ::UIScaleNum(68), sRedeemButtonImage->GetHeight());
+		button->Resize(i_xPos + (i_buttonIcon->GetWidth() - UI_S(68)) / 2, UI_S(412), UI_S(68), sRedeemButtonImage->GetHeight());
 	else
-		button->Resize(mWidth - i_xPos + (-i_buttonIcon->GetWidth() - ::UIScaleNum(68)) / 2, ::UIScaleNum(412), ::UIScaleNum(68), sRedeemButtonImage->GetHeight());
+		button->Resize(mWidth - i_xPos + (-i_buttonIcon->GetWidth() - UI_S(68)) / 2, UI_S(412), UI_S(68), sRedeemButtonImage->GetHeight());
 	int aX = (button->mWidth - i_buttonIcon->GetWidth()) / 2;
 	int aY = (button->mHeight - i_buttonIcon->GetHeight()) / 2;
 	PVZ2UIImage aIcon(i_buttonIcon, PVZ2UIIMAGE_SINGLE);
@@ -527,10 +522,10 @@ PVZ2UIButton* MainMenu::createBottomButton(const int i_xPos, const MainMenuButto
 
 void MainMenu::InitDecompressImage()
 {
-	int aWidth = ::UIScaleNum(720);
-	int aHeight = ::UIScaleNum(35);
-	int aX = (mWidth - aWidth) / 2 - ::UIScaleNum(45);
-	int aY = ::UIScaleNum(491);
+	int aWidth = UI_S(720);
+	int aHeight = UI_S(35);
+	int aX = (mWidth - aWidth) / 2 - UI_S(45);
+	int aY = UI_S(491);
 	m_meterRect = Rect(aX, aY, aWidth, aHeight);
 	m_meterImg = StringHelper::ToImage("IMAGE_UI_MAINMENU_LOADER_METER_DECOMPRESS");
 	m_fillImg = StringHelper::ToImage("IMAGE_UI_MAINMENU_LOADER_METER_DECOMPRESS_FILL");
@@ -550,9 +545,9 @@ void MainMenu::InitDecompressImage()
 		aShrinkY = aOffsetY * -2;
 	}
 	m_fillRect = Rect(aX + aOffsetX, aY + aOffsetY, aWidth + aShrinkX, aHeight + aShrinkY);
-	m_tips1Rect = Rect(::UIScaleNum(0), ::UIScaleNum(441), mWidth, ::UIScaleNum(55));
-	m_tips2Rect = Rect(::UIScaleNum(0), ::UIScaleNum(531), mWidth, ::UIScaleNum(55));
-	m_tipsPercentRect = Rect(m_meterRect.mX + m_meterRect.mWidth + ::UIScaleNum(0), ::UIScaleNum(489), ::UIScaleNum(60), ::UIScaleNum(55));
+	m_tips1Rect = Rect(UI_S(0), UI_S(441), mWidth, UI_S(55));
+	m_tips2Rect = Rect(UI_S(0), UI_S(531), mWidth, UI_S(55));
+	m_tipsPercentRect = Rect(m_meterRect.mX + m_meterRect.mWidth + UI_S(0), UI_S(489), UI_S(60), UI_S(55));
 }
 
 static CachedUIResourcePtr<Sexy::Image> sPlayButtonDownImage("");
@@ -567,18 +562,18 @@ void MainMenu::createMainButtons()
 		NetworkItemMgr::GetInstance().SetAutoSyncComplete(true);
 	m_startGameButton = new PVZ2UIButton(MAINMENUBUTTON_STARTGAME, this, L"[MAINMENU_PLAY]");
 	m_startGameButton->SetDialogStates(PVZ2UIImage(sPlayButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(sPlayButtonDownImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
-	int aPlayWidth = ::UIScaleNum(144);
-	m_startGameButton->Resize((mWidth - aPlayWidth) / 2, ::UIScaleNum(412), aPlayWidth, sPlayButtonImage->GetHeight());
+	int aPlayWidth = UI_S(144);
+	m_startGameButton->Resize((mWidth - aPlayWidth) / 2, UI_S(412), aPlayWidth, sPlayButtonImage->GetHeight());
 	AddWidget(m_startGameButton);
 	ConfirmUrlButton* aConfirmUrlButton = new ConfirmUrlButton(19);
-	float aScale = ::UIScaleNum(110);
+	float aScale = UI_S(110);
 	aConfirmUrlButton->Resize((mWidth - (int)(aScale * 2.93475f)) / 2, mHeight - aScale * 0.3875f, aScale * 2.93475f, aScale * 0.175f);
 	AddWidget(aConfirmUrlButton);
 	ConfirmUrlButtonExtra* aConfirmUrlButtonExtra = new ConfirmUrlButtonExtra(20, "http://filead.talkyun.com.cn/tw/twys.htm", "IMAGE_UI_GENERIC_URL_EXTRA");
-	aConfirmUrlButtonExtra->Resize(::UIScaleNum(5), ::UIScaleNum(5), ::UIScaleNum(455), ::UIScaleNum(26));
+	aConfirmUrlButtonExtra->Resize(UI_S(5), UI_S(5), UI_S(455), UI_S(26));
 	AddWidget(aConfirmUrlButtonExtra);
 	CreateBindUniqueIDButton();
-	int aNameWidth = ::UIScaleNum(292);
+	int aNameWidth = UI_S(292);
 	std::wstring aProfileName = L"-Invalid-";
 	if (ProfileMgr::GetInstance().GetCurrentProfile())
 	{
@@ -592,11 +587,11 @@ void MainMenu::createMainButtons()
 	PVZ2UIButton* aNameButton = m_changeNameButton;
 	aNameButton->SetNormalStates(PVZ2UIImage(sChangeNameButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage((Sexy::Image*)NULL, PVZ2UIIMAGE_SINGLE));
 	aNameButton = m_changeNameButton;
-	aNameButton->AddImage(PVZ2UIImage(sChangeNameButtonIconImage, PVZ2UIIMAGE_SINGLE), Sexy::Rect(aNameWidth - ::UIScaleNum(6) - sChangeNameButtonIconImage->GetWidth(), (::UIScaleNum(45) - sChangeNameButtonIconImage->GetHeight()) / 2, sChangeNameButtonIconImage->GetWidth(), sChangeNameButtonIconImage->GetHeight()));
-	m_changeNameButton->Resize((mWidth - aNameWidth) / 2, ::UIScaleNum(354), aNameWidth, ::UIScaleNum(45));
+	aNameButton->AddImage(PVZ2UIImage(sChangeNameButtonIconImage, PVZ2UIIMAGE_SINGLE), Sexy::Rect(aNameWidth - UI_S(6) - sChangeNameButtonIconImage->GetWidth(), (UI_S(45) - sChangeNameButtonIconImage->GetHeight()) / 2, sChangeNameButtonIconImage->GetWidth(), sChangeNameButtonIconImage->GetHeight()));
+	m_changeNameButton->Resize((mWidth - aNameWidth) / 2, UI_S(354), aNameWidth, UI_S(45));
 	AddWidget(m_changeNameButton);
-	createBottomButton(::UIScaleNum(148), MAINMENUBUTTON_SETTINGS, sBottomButtonIconImage, false);
-	createAgeTipsButton(::UIScaleNum(160), MAINMENUBUTTON_AGE_TIP, sAgeTipsButtonImage, false);
+	createBottomButton(UI_S(148), MAINMENUBUTTON_SETTINGS, sBottomButtonIconImage, false);
+	createAgeTipsButton(UI_S(160), MAINMENUBUTTON_AGE_TIP, sAgeTipsButtonImage, false);
 	CreateComplainButton();
 	CreateRedeemButton();
 	checkOfflineNotice();

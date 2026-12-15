@@ -305,11 +305,6 @@ bool LawnApp::IsAppTopLevel()
 	return true;
 }
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-	return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 bool LawnApp::NeedDelayLoadRSB()
 {
 	std::vector<CheckRsbInfo>::iterator it = sExtraRsbs.begin();
@@ -1486,7 +1481,7 @@ void LawnApp::ShowPlantRewardDialog(PlantTypePtr i_awardedPlant, bool i_starRewa
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(373));
 	PVZ2UIRewardObjectDisplayer* displayer = new PVZ2UIRewardObjectDisplayer(i_awardedPlant, i_starReward, i_starNum, E_AVATAR_NONE, i_isToPiece, i_view);
 	dialog->SetContents(displayer);
 	if (!i_view)
@@ -1497,7 +1492,7 @@ void LawnApp::ShowPlantRewardDialog(PlantTypePtr i_awardedPlant, bool i_starRewa
 void LawnApp::ShowAccessoryAwardDialog(Image* i_qualityImg, Image* i_displayImg, SexyString i_name, SexyString i_description, SexyString i_boostDescription)
 {
 	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(373));
 	PVZ2UIAccessoryObjectDisplayer* displayer = new PVZ2UIAccessoryObjectDisplayer(i_qualityImg, i_displayImg, i_name, i_description, i_boostDescription);
 	dialog->SetContents(displayer);
 	dialog->AddButton(L"[CONTINUE_BUTTON]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::KillAccessoryAwardDialog)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
@@ -1512,7 +1507,7 @@ void LawnApp::ShowAvatarRewardDialog(PlantTypePtr i_awardedPlant, const std::str
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(373));
 	PVZ2UIRewardAvatarObjectDisplayer* displayer = new PVZ2UIRewardAvatarObjectDisplayer(i_awardedPlant, title, desc, i_starReward, i_starNum, eAvatar);
 	if (avatarIndex >= 0)
 		displayer->SetAvatarIndex(avatarIndex);
@@ -1682,8 +1677,8 @@ PVZ2WaitingDialog* LawnApp::ShowWaitingDialog(const SexyString& i_headLabel, int
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	int height = ::UIScaleNum(400);
-	int width = ::UIScaleNum(500);
+	int height = UI_S(400);
+	int width = UI_S(500);
 	m_waitingdialog = new PVZ2WaitingDialog(i_headLabel, i_waitTime);
 	m_waitingdialog->Resize((mScreenBounds.mWidth - width) / 2, (mScreenBounds.mHeight - height) / 2, width, height);
 	mWidgetManager->AddWidget(m_waitingdialog);
@@ -1703,8 +1698,8 @@ PVZ2WaitingDialog* LawnApp::ShowWaitingDialog(const SexyString& i_headLabel, int
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	int height = ::UIScaleNum(i_height);
-	int width = ::UIScaleNum(i_width);
+	int height = UI_S(i_height);
+	int width = UI_S(i_width);
 	m_waitingdialog = new PVZ2WaitingDialog(i_headLabel, i_waitTime);
 	m_waitingdialog->Resize((mScreenBounds.mWidth - width) / 2, (mScreenBounds.mHeight - height) / 2, width, height);
 	mWidgetManager->AddWidget(m_waitingdialog);
@@ -1836,7 +1831,7 @@ void LawnApp::URLOpenFailed(const std::string& theURL)
 
 void LawnApp::ShowMessageDialog(const std::string& title, const std::string& detail, const Delegate0& delegate)
 {
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -1846,7 +1841,7 @@ void LawnApp::ShowMessageDialog(const std::string& title, const std::string& det
 
 void LawnApp::ShowMessageDialogWithOKButton(const std::string& title, const std::string& detail, const Delegate0& delegate)
 {
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -1857,7 +1852,7 @@ void LawnApp::ShowMessageDialogWithOKButton(const std::string& title, const std:
 
 void LawnApp::ShowMessageDialogNoCallback(const std::string& title, const std::string& detail)
 {
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 	dialog->SetHeaderLabel(Sexy::StringToWString(title));
 	dialog->SetFooterLabel(Sexy::StringToWString(detail));
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -6213,7 +6208,7 @@ void LawnApp::ShowPennyFuelStore()
 
 PVZ2UIDialog* LawnApp::ShowPVZ2Dialog(const SexyString& i_headerText, const SexyString& i_bodyText)
 {
-	PVZ2UIDialog* dialog = ShowPVZ2Dialog((float)::UIScaleNum(460), (float)::UIScaleNum(300));
+	PVZ2UIDialog* dialog = ShowPVZ2Dialog((float)UI_S(460), (float)UI_S(300));
 	dialog->SetHeaderLabel(i_headerText);
 	dialog->SetFooterLabel(i_bodyText);
 	return dialog;
@@ -6228,9 +6223,9 @@ PVZ2UIDialog* LawnApp::ShowPVZ2MessageDialog(const SexyString& i_headerText, con
 
 PVZ2UIDialog* LawnApp::ShowPVZ2DialogOneLine(const SexyString& i_headerText)
 {
-	PVZ2UIDialog* dialog = ShowPVZ2Dialog((float)::UIScaleNum(520), (float)::UIScaleNum(200));
+	PVZ2UIDialog* dialog = ShowPVZ2Dialog((float)UI_S(520), (float)UI_S(200));
 	dialog->SetHeaderLabel(i_headerText);
-	dialog->SetHeaderHeight(::UIScaleNum(110));
+	dialog->SetHeaderHeight(UI_S(110));
 	dialog->Hide(PVZ2UIDialog::DIALOG_HIDE_FLAG_FOOTER);
 	return dialog;
 }
@@ -8902,7 +8897,7 @@ void LawnApp::RequestGetRechargeAmoutFromServer()
 {
 	gLawnApp->KillPVZ2Dialog();
 	m_bRechargeCheckCompleted = false;
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(490), UI_S(280));
 	dialog->SetHeaderLabel(L"[NEED_CONNTECT_INTERNET_FOR_RECHARGE_CHECK_HEAD]");
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[NEED_CONNTECT_INTERNET_FOR_RECHARGE_CHECK_TEXT]");
@@ -8914,7 +8909,7 @@ void LawnApp::RequestGetRechargeAmoutFromServer()
 
 void LawnApp::ShowRechargeNotice()
 {
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(756), ::UIScaleNum(390));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(756), UI_S(390));
 	dialog->SetHeaderLabel(L"[RECHARGE_NOTICE_TITLE]");
 	int platform = gLawnApp->GetPlatform();
 	if (Android::Diag::IsMobileCardType(MobileCard_ChinaMobile) && (platform == PLATFORM_CHINA_MOBILE || platform == PLATFORM_CHINA_MOBILE_HD || (platform >= PLATFORM_91 && platform <= PLATFORM_KUPAI) || (platform >= PLATFORM_91_HD && platform <= PLATFORM_THIRD_CHANNEL_HD_END)))
@@ -8931,7 +8926,7 @@ void LawnApp::ShowFakeSaveWarning(int32 i_errorCode)
 {
 	m_bCheckCopyCompleted = false;
 	gLawnApp->KillPVZ2Dialog();
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(490), UI_S(280));
 	dialog->SetHeaderLabel(L"[DIALOG_WARNING]");
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(Sexy::StrFormat(L"[DIA_FAKE_SAVE_WARNING_%d]", i_errorCode));
@@ -8945,7 +8940,7 @@ void LawnApp::ShowYetiEscapeDialog()
 {
 	if (m_board)
 		m_board->Pause(true);
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(490), UI_S(280));
 	dialog->SetHeaderLabel(L"[YETI_ESCAPE_DIALOG_TITLE]");
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[YETI_ESCAPE_DIALOG_TEXT]");
@@ -8993,7 +8988,7 @@ bool LawnApp::CheckVersion()
 {
 	if (m_versionNetworkManager.CheckVersionApp() == VersionState_Force)
 	{
-		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
+		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(490), UI_S(280));
 		dialog->SetHeaderLabel(L"[VERSION_FORCE_UPDATE_HEAD]");
 		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 		dialog->SetFooterLabel(L"[VERSION_FORCE_UPDATE_TEXT]");
@@ -9352,8 +9347,8 @@ PVZ2UIDialog* LawnApp::ShowDataErrorDialog()
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	int height = ::UIScaleNum(250);
-	int width = ::UIScaleNum(400);
+	int height = UI_S(250);
+	int width = UI_S(400);
 	m_dataErrorDialog = new PVZ2UIDialog();
 	m_dataErrorDialog->SetHeaderLabel(LANG_TRANS_SEXY_STRING("[DATA_ERROR_HEADER]"));
 	m_dataErrorDialog->SetFooterLabel(LANG_TRANS_SEXY_STRING("[DATA_ERROR_CONTENT]"));
@@ -9370,7 +9365,7 @@ PVZ2UIDialog* LawnApp::ShowDataErrorDialog()
 void LawnApp::ShowConfirmExitGame()
 {
 	gLawnApp->KillPVZ2Dialog();
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(490), ::UIScaleNum(280));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(490), UI_S(280));
 	dialog->SetHeaderLabel(L"[EXIT_GAME_HEADER]");
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
 	dialog->SetFooterLabel(L"[EXIT_GAME_INFO]");
@@ -9385,7 +9380,7 @@ void LawnApp::CheckNetWorkWifiIssue()
 {
 	if (!IsNetworkModuleOK())
 	{
-		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 		dialog->SetHeaderLabel(L"[NETWORK_NOT_CONNECTED_TITLE]");
 		dialog->SetFooterLabel(L"[NETWORK_NOT_CONNECTED_TEXT_FOR_SYNC_PLAYERINFO]");
 		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -9403,7 +9398,7 @@ bool LawnApp::CheckNetWork(const SexyString& i_errorTitle, const SexyString& i_e
 	if (!ok)
 	{
 		gLawnApp->KillPVZ2Dialog();
-		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+		PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 		dialog->SetHeaderLabel(i_errorTitle);
 		dialog->SetFooterLabel(i_errorText);
 		dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -9454,7 +9449,7 @@ void LawnApp::OnHandleUpdateGame()
 		return;
 	}
 	KillPVZ2Dialog();
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 	dialog->SetHeaderLabel(L"[REVIVE_TIP]");
 	dialog->SetFooterLabel(L"[PVZ_LOGIN_LOW_VERSION_WWAN]");
 	dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
@@ -9470,7 +9465,7 @@ void LawnApp::OnHandleUpdateGame()
 
 void LawnApp::ShowShareDialog(SexyString i_ShareText)
 {
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(600));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(600));
 	dialog->SetHeaderLabel(i_ShareText);
 	if (Sexy::LazySingleton<SocialMgr>::GetInstance().GetSocialPlatformType() == SPT_QQMobile)
 	{
@@ -9647,7 +9642,7 @@ void LawnApp::LogGroupLoadCounts() const
 void LawnApp::ShowAccessorySwitchDialog(PlantTypePtr i_plant)
 {
 	gAudioMgr->SendEvent("Play_UI_Map_PopUp_Reward");
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(373));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(373));
 	PVZ2UIRewardObjectDisplayer* displayer = new PVZ2UIRewardObjectDisplayer(i_plant);
 	SexyString plantName = Plant::GetFormattedNameString(i_plant);
 	displayer->SetOverlayTitleText(L"");
@@ -9719,7 +9714,7 @@ void LawnApp::ShowNewWorldDialog(std::string i_newLevelName)
 		m_board->ClearCursors();
 		m_board->Pause(true);
 	}
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(572), ::UIScaleNum(500));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(572), UI_S(500));
 	dialog->AddButton(L"[GOTO_NEW_WORLD]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &LawnApp::GotoNewWorld)), PVZ2UIDialog::BUTTON_TYPE_GENERIC_PRIMARY);
 	MapEventItem* event = WorldMapUtils::GetWorldDataForEdit()->FindEventByLevelName(m_newLevelToJump);
 	Sexy::Image* image;
@@ -9756,7 +9751,7 @@ void LawnApp::ShowGemStoreConfirm(StoreType i_type, bool i_quick)
 		m_board->Pause(true);
 	}
 	m_storeType = i_type;
-	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(::UIScaleNum(400), ::UIScaleNum(250));
+	PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
 	if (m_storeType == STORE_TYPE_COIN)
 	{
 		dialog->SetHeaderLabel(L"[COIN_NOT_ENOUGH_DIALOG_TITLE]");

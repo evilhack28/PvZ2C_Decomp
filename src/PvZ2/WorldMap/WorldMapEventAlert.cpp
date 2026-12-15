@@ -67,11 +67,6 @@ bool WorldMapEventAlert::IsVisibleInBounds(Rect i_bounds)
 
 /////////////// Logic ///////////////
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-	return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 static CachedResourcePtr<PopAnim> POPANIM_WORLDMAP_YETI_ICON("POPANIM_WORLDMAP_YETI_ICON");
 
 static CachedUIResourcePtr<Sexy::Image> IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN("IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN");
@@ -301,8 +296,8 @@ void WorldMapEventAlert::setupBadgeState()
 
 void WorldMapEventAlert::setupDialogState()
 {
-	m_width = UIScaleNum(300);
-	const float textWidth = m_width - UIScaleNum(15) * 2;
+	m_width = UI_S(300);
+	const float textWidth = m_width - UI_S(15) * 2;
 	int stringWidth;
 	int headerHeight;
 	int descriptionHeight;
@@ -311,13 +306,13 @@ void WorldMapEventAlert::setupDialogState()
 	FONT_MAP_POPOVER_KG_HEADER->SizeString_Paragraph(m_challenegeName, stringWidth, descriptionHeight, textWidth);
 	FONT_MAP_POPOVER_DESC->SizeString_Paragraph(m_description, stringWidth, costHeight, textWidth);
 	Sexy::Image* image = IMAGE_UI_GENERIC_PURPLEBUTTON;
-	m_height = UIScaleNum(60) + headerHeight + descriptionHeight + costHeight + image->mHeight;
+	m_height = UI_S(60) + headerHeight + descriptionHeight + costHeight + image->mHeight;
 	m_okayButton->mVisible = true;
 }
 void WorldMapEventAlert::drawOtherWorldDialog(Sexy::Graphics* i_g)
 {
-	const int padding = UIScaleNum(15);
-	const Rect rect(m_location.mX + padding, m_location.mY + UIScaleNum(12), m_width - padding * 2, m_okayButton->mY - UIScaleNum(24) - m_location.mY);
+	const int padding = UI_S(15);
+	const Rect rect(m_location.mX + padding, m_location.mY + UI_S(12), m_width - padding * 2, m_okayButton->mY - UI_S(24) - m_location.mY);
 	int y = rect.mY;
 
 	FONT_MAP_POPOVER_KG_HEADER->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_challenegeName, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Header);
@@ -327,45 +322,45 @@ void WorldMapEventAlert::drawOtherWorldDialog(Sexy::Graphics* i_g)
 	int descriptionWidth;
 	int descriptionHeight;
 	FONT_MAP_POPOVER_KG_HEADER->SizeString_Paragraph(m_challenegeName, stringWidth, stringHeight, rect.mWidth);
-	y += UIScaleNum(0) + stringHeight;
+	y += UI_S(0) + stringHeight;
 
 	FONT_MAP_POPOVER_HEADER->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_header, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Header);
 	FONT_MAP_POPOVER_HEADER->SizeString_Paragraph(m_header, stringWidth, stringHeight, rect.mWidth);
-	y += UIScaleNum(0) + stringHeight;
+	y += UI_S(0) + stringHeight;
 
 	Sexy::Image* divider = IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER;
-	i_g->DrawImage(divider, rect.mX - UIScaleNum(0), y, rect.mWidth + UIScaleNum(0) * 2, IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight());
+	i_g->DrawImage(divider, rect.mX - UI_S(0), y, rect.mWidth + UI_S(0) * 2, IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight());
 	y += IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight();
-	y += UIScaleNum(10);
-	y += UIScaleNum(5);
+	y += UI_S(10);
+	y += UI_S(5);
 
 	FONT_MAP_POPOVER_DESC->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_description, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Desc);
 	FONT_MAP_POPOVER_DESC->SizeString_Paragraph(m_description, descriptionWidth, descriptionHeight, rect.mWidth);
-	y += UIScaleNum(15) + descriptionHeight;
+	y += UI_S(15) + descriptionHeight;
 
-	const int buttonX = rect.mX + rect.mWidth / 2 - UIScaleNum(160) / 2;
+	const int buttonX = rect.mX + rect.mWidth / 2 - UI_S(160) / 2;
 	m_okayButton->mY = y;
 	m_okayButton->mX = buttonX;
-	m_okayButton->mWidth = UIScaleNum(160);
+	m_okayButton->mWidth = UI_S(160);
 	if (!m_okayButtonPressed)
 	{
-		Draw3SliceImage(i_g, Rect(buttonX, y, UIScaleNum(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON);
+		Draw3SliceImage(i_g, Rect(buttonX, y, UI_S(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON);
 	}
 	else
 	{
-		Draw3SliceImage(i_g, Rect(buttonX, y, UIScaleNum(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN);
+		Draw3SliceImage(i_g, Rect(buttonX, y, UI_S(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN);
 	}
 
-	FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UIScaleNum(160));
-	FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, buttonX, y + m_okayButton->mHeight / 2 - stringHeight / 2, UIScaleNum(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
+	FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UI_S(160));
+	FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, buttonX, y + m_okayButton->mHeight / 2 - stringHeight / 2, UI_S(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
 }
 
 void WorldMapEventAlert::drawYetiLevelDialog(Sexy::Graphics* i_g)
 {
-	Rect rect(UIScaleNum(40) + m_location.mX + IMAGE_UI_HUD_WORLDMAP_YATI_HEAD->GetWidth(), m_location.mY + UIScaleNum(12), m_width - UIScaleNum(15) - UIScaleNum(40), m_okayButton->mY - UIScaleNum(24) - m_location.mY);
+	Rect rect(UI_S(40) + m_location.mX + IMAGE_UI_HUD_WORLDMAP_YATI_HEAD->GetWidth(), m_location.mY + UI_S(12), m_width - UI_S(15) - UI_S(40), m_okayButton->mY - UI_S(24) - m_location.mY);
 	int y = rect.mY;
 
-	i_g->DrawImage(IMAGE_UI_HUD_WORLDMAP_YATI_HEAD, UIScaleNum(40) + m_location.mX, UIScaleNum(12) + m_location.mY);
+	i_g->DrawImage(IMAGE_UI_HUD_WORLDMAP_YATI_HEAD, UI_S(40) + m_location.mX, UI_S(12) + m_location.mY);
 
 	FONT_MAP_POPOVER_KG_HEADER->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_header, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Header);
 
@@ -374,20 +369,20 @@ void WorldMapEventAlert::drawYetiLevelDialog(Sexy::Graphics* i_g)
 	int descriptionWidth;
 	int descriptionHeight;
 	FONT_MAP_POPOVER_KG_HEADER->SizeString_Paragraph(m_header, stringWidth, stringHeight, rect.mWidth);
-	y += UIScaleNum(0) + stringHeight;
+	y += UI_S(0) + stringHeight;
 
 	FONT_MAP_POPOVER_HEADER->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_challenegeName, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Header);
 	FONT_MAP_POPOVER_HEADER->SizeString_Paragraph(m_challenegeName, stringWidth, stringHeight, rect.mWidth);
-	y += UIScaleNum(0) + stringHeight;
+	y += UI_S(0) + stringHeight;
 
-	const int padding = UIScaleNum(15);
-	rect = Rect(m_location.mX + padding, m_location.mY + UIScaleNum(12), m_width - padding * 2, m_okayButton->mY - UIScaleNum(24) - m_location.mY);
+	const int padding = UI_S(15);
+	rect = Rect(m_location.mX + padding, m_location.mY + UI_S(12), m_width - padding * 2, m_okayButton->mY - UI_S(24) - m_location.mY);
 
 	Sexy::Image* divider = IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER;
-	i_g->DrawImage(divider, rect.mX - UIScaleNum(0), y, rect.mWidth + UIScaleNum(0) * 2, IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight());
+	i_g->DrawImage(divider, rect.mX - UI_S(0), y, rect.mWidth + UI_S(0) * 2, IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight());
 	y += IMAGE_UI_HUD_WORLDMAP_4PXDIVIDER->GetHeight();
-	y += UIScaleNum(10);
-	y += UIScaleNum(5);
+	y += UI_S(10);
+	y += UI_S(5);
 
 	FONT_MAP_POPOVER_DESC->DrawString_Paragraph(i_g, rect.mX, y, rect.mWidth, Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_description, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Desc);
 	FONT_MAP_POPOVER_DESC->SizeString_Paragraph(m_description, descriptionWidth, descriptionHeight, rect.mWidth);
@@ -416,40 +411,40 @@ void WorldMapEventAlert::drawYetiLevelDialog(Sexy::Graphics* i_g)
 	{
 		m_okayButton->SetVisible(true);
 	}
-	y += UIScaleNum(20);
+	y += UI_S(20);
 
 	const int buttonY = y;
-	const int buttonX = m_location.mX + rect.mWidth / 2 - UIScaleNum(160) / 2;
+	const int buttonX = m_location.mX + rect.mWidth / 2 - UI_S(160) / 2;
 	m_okayButton->mY = buttonY;
 	m_okayButton->mX = buttonX;
-	m_okayButton->mWidth = UIScaleNum(160);
+	m_okayButton->mWidth = UI_S(160);
 	if (m_okayButton->mVisible)
 	{
 		if (!m_okayButtonPressed)
 		{
-			Draw3SliceImage(i_g, Rect(buttonX, buttonY, UIScaleNum(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON);
+			Draw3SliceImage(i_g, Rect(buttonX, buttonY, UI_S(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON);
 		}
 		else
 		{
-			Draw3SliceImage(i_g, Rect(buttonX, buttonY, UIScaleNum(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN);
+			Draw3SliceImage(i_g, Rect(buttonX, buttonY, UI_S(160), m_okayButton->mHeight), IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN);
 		}
 
 		if (m_needBuyYeti)
 		{
 			Sexy::Image* coin = IMAGE_UI_DIALOG_ASSET_COIN;
-			i_g->DrawImage(coin, buttonX + UIScaleNum(15), buttonY + UIScaleNum(5));
-			int textX = IMAGE_UI_DIALOG_ASSET_COIN->GetWidth() + buttonX + UIScaleNum(15);
+			i_g->DrawImage(coin, buttonX + UI_S(15), buttonY + UI_S(5));
+			int textX = IMAGE_UI_DIALOG_ASSET_COIN->GetWidth() + buttonX + UI_S(15);
 			const SexyString cost = StrFormat(_S("%d"), m_yetiCoin);
-			FONT_REWARD_COST->SizeString_Paragraph(cost, stringWidth, stringHeight, UIScaleNum(160));
-			FONT_REWARD_COST->DrawString_Paragraph(i_g, textX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UIScaleNum(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, cost, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
-			textX += UIScaleNum(2) + stringWidth;
-			FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UIScaleNum(160));
-			FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, textX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UIScaleNum(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
+			FONT_REWARD_COST->SizeString_Paragraph(cost, stringWidth, stringHeight, UI_S(160));
+			FONT_REWARD_COST->DrawString_Paragraph(i_g, textX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UI_S(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, cost, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
+			textX += UI_S(2) + stringWidth;
+			FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UI_S(160));
+			FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, textX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UI_S(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHALeft, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
 		}
 		else
 		{
-			FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UIScaleNum(160));
-			FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, buttonX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UIScaleNum(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
+			FONT_MAP_POPOVER_PURPLE_BTN->SizeString_Paragraph(m_okayButton->mLabel, stringWidth, stringHeight, UI_S(160));
+			FONT_MAP_POPOVER_PURPLE_BTN->DrawString_Paragraph(i_g, buttonX, buttonY + m_okayButton->mHeight / 2 - stringHeight / 2, UI_S(160), Sexy::PrimeTypeface::ParagraphHeightUnlimited, m_okayButton->mLabel, EA::Text::kHACenter, EA::Text::kVADefault, PrimeText_Game::Color_Popover_Btn_Label);
 		}
 	}
 }

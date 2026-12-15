@@ -82,11 +82,6 @@ void PVZ2UIButton::SetRadioButtonSelected()
 
 /////////////// Logic ///////////////
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-	return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 void PVZ2UIButton::MouseDown(int i_x, int i_y, int i_btnNum, int i_clickCount)
 {
 }
@@ -245,7 +240,7 @@ void PVZ2UIButton::AddImageScale(const PVZ2UIImage& i_image, const PVZButtonJust
 Sexy::Rect PVZ2UIButton::getContentsRect()
 {
 	if (m_contentsRect.mWidth < 0 || m_contentsRect.mHeight < 0)
-		return Sexy::Rect(UIScaleNum(5), UIScaleNum(0), mWidth - UIScaleNum(10), mHeight);
+		return Sexy::Rect(UI_S(5), UI_S(0), mWidth - UI_S(10), mHeight);
 
 	return m_contentsRect;
 }

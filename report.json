@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-15T15:39:50+00:00",
+  "generated": "2026-12-15T15:59:47+00:00",
   "measures": {
     "total_functions": 147428,
-    "matched_functions": 48927,
-    "matched_functions_percent": 33.19,
+    "matched_functions": 48941,
+    "matched_functions_percent": 33.2,
     "total_code": 22288788,
-    "matched_code": 4584676,
-    "matched_code_percent": 20.57,
-    "fuzzy_match_percent": 21.35,
-    "started_units": 3055,
+    "matched_code": 4594428,
+    "matched_code_percent": 20.61,
+    "fuzzy_match_percent": 21.39,
+    "started_units": 3058,
     "total_units": 7894,
-    "started_code": 12463408,
-    "started_matched_code": 4584676,
-    "started_percent": 36.79,
+    "started_code": 12473160,
+    "started_matched_code": 4594428,
+    "started_percent": 36.83,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -30783,48 +30783,48 @@
     {
       "name": "src/PvZ2/Core/Prime/PrimeText_Effects_Game.cpp",
       "total_code": 2216,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 2216,
+      "matched_code_percent": 100.0,
       "total_functions": 1,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 1,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PrimeText_Effects_Game::GenerateFontEffects",
           "size": 2216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Core/Prime/PrimeText_Game.cpp",
       "total_code": 6900,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 6900,
+      "matched_code_percent": 100.0,
       "total_functions": 3,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 3,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PrimeText_Game::GenerateFontInstances",
           "size": 4696,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_Game::GenerateFontEffects",
           "size": 2140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_Game::ScaleFont",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -30939,72 +30939,72 @@
     {
       "name": "src/PvZ2/Core/Prime/PrimeText_PotentialTypeface_Alias.cpp",
       "total_code": 636,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 636,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PrimeText_PotentialTypeface_Alias::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::PrimeText_PotentialTypeface_Alias",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::PrimeText_PotentialTypeface_Alias",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::~PrimeText_PotentialTypeface_Alias",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::~PrimeText_PotentialTypeface_Alias",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::~PrimeText_PotentialTypeface_Alias",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypeface_Alias::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },

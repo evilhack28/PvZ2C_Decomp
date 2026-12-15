@@ -15,17 +15,12 @@ RT_CLASS_IMPLEMENT(PrimeText_PotentialTypeface);
 
 /////////////// Typeface ///////////////
 
-__attribute__((noclone, noinline)) static int UIScaleNum(int i_num)
-{
-    return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
-}
-
 PrimeTypeface* PrimeText_PotentialTypeface::Typeface()
 {
     if (!m_Typeface)
     {
         EA::Text::TextStyle style;
-        style = PrimeText::Instance()->TextStyle_Create(Sexy::StringToSexyString(Font), UIScaleNum(Size), Sexy::Color(Color));
+        style = PrimeText::Instance()->TextStyle_Create(Sexy::StringToSexyString(Font), UI_S(Size), Sexy::Color(Color));
         style.mEffectColor = EffectColor;
         style.mSmooth = (EA::Text::Smooth)!Smooth;
         style.mEffect = Effect;
