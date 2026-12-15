@@ -48,6 +48,11 @@ std::string GetFileName(const std::string& thePath, bool noExtension)
 	return GetFileNameString_(thePath, noExtension);
 }
 
+std::wstring GetFileName(const std::wstring& thePath, bool noExtension)
+{
+	return GetFileNameString_(thePath, noExtension);
+}
+
 template<typename StringType, typename ConvFunc>
 static StringType GetFileDirString_(const StringType& thePath, bool withSlash)
 {
@@ -67,7 +72,17 @@ std::string GetFileDir(const std::string& thePath, bool withSlash)
 	return GetFileDirString_<std::string, CharToCharFunc>(thePath, withSlash);
 }
 
+std::wstring GetFileDir(const std::wstring& thePath, bool withSlash)
+{
+	return GetFileDirString_<std::wstring, CharToWCharFunc>(thePath, withSlash);
+}
+
 void MkDir(const std::string& theDir)
+{
+	gFileDriver->MakeFolders(theDir);
+}
+
+void MkDir(const std::wstring& theDir)
 {
 	gFileDriver->MakeFolders(theDir);
 }
@@ -284,6 +299,11 @@ SexyString ToSexyString(const std::string& theString)
 	return StringToSexyString(theString);
 }
 
+SexyString ToSexyString(const std::wstring& theString)
+{
+	return WStringToSexyString(theString);
+}
+
 SexyString WStringToSexyString(const std::wstring& theString)
 {
 	return theString;
@@ -364,6 +384,13 @@ std::string Lower(const std::string& theData)
 {
 	std::string aString = theData;
 	std::transform(aString.begin(), aString.end(), aString.begin(), tolower);
+	return aString;
+}
+
+std::wstring Lower(const std::wstring& theData)
+{
+	std::wstring aString = theData;
+	std::transform(aString.begin(), aString.end(), aString.begin(), (int (*)(int))towlower);
 	return aString;
 }
 
@@ -516,6 +543,10 @@ std::wstring StrFormat(const wchar_t* fmt ...)
 }
 
 void OutputDebugStrF(const char* fmt ...)
+{
+}
+
+void OutputDebugStrF(const wchar_t* fmt ...)
 {
 }
 

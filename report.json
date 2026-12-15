@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-15T01:23:58+00:00",
+  "generated": "2026-12-15T15:39:50+00:00",
   "measures": {
-    "total_functions": 147207,
-    "matched_functions": 48569,
-    "matched_functions_percent": 32.99,
-    "total_code": 22275456,
-    "matched_code": 4554452,
-    "matched_code_percent": 20.45,
-    "fuzzy_match_percent": 21.22,
-    "started_units": 3053,
+    "total_functions": 147428,
+    "matched_functions": 48927,
+    "matched_functions_percent": 33.19,
+    "total_code": 22288788,
+    "matched_code": 4584676,
+    "matched_code_percent": 20.57,
+    "fuzzy_match_percent": 21.35,
+    "started_units": 3055,
     "total_units": 7894,
-    "started_code": 12448848,
-    "started_matched_code": 4554452,
-    "started_percent": 36.59,
+    "started_code": 12463408,
+    "started_matched_code": 4584676,
+    "started_percent": 36.79,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -59298,13 +59298,13 @@
     },
     {
       "name": "src/PvZ2/Data/DangerRoom/DangerRoomInfo.cpp",
-      "total_code": 3688,
+      "total_code": 2728,
       "matched_code": 136,
-      "matched_code_percent": 3.69,
-      "total_functions": 25,
+      "matched_code_percent": 4.99,
+      "total_functions": 21,
       "matched_functions": 4,
-      "matched_functions_percent": 16.0,
-      "fuzzy_match_percent": 3.69,
+      "matched_functions_percent": 19.05,
+      "fuzzy_match_percent": 4.99,
       "functions": [
         {
           "name": "DangerRoomInfo",
@@ -59325,32 +59325,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "DangerRoomInfo::DangerRoomInfo",
-          "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "DangerRoomInfo::DangerRoomInfo",
-          "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "DangerRoomInfo::operator=",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "DangerRoomInfo::DangerRoomInfo",
-          "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "DangerRoomInfo::DangerRoomInfo",
-          "size": 208,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -77903,11 +77879,11 @@
     },
     {
       "name": "src/PvZ2/Data/PVZGameInfo.cpp",
-      "total_code": 940,
-      "matched_code": 940,
+      "total_code": 1056,
+      "matched_code": 1056,
       "matched_code_percent": 100.0,
-      "total_functions": 13,
-      "matched_functions": 13,
+      "total_functions": 14,
+      "matched_functions": 14,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -77932,6 +77908,12 @@
         {
           "name": "PVZGameInfo::StaticGetClass",
           "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::SexyTime",
+          "size": 116,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -80531,13 +80513,13 @@
     },
     {
       "name": "src/PvZ2/Data/Player/PlayerInfo.cpp",
-      "total_code": 223044,
-      "matched_code": 51428,
-      "matched_code_percent": 23.06,
-      "total_functions": 1425,
-      "matched_functions": 888,
-      "matched_functions_percent": 62.32,
-      "fuzzy_match_percent": 23.77,
+      "total_code": 224004,
+      "matched_code": 52388,
+      "matched_code_percent": 23.39,
+      "total_functions": 1429,
+      "matched_functions": 892,
+      "matched_functions_percent": 62.42,
+      "fuzzy_match_percent": 24.1,
       "functions": [
         {
           "name": "PlayerInfo::unlockPurchasedItem",
@@ -81716,6 +81698,18 @@
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "DangerRoomInfo::DangerRoomInfo",
+          "size": 272,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DangerRoomInfo::DangerRoomInfo",
+          "size": 272,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "PlayerInfo::CheckIsGemSku",
           "size": 272,
           "matched": false,
@@ -82344,6 +82338,18 @@
           "size": 212,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "DangerRoomInfo::DangerRoomInfo",
+          "size": 208,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DangerRoomInfo::DangerRoomInfo",
+          "size": 208,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PlayerInfo::GetAccessoryPieceCatagoryCount",
@@ -681501,60 +681507,60 @@
     {
       "name": "src/PvZ2/Managers/CustomLevel/CustomLevelDownloadMgr.cpp",
       "total_code": 1404,
-      "matched_code": 40,
-      "matched_code_percent": 2.85,
+      "matched_code": 1404,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 2,
-      "matched_functions_percent": 15.38,
-      "fuzzy_match_percent": 2.85,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "CustomLevelDownloadMgr::TryRequest",
           "size": 480,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::ServiceRequestCompleted",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::ShowNetConnectUI",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::OnRequestFinished",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::CustomLevelDownloadMgr",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::CustomLevelDownloadMgr",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::Fetch",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::ServiceRequestFailed",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::~CustomLevelDownloadMgr",
@@ -681571,32 +681577,32 @@
         {
           "name": "CustomLevelDownloadMgr::RemoveNetConnectUI",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::ServiceRequestCompleted",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelDownloadMgr::ServiceRequestCompleted",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Managers/CustomLevel/CustomLevelMgr.cpp",
-      "total_code": 42508,
-      "matched_code": 696,
-      "matched_code_percent": 1.64,
-      "total_functions": 266,
-      "matched_functions": 45,
-      "matched_functions_percent": 16.92,
-      "fuzzy_match_percent": 1.84,
+      "total_code": 54980,
+      "matched_code": 26300,
+      "matched_code_percent": 47.84,
+      "total_functions": 476,
+      "matched_functions": 356,
+      "matched_functions_percent": 74.79,
+      "fuzzy_match_percent": 49.02,
       "functions": [
         {
           "name": "CustomLevelMgr::CustomLevelMgr",
@@ -681649,8 +681655,8 @@
         {
           "name": "CustomLevelMgr::initOtherModules",
           "size": 540,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SyncLocalLevelDataToLocalLevelDetails",
@@ -681709,8 +681715,8 @@
         {
           "name": "CustomLevelMgr::FilterGroup",
           "size": 440,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::CreateNetworkLevelData",
@@ -681739,8 +681745,8 @@
         {
           "name": "CustomLevelMgr::SaveNetworkLevelData",
           "size": 384,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RequestAuthorLevels",
@@ -681763,26 +681769,38 @@
         {
           "name": "CustomLevelMgr::GenerateTemplate",
           "size": 328,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::LoadLevelDatas",
           "size": 308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWorldInfoByWorldType",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetAllZombiesLevel",
           "size": 284,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 284,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 284,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddUpgradePlant",
@@ -681793,8 +681811,8 @@
         {
           "name": "CustomLevelMgr::RemoveSingleHandedWaveZombie",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::getConfig",
@@ -681805,8 +681823,8 @@
         {
           "name": "CustomLevelMgr::UpdateGridInfo",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::CreateTutorialSkipMenu",
@@ -681817,98 +681835,98 @@
         {
           "name": "CustomLevelMgr::RemoveTowerDefendWaveZombie",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveAllZombies",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveEvilDavePlant",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemovePowerTile",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveTowerDefendRoad",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdatePowerTile",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveGridInfo",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveRailInfo",
           "size": 236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::initializeDefaultModules",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetValueByWorldType",
           "size": 228,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetPlantGrid",
           "size": 220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveSeedBankPlantBlackList",
           "size": 220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetTowerDefendRoad",
           "size": 216,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetAppraiseTagInfo",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsValueValid",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::TestLoadLevelData",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::~CustomLevelMgr",
@@ -681925,44 +681943,92 @@
         {
           "name": "CustomLevelMgr::ConstructNetworkLevelData",
           "size": 192,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWorldTypeByWorld",
           "size": 192,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetMode",
+          "size": 192,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::operator=",
           "size": 192,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "CustomLevelWorldParams::operator=",
+          "size": 192,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "CustomLevelMgr::FillFavouriteLevelMap",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSetRotateAndWaitTime",
           "size": 188,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 188,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 188,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 188,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::CustomLevelWorldParams",
+          "size": 188,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddSeedBankPlantBlackList",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveConveyorSeedBankPlant",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
+          "size": 180,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
+          "size": 180,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::ClearModules",
@@ -681973,8 +682039,8 @@
         {
           "name": "CustomLevelMgr::AddWaveZombie",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddWaveZombie",
@@ -681985,104 +682051,104 @@
         {
           "name": "CustomLevelMgr::GetEvilDavePlantGrid",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetGridItemGrid",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsEvilDaveValid",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsValueValid",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetPowerTile",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSingleHandedWaveRowZombies",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetTowerDefendWaveRowZombies",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWaveRowZombies",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::OnDownloadedFinish",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveUpgradePlant",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::TestLevelTemplate",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddSingleHandedWaveZombie",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddTowerDefendWaveZombie",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateSet",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::FilterLevelName",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetRailGrid",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddConveyorSeedBankPlant",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::FindGridInfo",
@@ -682093,44 +682159,56 @@
         {
           "name": "CustomLevelMgr::RemoveSetMatrix",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveWaveEventFrostWind",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveWaveZombie",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventSandStormVaild",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::TestDeleteLevelData",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::TestSaveLevelData",
           "size": 136,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddRandomZombies",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSetMatrix",
@@ -682141,32 +682219,80 @@
         {
           "name": "CustomLevelMgr::GetGroupValue",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveSet",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddSetMatrix",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetUpgradePlant",
+          "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::operator=",
           "size": 124,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "CustomLevelParams::operator=",
+          "size": 124,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "CustomLevelMgr::AddWaveEventFrostWind",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
           "size": 120,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
+          "size": 120,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::CustomLevelParams",
+          "size": 120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEvent::operator=",
+          "size": 120,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEvent::operator=",
+          "size": 120,
+          "matched": false,
+          "fuzzy_match_percent": 63.33
         },
         {
           "name": "CustomLevelMgr::RemoveAllEvents",
@@ -682177,35 +682303,107 @@
         {
           "name": "CustomLevelMgr::SaveCurrentLevel",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetVaseBreakerContent",
           "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 112,
           "matched": false,
-          "fuzzy_match_percent": 0.0
+          "fuzzy_match_percent": 67.86
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 112,
+          "matched": false,
+          "fuzzy_match_percent": 71.43
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 112,
+          "matched": false,
+          "fuzzy_match_percent": 67.86
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 112,
+          "matched": false,
+          "fuzzy_match_percent": 71.43
         },
         {
           "name": "CustomLevelMgr::AddSet",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsMyFavourite",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetWorld",
+          "size": 108,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::TryLoadLevelDef",
+          "size": 108,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 108,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 108,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
           "size": 108,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::TryLoadLevelDef",
+          "name": "PlacementInfo::PlacementInfo",
           "size": 108,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -682213,44 +682411,116 @@
         {
           "name": "CustomLevelMgr::AddEvilDavePlant",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddTowerDefendRoad",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateRailInfo",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 104,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 104,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetVaseBreakerContent",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 96,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 96,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SyncUploadedDataToLocal",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::Update",
           "size": 92,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 92,
           "matched": false,
-          "fuzzy_match_percent": 95.65
+          "fuzzy_match_percent": 86.96
+        },
+        {
+          "name": "CustomWaveEvent::CustomWaveEvent",
+          "size": 92,
+          "matched": false,
+          "fuzzy_match_percent": 86.96
+        },
+        {
+          "name": "CustomLevelElements::operator=",
+          "size": 88,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelElements::operator=",
+          "size": 88,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSetMatrixSize",
           "size": 84,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 80,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 80,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSet",
@@ -682259,28 +682529,106 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::GetSingleHandedWaveZombie",
-          "size": 76,
+          "name": "CustomLevelWorldParams::~CustomLevelWorldParams",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldParams::~CustomLevelWorldParams",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::operator=",
+          "size": 80,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomSeedBankData::operator=",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::operator=",
+          "size": 80,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveData::operator=",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::operator=",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::operator=",
+          "size": 80,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::GetSingleHandedWaveZombie",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetTowerDefendWaveZombie",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWaveEventSandStormZombie",
           "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWaveZombie",
           "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::operator=",
+          "size": 76,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 76,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 76,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::CustomSeedBankData",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetVaseBreakerCount",
@@ -682291,8 +682639,122 @@
         {
           "name": "CustomLevelMgr::UpdateWaveZombie",
           "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::~CustomLevelParams",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelParams::~CustomLevelParams",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::CustomPreviewData",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::operator=",
+          "size": 72,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::operator=",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::operator=",
+          "size": 72,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::operator=",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::operator=",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::operator=",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::operator=",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 68,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::~CustomLevelElements",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::~CustomLevelElements",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetMoldGrid",
@@ -682315,14 +682777,86 @@
         {
           "name": "CustomLevelMgr::UpdateSetMatrix",
           "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::operator=",
+          "size": 64,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::AddWaveEventSandStorm",
-          "size": 60,
+          "name": "CustomRailInfo::operator=",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEvent::~CustomWaveEvent",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 81.25
+        },
+        {
+          "name": "CustomWaveEvent::~CustomWaveEvent",
+          "size": 64,
+          "matched": false,
+          "fuzzy_match_percent": 81.25
+        },
+        {
+          "name": "CustomWaveEventPortal::operator=",
+          "size": 64,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventPortal::operator=",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelElements::CustomLevelElements",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::AddWaveEventSandStorm",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsCustomLevel",
@@ -682333,8 +682867,8 @@
         {
           "name": "CustomLevelMgr::LoadLevelData",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateMoldGrid",
@@ -682345,14 +682879,50 @@
         {
           "name": "CustomLevelMgr::UpdateMyFavourite",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateWaveEventFrostWind",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::CustomWave",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::CustomWaveEventSandStorm",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetConveyorSeedBankPlantData",
@@ -682369,8 +682939,8 @@
         {
           "name": "CustomLevelMgr::GetStageByCurrentWorldType",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSummonZombieTypeName",
@@ -682381,14 +682951,134 @@
         {
           "name": "CustomLevelMgr::RemoveWaveEventSandStorm",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateConveyorSeedBankPlant",
           "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 56,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 56,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::operator=",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::operator=",
+          "size": 56,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 52,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::CustomWaveData",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::CustomWaveZombie",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::CheckInTutorial",
@@ -682399,38 +683089,74 @@
         {
           "name": "CustomLevelMgr::TryResetTutorialSkipTimer",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdateGridItemGrid",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::UpdatePlantGrid",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::~CustomRailInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::~CustomRailInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::~CustomSeedBankData",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomSeedBankData::~CustomSeedBankData",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddPresetSeedBankPlant",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::AddTowerDefendPresetSeedBankPlant",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetDefaultZombieListByCurrentWorld",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::InitModules",
@@ -682441,8 +683167,8 @@
         {
           "name": "CustomLevelMgr::IsWaveEventPortalValid",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventSummonZombieValid",
@@ -682453,20 +683179,20 @@
         {
           "name": "CustomLevelMgr::SetPortalType",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSingleHandedWavePlantfood",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSpiderStormColumnStartEnd",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSummonZombieTypeName",
@@ -682475,124 +683201,208 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::AddEvilDaveZombie",
-          "size": 40,
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 44,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 44,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::CustomLevelWorldInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 44,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomRailInfo::CustomRailInfo",
+          "size": 44,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::CustomWaveEventSpiderRain",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::AddEvilDaveZombie",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetStageByWorldType",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetWorldByWorldType",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventBlackHoleValid",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventDinoValid",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventParachuteRainValid",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventRaidingPartyValid",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsWaveEventSpiderStormValid",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::Reset",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetBlackHoleColumnEnd",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetDinoRow",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetDinoTimeInterval",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetParachuteRainColumnEnd",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetPortalColumn",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetPortalRow",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetRaidingPartySwashbucklerCount",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSandStormColumnEnd",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSandStormColumnStart",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSandStormType",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSpiderStormZombieCount",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetSummonZombieEndColumn",
@@ -682633,20 +683443,56 @@
         {
           "name": "CustomLevelMgr::SetWaveAdditionalPlantfood",
           "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::~CustomLevelWorldInfo",
+          "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomLevelWorldInfo::~CustomLevelWorldInfo",
+          "size": 40,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomPreviewData::~CustomPreviewData",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPreviewData::~CustomPreviewData",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::~CustomWave",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWave::~CustomWave",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveEvilDaveZombie",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemovePresetSeedBankPlant",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveVaseBreakerContent",
@@ -682661,70 +683507,118 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::GetBlackHoleColumnEnd",
-          "size": 32,
+          "name": "CustomWaveEventFrostWind::operator=",
+          "size": 36,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::operator=",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::CustomWaveEventPortal",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TowerDefendTree::operator=",
+          "size": 36,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TowerDefendTree::operator=",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::GetBlackHoleColumnEnd",
+          "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetDinoRow",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetDinoTimeInterval",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetParachuteRainColumnEnd",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetPortalColumn",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetPortalRow",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetPortalType",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetRaidingPartySwashbucklerCount",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSandStormColumnEnd",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSandStormColumnStart",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSandStormType",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSetSize",
@@ -682735,20 +683629,20 @@
         {
           "name": "CustomLevelMgr::GetSingleHandedWavePlantfood",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSpiderStormColumnStartEnd",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSpiderStormZombieCount",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetSummonZombieLevel",
@@ -682765,17 +683659,29 @@
         {
           "name": "CustomLevelMgr::GetWaveAdditionalPlantfood",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveWaveEventSpiderStorm",
+          "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::UpdateRails",
+          "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
           "size": 32,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::UpdateRails",
+          "name": "StatueMazeSet::StatueMazeSet",
           "size": 32,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -682783,17 +683689,65 @@
         {
           "name": "CustomLevelMgr::RecordFinishedLevel",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::PlacementInfo",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::StatueMazeSet",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelEncourage::CustomLevelEncourage",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelEncourage::CustomLevelEncourage",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetFavouriteTotalCount",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::GetVaseBreakerCount",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeMatrix::StatueMazeMatrix",
           "size": 24,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::GetVaseBreakerCount",
+          "name": "StatueMazeMatrix::StatueMazeMatrix",
           "size": 24,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -682801,101 +683755,221 @@
         {
           "name": "CustomLevelMgr::GetVaseBreakerMinMaxColumn",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RequestDownloadLevelData",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPowerTileInfo::CustomPowerTileInfo",
           "size": 20,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::IsConveyorValid",
-          "size": 16,
+          "name": "CustomPowerTileInfo::CustomPowerTileInfo",
+          "size": 20,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveEventDinoRun::CustomWaveEventDinoRun",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventDinoRun::CustomWaveEventDinoRun",
+          "size": 20,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::IsConveyorValid",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsCurrentNetworkLevelDownloaded",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsNoAppraise",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsNotSupported",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsPlayCoinObtained",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsReported",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::IsSupported",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveStartingPlant",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPowerTileInfo::CustomPowerTileInfo",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomPowerTileInfo::CustomPowerTileInfo",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "RailInfo::RailInfo",
           "size": 16,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::GetEvilDaveZombieTypeName",
-          "size": 12,
+          "name": "RailInfo::RailInfo",
+          "size": 16,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "RailInfo::RailInfo",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "RailInfo::RailInfo",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeMatrix::StatueMazeMatrix",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeMatrix::StatueMazeMatrix",
+          "size": 16,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::GetEvilDaveZombieTypeName",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::GetTowerDefendPresetSeedBankPlant",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::RemoveLastStand",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::ResetFinishedLevel",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::SetVaseBreakerMinMaxColumn",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelMgr::StartLoadedLevel",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomLevelMgr::SynServerPlantBanList",
           "size": 12,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "CustomLevelMgr::SynServerPlantBanList",
+          "name": "CustomWaveEventBlackHole::CustomWaveEventBlackHole",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventBlackHole::CustomWaveEventBlackHole",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventParachuteRain::CustomWaveEventParachuteRain",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventParachuteRain::CustomWaveEventParachuteRain",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventRaidingParty::CustomWaveEventRaidingParty",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventRaidingParty::CustomWaveEventRaidingParty",
+          "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveWind::CustomWaveWind",
+          "size": 12,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "CustomWaveWind::CustomWaveWind",
           "size": 12,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -683165,6 +684239,90 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "CustomWaveData::~CustomWaveData",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveData::~CustomWaveData",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::~CustomWaveEventPortal",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventPortal::~CustomWaveEventPortal",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::~CustomWaveEventSandStorm",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSandStorm::~CustomWaveEventSandStorm",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::~CustomWaveEventSpiderRain",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventSpiderRain::~CustomWaveEventSpiderRain",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveWind::CustomWaveWind",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveWind::CustomWaveWind",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::~PlacementInfo",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "PlacementInfo::~PlacementInfo",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::~StatueMazeSet",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "StatueMazeSet::~StatueMazeSet",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "CustomLevelMgr::GetConfig",
           "size": 4,
           "matched": true,
@@ -683193,60 +684351,168 @@
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::~CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveEventFrostWind::~CustomWaveEventFrostWind",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::~CustomWaveZombie",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "CustomWaveZombie::~CustomWaveZombie",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": false,
+          "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TowerDefendTree::TowerDefendTree",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TowerDefendTree::~TowerDefendTree",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "TowerDefendTree::~TowerDefendTree",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
     {
       "name": "src/PvZ2/Managers/CustomLevel/CustomLevelSettingManager.cpp",
       "total_code": 680,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 632,
+      "matched_code_percent": 92.94,
       "total_functions": 10,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 7,
+      "matched_functions_percent": 70.0,
+      "fuzzy_match_percent": 92.94,
       "functions": [
         {
           "name": "CustomLevelSettingManager::SynizeData",
           "size": 220,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::GetRelinkDays",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::CustomLevelSettingManager",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::CustomLevelSettingManager",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::~CustomLevelSettingManager",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::~CustomLevelSettingManager",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::~CustomLevelSettingManager",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelSettingManager::GetLinkState",
@@ -683271,72 +684537,72 @@
     {
       "name": "src/PvZ2/Managers/CustomLevel/CustomLevelShopMgr.cpp",
       "total_code": 548,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 548,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "CustomLevelShopMgr::GetCointDeltaCount",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::loadData",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::CustomLevelShopMgr",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::CustomLevelShopMgr",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::~CustomLevelShopMgr",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::~CustomLevelShopMgr",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::~CustomLevelShopMgr",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::getRefreshShopCost",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::getRefreshShopTimes",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CustomLevelShopMgr::getShopData",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -783543,12 +784809,12 @@
     {
       "name": "src/PvZ2/UI/DNode/DString.cpp",
       "total_code": 11940,
-      "matched_code": 6280,
-      "matched_code_percent": 52.6,
+      "matched_code": 6536,
+      "matched_code_percent": 54.74,
       "total_functions": 137,
-      "matched_functions": 108,
-      "matched_functions_percent": 78.83,
-      "fuzzy_match_percent": 52.6,
+      "matched_functions": 112,
+      "matched_functions_percent": 81.75,
+      "fuzzy_match_percent": 54.74,
       "functions": [
         {
           "name": "DString::setWithTime",
@@ -783877,26 +785143,26 @@
         {
           "name": "DString::DString",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DString::DString",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DString::DString",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DString::DString",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DString::operator=",
@@ -917856,13 +919122,13 @@
     },
     {
       "name": "src/SexyAppFramework/EATech/EAIO/IO.cpp",
-      "total_code": 36236,
-      "matched_code": 30324,
-      "matched_code_percent": 83.68,
-      "total_functions": 320,
-      "matched_functions": 304,
-      "matched_functions_percent": 95.0,
-      "fuzzy_match_percent": 85.01,
+      "total_code": 36932,
+      "matched_code": 31020,
+      "matched_code_percent": 83.99,
+      "total_functions": 328,
+      "matched_functions": 312,
+      "matched_functions_percent": 95.12,
+      "fuzzy_match_percent": 85.29,
       "functions": [
         {
           "name": "EA::IO::IsFilePathStringValid",
@@ -918153,6 +919419,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "eastl::CharStringUninitializedFillN",
+          "size": 208,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::IO::File::SetTime",
           "size": 200,
           "matched": true,
@@ -918388,6 +919660,18 @@
         },
         {
           "name": "EA::IO::ReadUint64",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "eastl::CharStringUninitializedFillN",
+          "size": 140,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "eastl::CharStringUninitializedFillN",
           "size": 140,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -918873,6 +920157,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "eastl::CharStringUninitializedFillN",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::Allocator::EAIOPathStringCoreAllocator::operator=",
           "size": 48,
           "matched": true,
@@ -918957,6 +920247,24 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "eastl::CharStrlen",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "eastl::CharStrlen",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "eastl::CharStrlen",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EA::IO::StrlcpyUTF16ToUTF8",
           "size": 36,
           "matched": true,
@@ -918964,6 +920272,12 @@
         },
         {
           "name": "EA::IO::StrlcpyUTF8ToUTF16",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "eastl::CharStrlen",
           "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -953987,11 +955301,11 @@
     },
     {
       "name": "src/SexyAppFramework/Widgets/WidgetContainer.cpp",
-      "total_code": 8876,
-      "matched_code": 8876,
+      "total_code": 8904,
+      "matched_code": 8904,
       "matched_code_percent": 100.0,
-      "total_functions": 52,
-      "matched_functions": 52,
+      "total_functions": 53,
+      "matched_functions": 53,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -954242,6 +955556,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "Sexy::ModFlags",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::AutoModalFlags::~AutoModalFlags",
           "size": 24,
           "matched": true,
@@ -954311,11 +955631,11 @@
     },
     {
       "name": "src/SexyAppFramework/Widgets/WidgetManager.cpp",
-      "total_code": 8828,
-      "matched_code": 8828,
+      "total_code": 8848,
+      "matched_code": 8848,
       "matched_code_percent": 100.0,
-      "total_functions": 55,
-      "matched_functions": 55,
+      "total_functions": 56,
+      "matched_functions": 56,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -954604,6 +955924,12 @@
         {
           "name": "Sexy::WidgetManager::SetPopupCommandWidget",
           "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::GetModFlags",
+          "size": 20,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },

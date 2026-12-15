@@ -271,6 +271,19 @@ DString& DString::addDString(const DString& s)
 	return *this;
 }
 
+DString::DString(const std::string& s)
+	: str(NULL)
+{
+	newString(s.c_str());
+}
+
+DString::DString(DString* s)
+	: str(NULL)
+{
+	if (s)
+		str = DStringBlockRetain(s->str);
+}
+
 DString::DString(const DString& s)
 	: str(NULL)
 {
