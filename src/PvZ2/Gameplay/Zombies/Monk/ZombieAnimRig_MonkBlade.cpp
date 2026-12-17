@@ -32,3 +32,8 @@ void ZombieAnimRig_MonkBlade::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_MonkBlade);
 }
+
+const std::string ZombieAnimRig_MonkBlade::getEatAnimationName()
+{
+	return "eat xunhuan";
+}

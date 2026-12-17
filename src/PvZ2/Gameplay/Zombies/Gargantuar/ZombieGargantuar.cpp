@@ -63,3 +63,7 @@ bool ZombieGargantuar::CanBeFlickedOff() const
 {
 	return false;
 }
+
+ZombieGargantuar::~ZombieGargantuar()
+{
+}

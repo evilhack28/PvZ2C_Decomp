@@ -52,3 +52,8 @@ float ZombieCavalry::GetAmberScale()
 {
 	return 1.0f;
 }
+
+void ZombieCavalry::onExitState_Entering(ZombieState i_arg)
+{
+	onExitState_Walk(i_arg);
+}

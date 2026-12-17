@@ -43,3 +43,64 @@ void ZombieAnimRig_Bull::SetRunning(bool i_running)
 	m_running = i_running;
 }
 
+bool ZombieAnimRig_Bull::PlayPawing(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("bull stamp", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}
+
+bool ZombieAnimRig_Bull::PlayPreRun(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("bull run lead in", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}
+
+bool ZombieAnimRig_Bull::PlayRearing(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("bull jump back", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}
+
+const std::string ZombieAnimRig_Bull::getDieAnimationName()
+{
+	return "bull die";
+}
+
+const std::string ZombieAnimRig_Bull::getEatAnimationName()
+{
+	return "bull eat";
+}
+
+const std::string ZombieAnimRig_Bull::getIdleAnimationName()
+{
+	return "bull idle";
+}
+
+const std::string ZombieAnimRig_Bull::getWalkAnimationName()
+{
+	const char* aName;
+	if (m_running)
+		aName = "bull run";
+	else
+		aName = "bull walk";
+
+	return aName;
+}

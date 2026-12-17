@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ZombieDrink.h"
+#include "ZombieAnimRig_Drink.h"
 #include "ZombiePropertySheet.h"
 
 #include "ReflectionBuilder.h"
@@ -43,4 +44,15 @@ void ZombieDrinkProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_ANCESTOR(ZombiePropertySheet);
 
 	REFLECTION_CLASSBUILDER_END(ZombieDrinkProps);
+}
+
+void ZombieDrink::onEnterState_Recover(ZombieState i_state)
+{
+	GetAnimRig<ZombieAnimRig_Drink>()->recover(PopAnimRig::AnimStoppedReflectionDelegate(GetPtr(), "onRecoverAnimDone"));
+}
+
+void ZombieDrink::onEnterState_BecomeCrazy(ZombieState i_state)
+{
+	PlayPositionalSound("Play_Zomb_Kongfu_Drink_Drink", 0.0f);
+	GetAnimRig<ZombieAnimRig_Drink>()->becomeCrazy(PopAnimRig::AnimStoppedReflectionDelegate(GetPtr(), "onCrazyAnimDone"));
 }

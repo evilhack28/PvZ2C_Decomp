@@ -44,3 +44,8 @@ void ArtifactSkateBoardProperties::StaticClassInit()
 void ArtifactSkateBoardProperties::GatherResourceRequirements(std::set<std::string>& io_resourceGroupNames) const
 {
 }
+
+void ArtifactSkateBoard::DisplayPassiveSkill(float delay_time)
+{
+	m_nextSkill = PVZ_T() + delay_time;
+}

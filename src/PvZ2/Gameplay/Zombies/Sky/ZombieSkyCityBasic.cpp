@@ -28,3 +28,8 @@ void ZombieSkyCityBasic::onUpdate()
 {
 	 Zombie::onUpdate();
 }
+
+std::string ZombieSkyCityBasic::getAshPAMName() const
+{
+	return "POPANIM_EFFECTS_ZOMBIE_SKYCITY_ASH";
+}

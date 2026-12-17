@@ -44,3 +44,8 @@ void ZombieBeachSnorkelProps::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieBeachSnorkelProps);
 }
+
+ZombieBeachSnorkel::ZombieBeachSnorkel()
+{
+	m_isSubmerged = 0;
+}

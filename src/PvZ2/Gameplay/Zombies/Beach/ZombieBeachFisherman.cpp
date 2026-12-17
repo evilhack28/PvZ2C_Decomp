@@ -57,3 +57,8 @@ bool ZombieBeachFisherman::ShouldDrawShadow() const
 void ZombieBeachFishermanProps::Validate() const
 {
 }
+
+void ZombieBeachFisherman::onEnterState_FishermanIdle(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

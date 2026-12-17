@@ -20,3 +20,15 @@ ZombieAnimRig_DarkWizard::~ZombieAnimRig_DarkWizard()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_DarkWizard);
+
+bool ZombieAnimRig_DarkWizard::StartCasting(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("SHEEP", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

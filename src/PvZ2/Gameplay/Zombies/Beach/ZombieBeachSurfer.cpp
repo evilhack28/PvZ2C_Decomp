@@ -45,3 +45,7 @@ void ZombieBeachSurferProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(PlantRestrictionSet, BlocksSurfboard);
 	REFLECTION_CLASSBUILDER_END(ZombieBeachSurferProps);
 }
+
+ZombieBeachSurfer::ZombieBeachSurfer()
+{
+}

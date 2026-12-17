@@ -31,3 +31,7 @@ void ZombiePVPSkill_Bomb::StaticClassInit()
 void ZombiePVPSkill_Bomb::onExitState_Playing(ZombieState i_newState)
 {
 }
+
+ZombiePVPSkill_Bomb::~ZombiePVPSkill_Bomb()
+{
+}

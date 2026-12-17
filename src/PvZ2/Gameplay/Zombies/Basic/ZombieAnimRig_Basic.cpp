@@ -27,3 +27,13 @@ void ZombieAnimRig_Basic::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_helmFlashStart);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Basic);
 }
+
+bool ZombieAnimRig_Basic::hasHelm(HelmType i_animHandle)
+{
+	return m_helmType == i_animHandle;
+}
+
+void ZombieAnimRig_Basic::FlashHelm()
+{
+	m_helmFlashStart = PVZ_T();
+}

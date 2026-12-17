@@ -26,3 +26,13 @@ void GridItemSchoolBusAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemSchoolBusAnimRig);
 }
+
+void GridItemSchoolBusAnimRig::PlayBrokenMove()
+{
+	PlayAndContinue("walk2");
+}
+
+void GridItemSchoolBusAnimRig::PlayMove()
+{
+	PlayAndContinue("walk");
+}

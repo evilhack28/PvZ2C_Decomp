@@ -47,3 +47,8 @@ void ZombieRomanImp::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasNet);
 	REFLECTION_CLASSBUILDER_END(ZombieRomanImp);
 }
+
+ZombieRomanImp::ZombieRomanImp()
+{
+	m_hasNet = 0;
+}

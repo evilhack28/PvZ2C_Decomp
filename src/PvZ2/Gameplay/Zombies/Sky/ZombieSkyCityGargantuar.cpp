@@ -41,3 +41,12 @@ void ZombieSkyCityGargantuarProps::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieSkyCityGargantuarProps);
 }
+
+ZombieSkyCityGargantuar::~ZombieSkyCityGargantuar()
+{
+}
+
+std::string ZombieSkyCityGargantuar::getAshPAMName() const
+{
+	return "POPANIM_EFFECTS_ZOMBIE_SKYCITY_GARGANTUAR_ASH";
+}

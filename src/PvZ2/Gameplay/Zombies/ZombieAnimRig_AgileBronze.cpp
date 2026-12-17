@@ -30,3 +30,28 @@ void ZombieAnimRig_AgileBronze::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_AgileBronze);
 }
+
+std::string ZombieAnimRig_AgileBronze::GetJumpLabel() const
+{
+	return "jump";
+}
+
+std::string ZombieAnimRig_AgileBronze::GetDebutLabel() const
+{
+	return "props debut";
+}
+
+std::string ZombieAnimRig_AgileBronze::GetLandingLabel() const
+{
+	return "landing";
+}
+
+std::string ZombieAnimRig_AgileBronze::GetLandingOverLabel() const
+{
+	return "land_over";
+}
+
+std::string ZombieAnimRig_AgileBronze::GetReadyToJumpLabel() const
+{
+	return "jump_ready";
+}

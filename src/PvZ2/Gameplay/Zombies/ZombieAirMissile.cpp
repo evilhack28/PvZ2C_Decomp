@@ -54,3 +54,9 @@ bool ZombieAirMissile::allowElectrocuteState() const
 {
 	return false;
 }
+
+ZombieAirMissile::ZombieAirMissile()
+{
+	m_targetRow = 0;
+	m_explodeOnBoard = 0;
+}

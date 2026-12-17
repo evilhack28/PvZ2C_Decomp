@@ -49,3 +49,8 @@ void ZombiePirateCannonProps::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombiePirateCannonProps);
 }
+
+void ZombiePirateCannon::onEnterState_CannonWaiting(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

@@ -33,3 +33,17 @@ ZombieAnimRig_InvisiblePlane::ZombieAnimRig_InvisiblePlane()
 {
 	m_damageIndex = 0;
 }
+
+std::string ZombieAnimRig_InvisiblePlane::GetCrushName()
+{
+	return "eat_ rush";
+}
+
+void ZombieAnimRig_InvisiblePlane::SetDamageIndex(int context)
+{
+	if (m_damageIndex != context)
+	{
+		m_damageIndex = context;
+		UpdateDamageLayerVisibility();
+	}
+}

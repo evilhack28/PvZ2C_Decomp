@@ -30,3 +30,18 @@ void WorldMap_PVZ1EnergyBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(WorldMap_PVZ1EnergyBank);
 }
+
+void WorldMap_PVZ1EnergyBank::OnMouseDown(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_PVZ1EnergyBank::OnMouseMove(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_PVZ1EnergyBank::OnMouseUp(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, false);
+}

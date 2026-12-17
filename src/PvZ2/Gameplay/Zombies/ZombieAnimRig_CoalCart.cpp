@@ -31,3 +31,8 @@ void ZombieAnimRig_CoalCart::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasCart);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_CoalCart);
 }
+
+const std::string ZombieAnimRig_CoalCart::getIdleAnimationName()
+{
+	return "idle_cart";
+}

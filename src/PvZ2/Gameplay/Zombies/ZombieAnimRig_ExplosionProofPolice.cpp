@@ -26,3 +26,18 @@ void ZombieAnimRig_ExplosionProofPolice::onPopAnimInitialized()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_ExplosionProofPolice);
+
+const std::string ZombieAnimRig_ExplosionProofPolice::getAttackAnimationName()
+{
+	return "attack2";
+}
+
+const std::string ZombieAnimRig_ExplosionProofPolice::getEatAnimationName()
+{
+	return "eat";
+}
+
+const std::string ZombieAnimRig_ExplosionProofPolice::getRangedAttackAnimationName()
+{
+	return "attack3";
+}

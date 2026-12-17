@@ -20,3 +20,8 @@ ZombieAnimRig_SelfExplode::~ZombieAnimRig_SelfExplode()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_SelfExplode);
+
+const std::string ZombieAnimRig_SelfExplode::GetArmParticleName()
+{
+	return "zombie_pirate_basic_hand_outer_01";
+}

@@ -45,3 +45,58 @@ void ZombieAnimRig::SetGroundTrackName(const std::string& i_groundTrackName)
 {
 	m_groundTrackName = i_groundTrackName;
 }
+
+const std::string ZombieAnimRig::GetArmParticleName()
+{
+	return "particle_arm";
+}
+
+const std::string ZombieAnimRig::GetHeadParticleName()
+{
+	return "particle_head";
+}
+
+const std::string ZombieAnimRig::getDieAnimationName()
+{
+	return "die";
+}
+
+const std::string ZombieAnimRig::getEatAnimationName()
+{
+	return "eat";
+}
+
+const std::string ZombieAnimRig::getIdleAnimationName()
+{
+	return "idle";
+}
+
+const std::string ZombieAnimRig::getAttackAnimationName()
+{
+	return "attack";
+}
+
+const std::string ZombieAnimRig::getInkName()
+{
+	return "ink";
+}
+
+const std::string ZombieAnimRig::getButterName()
+{
+	return "butter";
+}
+
+const std::string ZombieAnimRig::getStunAnimationName()
+{
+	return "stun";
+}
+
+const std::string ZombieAnimRig::getWalkReverseAnimationName()
+{
+	return "walk_off";
+}
+
+const std::string ZombieAnimRig::getRangedAttackAnimationName()
+{
+	return "ranged";
+}

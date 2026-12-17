@@ -26,3 +26,18 @@ void WorldMap_GemBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(WorldMap_GemBank);
 }
+
+void WorldMap_GemBank::OnMouseDown(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_GemBank::OnMouseMove(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_GemBank::OnMouseUp(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, false);
+}

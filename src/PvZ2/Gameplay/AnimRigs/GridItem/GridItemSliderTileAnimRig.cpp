@@ -30,3 +30,13 @@ void GridItemSliderTileAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemSliderTileAnimRig);
 }
+
+void GridItemSliderTileAnimRig::PlaySlideIdle()
+{
+	PlayAndContinue("idle");
+}
+
+void GridItemSliderTileAnimRig::PlaySlideLoop()
+{
+	PlayAndContinue("active_idle");
+}

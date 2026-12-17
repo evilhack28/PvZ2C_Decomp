@@ -31,3 +31,8 @@ void ZombieAnimRig_Prospector::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Prospector);
 }
+
+void ZombieAnimRig_Prospector::PlayFly()
+{
+	PlayAndContinue("fly");
+}

@@ -3065,3 +3065,8 @@ void Zombie::DrawHealthBar(Sexy::Graphics* i_g)
 	i_g->ClipRect(ScaleNum(offsetX + m_position.x) + borderX, ScaleNum(offsetY + m_position.y) + borderY, fillWidth, fillHeight);
 	i_g->DrawImage(IMAGE_UI_HUD_INGAME_ELITE_PROGRESS_NEW, ScaleNum(offsetX + m_position.x) + borderX, ScaleNum(offsetY + m_position.y) + borderY, fillMaxWidth, fillHeight);
 }
+
+bool Zombie::CanForceLaneChange()
+{
+	return true;
+}

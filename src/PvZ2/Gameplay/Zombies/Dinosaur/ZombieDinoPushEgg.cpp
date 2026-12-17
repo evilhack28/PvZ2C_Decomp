@@ -53,3 +53,13 @@ bool ZombieDinoPushEgg::willDieToShrinking()
 {
 	return true;
 }
+
+ZombieDinoPushEgg::ZombieDinoPushEgg()
+{
+	m_renderOrder = -1;
+	m_isOnScreen = 0;
+}
+
+ZombieDinoPushEgg::~ZombieDinoPushEgg()
+{
+}

@@ -39,3 +39,8 @@ bool ZombieRomanBallista::hasHeadParticle() const
 {
 	return false;
 }
+
+void ZombieRomanBallista::onEnterState_CannonWaiting(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

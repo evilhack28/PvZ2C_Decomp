@@ -89,3 +89,16 @@ bool ZombiePVPSkill::ShouldDrawShadow() const
 {
 	return false;
 }
+
+ZombiePVPSkill::ZombiePVPSkill()
+{
+}
+
+ZombiePVPSkill::~ZombiePVPSkill()
+{
+}
+
+int ZombiePVPSkillProps::GetMaxLevel()
+{
+	return static_cast<int>(UpgradeBaseLevel.size());
+}

@@ -10,7 +10,25 @@
 #include "ComponentWarmingRadius.h"
 
 #include "ComponentRadiusBurst.h"
+#include "ReflectionBuilder.h"
 void ComponentWarmingRadius::beginCoolDown()
 {
 	 ComponentRadiusBurst::calculateTimeForNextPropigate();
+}
+
+RT_CLASS_IMPLEMENT(ComponentWarmingRadius);
+
+void ComponentWarmingRadius::StaticClassInit()
+{
+	REFLECTION_CLASSBUILDER_BEGIN(ComponentWarmingRadiusProps);
+		REFLECTION_CLASSBUILDER_FIELD(float, PulseInitialDelay);
+	REFLECTION_CLASSBUILDER_END(ComponentWarmingRadiusProps);
+
+	REFLECTION_CLASSBUILDER_BEGIN(ComponentWarmingRadius);
+	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
+
+		REFLECTION_CLASSBUILDER_ANCESTOR(ComponentRadiusBurst);
+
+		REFLECTION_CLASSBUILDER_FIELD(ComponentWarmingRadiusProps, m_warming_props);
+	REFLECTION_CLASSBUILDER_END(ComponentWarmingRadius);
 }

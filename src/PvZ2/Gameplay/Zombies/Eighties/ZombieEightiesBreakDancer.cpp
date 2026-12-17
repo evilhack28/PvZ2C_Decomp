@@ -45,3 +45,8 @@ void ZombieEightiesBreakDancerProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(Rect, TossTargetRect);
 	REFLECTION_CLASSBUILDER_END(ZombieEightiesBreakDancerProps);
 }
+
+ZombieEightiesBreakDancer::ZombieEightiesBreakDancer()
+{
+	m_isJamming = 0;
+}

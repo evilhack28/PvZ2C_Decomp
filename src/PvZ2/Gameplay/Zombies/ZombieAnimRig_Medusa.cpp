@@ -30,3 +30,15 @@ void ZombieAnimRig_Medusa::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Medusa);
 }
+
+bool ZombieAnimRig_Medusa::PlayPetrify(AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("petrification", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

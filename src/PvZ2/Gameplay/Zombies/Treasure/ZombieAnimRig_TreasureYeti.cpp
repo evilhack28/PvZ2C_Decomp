@@ -30,3 +30,18 @@ void ZombieAnimRig_TreasureYeti::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_TreasureYeti);
 }
+
+void ZombieAnimRig_TreasureYeti::PlayWalkBackward()
+{
+	PlayAndContinue("walk_backwards");
+}
+
+const std::string ZombieAnimRig_TreasureYeti::GetHeadParticleName()
+{
+	return "particle_head_particle";
+}
+
+const std::string ZombieAnimRig_TreasureYeti::GetStickParticleName()
+{
+	return "yeti_horse_head";
+}

@@ -32,3 +32,14 @@ void ZombieAnimRig_DinoStealEgg::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasEgg);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_DinoStealEgg);
 }
+
+const std::string ZombieAnimRig_DinoStealEgg::getWalkAnimationName()
+{
+	const char* aName;
+	if (m_hasEgg)
+		aName = "walk2";
+	else
+		aName = "walk";
+
+	return aName;
+}

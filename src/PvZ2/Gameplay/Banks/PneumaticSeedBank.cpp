@@ -56,3 +56,8 @@ void PneumaticSeedBank::onLevelStart()
 void PneumaticSeedBank::unregisterForEvents()
 {
 }
+
+void PneumaticSeedBank::Start()
+{
+	setState(WS_Ready);
+}

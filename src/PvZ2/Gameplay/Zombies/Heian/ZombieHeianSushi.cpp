@@ -33,3 +33,8 @@ void ZombieHeianSushi::onZombieInitialize()
 {
 	 Zombie::onZombieInitialize();
 }
+
+void ZombieHeianSushi::onEnterState_Waiting(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

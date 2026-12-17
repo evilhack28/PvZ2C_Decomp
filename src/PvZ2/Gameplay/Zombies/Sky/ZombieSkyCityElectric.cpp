@@ -53,3 +53,8 @@ void ZombieSkyCityElectric::onZombieInitialize()
 {
 	 ZombieWithActions::onZombieInitialize();
 }
+
+std::string ZombieSkyCityElectric::getAshPAMName() const
+{
+	return "POPANIM_EFFECTS_ZOMBIE_SKYCITY_ASH";
+}

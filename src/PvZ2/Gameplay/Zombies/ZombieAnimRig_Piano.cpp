@@ -8,8 +8,16 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ZombieAnimRig_Piano.h"
+#include "ReflectionBuilder.h"
 
 bool ZombieAnimRig_Piano::PlayEat()
 {
 	return true;
+}
+
+RT_CLASS_IMPLEMENT(ZombieAnimRig_Piano);
+
+void ZombieAnimRig_Piano::onPianoPlayAnimationEnd(const std::string& i_arg)
+{
+	ZombieAnimRig_Piano::choosePianoPlayingAnimation();
 }

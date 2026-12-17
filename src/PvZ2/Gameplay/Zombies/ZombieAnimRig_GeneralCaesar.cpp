@@ -20,3 +20,8 @@ ZombieAnimRig_GeneralCaesar::~ZombieAnimRig_GeneralCaesar()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_GeneralCaesar);
+
+const std::string ZombieAnimRig_GeneralCaesar::getRangedAttackAnimationName()
+{
+	return "ATTACK";
+}

@@ -20,3 +20,15 @@ ZombieAnimRig_PVPNurse::~ZombieAnimRig_PVPNurse()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_PVPNurse);
+
+bool ZombieAnimRig_PVPNurse::StartTreat(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("attack", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

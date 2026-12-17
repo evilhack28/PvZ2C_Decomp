@@ -50,3 +50,11 @@ void ZombiePVPChickenFarmerProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::string, ActiveChickenTypeName);
 	REFLECTION_CLASSBUILDER_END(ZombiePVPChickenFarmerProps);
 }
+
+ZombiePVPChickenFarmer::ZombiePVPChickenFarmer()
+{
+}
+
+ZombiePVPChickenFarmer::~ZombiePVPChickenFarmer()
+{
+}

@@ -32,3 +32,14 @@ void ZombieAnimRig_Rogue::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Rogue);
 }
+
+const std::string ZombieAnimRig_Rogue::getEatAnimationName()
+{
+	return "attack";
+}
+
+void ZombieAnimRig_Rogue::onPopAnimInitialized()
+{
+	ZombieAnimRig::onPopAnimInitialized();
+	m_isInvisible = false;
+}

@@ -37,3 +37,8 @@ const bool ZombieAnimRig_SteamCoalMiner::getDieShouldBlend()
 {
 	return false;
 }
+
+const std::string ZombieAnimRig_SteamCoalMiner::getDieAnimationName()
+{
+	return "die";
+}

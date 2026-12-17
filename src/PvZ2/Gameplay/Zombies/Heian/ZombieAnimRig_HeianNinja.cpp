@@ -38,3 +38,8 @@ AnimHandle ZombieAnimRig_HeianNinja::PlayDie()
 {
 	return ZombieAnimRig::PlayDie();
 }
+
+const std::string ZombieAnimRig_HeianNinja::getRangedAttackAnimationName()
+{
+	return "throw";
+}

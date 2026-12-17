@@ -20,3 +20,15 @@ ZombieAnimRig_Archmage::~ZombieAnimRig_Archmage()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Archmage);
+
+bool ZombieAnimRig_Archmage::StartHypnotize(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("sheep", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

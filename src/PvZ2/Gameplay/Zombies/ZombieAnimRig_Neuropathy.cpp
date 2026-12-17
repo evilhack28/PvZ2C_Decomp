@@ -31,3 +31,8 @@ void ZombieAnimRig_Neuropathy::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_Havebox);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Neuropathy);
 }
+
+const std::string ZombieAnimRig_Neuropathy::getIdleAnimationName()
+{
+	return "idle";
+}

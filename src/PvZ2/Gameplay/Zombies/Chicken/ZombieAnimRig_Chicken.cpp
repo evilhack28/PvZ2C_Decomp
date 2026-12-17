@@ -38,3 +38,8 @@ void ZombieAnimRig_Chicken::SetFriedChickenDeath(bool i_friedChickenDeath)
 {
 	m_friedChickenDeath = i_friedChickenDeath;
 }
+
+const std::string ZombieAnimRig_Chicken::getWalkAnimationName()
+{
+	return "idle";
+}

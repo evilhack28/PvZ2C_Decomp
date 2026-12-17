@@ -46,3 +46,8 @@ const std::vector<std::string>& ZombieAnimRig_LostCityBug::getHeadLayerNames()
 {
 	return ZombieAnimRig::getEmptyLayerNames();
 }
+
+bool ZombieAnimRig_LostCityBug::hasHelm(BasicHelmType i_animHandle)
+{
+	return m_basicHelm == i_animHandle;
+}

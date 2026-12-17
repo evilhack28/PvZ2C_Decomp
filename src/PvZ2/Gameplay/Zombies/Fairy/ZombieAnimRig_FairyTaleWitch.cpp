@@ -20,3 +20,15 @@ ZombieAnimRig_FairyTaleWitch::~ZombieAnimRig_FairyTaleWitch()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_FairyTaleWitch);
+
+bool ZombieAnimRig_FairyTaleWitch::StartCasting(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("SHEEP", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

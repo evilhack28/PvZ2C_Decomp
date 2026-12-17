@@ -37,3 +37,8 @@ void ZombieCamelTouch::TriggerMatched()
 void ZombieCamelTouch::BecomeHeadZombie(ZombieTypePtr i_camelType)
 {
 }
+
+void ZombieCamelTouch::onEnterState_Stunned(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

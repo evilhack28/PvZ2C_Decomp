@@ -30,3 +30,8 @@ void GridItemRenaiStatueAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemRenaiStatueAnimRig);
 }
+
+void GridItemRenaiStatueAnimRig::PlayIdle()
+{
+	PlayAndStop("idle");
+}

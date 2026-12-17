@@ -12,3 +12,8 @@
 GridItemCardGameZombieAction::~GridItemCardGameZombieAction()
 {
 }
+
+bool GridItemCardGameZombieAction::IsIntention()
+{
+	return m_intentionCountDown > 1;
+}

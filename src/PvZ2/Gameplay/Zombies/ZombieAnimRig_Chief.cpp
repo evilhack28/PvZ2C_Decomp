@@ -30,3 +30,15 @@ void ZombieAnimRig_Chief::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Chief);
 }
+
+bool ZombieAnimRig_Chief::PlaySpawnWind(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("freezing", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

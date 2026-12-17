@@ -22,3 +22,7 @@ void ZombieSkyCityGgtImp::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieSkyCityGgtImp);
 }
+
+ZombieSkyCityGgtImp::ZombieSkyCityGgtImp()
+{
+}

@@ -52,3 +52,19 @@ void CardGameBoard::Update()
 {
 	 CardGameBoard::updateTutorials();
 }
+
+bool CardGameBoard::HasTutorial()
+{
+	return m_tutorialStep != -1;
+}
+
+void CardGameBoard::CreateLibrary(DTransformNode* i_g)
+{
+	createLibraryCards();
+	CardGameBoard::createLibraryUI(i_g);
+}
+
+CardGameBoard* CardGameBoard::get()
+{
+	return s_pWidgetHandler;
+}

@@ -30,3 +30,32 @@ void ZombieAnimRig_Gargantuar::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Gargantuar);
 }
+
+const std::string ZombieAnimRig_Gargantuar::GetHeadParticleName()
+{
+	return "Gargantuar_Head_Particle";
+}
+
+bool ZombieAnimRig_Gargantuar::ThrowingLittleZombie(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("FIRE", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}
+
+bool ZombieAnimRig_Gargantuar::ThrowingLittleZombieFast(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	AnimHandle handle = PlayAndStop("CONTINUOUS_FIRE", SELECT_EXACT, i_onAnimStopped);
+	if (handle != ANIMHANDLE_NONE)
+	{
+		m_state = ZOMBIEANIM_USERDEFINED;
+		return true;
+	}
+
+	return false;
+}

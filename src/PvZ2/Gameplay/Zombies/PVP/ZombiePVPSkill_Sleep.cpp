@@ -37,3 +37,12 @@ void ZombiePVPSkillSleepProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(float, SleepTime);
 	REFLECTION_CLASSBUILDER_END(ZombiePVPSkillSleepProps);
 }
+
+ZombiePVPSkill_Sleep::ZombiePVPSkill_Sleep()
+{
+	m_sleepingEndTime = PVZ_EOT();
+}
+
+ZombiePVPSkill_Sleep::~ZombiePVPSkill_Sleep()
+{
+}

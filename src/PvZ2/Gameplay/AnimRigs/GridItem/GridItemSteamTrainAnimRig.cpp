@@ -26,3 +26,13 @@ void GridItemSteamTrainAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemSteamTrainAnimRig);
 }
+
+void GridItemSteamTrainAnimRig::PlayIdle()
+{
+	PlayAndContinue("train");
+}
+
+void GridItemSteamTrainAnimRig::PlayMove()
+{
+	PlayAndContinue("train");
+}

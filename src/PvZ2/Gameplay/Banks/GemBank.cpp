@@ -26,3 +26,9 @@ void GemBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GemBank);
 }
+
+void GemBank::onGemCurrencyBanked(int iAdd)
+{
+	m_gemCurrency += iAdd;
+	calcSpinTime();
+}

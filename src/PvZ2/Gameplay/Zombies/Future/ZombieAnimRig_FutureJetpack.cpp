@@ -32,3 +32,8 @@ void ZombieAnimRig_FutureJetpack::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_discoMode);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_FutureJetpack);
 }
+
+void ZombieAnimRig_FutureJetpack::PlayFlyIdle()
+{
+	PlayAndContinue("up_idle");
+}

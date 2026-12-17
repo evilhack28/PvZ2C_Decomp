@@ -20,3 +20,8 @@ ZombieAnimRig_GeneralBase::~ZombieAnimRig_GeneralBase()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_GeneralBase);
+
+const std::string ZombieAnimRig_GeneralBase::getRangedAttackAnimationName()
+{
+	return "TOSS";
+}

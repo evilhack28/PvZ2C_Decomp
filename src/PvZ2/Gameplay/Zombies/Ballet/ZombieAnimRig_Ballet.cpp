@@ -27,3 +27,8 @@ void ZombieAnimRig_Ballet::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<ZombieBallet>, m_zombie);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Ballet);
 }
+
+const std::string ZombieAnimRig_Ballet::getEatAnimationName()
+{
+	return "attack";
+}

@@ -22,3 +22,7 @@ void ZombiePVPImp::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombiePVPImp);
 }
+
+ZombiePVPImp::ZombiePVPImp()
+{
+}

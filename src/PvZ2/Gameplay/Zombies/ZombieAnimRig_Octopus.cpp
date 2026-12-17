@@ -20,3 +20,8 @@ ZombieAnimRig_Octopus::~ZombieAnimRig_Octopus()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Octopus);
+
+const std::string ZombieAnimRig_Octopus::getRangedAttackAnimationName()
+{
+	return "TOSS";
+}

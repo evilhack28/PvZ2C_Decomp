@@ -57,3 +57,8 @@ float ZombieSteamCoalMiner::getHeadDropFraction() const
 {
 	return Zombie::getHeadDropFraction();
 }
+
+ZombieSteamCoalMiner::ZombieSteamCoalMiner()
+{
+	m_specialHelmHitCount = 0;
+}

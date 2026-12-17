@@ -30,3 +30,8 @@ void GridItemRunningSubwayObjectAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemRunningSubwayObjectAnimRig);
 }
+
+std::string GridItemRunningSubwayObjectAnimRig::getIdleAnimLabel()
+{
+	return "animation";
+}

@@ -25,3 +25,33 @@ bool ZombieAnimRig_BullRider::PlayFalling()
 {
 	return PlayAndContinue("imp fall") != -1;
 }
+
+const std::string ZombieAnimRig_BullRider::GetArmParticleName()
+{
+	return "particle_arm";
+}
+
+const std::string ZombieAnimRig_BullRider::GetHeadParticleName()
+{
+	return "particle_head";
+}
+
+const std::string ZombieAnimRig_BullRider::getDieAnimationName()
+{
+	return "zombie die";
+}
+
+const std::string ZombieAnimRig_BullRider::getEatAnimationName()
+{
+	return "zombie eat";
+}
+
+const std::string ZombieAnimRig_BullRider::getIdleAnimationName()
+{
+	return "zombie idle";
+}
+
+const std::string ZombieAnimRig_BullRider::getWalkAnimationName()
+{
+	return "zombie walk";
+}

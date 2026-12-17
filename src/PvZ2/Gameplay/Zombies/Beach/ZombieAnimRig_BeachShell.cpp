@@ -34,3 +34,17 @@ void ZombieAnimRig_BeachShell::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(int, m_shellDamageIndex);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_BeachShell);
 }
+
+void ZombieAnimRig_BeachShell::SetShellDamageIndex(int context)
+{
+	if (m_shellDamageIndex != context)
+	{
+		m_shellDamageIndex = context;
+		UpdateShellLayerVisibility();
+	}
+}
+
+const std::string ZombieAnimRig_BeachShell::getAttackAnimationName()
+{
+	return "attack_shell";
+}

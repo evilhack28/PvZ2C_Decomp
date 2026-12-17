@@ -43,3 +43,8 @@ void ZombieEightiesMCProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::string, JamStyle);
 	REFLECTION_CLASSBUILDER_END(ZombieEightiesMCProps);
 }
+
+ZombieEightiesMC::ZombieEightiesMC()
+{
+	m_isJamming = 0;
+}

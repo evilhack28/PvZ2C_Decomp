@@ -32,3 +32,8 @@ void ZombieAnimRig_LostCityLostPilot::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_isHanging);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_LostCityLostPilot);
 }
+
+const std::string ZombieAnimRig_LostCityLostPilot::getRangedAttackAnimationName()
+{
+	return "throw";
+}

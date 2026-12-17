@@ -26,3 +26,18 @@ void WorldMap_CoinBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(WorldMap_CoinBank);
 }
+
+void WorldMap_CoinBank::OnMouseDown(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_CoinBank::OnMouseMove(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_CoinBank::OnMouseUp(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, false);
+}

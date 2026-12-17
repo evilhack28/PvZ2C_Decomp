@@ -30,3 +30,13 @@ void ZombieAnimRig_Electric::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Electric);
 }
+
+const std::string ZombieAnimRig_Electric::getRangedAttackAnimationName()
+{
+	return "attack";
+}
+
+const std::string ZombieAnimRig_Electric::getEatAirShipAnimationName()
+{
+	return "attack2_keep";
+}

@@ -22,3 +22,23 @@ void ZombieAnimRig_SkyCity::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_SkyCity);
 }
+
+const std::string ZombieAnimRig_SkyCity::getEatAirShipAnimationName()
+{
+	return "attack";
+}
+
+const std::string ZombieAnimRig_SkyCity::getDieOnAirShipAnimationName()
+{
+	return "die";
+}
+
+const std::string ZombieAnimRig_SkyCity::getEndEatAirShipAnimationName()
+{
+	return "attack2_end";
+}
+
+const std::string ZombieAnimRig_SkyCity::getPrepareEatAirShipAnimationName()
+{
+	return "attack2";
+}

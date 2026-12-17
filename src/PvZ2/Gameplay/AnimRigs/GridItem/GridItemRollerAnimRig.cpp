@@ -34,3 +34,8 @@ void GridItemRollerAnimRig::StaticClassInit()
 void GridItemRollerAnimRig::PlayRoll(PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
 {
 }
+
+void GridItemRollerAnimRig::PlayIdle()
+{
+	PlayAndStop("idle");
+}

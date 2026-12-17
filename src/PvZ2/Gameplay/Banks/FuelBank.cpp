@@ -22,3 +22,18 @@ void FuelBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(FuelBank);
 }
+
+void FuelBank::OnMouseDown(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void FuelBank::OnMouseMove(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void FuelBank::OnMouseUp(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, false);
+}

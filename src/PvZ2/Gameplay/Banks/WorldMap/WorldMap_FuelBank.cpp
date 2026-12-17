@@ -30,3 +30,18 @@ void WorldMap_FuelBank::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(WorldMap_FuelBank);
 }
+
+void WorldMap_FuelBank::OnMouseDown(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_FuelBank::OnMouseMove(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, true);
+}
+
+void WorldMap_FuelBank::OnMouseUp(const int i_mouseX, const int i_mouseY)
+{
+	updateButtonStates(i_mouseX, i_mouseY, false);
+}

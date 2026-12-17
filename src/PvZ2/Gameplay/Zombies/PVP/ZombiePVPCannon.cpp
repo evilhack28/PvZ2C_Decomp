@@ -50,3 +50,8 @@ void ZombiePVPCannonProps::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombiePVPCannonProps);
 }
+
+void ZombiePVPCannon::onEnterState_CannonWaiting(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

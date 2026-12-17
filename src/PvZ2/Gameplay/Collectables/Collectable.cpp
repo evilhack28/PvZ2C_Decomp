@@ -29,3 +29,13 @@ void CollectableType::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(SexyVector3, RenderOffset);
 	REFLECTION_CLASSBUILDER_END(CollectableType);
 }
+
+void Collectable::StartExpirationTimer()
+{
+	m_expirationStartTime = PVZ_T();
+}
+
+void Collectable::StartInstantUseTimer()
+{
+	m_instantUseStartTime = PVZ_T();
+}

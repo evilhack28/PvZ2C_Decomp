@@ -46,3 +46,8 @@ void ZombieBullProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(Rect, BuckRect);
 	REFLECTION_CLASSBUILDER_END(ZombieBullProps);
 }
+
+void ZombieBull::onExitState_Entering(ZombieState i_arg)
+{
+	onExitState_Walk(i_arg);
+}

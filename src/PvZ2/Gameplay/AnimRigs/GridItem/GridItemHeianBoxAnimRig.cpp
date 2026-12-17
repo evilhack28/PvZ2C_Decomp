@@ -30,3 +30,23 @@ void GridItemHeianBoxAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemHeianBoxAnimRig);
 }
+
+const std::string GridItemHeianBoxAnimRig::getActivatedAnimName()
+{
+	return "idle";
+}
+
+const std::string GridItemHeianBoxAnimRig::getDisabledAnimName()
+{
+	return "sleep";
+}
+
+const std::string GridItemHeianBoxAnimRig::getDisablingAnimName()
+{
+	return "off";
+}
+
+const std::string GridItemHeianBoxAnimRig::getActivatingAnimName()
+{
+	return "on";
+}

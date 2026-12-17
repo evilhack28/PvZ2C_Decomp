@@ -42,3 +42,15 @@ void ZombieEightiesArcadeProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::string, JamStyle);
 	REFLECTION_CLASSBUILDER_END(ZombieEightiesArcadeProps);
 }
+
+ZombieEightiesArcade::ZombieEightiesArcade()
+{
+	m_isMyJamOn = 0;
+	m_isStreetZombie = 0;
+}
+
+void ZombieEightiesArcade::onZombieInitialize()
+{
+	ZombieWithActions::onZombieInitialize();
+	setPushingProperties(TEAM_PLANTS);
+}

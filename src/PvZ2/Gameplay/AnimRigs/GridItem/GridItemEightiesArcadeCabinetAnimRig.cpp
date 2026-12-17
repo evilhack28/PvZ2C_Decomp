@@ -30,3 +30,13 @@ void GridItemEightiesArcadeCabinetAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemEightiesArcadeCabinetAnimRig);
 }
+
+void GridItemEightiesArcadeCabinetAnimRig::PlayVideoGameLoop()
+{
+	PlayAndContinue("active");
+}
+
+void GridItemEightiesArcadeCabinetAnimRig::PlayIdle()
+{
+	PlayAndContinue("idle");
+}

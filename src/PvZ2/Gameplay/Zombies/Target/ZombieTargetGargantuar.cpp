@@ -53,3 +53,12 @@ void ZombieTargetGargantuarProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(SexyVector3, ImpSpawnOffset);
 	REFLECTION_CLASSBUILDER_END(ZombieTargetGargantuarProps);
 }
+
+ZombieTargetGargantuar::ZombieTargetGargantuar()
+{
+	m_iAttackCount = 0;
+}
+
+ZombieTargetGargantuar::~ZombieTargetGargantuar()
+{
+}

@@ -45,3 +45,9 @@ void ZombieEightiesPunkProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(PlantRestrictionSet, PlantsToKickInsteadOfPush);
 	REFLECTION_CLASSBUILDER_END(ZombieEightiesPunkProps);
 }
+
+void ZombieEightiesPunk::onPlaceOnBoard()
+{
+	Zombie::onPlaceOnBoard();
+	m_isAStreetZombie = false;
+}

@@ -34,3 +34,23 @@ void ZombieAnimRig_Poncho::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(int32, m_plateDamageIndex);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Poncho);
 }
+
+void ZombieAnimRig_Poncho::DiscardPoncho()
+{
+	SetLayerVisibility(std::string("poncho"), false);
+}
+
+const std::string ZombieAnimRig_Poncho::GetPlateSymbolName()
+{
+	return "plate";
+}
+
+const std::string ZombieAnimRig_Poncho::GetPonchoSymbolName()
+{
+	return "poncho";
+}
+
+const std::string ZombieAnimRig_Poncho::GetPonchoParticleName()
+{
+	return "particle_poncho";
+}

@@ -40,3 +40,8 @@ void ArtifactBeeEntity::StaticClassInit()
 		STATEMACHINE_BUILDER_ADDSTATE(END, ABEState_END);
 	STATEMACHINE_BUILDER_END();
 }
+
+bool ArtifactBeeEntity::isInState(ABEState i_state) const
+{
+	return m_ABEState.GetState() == i_state;
+}

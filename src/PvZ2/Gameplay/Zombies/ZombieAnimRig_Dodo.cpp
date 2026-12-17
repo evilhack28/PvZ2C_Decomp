@@ -30,3 +30,8 @@ void ZombieAnimRig_Dodo::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Dodo);
 }
+
+void ZombieAnimRig_Dodo::PlayFlyForward()
+{
+	PlayAndContinue("fly_loop");
+}

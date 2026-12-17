@@ -28,3 +28,12 @@ void ZombieCardGameElectric::onZombieInitialize()
 {
 	 Zombie::onZombieInitialize();
 }
+
+ZombieCardGameElectric::ZombieCardGameElectric()
+{
+}
+
+std::string ZombieCardGameElectric::getAshPAMName() const
+{
+	return "POPANIM_EFFECTS_ZOMBIE_SKYCITY_ASH";
+}

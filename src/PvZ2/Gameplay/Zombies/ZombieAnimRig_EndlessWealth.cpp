@@ -30,3 +30,13 @@ void ZombieAnimRig_EndlessWealth::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_EndlessWealth);
 }
+
+const std::string ZombieAnimRig_EndlessWealth::getIdleAnimationName()
+{
+	return "idle2";
+}
+
+const std::string ZombieAnimRig_EndlessWealth::getWalkAnimationName()
+{
+	return "walk01";
+}

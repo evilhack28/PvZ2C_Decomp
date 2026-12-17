@@ -50,3 +50,8 @@ void PlantAnimRig::SetAvatarIndex(int i_avatarIndex)
 {
 	m_avatarIndex = i_avatarIndex;
 }
+
+int PlantAnimRig::CalcDamageStateCount()
+{
+	return CalcAnimVariationCount("damage");
+}

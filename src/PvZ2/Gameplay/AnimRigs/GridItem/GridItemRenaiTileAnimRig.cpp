@@ -30,3 +30,13 @@ void GridItemRenaiTileAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemRenaiTileAnimRig);
 }
+
+void GridItemRenaiTileAnimRig::PlayTileIdle()
+{
+	PlayAndContinue("idle");
+}
+
+void GridItemRenaiTileAnimRig::PlayTilePushed()
+{
+	PlayAndContinue("pushed");
+}

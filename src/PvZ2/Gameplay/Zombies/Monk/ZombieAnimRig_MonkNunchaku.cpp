@@ -34,3 +34,8 @@ void ZombieAnimRig_MonkNunchaku::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_MonkNunchaku);
 }
+
+void ZombieAnimRig_MonkNunchaku::PlayBlock()
+{
+	PlayAndContinue("skill xunhuan");
+}

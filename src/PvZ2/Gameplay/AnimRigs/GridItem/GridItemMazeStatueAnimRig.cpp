@@ -30,3 +30,8 @@ void GridItemMazeStatueAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemMazeStatueAnimRig);
 }
+
+void GridItemMazeStatueAnimRig::PlayIdle()
+{
+	PlayAndStop("idle");
+}

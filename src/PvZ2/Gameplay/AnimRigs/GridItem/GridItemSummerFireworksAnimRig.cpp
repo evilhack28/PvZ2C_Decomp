@@ -30,3 +30,38 @@ void GridItemSummerFireworksAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemSummerFireworksAnimRig);
 }
+
+const std::string GridItemSummerFireworksAnimRig::getIdleAnimName()
+{
+	return "idle";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getAppearAnimName()
+{
+	return "enter";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getActivatedAnimName()
+{
+	return "burn";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getExplodeAnimName()
+{
+	return "hit3";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getIdleOutAnimName()
+{
+	return "hit2";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getSmokingAnimName()
+{
+	return "hit2";
+}
+
+const std::string GridItemSummerFireworksAnimRig::getSmokeStartAnimName()
+{
+	return "hit1";
+}

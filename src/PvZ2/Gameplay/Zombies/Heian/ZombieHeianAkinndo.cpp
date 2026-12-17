@@ -28,3 +28,8 @@ void ZombieHeianAkinndoProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<ProjectilePropertySheet>>, BounceableProjectiles);
 	REFLECTION_CLASSBUILDER_END(ZombieHeianAkinndoProps);
 }
+
+void ZombieHeianAkinndo::IncrementPlantfoodCollected()
+{
+	m_plantfoodCollected++;
+}

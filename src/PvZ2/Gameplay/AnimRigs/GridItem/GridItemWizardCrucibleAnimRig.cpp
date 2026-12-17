@@ -30,3 +30,28 @@ void GridItemWizardCrucibleAnimRig::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(GridItemWizardCrucibleAnimRig);
 }
+
+const std::string GridItemWizardCrucibleAnimRig::getDyingAnimName()
+{
+	return "die";
+}
+
+const std::string GridItemWizardCrucibleAnimRig::getDisabledAnimName()
+{
+	return "idle";
+}
+
+const std::string GridItemWizardCrucibleAnimRig::getDisablingAnimName()
+{
+	return "idle";
+}
+
+const std::string GridItemWizardCrucibleAnimRig::getActivatedAnimName()
+{
+	return "boiling";
+}
+
+const std::string GridItemWizardCrucibleAnimRig::getActivatingAnimName()
+{
+	return "boiling_start";
+}

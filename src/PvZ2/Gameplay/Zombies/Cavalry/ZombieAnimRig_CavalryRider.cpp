@@ -30,3 +30,38 @@ void ZombieAnimRig_CavalryRider::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_CavalryRider);
 }
+
+const std::string ZombieAnimRig_CavalryRider::GetArmParticleName()
+{
+	return "particle_arm";
+}
+
+const std::string ZombieAnimRig_CavalryRider::GetHeadParticleName()
+{
+	return "particle_head";
+}
+
+const std::string ZombieAnimRig_CavalryRider::getDieAnimationName()
+{
+	return "zombie die";
+}
+
+const std::string ZombieAnimRig_CavalryRider::getEatAnimationName()
+{
+	return "zombie eat";
+}
+
+const std::string ZombieAnimRig_CavalryRider::getIdleAnimationName()
+{
+	return "zombie idle";
+}
+
+const std::string ZombieAnimRig_CavalryRider::getWalkAnimationName()
+{
+	return "zombie walk";
+}
+
+const std::string ZombieAnimRig_CavalryRider::getStunAnimationName()
+{
+	return "zombie stun";
+}

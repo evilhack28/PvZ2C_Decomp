@@ -27,3 +27,8 @@ void ZombieCamelProps::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieCamelProps);
 }
+
+void ZombieCamel::onEnterState_Surprised(ZombieState i_state)
+{
+	GetAnimRig()->PlayStreetIdle();
+}

@@ -41,3 +41,8 @@ void ZombieAnimRig_Hammer::PlayBlock()
 {
 	PlayAndContinue("attack3_attack");
 }
+
+void ZombieAnimRig_Hammer::PlayRest()
+{
+	PlayAndContinue("rest");
+}

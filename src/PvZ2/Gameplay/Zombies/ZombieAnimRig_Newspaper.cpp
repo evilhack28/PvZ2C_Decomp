@@ -31,3 +31,8 @@ void ZombieAnimRig_Newspaper::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasNewspaper);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Newspaper);
 }
+
+const std::string ZombieAnimRig_Newspaper::getIdleAnimationName()
+{
+	return "idle_newspaper";
+}

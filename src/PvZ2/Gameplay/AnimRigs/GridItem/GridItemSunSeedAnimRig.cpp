@@ -20,3 +20,8 @@ GridItemSunSeedAnimRig::~GridItemSunSeedAnimRig()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(GridItemSunSeedAnimRig);
+
+void GridItemSunSeedAnimRig::PlayIdle()
+{
+	PlayAndContinue("idle");
+}

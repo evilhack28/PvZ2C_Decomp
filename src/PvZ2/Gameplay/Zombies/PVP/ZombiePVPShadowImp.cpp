@@ -47,3 +47,15 @@ void ZombiePVPShadowImp::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_iDestoryTime);
 	REFLECTION_CLASSBUILDER_END(ZombiePVPShadowImp);
 }
+
+ZombiePVPShadowImp::ZombiePVPShadowImp()
+{
+	m_iDestoryTime = PVZ_EOT();
+}
+
+void ZombiePVPShadowImp::onUpdate()
+{
+	ZombiePVPImp::onUpdate();
+	if (PVZ_T() > m_iDestoryTime)
+		Destroy();
+}
