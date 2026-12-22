@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-22T20:41:12+00:00",
+  "generated": "2026-12-22T21:04:06+00:00",
   "measures": {
     "total_functions": 147296,
-    "matched_functions": 53550,
+    "matched_functions": 53556,
     "matched_functions_percent": 36.36,
     "total_code": 22287480,
-    "matched_code": 5044484,
-    "matched_code_percent": 22.63,
-    "fuzzy_match_percent": 23.31,
+    "matched_code": 5128436,
+    "matched_code_percent": 23.01,
+    "fuzzy_match_percent": 23.68,
     "started_units": 3437,
     "total_units": 7894,
     "started_code": 13091056,
-    "started_matched_code": 5044484,
-    "started_percent": 38.53,
+    "started_matched_code": 5128436,
+    "started_percent": 39.18,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -933065,36 +933065,36 @@
     {
       "name": "src/SexyAppFramework/Graphics/DeviceImage.cpp",
       "total_code": 111332,
-      "matched_code": 27380,
-      "matched_code_percent": 24.59,
+      "matched_code": 111332,
+      "matched_code_percent": 100.0,
       "total_functions": 55,
-      "matched_functions": 49,
-      "matched_functions_percent": 89.09,
-      "fuzzy_match_percent": 24.59,
+      "matched_functions": 55,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::DeviceImage::BltRotated",
           "size": 26408,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::NormalBlt",
           "size": 17236,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::BltStretched",
           "size": 15168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::NormalBltMirror",
           "size": 13484,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::NormalDrawLineAA",
@@ -933105,14 +933105,14 @@
         {
           "name": "Sexy::DeviceImage::AdditiveBltMirror",
           "size": 6072,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::AdditiveBlt",
           "size": 5584,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::DeviceImage::NormalDrawLine",

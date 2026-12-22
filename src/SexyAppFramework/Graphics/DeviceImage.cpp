@@ -2562,6 +2562,4137 @@ void DeviceImage::NormalDrawLineAA(double theStartX, double theStartY, double th
 	UnlockSurface();
 }
 
+void DeviceImage::NormalBlt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor)
+{
+	theImage->mDrawn = true;
+	MemoryImage* aMemoryImage;
+
+	if (theImage)
+		aMemoryImage = theImage->AsMemoryImage();
+	else
+		aMemoryImage = NULL;
+
+	DeviceImage* aDDImage = theImage->AsDeviceImage();
+
+	if (aMemoryImage != NULL)
+	{
+		aMemoryImage->CommitBits();
+
+		if ((aMemoryImage->mIsVolatile) && ((aDDImage == NULL) || (aDDImage->mSurface == NULL)) &&
+			(!mNoLock) && (theColor == Color::White))
+		{
+			if (aMemoryImage->mColorTable == NULL)
+			{
+				uint32* aSrcBits = aMemoryImage->GetBits();
+
+				{
+					if (mNoLock)
+						return;
+
+					if (!LockSurface())
+						return;
+
+					if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+					{
+						ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+						uint32* aSrcPixelsRow = aSrcBits +
+							(theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+						ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+						ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+						ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+						ulong aRRoundAdd = aRMask >> 1;
+						ulong aGRoundAdd = aGMask >> 1;
+						ulong aBRoundAdd = aBMask >> 1;
+
+						bool performNormalBlit = true;
+						if (gOptimizeSoftwareDrawing) // we know the ordering of the bit masks.
+						{
+							if (aGMask == 0x7E0)
+							{
+								performNormalBlit = false;
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixels = aSrcPixelsRow;
+
+									for (int x = 0; x < theSrcRect.mWidth; x++)
+									{
+										ulong src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int a = src >> 27;
+
+										src = ((src & 0xFC00) << 11) + ((src >> 8) & 0xF800) + ((src >> 3) & 0x1F);
+										dest = (dest | (dest << 16)) & 0x7E0F81F;
+										dest += ((src - dest) * a) >> 5;
+										dest &= 0x7E0F81F;
+										*(aDestPixels++) = dest | (dest >> 16);
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+								}
+							}
+							else if (aGMask == 0x3E0)
+							{
+								performNormalBlit = false;
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixels = aSrcPixelsRow;
+
+									for (int x = 0; x < theSrcRect.mWidth; x++)
+									{
+										ulong src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int a = src >> 27;
+
+										src = ((src & 0xF800) << 10) + ((src >> 9) & 0x7C00) + ((src >> 3) & 0x1F);
+										dest = (dest | (dest << 16)) & 0x3E07C1F;
+										dest += ((src - dest) * a) >> 5;		// 1*d - a*d = (1-a)*d = oma*d :)
+										dest &= 0x3E07C1F;
+										*(aDestPixels++) = dest | (dest >> 16);
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+								}
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uint32* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = *(aSrcPixels++);
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									int oma = 255 - a;
+									a += a >> 7;
+									oma += oma >> 7;
+
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) + (((src & 0x000000FF) * a * aBMask) >> 8) + aBRoundAdd) >> 8) & aBMask) +
+										(((((dest & aGMask) * oma) + ((((src & 0x0000FF00) >> 8) * a * aGMask) >> 8) + aGRoundAdd) >> 8) & aGMask) +
+										(((((dest & aRMask) * oma) + ((((src & 0x00FF0000) >> 16) * a * aRMask) >> 8) + aRRoundAdd) >> 8) & aRMask);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+					else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+					{
+						ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+						uint32* aSrcPixelsRow = aSrcBits +
+							(theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+						ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+						ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+						ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+						ulong aRRoundAdd = aRMask >> 1;
+						ulong aGRoundAdd = aGMask >> 1;
+						ulong aBRoundAdd = aBMask >> 1;
+
+						if (gOptimizeSoftwareDrawing)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uint32* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = *(aSrcPixels++);
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									ulong srctmp = src & 0xFF00FF;
+									ulong desttmp = dest & 0xFF00FF;
+									desttmp = (desttmp + (((srctmp - desttmp) * a) >> 8)) & 0xFF00FF;
+									src &= 0x00FF00;
+									dest &= 0x00FF00;
+									dest = (dest + (((src - dest) * a) >> 8)) & 0x00FF00;
+
+									*(aDestPixels++) = dest | desttmp;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uint32* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = *(aSrcPixels++);
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									int oma = 256 - a;
+
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) + ((((src & 0x000000FF) * a) >> 8) * aBMask) + aBRoundAdd) >> 8) & aBMask) +
+										(((((dest & aGMask) * oma) + (((((src & 0x0000FF00) >> 8) * a) >> 8) * aGMask) + aGRoundAdd) >> 8) & aGMask) +
+										(((((dest & aRMask) * oma) + (((((src & 0x00FF0000) >> 16) * a) >> 8) * aRMask) + aRRoundAdd) >> 8) & aRMask);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+
+					UnlockSurface();
+				}
+			}
+			else
+			{
+				uint32* aColorTable = aMemoryImage->mColorTable;
+				uchar* aSrcBits = aMemoryImage->mColorIndices;
+
+				{
+					if (mNoLock)
+						return;
+
+					if (!LockSurface())
+						return;
+
+					if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+					{
+						ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+						uchar* aSrcPixelsRow = aSrcBits +
+							(theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+						ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+						ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+						ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+						ulong aRRoundAdd = aRMask >> 1;
+						ulong aGRoundAdd = aGMask >> 1;
+						ulong aBRoundAdd = aBMask >> 1;
+
+						bool performNormalBlit = true;
+						if (gOptimizeSoftwareDrawing) // we know the ordering of the bit masks.
+						{
+							if (aGMask == 0x7E0)
+							{
+								performNormalBlit = false;
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixels = aSrcPixelsRow;
+
+									for (int x = 0; x < theSrcRect.mWidth; x++)
+									{
+										ulong src = aColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int a = src >> 27;
+
+										src = ((src & 0xFC00) << 11) + ((src >> 8) & 0xF800) + ((src >> 3) & 0x1F);
+										dest = (dest | (dest << 16)) & 0x7E0F81F;
+										dest += ((src - dest) * a) >> 5;
+										dest &= 0x7E0F81F;
+										*(aDestPixels++) = dest | (dest >> 16);
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+								}
+							}
+							else if (aGMask == 0x3E0)
+							{
+								performNormalBlit = false;
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixels = aSrcPixelsRow;
+
+									for (int x = 0; x < theSrcRect.mWidth; x++)
+									{
+										ulong src = aColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int a = src >> 27;
+
+										src = ((src & 0xF800) << 10) + ((src >> 9) & 0x7C00) + ((src >> 3) & 0x1F);
+										dest = (dest | (dest << 16)) & 0x3E07C1F;
+										dest += ((src - dest) * a) >> 5;		// 1*d - a*d = (1-a)*d = oma*d :)
+										dest &= 0x3E07C1F;
+										*(aDestPixels++) = dest | (dest >> 16);
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+								}
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = aColorTable[*(aSrcPixels++)];
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									int oma = 255 - a;
+									a += a >> 7;
+									oma += oma >> 7;
+
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) + (((src & 0x000000FF) * a * aBMask) >> 8) + aBRoundAdd) >> 8) & aBMask) +
+										(((((dest & aGMask) * oma) + ((((src & 0x0000FF00) >> 8) * a * aGMask) >> 8) + aGRoundAdd) >> 8) & aGMask) +
+										(((((dest & aRMask) * oma) + ((((src & 0x00FF0000) >> 16) * a * aRMask) >> 8) + aRRoundAdd) >> 8) & aRMask);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+					else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+					{
+						ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+						uchar* aSrcPixelsRow = aSrcBits +
+							(theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+						ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+						ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+						ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+						ulong aRRoundAdd = aRMask >> 1;
+						ulong aGRoundAdd = aGMask >> 1;
+						ulong aBRoundAdd = aBMask >> 1;
+
+						if (gOptimizeSoftwareDrawing)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = aColorTable[*(aSrcPixels++)];
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									ulong srctmp = src & 0xFF00FF;
+									ulong desttmp = dest & 0xFF00FF;
+									desttmp = (desttmp + (((srctmp - desttmp) * a) >> 8)) & 0xFF00FF;
+									src &= 0x00FF00;
+									dest &= 0x00FF00;
+									dest = (dest + (((src - dest) * a) >> 8)) & 0x00FF00;
+
+									*(aDestPixels++) = dest | desttmp;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong src = aColorTable[*(aSrcPixels++)];
+									ulong dest = *aDestPixels;
+
+									int a = src >> 24;
+									int oma = 256 - a;
+
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) + ((((src & 0x000000FF) * a) >> 8) * aBMask) + aBRoundAdd) >> 8) & aBMask) +
+										(((((dest & aGMask) * oma) + (((((src & 0x0000FF00) >> 8) * a) >> 8) * aGMask) + aGRoundAdd) >> 8) & aGMask) +
+										(((((dest & aRMask) * oma) + (((((src & 0x00FF0000) >> 16) * a) >> 8) * aRMask) + aRRoundAdd) >> 8) & aRMask);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+
+					UnlockSurface();
+				}
+			}
+		}
+		else if ((aMemoryImage->mHasAlpha) || (aMemoryImage->mHasTrans) || (theColor != Color::White))
+		{
+			if (mNoLock)
+				return;
+
+			if (!LockSurface())
+				return;
+
+			void* aNativeData = aMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+			uchar* aSrcRLAlphaData = aMemoryImage->GetRLAlphaData();
+
+			if (aMemoryImage->mColorTable == NULL)
+			{
+				uint32* aSrcPixelsRow = ((uint32*) aNativeData) + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+				uint32* aSrcPixels;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+					uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					if (theColor == Color::White)
+					{
+						if (aGMask == 0x7E0) // 5-6-5 optimizations
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = *(aSrcPixels++);
+									}
+									else
+									if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										oma >>= 3;
+										aSrcPixels++;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+										*(aDestPixels++) = src + (dest | (dest >> 16));
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											int oma = (256 - (src >> 24)) >> 3;
+											ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+											*(aDestPixels++) = src + (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else if (aGMask == 0x3E0) // 5-5-5 optimizations
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = *(aSrcPixels++);
+									}
+									else
+									if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										oma >>= 3;
+										aSrcPixels++;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+										*(aDestPixels++) = src + (dest | (dest >> 16));
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											int oma = (256 - (src >> 24)) >> 3;
+											ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+											*(aDestPixels++) = src + (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = *(aSrcPixels++);
+									}
+									else if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										aSrcPixels++;
+										ulong dest = *aDestPixels;
+										*(aDestPixels++) = src +
+											(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											int oma = 256 - (src >> 24);
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) = src +
+												(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						bool performNormalBlit = true;
+						if (cr == cg && cg == cb)
+						{
+							if (aGMask == 0x7E0)
+							{
+								performNormalBlit = false;
+								cr >>= 3;
+
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aRLAlphaData = aRLAlphaDataRow;
+
+									aSrcPixels = aSrcPixelsRow;
+
+									for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+									{
+										ulong src = *aSrcPixels;
+										uchar rl = *aRLAlphaData;
+
+										if (rl > aSpanLeft)
+											rl = aSpanLeft;
+
+										int a = src >> 24;
+
+										if ((a == 255) && (ca == 255)) // Fully opaque
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = *(aSrcPixels++);
+												ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F) * cr) >> 5) & 0x7E0F81F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+										else if (a == 0) // Fully transparent
+										{
+											aDestPixels += rl;
+											aSrcPixels += rl;
+										}
+										else // Partially transparent
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = *(aSrcPixels++);
+
+												a = ((src >> 24) * ca) / 255;
+												int oma = (256 - a) >> 3;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+												src &= 0xFFFF;
+												src = ( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F;
+												dest = ((dest * oma + src * cr) >> 5) & 0x7E0F81F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+
+										aRLAlphaData += rl;
+										aSpanLeft -= rl;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+									aRLAlphaDataRow += theImage->mWidth;
+								}
+							}
+							else if (aGMask == 0x3E0)
+							{
+								performNormalBlit = false;
+								cr >>= 3;
+
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aRLAlphaData = aRLAlphaDataRow;
+
+									aSrcPixels = aSrcPixelsRow;
+
+									for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+									{
+										ulong src = *aSrcPixels;
+										uchar rl = *aRLAlphaData;
+
+										if (rl > aSpanLeft)
+											rl = aSpanLeft;
+
+										int a = src >> 24;
+
+										if ((a == 255) && (ca == 255)) // Fully opaque
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = *(aSrcPixels++);
+												ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F) * cr) >> 5) & 0x3E07C1F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+										else if (a == 0) // Fully transparent
+										{
+											aDestPixels += rl;
+											aSrcPixels += rl;
+										}
+										else // Partially transparent
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = *(aSrcPixels++);
+
+												a = ((src >> 24) * ca) / 255;
+												int oma = (256 - a) >> 3;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+												src &= 0xFFFF;
+												src = ( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F;
+												dest = ((dest * oma + src * cr) >> 5) & 0x3E07C1F;
+												*(aDestPixels++) = (dest | (dest >> 16));
+											}
+										}
+
+										aRLAlphaData += rl;
+										aSpanLeft -= rl;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+									aRLAlphaDataRow += theImage->mWidth;
+								}
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											*(aDestPixels++) =
+												(((((src & aRMask) * cr) ) >> 8) & aRMask) +
+												(((((src & aGMask) * cg) ) >> 8) & aGMask) +
+												(((((src & aBMask) * cb) ) >> 8) & aBMask);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr) ) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg) ) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb) ) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels++ = *(aSrcPixels++);
+								}
+								else if (oma == 256) // Fully transparent
+								{
+									aDestPixels += rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									aSrcPixels++;
+
+									int oma = 256 - (src >> 24);
+									ulong dest = *aDestPixels;
+
+									*(aDestPixels++) = src +
+										((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+										((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										int oma = 256 - (src >> 24);
+										ulong dest = *aDestPixels;
+
+										*(aDestPixels++) = src +
+											((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+											((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						bool performNormalBlit = true;
+						if (cr == cg && cg == cb)
+						{
+							performNormalBlit = false;
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											*(aDestPixels++) =
+												((((src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+												((((src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												((((dest & 0xFF00FF) * oma + (src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+												((((dest & 0x00FF00) * oma + (src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											*(aDestPixels++) =
+												(((((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				uint32* aNativeColorTable = (uint32*) aNativeData;
+
+				uchar* aSrcPixelsRow = aMemoryImage->mColorIndices + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+				uchar* aSrcPixels;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+					uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					if (theColor == Color::White)
+					{
+						if (aGMask == 0x7E0) // 5-6-5 optimizations
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = aNativeColorTable[*(aSrcPixels++)];
+									}
+									else
+									if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										oma >>= 3;
+										aSrcPixels++;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+										*(aDestPixels++) = src + (dest | (dest >> 16));
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											int oma = (256 - (src >> 24)) >> 3;
+											ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+											*(aDestPixels++) = src + (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else if (aGMask == 0x3E0) // 5-5-5 optimizations
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = aNativeColorTable[*(aSrcPixels++)];
+									}
+									else
+									if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										oma >>= 3;
+										aSrcPixels++;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+										*(aDestPixels++) = src + (dest | (dest >> 16));
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											int oma = (256 - (src >> 24)) >> 3;
+											ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+											*(aDestPixels++) = src + (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int oma = 256 - (src >> 24);
+
+									if (oma == 1) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+											*aDestPixels++ = aNativeColorTable[*(aSrcPixels++)];
+									}
+									else if (oma == 256) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										aSrcPixels++;
+										ulong dest = *aDestPixels;
+										*(aDestPixels++) = src +
+											(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+
+										for (int i = 1; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											int oma = 256 - (src >> 24);
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) = src +
+												(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						bool performNormalBlit = true;
+						if (cr == cg && cg == cb)
+						{
+							if (aGMask == 0x7E0)
+							{
+								performNormalBlit = false;
+								cr >>= 3;
+
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aRLAlphaData = aRLAlphaDataRow;
+
+									aSrcPixels = aSrcPixelsRow;
+
+									for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+									{
+										ulong src = aNativeColorTable[*aSrcPixels];
+										uchar rl = *aRLAlphaData;
+
+										if (rl > aSpanLeft)
+											rl = aSpanLeft;
+
+										int a = src >> 24;
+
+										if ((a == 255) && (ca == 255)) // Fully opaque
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = aNativeColorTable[*(aSrcPixels++)];
+												ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F) * cr) >> 5) & 0x7E0F81F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+										else if (a == 0) // Fully transparent
+										{
+											aDestPixels += rl;
+											aSrcPixels += rl;
+										}
+										else // Partially transparent
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+												a = ((src >> 24) * ca) / 255;
+												int oma = (256 - a) >> 3;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+												src &= 0xFFFF;
+												src = ( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F;
+												dest = ((dest * oma + src * cr) >> 5) & 0x7E0F81F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+
+										aRLAlphaData += rl;
+										aSpanLeft -= rl;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+									aRLAlphaDataRow += theImage->mWidth;
+								}
+							}
+							else if (aGMask == 0x3E0)
+							{
+								performNormalBlit = false;
+								cr >>= 3;
+
+								for (int y = 0; y < theSrcRect.mHeight; y++)
+								{
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aRLAlphaData = aRLAlphaDataRow;
+
+									aSrcPixels = aSrcPixelsRow;
+
+									for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+									{
+										ulong src = aNativeColorTable[*aSrcPixels];
+										uchar rl = *aRLAlphaData;
+
+										if (rl > aSpanLeft)
+											rl = aSpanLeft;
+
+										int a = src >> 24;
+
+										if ((a == 255) && (ca == 255)) // Fully opaque
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = aNativeColorTable[*(aSrcPixels++)];
+												ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F) * cr) >> 5) & 0x3E07C1F;
+												*(aDestPixels++) = dest | (dest >> 16);
+											}
+										}
+										else if (a == 0) // Fully transparent
+										{
+											aDestPixels += rl;
+											aSrcPixels += rl;
+										}
+										else // Partially transparent
+										{
+											for (int i = 0; i < rl; i++)
+											{
+												ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+												a = ((src >> 24) * ca) / 255;
+												int oma = (256 - a) >> 3;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+												src &= 0xFFFF;
+												src = ( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F;
+												dest = ((dest * oma + src * cr) >> 5) & 0x3E07C1F;
+												*(aDestPixels++) = (dest | (dest >> 16));
+											}
+										}
+
+										aRLAlphaData += rl;
+										aSpanLeft -= rl;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aSrcPixelsRow += theImage->mWidth;
+									aRLAlphaDataRow += theImage->mWidth;
+								}
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											*(aDestPixels++) =
+												(((((src & aRMask) * cr) ) >> 8) & aRMask) +
+												(((((src & aGMask) * cg) ) >> 8) & aGMask) +
+												(((((src & aBMask) * cb) ) >> 8) & aBMask);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr) ) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg) ) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb) ) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels++ = aNativeColorTable[*(aSrcPixels++)];
+								}
+								else if (oma == 256) // Fully transparent
+								{
+									aDestPixels += rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									aSrcPixels++;
+
+									int oma = 256 - (src >> 24);
+									ulong dest = *aDestPixels;
+
+									*(aDestPixels++) = src +
+										((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+										((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										int oma = 256 - (src >> 24);
+										ulong dest = *aDestPixels;
+
+										*(aDestPixels++) = src +
+											((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+											((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						bool performNormalBlit = true;
+						if (cr == cg && cg == cb)
+						{
+							performNormalBlit = false;
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											*(aDestPixels++) =
+												((((src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+												((((src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												((((dest & 0xFF00FF) * oma + (src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+												((((dest & 0x00FF00) * oma + (src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						if (performNormalBlit)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											*(aDestPixels++) =
+												(((((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels += rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											ulong dest = *aDestPixels;
+											*(aDestPixels++) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+				}
+			}
+
+			UnlockSurface();
+		}
+		else if ((aDDImage == NULL) || (aDDImage->mSurface == NULL) || ((!this->HasImageFlag(ImageFlag_RenderTarget)) && (aDDImage->HasImageFlag(ImageFlag_RenderTarget))))
+		{
+			if (mNoLock)
+				return;
+
+			if (!LockSurface())
+				return;
+
+			void* aNativeAlphaData = aMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+
+			if (aMemoryImage->mColorTable == NULL)
+			{
+				uint32* aSrcPixelsRow = ((uint32*) aNativeAlphaData) + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+				uint32* aSrcPixels;
+
+				{
+					if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+					{
+						ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+						if (aMemoryImage->mHasTrans)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong aSrc = *(aSrcPixels++);
+
+									if (aSrc>>24 != 0)
+										*(aDestPixels++) = (ushort) aSrc;
+									else
+										aDestPixels++;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									*(aDestPixels++) = (ushort) *(aSrcPixels++);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+					else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+					{
+						ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+
+						if (aMemoryImage->mHasTrans)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong aSrc = *(aSrcPixels++);
+
+									if (aSrc>>24 != 0)
+										*(aDestPixels++) = aSrc;
+									else
+										aDestPixels++;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									*(aDestPixels++) = *(aSrcPixels++);
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+
+					UnlockSurface();
+				}
+			}
+			else
+			{
+				uint32* aNativeAlphaColorTable = (uint32*) aNativeAlphaData;
+
+				uchar* aSrcPixelsRow = aMemoryImage->mColorIndices + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+				uchar* aSrcPixels;
+
+				{
+					if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+					{
+						ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+						if (aMemoryImage->mHasTrans)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong aSrc = aNativeAlphaColorTable[*(aSrcPixels++)];
+
+									if (aSrc>>24 != 0)
+										*(aDestPixels++) = (ushort) aSrc;
+									else
+										aDestPixels++;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									*(aDestPixels++) = (ushort) aNativeAlphaColorTable[*(aSrcPixels++)];
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+					else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+					{
+						ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+
+						if (aMemoryImage->mHasTrans)
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									ulong aSrc = aNativeAlphaColorTable[*(aSrcPixels++)];
+
+									if (aSrc>>24 != 0)
+										*(aDestPixels++) = aSrc;
+									else
+										aDestPixels++;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+						else
+						{
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ulong* aDestPixels = aDestPixelsRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int x = 0; x < theSrcRect.mWidth; x++)
+								{
+									*(aDestPixels++) = aNativeAlphaColorTable[*(aSrcPixels++)];
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+								aSrcPixelsRow += theImage->mWidth;
+							}
+						}
+					}
+
+					UnlockSurface();
+				}
+			}
+
+		}
+		else
+		{
+			if (mLockCount > 0)
+				mSurface->Unlock(NULL);
+		}
+	}
+}
+
+void DeviceImage::NormalBltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRectOrig, const Color& theColor)
+{
+	theImage->mDrawn = true;
+	MemoryImage* aMemoryImage;
+
+	Rect theSrcRect = theSrcRectOrig;
+	theX += theSrcRect.mWidth - 1;
+
+	if (theImage)
+		aMemoryImage = theImage->AsMemoryImage();
+	else
+		aMemoryImage = NULL;
+
+	DeviceImage* aDDImage = theImage->AsDeviceImage();
+
+	if (aMemoryImage != NULL)
+	{
+		aMemoryImage->CommitBits();
+
+		if (mNoLock)
+			return;
+
+		if (!LockSurface())
+			return;
+
+		void* aNativeData = aMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+		uchar* aSrcRLAlphaData = aMemoryImage->GetRLAlphaData();
+
+		if (aMemoryImage->mColorTable == NULL)
+		{
+			uint32* aSrcPixelsRow = ((uint32*) aNativeData) + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uint32* aSrcPixels;
+
+			if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+			{
+				ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+				uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (theColor == Color::White)
+				{
+					if (aGMask == 0x7E0) // 5-6-5 optimizations
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = *(aSrcPixels++);
+								}
+								else
+								if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									oma >>= 3;
+									aSrcPixels++;
+									ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+									*(aDestPixels--) = src + (dest | (dest >> 16));
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										int oma = (256 - (src >> 24)) >> 3;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+										*(aDestPixels--) = src + (dest | (dest >> 16));
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else if (aGMask == 0x3E0) // 5-5-5 optimizations
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = *(aSrcPixels++);
+								}
+								else
+								if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									oma >>= 3;
+									aSrcPixels++;
+									ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+									*(aDestPixels--) = src + (dest | (dest >> 16));
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										int oma = (256 - (src >> 24)) >> 3;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+										*(aDestPixels--) = src + (dest | (dest >> 16));
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = *(aSrcPixels++);
+								}
+								else if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									aSrcPixels++;
+									ulong dest = *aDestPixels;
+									*(aDestPixels--) = src +
+										(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+										(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+										(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										int oma = 256 - (src >> 24);
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) = src +
+											(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else
+				{
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					bool performNormalBlit = true;
+					if (cr == cg && cg == cb)
+					{
+						if (aGMask == 0x7E0)
+						{
+							performNormalBlit = false;
+							cr >>= 3;
+
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F) * cr) >> 5) & 0x7E0F81F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels -= rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = (256 - a) >> 3;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+											src &= 0xFFFF;
+											src = ( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F;
+											dest = ((dest * oma + src * cr) >> 5) & 0x7E0F81F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else if (aGMask == 0x3E0)
+						{
+							performNormalBlit = false;
+							cr >>= 3;
+
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = *aSrcPixels;
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+											ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F) * cr) >> 5) & 0x3E07C1F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels -= rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = *(aSrcPixels++);
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = (256 - a) >> 3;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+											src &= 0xFFFF;
+											src = ( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F;
+											dest = ((dest * oma + src * cr) >> 5) & 0x3E07C1F;
+											*(aDestPixels--) = (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+					if (performNormalBlit)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										*(aDestPixels--) =
+											(((((src & aRMask) * cr) ) >> 8) & aRMask) +
+											(((((src & aGMask) * cg) ) >> 8) & aGMask) +
+											(((((src & aBMask) * cb) ) >> 8) & aBMask);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											(((((dest & aRMask) * oma) + ((src & aRMask) * cr) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) + ((src & aGMask) * cg) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) + ((src & aBMask) * cb) ) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+			}
+			else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+			{
+				ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+				uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (theColor == Color::White)
+				{
+					for (int y = 0; y < theSrcRect.mHeight; y++)
+					{
+						ulong* aDestPixels = aDestPixelsRow;
+						uchar* aRLAlphaData = aRLAlphaDataRow;
+
+						aSrcPixels = aSrcPixelsRow;
+
+						for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+						{
+							ulong src = *aSrcPixels;
+							uchar rl = *aRLAlphaData;
+
+							if (rl > aSpanLeft)
+								rl = aSpanLeft;
+
+							int oma = 256 - (src >> 24);
+
+							if (oma == 1) // Fully opaque
+							{
+								for (int i = 0; i < rl; i++)
+									*aDestPixels-- = *(aSrcPixels++);
+							}
+							else if (oma == 256) // Fully transparent
+							{
+								aDestPixels -= rl;
+								aSrcPixels += rl;
+							}
+							else // Partially transparent
+							{
+								aSrcPixels++;
+
+								int oma = 256 - (src >> 24);
+								ulong dest = *aDestPixels;
+
+								*(aDestPixels--) = src +
+									((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+									((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+
+								for (int i = 1; i < rl; i++)
+								{
+									ulong src = *(aSrcPixels++);
+									int oma = 256 - (src >> 24);
+									ulong dest = *aDestPixels;
+
+									*(aDestPixels--) = src +
+										((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+										((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+								}
+							}
+
+							aRLAlphaData += rl;
+							aSpanLeft -= rl;
+						}
+
+						aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+						aSrcPixelsRow += theImage->mWidth;
+						aRLAlphaDataRow += theImage->mWidth;
+					}
+				}
+				else
+				{
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					bool performNormalBlit = true;
+					if (cr == cg && cg == cb)
+					{
+						performNormalBlit = false;
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										*(aDestPixels--) =
+											((((src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+											((((src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											((((dest & 0xFF00FF) * oma + (src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+											((((dest & 0x00FF00) * oma + (src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					if (performNormalBlit)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+										*(aDestPixels--) =
+											(((((src & aRMask) * cr)) >> 8) & aRMask) +
+											(((((src & aGMask) * cg)) >> 8) & aGMask) +
+											(((((src & aBMask) * cb)) >> 8) & aBMask);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = *(aSrcPixels++);
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			uint32* aNativeColorTable = (uint32*) aNativeData;
+
+			uchar* aSrcPixelsRow = aMemoryImage->mColorIndices + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uchar* aSrcPixels;
+
+			if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+			{
+				ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+				uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (theColor == Color::White)
+				{
+					if (aGMask == 0x7E0) // 5-6-5 optimizations
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = aNativeColorTable[*(aSrcPixels++)];
+								}
+								else
+								if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									oma >>= 3;
+									aSrcPixels++;
+									ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+									*(aDestPixels--) = src + (dest | (dest >> 16));
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										int oma = (256 - (src >> 24)) >> 3;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F) * oma >> 5) & 0x7E0F81F;
+										*(aDestPixels--) = src + (dest | (dest >> 16));
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else if (aGMask == 0x3E0) // 5-5-5 optimizations
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = aNativeColorTable[*(aSrcPixels++)];
+								}
+								else
+								if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									oma >>= 3;
+									aSrcPixels++;
+									ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+									*(aDestPixels--) = src + (dest | (dest >> 16));
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										int oma = (256 - (src >> 24)) >> 3;
+										ulong dest = (((*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F) * oma >> 5) & 0x3E07C1F;
+										*(aDestPixels--) = src + (dest | (dest >> 16));
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int oma = 256 - (src >> 24);
+
+								if (oma == 1) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+										*aDestPixels-- = aNativeColorTable[*(aSrcPixels++)];
+								}
+								else if (oma == 256) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									aSrcPixels++;
+									ulong dest = *aDestPixels;
+									*(aDestPixels--) = src +
+										(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+										(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+										(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+
+									for (int i = 1; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										int oma = 256 - (src >> 24);
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) = src +
+											(((((dest & aRMask) * oma) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) ) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else
+				{
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					bool performNormalBlit = true;
+					if (cr == cg && cg == cb)
+					{
+						if (aGMask == 0x7E0)
+						{
+							performNormalBlit = false;
+							cr >>= 3;
+
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F) * cr) >> 5) & 0x7E0F81F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels -= rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = (256 - a) >> 3;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+											src &= 0xFFFF;
+											src = ( (src & 0xFFFF) | (src << 16)) & 0x7E0F81F;
+											dest = ((dest * oma + src * cr) >> 5) & 0x7E0F81F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+						else if (aGMask == 0x3E0)
+						{
+							performNormalBlit = false;
+							cr >>= 3;
+
+							for (int y = 0; y < theSrcRect.mHeight; y++)
+							{
+								ushort* aDestPixels = aDestPixelsRow;
+								uchar* aRLAlphaData = aRLAlphaDataRow;
+
+								aSrcPixels = aSrcPixelsRow;
+
+								for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+								{
+									ulong src = aNativeColorTable[*aSrcPixels];
+									uchar rl = *aRLAlphaData;
+
+									if (rl > aSpanLeft)
+										rl = aSpanLeft;
+
+									int a = src >> 24;
+
+									if ((a == 255) && (ca == 255)) // Fully opaque
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+											ulong dest = (((( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F) * cr) >> 5) & 0x3E07C1F;
+											*(aDestPixels--) = dest | (dest >> 16);
+										}
+									}
+									else if (a == 0) // Fully transparent
+									{
+										aDestPixels -= rl;
+										aSrcPixels += rl;
+									}
+									else // Partially transparent
+									{
+										for (int i = 0; i < rl; i++)
+										{
+											ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+											a = ((src >> 24) * ca) / 255;
+											int oma = (256 - a) >> 3;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+											src &= 0xFFFF;
+											src = ( (src & 0xFFFF) | (src << 16)) & 0x3E07C1F;
+											dest = ((dest * oma + src * cr) >> 5) & 0x3E07C1F;
+											*(aDestPixels--) = (dest | (dest >> 16));
+										}
+									}
+
+									aRLAlphaData += rl;
+									aSpanLeft -= rl;
+								}
+
+								aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+								aSrcPixelsRow += theImage->mWidth;
+								aRLAlphaDataRow += theImage->mWidth;
+							}
+						}
+					}
+					if (performNormalBlit)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										*(aDestPixels--) =
+											(((((src & aRMask) * cr) ) >> 8) & aRMask) +
+											(((((src & aGMask) * cg) ) >> 8) & aGMask) +
+											(((((src & aBMask) * cb) ) >> 8) & aBMask);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											(((((dest & aRMask) * oma) + ((src & aRMask) * cr) ) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) + ((src & aGMask) * cg) ) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) + ((src & aBMask) * cb) ) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+			}
+			else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+			{
+				ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+				uchar* aRLAlphaDataRow = aSrcRLAlphaData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (theColor == Color::White)
+				{
+					for (int y = 0; y < theSrcRect.mHeight; y++)
+					{
+						ulong* aDestPixels = aDestPixelsRow;
+						uchar* aRLAlphaData = aRLAlphaDataRow;
+
+						aSrcPixels = aSrcPixelsRow;
+
+						for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+						{
+							ulong src = aNativeColorTable[*aSrcPixels];
+							uchar rl = *aRLAlphaData;
+
+							if (rl > aSpanLeft)
+								rl = aSpanLeft;
+
+							int oma = 256 - (src >> 24);
+
+							if (oma == 1) // Fully opaque
+							{
+								for (int i = 0; i < rl; i++)
+									*aDestPixels-- = aNativeColorTable[*(aSrcPixels++)];
+							}
+							else if (oma == 256) // Fully transparent
+							{
+								aDestPixels -= rl;
+								aSrcPixels += rl;
+							}
+							else // Partially transparent
+							{
+								aSrcPixels++;
+
+								int oma = 256 - (src >> 24);
+								ulong dest = *aDestPixels;
+
+								*(aDestPixels--) = src +
+									((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+									((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+
+								for (int i = 1; i < rl; i++)
+								{
+									ulong src = aNativeColorTable[*(aSrcPixels++)];
+									int oma = 256 - (src >> 24);
+									ulong dest = *aDestPixels;
+
+									*(aDestPixels--) = src +
+										((((dest & 0xFF00FF) * oma) >> 8) & 0xFF00FF) +
+										((((dest & 0x00FF00) * oma) >> 8) & 0x00FF00);
+								}
+							}
+
+							aRLAlphaData += rl;
+							aSpanLeft -= rl;
+						}
+
+						aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+						aSrcPixelsRow += theImage->mWidth;
+						aRLAlphaDataRow += theImage->mWidth;
+					}
+				}
+				else
+				{
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					bool performNormalBlit = true;
+					if (cr == cg && cg == cb)
+					{
+						performNormalBlit = false;
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										*(aDestPixels--) =
+											((((src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+											((((src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											((((dest & 0xFF00FF) * oma + (src & 0xFF00FF) * cr) >> 8) & 0xFF00FF) +
+											((((dest & 0x00FF00) * oma + (src & 0x00FF00) * cr) >> 8) & 0x00FF00);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+					if (performNormalBlit)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAlphaData = aRLAlphaDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeColorTable[*aSrcPixels];
+								uchar rl = *aRLAlphaData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								int a = src >> 24;
+
+								if ((a == 255) && (ca == 255)) // Fully opaque
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+										*(aDestPixels--) =
+											(((((src & aRMask) * cr)) >> 8) & aRMask) +
+											(((((src & aGMask) * cg)) >> 8) & aGMask) +
+											(((((src & aBMask) * cb)) >> 8) & aBMask);
+									}
+								}
+								else if (a == 0) // Fully transparent
+								{
+									aDestPixels -= rl;
+									aSrcPixels += rl;
+								}
+								else // Partially transparent
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										ulong src = aNativeColorTable[*(aSrcPixels++)];
+
+										a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										ulong dest = *aDestPixels;
+										*(aDestPixels--) =
+											(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+											(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+											(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+									}
+								}
+
+								aRLAlphaData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAlphaDataRow += theImage->mWidth;
+						}
+					}
+				}
+			}
+		}
+
+		UnlockSurface();
+	}
+}
+
+void DeviceImage::AdditiveBlt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor)
+{
+	theImage->mDrawn = true;
+	MemoryImage* aMemoryImage;
+
+	if (mNoLock)
+		return;
+
+	if (theImage)
+		aMemoryImage = theImage->AsMemoryImage();
+	else
+		aMemoryImage = NULL;
+
+	DeviceImage* aDDImage = theImage->AsDeviceImage();
+
+	if (aMemoryImage != NULL)
+	{
+		if (!LockSurface())
+			return;
+
+		void* aNativeAlphaData = aMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+
+		if (aMemoryImage->mColorTable == NULL)
+		{
+			uint32* aSrcPixelsRow = ((uint32*) aNativeAlphaData) + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uint32* aSrcPixels;
+
+			{
+				aMemoryImage->CommitBits();
+
+				if (!LockSurface())
+					return;
+
+				uchar* aSrcRLAdditiveData = aMemoryImage->GetRLAdditiveData(mDriver->GetNativeDisplayInfo());
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+		else
+		{
+			uint32* aNativeAlphaColorTable = (uint32*) aNativeAlphaData;
+
+			uchar* aSrcPixelsRow = aMemoryImage->mColorIndices + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uchar* aSrcPixels;
+
+			{
+				aMemoryImage->CommitBits();
+
+				if (!LockSurface())
+					return;
+
+				uchar* aSrcRLAdditiveData = aMemoryImage->GetRLAdditiveData(mDriver->GetNativeDisplayInfo());
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels += rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels++) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+
+		UnlockSurface();
+	}
+}
+
+void DeviceImage::AdditiveBltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRectOrig, const Color& theColor)
+{
+	theImage->mDrawn = true;
+	MemoryImage* aMemoryImage;
+
+	if (mNoLock)
+		return;
+
+	Rect theSrcRect = theSrcRectOrig;
+	theX += theSrcRect.mWidth - 1;
+
+	if (theImage)
+		aMemoryImage = theImage->AsMemoryImage();
+	else
+		aMemoryImage = NULL;
+
+	DeviceImage* aDDImage = theImage->AsDeviceImage();
+
+	if (aMemoryImage != NULL)
+	{
+		if (!LockSurface())
+			return;
+
+		void* aNativeAlphaData = aMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+
+		if (aMemoryImage->mColorTable == NULL)
+		{
+			uint32* aSrcPixelsRow = ((uint32*) aNativeAlphaData) + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uint32* aSrcPixels;
+
+			{
+				aMemoryImage->CommitBits();
+
+				if (!LockSurface())
+					return;
+
+				uchar* aSrcRLAdditiveData = aMemoryImage->GetRLAdditiveData(mDriver->GetNativeDisplayInfo());
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = *aSrcPixels;
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = *(aSrcPixels++);
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+		else
+		{
+			uint32* aNativeAlphaColorTable = (uint32*) aNativeAlphaData;
+
+			uchar* aSrcPixelsRow = aMemoryImage->mColorIndices + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+			uchar* aSrcPixels;
+
+			{
+				aMemoryImage->CommitBits();
+
+				if (!LockSurface())
+					return;
+
+				uchar* aSrcRLAdditiveData = aMemoryImage->GetRLAdditiveData(mDriver->GetNativeDisplayInfo());
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/2) + theX;
+
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ushort* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theY * mLockedSurfaceDesc.lPitch/4) + theX;
+					uchar* aRLAdditiveDataRow = aSrcRLAdditiveData + (theSrcRect.mY * theImage->mWidth) + theSrcRect.mX;
+
+					ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+					ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+					ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+					int aMaxR = (1<<mDriver->GetNativeDisplayInfo()->mRedBits) - 1;
+					int aMaxG = (1<<mDriver->GetNativeDisplayInfo()->mGreenBits) - 1;
+					int aMaxB = (1<<mDriver->GetNativeDisplayInfo()->mBlueBits) - 1;
+
+					int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+					int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+					int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+					int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+					int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+					int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+					if (theColor == Color::White)
+					{
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+										int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+										int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = (theColor.mRed * ca) / 255;
+						int cg = (theColor.mGreen * ca) / 255;
+						int cb = (theColor.mBlue * ca) / 255;
+
+						for (int y = 0; y < theSrcRect.mHeight; y++)
+						{
+							ulong* aDestPixels = aDestPixelsRow;
+							uchar* aRLAdditiveData = aRLAdditiveDataRow;
+
+							aSrcPixels = aSrcPixelsRow;
+
+							for (int aSpanLeft = theSrcRect.mWidth; aSpanLeft > 0; )
+							{
+								ulong src = aNativeAlphaColorTable[*aSrcPixels];
+								uchar rl = *aRLAdditiveData;
+
+								if (rl > aSpanLeft)
+									rl = aSpanLeft;
+
+								if ((src & 0xFFFFFF) == 0) // A run of black
+								{
+									aSrcPixels += rl;
+									aDestPixels -= rl;
+								}
+								else
+								{
+									for (int i = 0; i < rl; i++)
+									{
+										src = aNativeAlphaColorTable[*(aSrcPixels++)];
+										ulong dest = *aDestPixels;
+
+										int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+										int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+										int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+										*(aDestPixels--) =
+											(r << aRedShift) |
+											(g << aGreenShift) |
+											(b << aBlueShift);
+									}
+								}
+
+								aRLAdditiveData += rl;
+								aSpanLeft -= rl;
+							}
+
+							aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+							aSrcPixelsRow += theImage->mWidth;
+							aRLAdditiveDataRow += theImage->mWidth;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+
+		UnlockSurface();
+	}
+}
+
 void DeviceImage::DrawLine(double theStartX, double theStartY, double theEndX, double theEndY, const Color& theColor, int theDrawMode, bool antiAlias)
 {
 	if ((mDrawToBits) || (mHasAlpha) || (mHasTrans) || (mDriver->Is3D()))
@@ -2666,6 +6797,4729 @@ void DeviceImage::BltF(Image* theImage, float theX, float theY, const Rect& theS
 	CommitBits();
 
 	BltRotated(theImage, theX, theY, theSrcRect, theClipRect, theColor, theDrawMode, 0, 0, 0);
+}
+
+void DeviceImage::BltRotated(Image* theImage, float theX, float theY, const Rect &theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY)
+{
+	theImage->mDrawn = true;
+
+	CommitBits();
+
+	if (mNoLock)
+		return;
+
+	if ((mDrawToBits) || (mHasAlpha) || (mHasTrans) || (mDriver->Is3D()))
+	{
+		MemoryImage::BltRotated(theImage, theX, theY, theSrcRect, theClipRect, theColor, theDrawMode, theRot, theRotCenterX, theRotCenterY);
+		return;
+	}
+
+	FRect aDestRect;
+	if (!BltRotatedClipHelper(theX, theY, theSrcRect, theClipRect, theRot, aDestRect, theRotCenterX, theRotCenterY))
+		return;
+
+	MemoryImage* aMemoryImage;
+	if (theImage)
+		aMemoryImage = theImage->AsMemoryImage();
+	else
+		aMemoryImage = NULL;
+
+	DeviceImage* aDDImage = theImage->AsDeviceImage();
+
+	if (aMemoryImage != NULL)
+	{
+		aMemoryImage->CommitBits();
+
+		if (theDrawMode == Graphics::DRAWMODE_NORMAL)
+		{
+			if (aMemoryImage->mColorTable == NULL)
+			{
+				uint32* aSrcBits = aMemoryImage->GetBits() + theSrcRect.mX + theSrcRect.mY*aMemoryImage->GetWidth();
+
+				double aCos = cos(theRot);
+				double aSin = sin(theRot);
+
+				int aCosLong = (int) (aCos * 0x10000);
+				int aSinLong = (int) (aSin * 0x10000);
+
+				if (!LockSurface())
+					return;
+
+				int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+				int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+				int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+				int aRedRightShift = 32 - mDriver->GetNativeDisplayInfo()->mRedBits;
+				int aGreenRightShift = 24 - mDriver->GetNativeDisplayInfo()->mGreenBits;
+				int aBlueRightShift = 16 - mDriver->GetNativeDisplayInfo()->mBlueBits;
+
+				int aNumBits = mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/2) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/2;
+
+					if (theColor == Color::White)
+					{
+						if (gOptimizeSoftwareDrawing)
+						{
+							if (aNumBits == 16)
+							{
+								if (aGMask == 0x7E0)
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uint32* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = *srcptr;
+											ulong src2 = *(srcptr+1);
+											ulong src3 = *(srcptr+theImage->mWidth);
+											ulong src4 = *(srcptr+1+theImage->mWidth);
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+											int oma = (256 - (a1 + a2 + a3 + a4)) >> 3;
+											ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+											src_b = ((((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000) | src_b) >> 8;
+											ulong s = ((src_b & 0xfc00) << 11) + (src_b >> 8 & 0xf800) + (src_b >> 3 & 0x1f);
+											dest = ((dest * oma >> 5) & 0x7E0F81F) + s;
+											*(aDestPixels++) = dest | (dest >> 16);
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+								else if (aGMask == 0x3E0)
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uint32* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = *srcptr;
+											ulong src2 = *(srcptr+1);
+											ulong src3 = *(srcptr+theImage->mWidth);
+											ulong src4 = *(srcptr+1+theImage->mWidth);
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+												int oma = (256 - (a1 + a2 + a3 + a4)) >> 3;
+												ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+												src_b = ((((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000) | src_b) >> 8;
+											    ulong s = ((src_b & 0xf800) << 10) + (src_b >> 9 & 0x7c00) + (src_b >> 3 & 0x1f);
+												dest = ((dest * oma >> 5) & 0x3E07C1F) + s;
+												*(aDestPixels++) = dest | (dest >> 16);
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+								else
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uint32* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = *srcptr;
+											ulong src2 = *(srcptr+1);
+											ulong src3 = *(srcptr+theImage->mWidth);
+											ulong src4 = *(srcptr+1+theImage->mWidth);
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+											ushort dest = *aDestPixels;
+											int oma = 256 - (a1 + a2 + a3 + a4);
+											*(aDestPixels++) =
+												(((((dest & aBMask) * oma) >> 8) & aBMask) +
+													(((((src1 & 0x0000FF) * a1)  +
+														((src2 & 0x0000FF) * a2)  +
+														((src3 & 0x0000FF) * a3)  +
+														((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+												(((((dest & aGMask) * oma) >> 8) & aGMask) +
+													(((((src1 & 0x00FF00) * a1)  +
+														((src2 & 0x00FF00) * a2)  +
+														((src3 & 0x00FF00) * a3)  +
+														((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+												(((((dest & aRMask) * oma) >> 8) & aRMask) +
+													(((((src1 & 0xFF0000) * a1)  +
+														((src2 & 0xFF0000) * a2)  +
+														((src3 & 0xFF0000) * a3)  +
+														((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+							}
+						}
+						else
+						{
+							for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+							{
+								float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+								float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+								int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+								int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+								ushort* aDestPixels = aDestPixelsRow;
+
+								int aLeft = 0;
+								int aRight = aDestRect.mWidth - 1;
+
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								if (aCosLong <= -0x0001)
+								{
+									if (aUInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+									if (anEdgeLeft >= aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x07FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aCosLong >= 0x0001)
+								{
+									if (aUInt >= theSrcRect.mWidth-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aU) / aCosLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+									continue;
+
+								if (aSinLong <= -0x0001)
+								{
+									if (aVInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x0000 - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aSinLong >= 0x0001)
+								{
+									if (aVInt >= theSrcRect.mHeight-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+									continue;
+
+								aU += aLeft * aCosLong;
+								aV += aLeft * aSinLong;
+								aDestPixels += aLeft;
+
+								int aWidth = theImage->mWidth;
+
+								for (int x = aLeft; x <= aRight; x++)
+								{
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									uint32* srcptr = aSrcBits +
+										(aVInt * aWidth) + aUInt;
+
+									int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+									int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+									ulong src1 = *srcptr;
+									ulong src2 = *(srcptr+1);
+									ulong src3 = *(srcptr+theImage->mWidth);
+									ulong src4 = *(srcptr+1+theImage->mWidth);
+
+									int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+									int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+									ushort dest = *aDestPixels;
+									int oma = 256 - (a1 + a2 + a3 + a4);
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) >> 8) & aBMask) +
+											(((((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+										(((((dest & aGMask) * oma) >> 8) & aGMask) +
+											(((((src1 & 0x00FF00) * a1)  +
+												((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+										(((((dest & aRMask) * oma) >> 8) & aRMask) +
+											(((((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+									aU += aCosLong;
+									aV += aSinLong;
+								}
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = theColor.mRed + 1;
+						int cg = theColor.mGreen + 1;
+						int cb = theColor.mBlue + 1;
+
+						for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+						{
+							float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+							float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+							int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+							int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+							ushort* aDestPixels = aDestPixelsRow;
+
+							int aLeft = 0;
+							int aRight = aDestRect.mWidth - 1;
+
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							if (aCosLong <= -0x0001)
+							{
+								if (aUInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+								if (anEdgeLeft >= aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x07FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aCosLong >= 0x0001)
+							{
+								if (aUInt >= theSrcRect.mWidth-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aU) / aCosLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+								continue;
+
+							if (aSinLong <= -0x0001)
+							{
+								if (aVInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x0000 - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aSinLong >= 0x0001)
+							{
+								if (aVInt >= theSrcRect.mHeight-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+								continue;
+
+							aU += aLeft * aCosLong;
+							aV += aLeft * aSinLong;
+							aDestPixels += aLeft;
+
+							int aWidth = theImage->mWidth;
+
+							for (int x = aLeft; x <= aRight; x++)
+							{
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								uint32* srcptr = aSrcBits +
+									(aVInt * aWidth) + aUInt;
+
+								int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+								int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+								ulong src1 = *srcptr;
+								ulong src2 = *(srcptr+1);
+								ulong src3 = *(srcptr+theImage->mWidth);
+								ulong src4 = *(srcptr+1+theImage->mWidth);
+
+								int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+								int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+								ushort dest = *aDestPixels;
+								a1 = (a1*ca)>>8; a2 = (a2*ca)>>8; a3 = (a3*ca)>>8; a4 = (a4*ca)>>8;
+								int oma = 256 - (a1 + a2 + a3 + a4);
+								*(aDestPixels++) =
+									( ((((dest & aBMask) * oma) >> 8) & aBMask) +
+										(((( (((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> 8) * cb) >> aBlueRightShift) << aBlueShift) ) |
+									( ((((dest & aGMask) * oma) >> 8) & aGMask) +
+										(((( (((src1 & 0x00FF00) * a1)  +
+											    ((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> 8) * cg) >> aGreenRightShift) << aGreenShift) ) |
+									( ((((dest & aRMask) * oma) >> 8) & aRMask) +
+										(((( (((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> 8) * cr) >> aRedRightShift) << aRedShift) );
+
+								aU += aCosLong;
+								aV += aSinLong;
+							}
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/4) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/4;
+
+					if (theColor == Color::White)
+					{
+						if (gOptimizeSoftwareDrawing)
+						{
+							if (aNumBits == 16)
+							{
+								for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+								{
+									float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+									float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+									int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+									int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+									ulong* aDestPixels = aDestPixelsRow;
+
+									int aLeft = 0;
+									int aRight = aDestRect.mWidth - 1;
+
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									if (aCosLong <= -0x0001)
+									{
+										if (aUInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+										if (anEdgeLeft >= aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x07FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aCosLong >= 0x0001)
+									{
+										if (aUInt >= theSrcRect.mWidth-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aU) / aCosLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+										continue;
+
+									if (aSinLong <= -0x0001)
+									{
+										if (aVInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x0000 - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aSinLong >= 0x0001)
+									{
+										if (aVInt >= theSrcRect.mHeight-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+										continue;
+
+									aU += aLeft * aCosLong;
+									aV += aLeft * aSinLong;
+									aDestPixels += aLeft;
+
+									int aWidth = theImage->mWidth;
+
+									for (int x = aLeft; x <= aRight; x++)
+									{
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										uint32* srcptr = aSrcBits +
+											(aVInt * aWidth) + aUInt;
+
+										int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+										int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+										ulong src1 = *srcptr;
+										ulong src2 = *(srcptr+1);
+										ulong src3 = *(srcptr+theImage->mWidth);
+										ulong src4 = *(srcptr+1+theImage->mWidth);
+
+										int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+										int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+										ulong dest = *aDestPixels;
+										int oma = 256 - (a1 + a2 + a3 + a4);
+										*(aDestPixels++) =
+											(((((dest & aBMask) * oma) >> 8) & aBMask) +
+												(((((src1 & 0x0000FF) * a1)  +
+													((src2 & 0x0000FF) * a2)  +
+													((src3 & 0x0000FF) * a3)  +
+													((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+											(((((dest & aGMask) * oma) >> 8) & aGMask) +
+												(((((src1 & 0x00FF00) * a1)  +
+													((src2 & 0x00FF00) * a2)  +
+													((src3 & 0x00FF00) * a3)  +
+													((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+											(((((dest & aRMask) * oma) >> 8) & aRMask) +
+												(((((src1 & 0xFF0000) * a1)  +
+													((src2 & 0xFF0000) * a2)  +
+													((src3 & 0xFF0000) * a3)  +
+													((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+										aU += aCosLong;
+										aV += aSinLong;
+									}
+								}
+							}
+							else if (aNumBits == 32)
+							{
+								for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+								{
+									float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+									float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+									int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+									int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+									ulong* aDestPixels = aDestPixelsRow;
+
+									int aLeft = 0;
+									int aRight = aDestRect.mWidth - 1;
+
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									if (aCosLong <= -0x0001)
+									{
+										if (aUInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+										if (anEdgeLeft >= aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x07FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aCosLong >= 0x0001)
+									{
+										if (aUInt >= theSrcRect.mWidth-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aU) / aCosLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+										continue;
+
+									if (aSinLong <= -0x0001)
+									{
+										if (aVInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x0000 - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aSinLong >= 0x0001)
+									{
+										if (aVInt >= theSrcRect.mHeight-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+										continue;
+
+									aU += aLeft * aCosLong;
+									aV += aLeft * aSinLong;
+									aDestPixels += aLeft;
+
+									int aWidth = theImage->mWidth;
+
+									for (int x = aLeft; x <= aRight; x++)
+									{
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										uint32* srcptr = aSrcBits +
+											(aVInt * aWidth) + aUInt;
+
+										int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+										int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+										ulong src1 = *srcptr;
+										ulong src2 = *(srcptr+1);
+										ulong src3 = *(srcptr+theImage->mWidth);
+										ulong src4 = *(srcptr+1+theImage->mWidth);
+
+										int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+										int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+										ulong dest = *aDestPixels;
+										int oma = 256 - (a1 + a2 + a3 + a4);
+										ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+										ulong src_b2 = ((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000;
+										*(aDestPixels++) =
+												((((dest & 0xFF00FF) * oma + src_b) >> 8) & 0xFF00FF) |
+												((((dest & 0x00FF00) * oma + src_b2) >> 8) & 0x00FF00);
+
+										aU += aCosLong;
+										aV += aSinLong;
+									}
+								}
+							}
+						}
+						else
+						{
+							for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+							{
+								float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+								float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+								int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+								int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+								ulong* aDestPixels = aDestPixelsRow;
+
+								int aLeft = 0;
+								int aRight = aDestRect.mWidth - 1;
+
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								if (aCosLong <= -0x0001)
+								{
+									if (aUInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+									if (anEdgeLeft >= aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x07FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aCosLong >= 0x0001)
+								{
+									if (aUInt >= theSrcRect.mWidth-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aU) / aCosLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+									continue;
+
+								if (aSinLong <= -0x0001)
+								{
+									if (aVInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x0000 - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aSinLong >= 0x0001)
+								{
+									if (aVInt >= theSrcRect.mHeight-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+									continue;
+
+								aU += aLeft * aCosLong;
+								aV += aLeft * aSinLong;
+								aDestPixels += aLeft;
+
+								int aWidth = theImage->mWidth;
+
+								for (int x = aLeft; x <= aRight; x++)
+								{
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									uint32* srcptr = aSrcBits +
+										(aVInt * aWidth) + aUInt;
+
+									int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+									int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+									ulong src1 = *srcptr;
+									ulong src2 = *(srcptr+1);
+									ulong src3 = *(srcptr+theImage->mWidth);
+									ulong src4 = *(srcptr+1+theImage->mWidth);
+
+									int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+									int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+									ulong dest = *aDestPixels;
+									int oma = 256 - (a1 + a2 + a3 + a4);
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) >> 8) & aBMask) +
+											(((((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+										(((((dest & aGMask) * oma) >> 8) & aGMask) +
+											(((((src1 & 0x00FF00) * a1)  +
+												((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+										(((((dest & aRMask) * oma) >> 8) & aRMask) +
+											(((((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+									aU += aCosLong;
+									aV += aSinLong;
+								}
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = theColor.mRed + 1;
+						int cg = theColor.mGreen + 1;
+						int cb = theColor.mBlue + 1;
+
+						for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+						{
+							float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+							float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+							int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+							int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+							ulong* aDestPixels = aDestPixelsRow;
+
+							int aLeft = 0;
+							int aRight = aDestRect.mWidth - 1;
+
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							if (aCosLong <= -0x0001)
+							{
+								if (aUInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+								if (anEdgeLeft >= aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x07FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aCosLong >= 0x0001)
+							{
+								if (aUInt >= theSrcRect.mWidth-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aU) / aCosLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+								continue;
+
+							if (aSinLong <= -0x0001)
+							{
+								if (aVInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x0000 - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aSinLong >= 0x0001)
+							{
+								if (aVInt >= theSrcRect.mHeight-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+								continue;
+
+							aU += aLeft * aCosLong;
+							aV += aLeft * aSinLong;
+							aDestPixels += aLeft;
+
+							int aWidth = theImage->mWidth;
+
+							for (int x = aLeft; x <= aRight; x++)
+							{
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								uint32* srcptr = aSrcBits +
+									(aVInt * aWidth) + aUInt;
+
+								int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+								int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+								ulong src1 = *srcptr;
+								ulong src2 = *(srcptr+1);
+								ulong src3 = *(srcptr+theImage->mWidth);
+								ulong src4 = *(srcptr+1+theImage->mWidth);
+
+								int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+								int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+								ulong dest = *aDestPixels;
+								a1 = (a1*ca)>>8; a2 = (a2*ca)>>8; a3 = (a3*ca)>>8; a4 = (a4*ca)>>8;
+								int oma = 256 - (a1 + a2 + a3 + a4);
+								*(aDestPixels++) =
+									( ((((dest & aBMask) * oma) >> 8) & aBMask) +
+										(((( (((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> 8) * cb) >> aBlueRightShift) << aBlueShift) ) |
+									( ((((dest & aGMask) * oma) >> 8) & aGMask) +
+										(((( (((src1 & 0x00FF00) * a1)  +
+											    ((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> 8) * cg) >> aGreenRightShift) << aGreenShift) ) |
+									( ((((dest & aRMask) * oma) >> 8) & aRMask) +
+										(((( (((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> 8) * cr) >> aRedRightShift) << aRedShift) );
+
+								aU += aCosLong;
+								aV += aSinLong;
+							}
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+			else
+			{
+				uint32* aColorTable = aMemoryImage->mColorTable;
+				uchar* aSrcBits = aMemoryImage->mColorIndices + theSrcRect.mX + theSrcRect.mY*aMemoryImage->GetWidth();
+
+				double aCos = cos(theRot);
+				double aSin = sin(theRot);
+
+				int aCosLong = (int) (aCos * 0x10000);
+				int aSinLong = (int) (aSin * 0x10000);
+
+				if (!LockSurface())
+					return;
+
+				int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+				int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+				int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+				int aRedRightShift = 32 - mDriver->GetNativeDisplayInfo()->mRedBits;
+				int aGreenRightShift = 24 - mDriver->GetNativeDisplayInfo()->mGreenBits;
+				int aBlueRightShift = 16 - mDriver->GetNativeDisplayInfo()->mBlueBits;
+
+				int aNumBits = mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/2) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/2;
+
+					if (theColor == Color::White)
+					{
+						if (gOptimizeSoftwareDrawing)
+						{
+							if (aNumBits == 16)
+							{
+								if (aGMask == 0x7E0)
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uchar* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = aColorTable[*srcptr];
+											ulong src2 = aColorTable[*(srcptr+1)];
+											ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+											ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+											ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x7E0F81F;
+											int oma = (256 - (a1 + a2 + a3 + a4)) >> 3;
+											ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+											src_b = ((((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000) | src_b) >> 8;
+											ulong s = ((src_b & 0xfc00) << 11) + (src_b >> 8 & 0xf800) + (src_b >> 3 & 0x1f);
+											dest = ((dest * oma >> 5) & 0x7E0F81F) + s;
+											*(aDestPixels++) = dest | (dest >> 16);
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+								else if (aGMask == 0x3E0)
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uchar* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = aColorTable[*srcptr];
+											ulong src2 = aColorTable[*(srcptr+1)];
+											ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+											ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+												ulong dest = (*aDestPixels | (*aDestPixels << 16)) & 0x3E07C1F;
+												int oma = (256 - (a1 + a2 + a3 + a4)) >> 3;
+												ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+												src_b = ((((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000) | src_b) >> 8;
+											    ulong s = ((src_b & 0xf800) << 10) + (src_b >> 9 & 0x7c00) + (src_b >> 3 & 0x1f);
+												dest = ((dest * oma >> 5) & 0x3E07C1F) + s;
+												*(aDestPixels++) = dest | (dest >> 16);
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+								else
+								{
+									for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+									{
+										float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+										float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+										int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+										int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+										ushort* aDestPixels = aDestPixelsRow;
+
+										int aLeft = 0;
+										int aRight = aDestRect.mWidth - 1;
+
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										if (aCosLong <= -0x0001)
+										{
+											if (aUInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+											if (anEdgeLeft >= aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x07FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aCosLong >= 0x0001)
+										{
+											if (aUInt >= theSrcRect.mWidth-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aU) / aCosLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+											continue;
+
+										if (aSinLong <= -0x0001)
+										{
+											if (aVInt<0)
+												continue;
+
+											int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = (0x0000 - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if (aSinLong >= 0x0001)
+										{
+											if (aVInt >= theSrcRect.mHeight-1)
+												continue;
+
+											int anEdgeLeft = (0x10000 - aV) / aSinLong;
+											if (anEdgeLeft > aLeft)
+												aLeft = anEdgeLeft;
+
+											int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+											if (anEdgeRight < aRight)
+												aRight = anEdgeRight;
+										}
+										else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+											continue;
+
+										aU += aLeft * aCosLong;
+										aV += aLeft * aSinLong;
+										aDestPixels += aLeft;
+
+										int aWidth = theImage->mWidth;
+
+										for (int x = aLeft; x <= aRight; x++)
+										{
+											int aUInt = (aU >> 16);
+											int aVInt = (aV >> 16);
+
+											uchar* srcptr = aSrcBits +
+												(aVInt * aWidth) + aUInt;
+
+											int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+											int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+											ulong src1 = aColorTable[*srcptr];
+											ulong src2 = aColorTable[*(srcptr+1)];
+											ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+											ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+											int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+											int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+											int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+											ushort dest = *aDestPixels;
+											int oma = 256 - (a1 + a2 + a3 + a4);
+											*(aDestPixels++) =
+												(((((dest & aBMask) * oma) >> 8) & aBMask) +
+													(((((src1 & 0x0000FF) * a1)  +
+														((src2 & 0x0000FF) * a2)  +
+														((src3 & 0x0000FF) * a3)  +
+														((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+												(((((dest & aGMask) * oma) >> 8) & aGMask) +
+													(((((src1 & 0x00FF00) * a1)  +
+														((src2 & 0x00FF00) * a2)  +
+														((src3 & 0x00FF00) * a3)  +
+														((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+												(((((dest & aRMask) * oma) >> 8) & aRMask) +
+													(((((src1 & 0xFF0000) * a1)  +
+														((src2 & 0xFF0000) * a2)  +
+														((src3 & 0xFF0000) * a3)  +
+														((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+											aU += aCosLong;
+											aV += aSinLong;
+										}
+									}
+								}
+							}
+						}
+						else
+						{
+							for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+							{
+								float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+								float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+								int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+								int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+								ushort* aDestPixels = aDestPixelsRow;
+
+								int aLeft = 0;
+								int aRight = aDestRect.mWidth - 1;
+
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								if (aCosLong <= -0x0001)
+								{
+									if (aUInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+									if (anEdgeLeft >= aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x07FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aCosLong >= 0x0001)
+								{
+									if (aUInt >= theSrcRect.mWidth-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aU) / aCosLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+									continue;
+
+								if (aSinLong <= -0x0001)
+								{
+									if (aVInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x0000 - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aSinLong >= 0x0001)
+								{
+									if (aVInt >= theSrcRect.mHeight-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+									continue;
+
+								aU += aLeft * aCosLong;
+								aV += aLeft * aSinLong;
+								aDestPixels += aLeft;
+
+								int aWidth = theImage->mWidth;
+
+								for (int x = aLeft; x <= aRight; x++)
+								{
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									uchar* srcptr = aSrcBits +
+										(aVInt * aWidth) + aUInt;
+
+									int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+									int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+									ulong src1 = aColorTable[*srcptr];
+									ulong src2 = aColorTable[*(srcptr+1)];
+									ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+									ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+									int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+									int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+									ushort dest = *aDestPixels;
+									int oma = 256 - (a1 + a2 + a3 + a4);
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) >> 8) & aBMask) +
+											(((((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+										(((((dest & aGMask) * oma) >> 8) & aGMask) +
+											(((((src1 & 0x00FF00) * a1)  +
+												((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+										(((((dest & aRMask) * oma) >> 8) & aRMask) +
+											(((((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+									aU += aCosLong;
+									aV += aSinLong;
+								}
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = theColor.mRed + 1;
+						int cg = theColor.mGreen + 1;
+						int cb = theColor.mBlue + 1;
+
+						for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+						{
+							float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+							float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+							int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+							int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+							ushort* aDestPixels = aDestPixelsRow;
+
+							int aLeft = 0;
+							int aRight = aDestRect.mWidth - 1;
+
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							if (aCosLong <= -0x0001)
+							{
+								if (aUInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+								if (anEdgeLeft >= aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x07FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aCosLong >= 0x0001)
+							{
+								if (aUInt >= theSrcRect.mWidth-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aU) / aCosLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+								continue;
+
+							if (aSinLong <= -0x0001)
+							{
+								if (aVInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x0000 - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aSinLong >= 0x0001)
+							{
+								if (aVInt >= theSrcRect.mHeight-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+								continue;
+
+							aU += aLeft * aCosLong;
+							aV += aLeft * aSinLong;
+							aDestPixels += aLeft;
+
+							int aWidth = theImage->mWidth;
+
+							for (int x = aLeft; x <= aRight; x++)
+							{
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								uchar* srcptr = aSrcBits +
+									(aVInt * aWidth) + aUInt;
+
+								int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+								int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+								ulong src1 = aColorTable[*srcptr];
+								ulong src2 = aColorTable[*(srcptr+1)];
+								ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+								ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+								int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+								int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+								ushort dest = *aDestPixels;
+								a1 = (a1*ca)>>8; a2 = (a2*ca)>>8; a3 = (a3*ca)>>8; a4 = (a4*ca)>>8;
+								int oma = 256 - (a1 + a2 + a3 + a4);
+								*(aDestPixels++) =
+									( ((((dest & aBMask) * oma) >> 8) & aBMask) +
+										(((( (((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> 8) * cb) >> aBlueRightShift) << aBlueShift) ) |
+									( ((((dest & aGMask) * oma) >> 8) & aGMask) +
+										(((( (((src1 & 0x00FF00) * a1)  +
+											    ((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> 8) * cg) >> aGreenRightShift) << aGreenShift) ) |
+									( ((((dest & aRMask) * oma) >> 8) & aRMask) +
+										(((( (((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> 8) * cr) >> aRedRightShift) << aRedShift) );
+
+								aU += aCosLong;
+								aV += aSinLong;
+							}
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/4) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/4;
+
+					if (theColor == Color::White)
+					{
+						if (gOptimizeSoftwareDrawing)
+						{
+							if (aNumBits == 16)
+							{
+								for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+								{
+									float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+									float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+									int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+									int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+									ulong* aDestPixels = aDestPixelsRow;
+
+									int aLeft = 0;
+									int aRight = aDestRect.mWidth - 1;
+
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									if (aCosLong <= -0x0001)
+									{
+										if (aUInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+										if (anEdgeLeft >= aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x07FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aCosLong >= 0x0001)
+									{
+										if (aUInt >= theSrcRect.mWidth-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aU) / aCosLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+										continue;
+
+									if (aSinLong <= -0x0001)
+									{
+										if (aVInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x0000 - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aSinLong >= 0x0001)
+									{
+										if (aVInt >= theSrcRect.mHeight-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+										continue;
+
+									aU += aLeft * aCosLong;
+									aV += aLeft * aSinLong;
+									aDestPixels += aLeft;
+
+									int aWidth = theImage->mWidth;
+
+									for (int x = aLeft; x <= aRight; x++)
+									{
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										uchar* srcptr = aSrcBits +
+											(aVInt * aWidth) + aUInt;
+
+										int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+										int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+										ulong src1 = aColorTable[*srcptr];
+										ulong src2 = aColorTable[*(srcptr+1)];
+										ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+										ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+										int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+										int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+										ulong dest = *aDestPixels;
+										int oma = 256 - (a1 + a2 + a3 + a4);
+										*(aDestPixels++) =
+											(((((dest & aBMask) * oma) >> 8) & aBMask) +
+												(((((src1 & 0x0000FF) * a1)  +
+													((src2 & 0x0000FF) * a2)  +
+													((src3 & 0x0000FF) * a3)  +
+													((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+											(((((dest & aGMask) * oma) >> 8) & aGMask) +
+												(((((src1 & 0x00FF00) * a1)  +
+													((src2 & 0x00FF00) * a2)  +
+													((src3 & 0x00FF00) * a3)  +
+													((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+											(((((dest & aRMask) * oma) >> 8) & aRMask) +
+												(((((src1 & 0xFF0000) * a1)  +
+													((src2 & 0xFF0000) * a2)  +
+													((src3 & 0xFF0000) * a3)  +
+													((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+										aU += aCosLong;
+										aV += aSinLong;
+									}
+								}
+							}
+							else if (aNumBits == 32)
+							{
+								for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+								{
+									float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+									float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+									int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+									int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+									ulong* aDestPixels = aDestPixelsRow;
+
+									int aLeft = 0;
+									int aRight = aDestRect.mWidth - 1;
+
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									if (aCosLong <= -0x0001)
+									{
+										if (aUInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+										if (anEdgeLeft >= aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x07FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aCosLong >= 0x0001)
+									{
+										if (aUInt >= theSrcRect.mWidth-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aU) / aCosLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+										continue;
+
+									if (aSinLong <= -0x0001)
+									{
+										if (aVInt<0)
+											continue;
+
+										int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = (0x0000 - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if (aSinLong >= 0x0001)
+									{
+										if (aVInt >= theSrcRect.mHeight-1)
+											continue;
+
+										int anEdgeLeft = (0x10000 - aV) / aSinLong;
+										if (anEdgeLeft > aLeft)
+											aLeft = anEdgeLeft;
+
+										int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+										if (anEdgeRight < aRight)
+											aRight = anEdgeRight;
+									}
+									else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+										continue;
+
+									aU += aLeft * aCosLong;
+									aV += aLeft * aSinLong;
+									aDestPixels += aLeft;
+
+									int aWidth = theImage->mWidth;
+
+									for (int x = aLeft; x <= aRight; x++)
+									{
+										int aUInt = (aU >> 16);
+										int aVInt = (aV >> 16);
+
+										uchar* srcptr = aSrcBits +
+											(aVInt * aWidth) + aUInt;
+
+										int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+										int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+										ulong src1 = aColorTable[*srcptr];
+										ulong src2 = aColorTable[*(srcptr+1)];
+										ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+										ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+										int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+										int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+										int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+										ulong dest = *aDestPixels;
+										int oma = 256 - (a1 + a2 + a3 + a4);
+										ulong src_b = ((src1 & 0xFF00FF) * a1 + (src2 & 0xFF00FF) * a2 + (src3 & 0xFF00FF) * a3 + (src4 & 0xFF00FF) * a4) & 0xFF00FF00;
+										ulong src_b2 = ((src1 & 0xFF00) * a1 + (src2 & 0xFF00) * a2 + (src3 & 0xFF00) * a3 + (src4 & 0xFF00) * a4) & 0xFF0000;
+										*(aDestPixels++) =
+												((((dest & 0xFF00FF) * oma + src_b) >> 8) & 0xFF00FF) |
+												((((dest & 0x00FF00) * oma + src_b2) >> 8) & 0x00FF00);
+
+										aU += aCosLong;
+										aV += aSinLong;
+									}
+								}
+							}
+						}
+						else
+						{
+							for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+							{
+								float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+								float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+								int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+								int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+								ulong* aDestPixels = aDestPixelsRow;
+
+								int aLeft = 0;
+								int aRight = aDestRect.mWidth - 1;
+
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								if (aCosLong <= -0x0001)
+								{
+									if (aUInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+									if (anEdgeLeft >= aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x07FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aCosLong >= 0x0001)
+								{
+									if (aUInt >= theSrcRect.mWidth-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aU) / aCosLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+									continue;
+
+								if (aSinLong <= -0x0001)
+								{
+									if (aVInt<0)
+										continue;
+
+									int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = (0x0000 - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if (aSinLong >= 0x0001)
+								{
+									if (aVInt >= theSrcRect.mHeight-1)
+										continue;
+
+									int anEdgeLeft = (0x10000 - aV) / aSinLong;
+									if (anEdgeLeft > aLeft)
+										aLeft = anEdgeLeft;
+
+									int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+									if (anEdgeRight < aRight)
+										aRight = anEdgeRight;
+								}
+								else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+									continue;
+
+								aU += aLeft * aCosLong;
+								aV += aLeft * aSinLong;
+								aDestPixels += aLeft;
+
+								int aWidth = theImage->mWidth;
+
+								for (int x = aLeft; x <= aRight; x++)
+								{
+									int aUInt = (aU >> 16);
+									int aVInt = (aV >> 16);
+
+									uchar* srcptr = aSrcBits +
+										(aVInt * aWidth) + aUInt;
+
+									int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+									int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+									ulong src1 = aColorTable[*srcptr];
+									ulong src2 = aColorTable[*(srcptr+1)];
+									ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+									ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+									int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+									int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+									int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+									ulong dest = *aDestPixels;
+									int oma = 256 - (a1 + a2 + a3 + a4);
+									*(aDestPixels++) =
+										(((((dest & aBMask) * oma) >> 8) & aBMask) +
+											(((((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> aBlueRightShift) << aBlueShift)) |
+										(((((dest & aGMask) * oma) >> 8) & aGMask) +
+											(((((src1 & 0x00FF00) * a1)  +
+												((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> aGreenRightShift) << aGreenShift)) |
+										(((((dest & aRMask) * oma) >> 8) & aRMask) +
+											(((((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> aRedRightShift) << aRedShift));
+
+									aU += aCosLong;
+									aV += aSinLong;
+								}
+							}
+						}
+					}
+					else
+					{
+						int ca = theColor.mAlpha;
+						int cr = theColor.mRed + 1;
+						int cg = theColor.mGreen + 1;
+						int cb = theColor.mBlue + 1;
+
+						for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+						{
+							float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+							float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+							int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+							int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+							ulong* aDestPixels = aDestPixelsRow;
+
+							int aLeft = 0;
+							int aRight = aDestRect.mWidth - 1;
+
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							if (aCosLong <= -0x0001)
+							{
+								if (aUInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+								if (anEdgeLeft >= aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x07FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aCosLong >= 0x0001)
+							{
+								if (aUInt >= theSrcRect.mWidth-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aU) / aCosLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+								continue;
+
+							if (aSinLong <= -0x0001)
+							{
+								if (aVInt<0)
+									continue;
+
+								int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = (0x0000 - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if (aSinLong >= 0x0001)
+							{
+								if (aVInt >= theSrcRect.mHeight-1)
+									continue;
+
+								int anEdgeLeft = (0x10000 - aV) / aSinLong;
+								if (anEdgeLeft > aLeft)
+									aLeft = anEdgeLeft;
+
+								int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+								if (anEdgeRight < aRight)
+									aRight = anEdgeRight;
+							}
+							else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+								continue;
+
+							aU += aLeft * aCosLong;
+							aV += aLeft * aSinLong;
+							aDestPixels += aLeft;
+
+							int aWidth = theImage->mWidth;
+
+							for (int x = aLeft; x <= aRight; x++)
+							{
+								int aUInt = (aU >> 16);
+								int aVInt = (aV >> 16);
+
+								uchar* srcptr = aSrcBits +
+									(aVInt * aWidth) + aUInt;
+
+								int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+								int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+								ulong src1 = aColorTable[*srcptr];
+								ulong src2 = aColorTable[*(srcptr+1)];
+								ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+								ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+								int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+								int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+								int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+								ulong dest = *aDestPixels;
+								a1 = (a1*ca)>>8; a2 = (a2*ca)>>8; a3 = (a3*ca)>>8; a4 = (a4*ca)>>8;
+								int oma = 256 - (a1 + a2 + a3 + a4);
+								*(aDestPixels++) =
+									( ((((dest & aBMask) * oma) >> 8) & aBMask) +
+										(((( (((src1 & 0x0000FF) * a1)  +
+												((src2 & 0x0000FF) * a2)  +
+												((src3 & 0x0000FF) * a3)  +
+												((src4 & 0x0000FF) * a4)) >> 8) * cb) >> aBlueRightShift) << aBlueShift) ) |
+									( ((((dest & aGMask) * oma) >> 8) & aGMask) +
+										(((( (((src1 & 0x00FF00) * a1)  +
+											    ((src2 & 0x00FF00) * a2)  +
+												((src3 & 0x00FF00) * a3)  +
+												((src4 & 0x00FF00) * a4)) >> 8) * cg) >> aGreenRightShift) << aGreenShift) ) |
+									( ((((dest & aRMask) * oma) >> 8) & aRMask) +
+										(((( (((src1 & 0xFF0000) * a1)  +
+												((src2 & 0xFF0000) * a2)  +
+												((src3 & 0xFF0000) * a3)  +
+												((src4 & 0xFF0000) * a4)) >> 8) * cr) >> aRedRightShift) << aRedShift) );
+
+								aU += aCosLong;
+								aV += aSinLong;
+							}
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+		else
+		{
+			if (aMemoryImage->mColorTable == NULL)
+			{
+				uint32* aSrcBits = aMemoryImage->GetBits() + theSrcRect.mX + theSrcRect.mY*aMemoryImage->GetWidth();
+
+				double aCos = cos(theRot);
+				double aSin = sin(theRot);
+
+				int aCosLong = (int) (aCos * 0x10000);
+				int aSinLong = (int) (aSin * 0x10000);
+
+				if (!LockSurface())
+					return;
+
+				int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+				int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+				int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+				int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+				int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+				int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+				int aRedRightShift = 32 - mDriver->GetNativeDisplayInfo()->mRedBits;
+				int aGreenRightShift = 24 - mDriver->GetNativeDisplayInfo()->mGreenBits;
+				int aBlueRightShift = 16 - mDriver->GetNativeDisplayInfo()->mBlueBits;
+
+				int aNumBits = mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/2) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/2;
+
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+					{
+						float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+						float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+						int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+						int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+						ushort* aDestPixels = aDestPixelsRow;
+
+						int aLeft = 0;
+						int aRight = aDestRect.mWidth - 1;
+
+						int aUInt = (aU >> 16);
+						int aVInt = (aV >> 16);
+
+						if (aCosLong <= -0x0001)
+						{
+							if (aUInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+							if (anEdgeLeft >= aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x07FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aCosLong >= 0x0001)
+						{
+							if (aUInt >= theSrcRect.mWidth-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aU) / aCosLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+							continue;
+
+						if (aSinLong <= -0x0001)
+						{
+							if (aVInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x0000 - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aSinLong >= 0x0001)
+						{
+							if (aVInt >= theSrcRect.mHeight-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+							continue;
+
+						aU += aLeft * aCosLong;
+						aV += aLeft * aSinLong;
+						aDestPixels += aLeft;
+
+						int aWidth = theImage->mWidth;
+
+						for (int x = aLeft; x <= aRight; x++)
+						{
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							uint32* srcptr = aSrcBits +
+								(aVInt * aWidth) + aUInt;
+
+							int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+							int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+							ulong src1 = *srcptr;
+							ulong src2 = *(srcptr+1);
+							ulong src3 = *(srcptr+theImage->mWidth);
+							ulong src4 = *(srcptr+1+theImage->mWidth);
+
+							int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+							int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+							ushort dest = *aDestPixels;
+
+							int r = aMaxRedTable[((dest & aRMask)>>aRedShift) +
+								((((((src1 & 0xFF0000) * a1) +
+									((src2 & 0xFF0000) * a2) +
+									((src3 & 0xFF0000) * a3) +
+									((src4 & 0xFF0000) * a4)) >> aRedRightShift) * cr) >> 8)];
+							int g = aMaxGreenTable[((dest & aGMask)>>aGreenShift) +
+								(((((src1 & 0x00FF00) * a1) +
+									((src2 & 0x00FF00) * a2) +
+									((src3 & 0x00FF00) * a3) +
+									((src4 & 0x00FF00) * a4)) * cg) >> (aGreenRightShift + 8))];
+							int b = aMaxBlueTable[((dest & aBMask)>>aBlueShift) +
+								(((((src1 & 0x0000FF) * a1) +
+									((src2 & 0x0000FF) * a2) +
+									((src3 & 0x0000FF) * a3) +
+									((src4 & 0x0000FF) * a4)) * cb) >> (aBlueRightShift + 8))];
+
+							*(aDestPixels++) =
+								(r << aRedShift) |
+								(g << aGreenShift) |
+								(b << aBlueShift);
+
+							aU += aCosLong;
+							aV += aSinLong;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/4) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/4;
+
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+					{
+						float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+						float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+						int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+						int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+						ulong* aDestPixels = aDestPixelsRow;
+
+						int aLeft = 0;
+						int aRight = aDestRect.mWidth - 1;
+
+						int aUInt = (aU >> 16);
+						int aVInt = (aV >> 16);
+
+						if (aCosLong <= -0x0001)
+						{
+							if (aUInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+							if (anEdgeLeft >= aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x07FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aCosLong >= 0x0001)
+						{
+							if (aUInt >= theSrcRect.mWidth-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aU) / aCosLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+							continue;
+
+						if (aSinLong <= -0x0001)
+						{
+							if (aVInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x0000 - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aSinLong >= 0x0001)
+						{
+							if (aVInt >= theSrcRect.mHeight-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+							continue;
+
+						aU += aLeft * aCosLong;
+						aV += aLeft * aSinLong;
+						aDestPixels += aLeft;
+
+						int aWidth = theImage->mWidth;
+
+						for (int x = aLeft; x <= aRight; x++)
+						{
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							uint32* srcptr = aSrcBits +
+								(aVInt * aWidth) + aUInt;
+
+							int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+							int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+							ulong src1 = *srcptr;
+							ulong src2 = *(srcptr+1);
+							ulong src3 = *(srcptr+theImage->mWidth);
+							ulong src4 = *(srcptr+1+theImage->mWidth);
+
+							int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+							int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+							ulong dest = *aDestPixels;
+
+							int r = aMaxRedTable[((dest & aRMask)>>aRedShift) +
+								((((((src1 & 0xFF0000) * a1) +
+									((src2 & 0xFF0000) * a2) +
+									((src3 & 0xFF0000) * a3) +
+									((src4 & 0xFF0000) * a4)) >> aRedRightShift) * cr) >> 8)];
+							int g = aMaxGreenTable[((dest & aGMask)>>aGreenShift) +
+								(((((src1 & 0x00FF00) * a1) +
+									((src2 & 0x00FF00) * a2) +
+									((src3 & 0x00FF00) * a3) +
+									((src4 & 0x00FF00) * a4)) * cg) >> (aGreenRightShift + 8))];
+							int b = aMaxBlueTable[((dest & aBMask)>>aBlueShift) +
+								(((((src1 & 0x0000FF) * a1) +
+									((src2 & 0x0000FF) * a2) +
+									((src3 & 0x0000FF) * a3) +
+									((src4 & 0x0000FF) * a4)) * cb) >> (aBlueRightShift + 8))];
+
+							*(aDestPixels++) =
+								(r << aRedShift) |
+								(g << aGreenShift) |
+								(b << aBlueShift);
+
+							aU += aCosLong;
+							aV += aSinLong;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+			else
+			{
+				uint32* aColorTable = aMemoryImage->mColorTable;
+				uchar* aSrcBits = aMemoryImage->mColorIndices + theSrcRect.mX + theSrcRect.mY*aMemoryImage->GetWidth();
+
+				double aCos = cos(theRot);
+				double aSin = sin(theRot);
+
+				int aCosLong = (int) (aCos * 0x10000);
+				int aSinLong = (int) (aSin * 0x10000);
+
+				if (!LockSurface())
+					return;
+
+				int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+				int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+				int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+				int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+				int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+				int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+				int aRedRightShift = 32 - mDriver->GetNativeDisplayInfo()->mRedBits;
+				int aGreenRightShift = 24 - mDriver->GetNativeDisplayInfo()->mGreenBits;
+				int aBlueRightShift = 16 - mDriver->GetNativeDisplayInfo()->mBlueBits;
+
+				int aNumBits = mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount;
+
+				ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+				ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+				ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+				if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+				{
+					ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/2) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/2;
+
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+					{
+						float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+						float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+						int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+						int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+						ushort* aDestPixels = aDestPixelsRow;
+
+						int aLeft = 0;
+						int aRight = aDestRect.mWidth - 1;
+
+						int aUInt = (aU >> 16);
+						int aVInt = (aV >> 16);
+
+						if (aCosLong <= -0x0001)
+						{
+							if (aUInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+							if (anEdgeLeft >= aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x07FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aCosLong >= 0x0001)
+						{
+							if (aUInt >= theSrcRect.mWidth-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aU) / aCosLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+							continue;
+
+						if (aSinLong <= -0x0001)
+						{
+							if (aVInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x0000 - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aSinLong >= 0x0001)
+						{
+							if (aVInt >= theSrcRect.mHeight-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+							continue;
+
+						aU += aLeft * aCosLong;
+						aV += aLeft * aSinLong;
+						aDestPixels += aLeft;
+
+						int aWidth = theImage->mWidth;
+
+						for (int x = aLeft; x <= aRight; x++)
+						{
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							uchar* srcptr = aSrcBits +
+								(aVInt * aWidth) + aUInt;
+
+							int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+							int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+							ulong src1 = aColorTable[*srcptr];
+							ulong src2 = aColorTable[*(srcptr+1)];
+							ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+							ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+							int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+							int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+							ushort dest = *aDestPixels;
+
+							int r = aMaxRedTable[((dest & aRMask)>>aRedShift) +
+								((((((src1 & 0xFF0000) * a1) +
+									((src2 & 0xFF0000) * a2) +
+									((src3 & 0xFF0000) * a3) +
+									((src4 & 0xFF0000) * a4)) >> aRedRightShift) * cr) >> 8)];
+							int g = aMaxGreenTable[((dest & aGMask)>>aGreenShift) +
+								(((((src1 & 0x00FF00) * a1) +
+									((src2 & 0x00FF00) * a2) +
+									((src3 & 0x00FF00) * a3) +
+									((src4 & 0x00FF00) * a4)) * cg) >> (aGreenRightShift + 8))];
+							int b = aMaxBlueTable[((dest & aBMask)>>aBlueShift) +
+								(((((src1 & 0x0000FF) * a1) +
+									((src2 & 0x0000FF) * a2) +
+									((src3 & 0x0000FF) * a3) +
+									((src4 & 0x0000FF) * a4)) * cb) >> (aBlueRightShift + 8))];
+
+							*(aDestPixels++) =
+								(r << aRedShift) |
+								(g << aGreenShift) |
+								(b << aBlueShift);
+
+							aU += aCosLong;
+							aV += aSinLong;
+						}
+					}
+				}
+				else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+				{
+					ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + ((int) aDestRect.mY * mLockedSurfaceDesc.lPitch/4) + (int) aDestRect.mX;
+					int aDestPixelsPitch = mLockedSurfaceDesc.lPitch/4;
+
+					int ca = theColor.mAlpha;
+					int cr = (theColor.mRed * ca) / 255;
+					int cg = (theColor.mGreen * ca) / 255;
+					int cb = (theColor.mBlue * ca) / 255;
+
+					for (int y = 0; y < aDestRect.mHeight; y++, aDestPixelsRow += aDestPixelsPitch)
+					{
+						float aBaseX = ((int)aDestRect.mX) + 0 - theRotCenterX - theX;
+						float aBaseY = ((int)aDestRect.mY) + y - theRotCenterY - theY;
+
+						int aU = (int) ((aCos*(aBaseX) - aSin*(aBaseY) + theRotCenterX) * 0x10000);
+						int aV = (int) ((aCos*(aBaseY) + aSin*(aBaseX) + theRotCenterY) * 0x10000);
+
+						ulong* aDestPixels = aDestPixelsRow;
+
+						int aLeft = 0;
+						int aRight = aDestRect.mWidth - 1;
+
+						int aUInt = (aU >> 16);
+						int aVInt = (aV >> 16);
+
+						if (aCosLong <= -0x0001)
+						{
+							if (aUInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mWidth << 16) - 0x27FFF - aU) / aCosLong;
+							if (anEdgeLeft >= aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x07FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aCosLong >= 0x0001)
+						{
+							if (aUInt >= theSrcRect.mWidth-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aU) / aCosLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mWidth << 16) - 0x17FFF - aU) / aCosLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aU < 0) || (aU >= (theSrcRect.mWidth - 1) << 16))
+							continue;
+
+						if (aSinLong <= -0x0001)
+						{
+							if (aVInt<0)
+								continue;
+
+							int anEdgeLeft = ((theSrcRect.mHeight << 16) - 0x27FFF - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = (0x0000 - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if (aSinLong >= 0x0001)
+						{
+							if (aVInt >= theSrcRect.mHeight-1)
+								continue;
+
+							int anEdgeLeft = (0x10000 - aV) / aSinLong;
+							if (anEdgeLeft > aLeft)
+								aLeft = anEdgeLeft;
+
+							int anEdgeRight = ((theSrcRect.mHeight << 16) - 0x17FFF - aV) / aSinLong;
+							if (anEdgeRight < aRight)
+								aRight = anEdgeRight;
+						}
+						else if ((aV < 0) || (aV >= (theSrcRect.mHeight - 1) << 16))
+							continue;
+
+						aU += aLeft * aCosLong;
+						aV += aLeft * aSinLong;
+						aDestPixels += aLeft;
+
+						int aWidth = theImage->mWidth;
+
+						for (int x = aLeft; x <= aRight; x++)
+						{
+							int aUInt = (aU >> 16);
+							int aVInt = (aV >> 16);
+
+							uchar* srcptr = aSrcBits +
+								(aVInt * aWidth) + aUInt;
+
+							int aUFactor = (aU & 0xFFFE) + 1; // aUFactor needs to be between 1 and 0xFFFF to avoid overflow
+							int aVFactor = (aV & 0xFFFE) + 1; // ditto for aVFactor
+
+							ulong src1 = aColorTable[*srcptr];
+							ulong src2 = aColorTable[*(srcptr+1)];
+							ulong src3 = aColorTable[*(srcptr+theImage->mWidth)];
+							ulong src4 = aColorTable[*(srcptr+1+theImage->mWidth)];
+
+							int a1 = ((src1 >> 24) * ((ulong) ((0x10000  - aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a2 = ((src2 >> 24) * ((ulong) ((           aUFactor) * (0x10000  - aVFactor)) >> 16)) >> 16;
+							int a3 = ((src3 >> 24) * ((ulong) ((0x10000  - aUFactor) * (           aVFactor)) >> 16)) >> 16;
+							int a4 = ((src4 >> 24) * ((ulong) ((           aUFactor) * (           aVFactor)) >> 16)) >> 16;
+
+							ulong dest = *aDestPixels;
+
+							int r = aMaxRedTable[((dest & aRMask)>>aRedShift) +
+								((((((src1 & 0xFF0000) * a1) +
+									((src2 & 0xFF0000) * a2) +
+									((src3 & 0xFF0000) * a3) +
+									((src4 & 0xFF0000) * a4)) >> aRedRightShift) * cr) >> 8)];
+							int g = aMaxGreenTable[((dest & aGMask)>>aGreenShift) +
+								(((((src1 & 0x00FF00) * a1) +
+									((src2 & 0x00FF00) * a2) +
+									((src3 & 0x00FF00) * a3) +
+									((src4 & 0x00FF00) * a4)) * cg) >> (aGreenRightShift + 8))];
+							int b = aMaxBlueTable[((dest & aBMask)>>aBlueShift) +
+								(((((src1 & 0x0000FF) * a1) +
+									((src2 & 0x0000FF) * a2) +
+									((src3 & 0x0000FF) * a3) +
+									((src4 & 0x0000FF) * a4)) * cb) >> (aBlueRightShift + 8))];
+
+							*(aDestPixels++) =
+								(r << aRedShift) |
+								(g << aGreenShift) |
+								(b << aBlueShift);
+
+							aU += aCosLong;
+							aV += aSinLong;
+						}
+					}
+				}
+
+				UnlockSurface();
+			}
+		}
+	}
+
+	DeleteAllNonSurfaceData();
+}
+
+void DeviceImage::BltStretched(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRectOrig, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch, bool mirror)
+{
+	theImage->mDrawn = true;
+
+	DeviceImage* aSrcDDImage = theImage->AsDeviceImage();
+	MemoryImage* aSrcMemoryImage = theImage->AsMemoryImage();
+
+	CommitBits();
+
+	FRect theSrcRect;
+	Rect theDestRect;
+
+	if (mirror)
+	{
+		if (!StretchBltMirrorClipHelper(theSrcRectOrig, theClipRect, theDestRectOrig, theSrcRect, theDestRect))
+			return;
+
+		theDestRect.mX += theDestRect.mWidth - 1;
+
+		if (aSrcMemoryImage != NULL)
+		{
+			aSrcMemoryImage->CommitBits();
+
+			void* aNativeAlphaData = aSrcMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+
+			if (theDrawMode == Graphics::DRAWMODE_NORMAL)
+			{
+				if (aSrcMemoryImage->mColorTable == NULL)
+				{
+					uint32* aSrcBits = (uint32*) aNativeAlphaData;
+
+					{
+						if (!LockSurface())
+							return;
+
+						int aFPSrcY = theSrcRect.mY * 0x10000;
+
+						int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+						int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+						if (theColor == Color::White)
+						{
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										int a = src >> 24;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												src +
+												(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										int a = src >> 24;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												src +
+												(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+						else
+						{
+							int ca = theColor.mAlpha;
+							int cr = (theColor.mRed * ca) / 255;
+							int cg = (theColor.mGreen * ca) / 255;
+							int cb = (theColor.mBlue * ca) / 255;
+
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										int a = ((src >> 24) * ca) / 255;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										int a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+
+						UnlockSurface();
+					}
+				}
+				else
+				{
+					uint32* aColorTable = (uint32*) aNativeAlphaData;
+					uchar* aSrcBits = aSrcMemoryImage->mColorIndices;
+
+					{
+						if (!LockSurface())
+							return;
+
+						int aFPSrcY = theSrcRect.mY * 0x10000;
+
+						int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+						int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+						if (theColor == Color::White)
+						{
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										int a = src >> 24;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												src +
+												(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										int a = src >> 24;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												src +
+												(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+						else
+						{
+							int ca = theColor.mAlpha;
+							int cr = (theColor.mRed * ca) / 255;
+							int cg = (theColor.mGreen * ca) / 255;
+							int cb = (theColor.mBlue * ca) / 255;
+
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										int a = ((src >> 24) * ca) / 255;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										int a = ((src >> 24) * ca) / 255;
+										int oma = 256 - a;
+
+										if (a != 0)
+										{
+											int oma = 256 - a;
+
+											*(aDestPixels--) =
+												(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+												(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+												(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+										}
+										else
+											aDestPixels--;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+
+						UnlockSurface();
+					}
+				}
+			}
+			else
+			{
+				if (aSrcMemoryImage->mColorTable == NULL)
+				{
+					uint32* aSrcBits = (uint32*) aNativeAlphaData;
+
+					{
+						if (!LockSurface())
+							return;
+
+						int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+						int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+						int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+						int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+						int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+						int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+						int aFPSrcY = theSrcRect.mY * 0x10000;
+
+						int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+						int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+						if (theColor == Color::White)
+						{
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+											int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+											int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+											int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+											int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+						else
+						{
+							int ca = theColor.mAlpha;
+							int cr = (theColor.mRed * ca) / 255;
+							int cg = (theColor.mGreen * ca) / 255;
+							int cb = (theColor.mBlue * ca) / 255;
+
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+											int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+											int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = *aSrcPixels;
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+											int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+											int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+
+						UnlockSurface();
+					}
+				}
+				else
+				{
+					uint32* aColorTable = (uint32*) aNativeAlphaData;
+					uchar* aSrcBits = aSrcMemoryImage->mColorIndices;
+
+					{
+						if (!LockSurface())
+							return;
+
+						int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+						int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+						int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+						int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+						int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+						int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+						int aFPSrcY = theSrcRect.mY * 0x10000;
+
+						int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+						int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+						if (theColor == Color::White)
+						{
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+											int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+											int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+											int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+											int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+						else
+						{
+							int ca = theColor.mAlpha;
+							int cr = (theColor.mRed * ca) / 255;
+							int cg = (theColor.mGreen * ca) / 255;
+							int cb = (theColor.mBlue * ca) / 255;
+
+							if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+							{
+								ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ushort* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+											int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+											int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+									aFPSrcY += anAddY;
+								}
+							}
+							else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+							{
+								ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+								ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+								ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+								ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+								for (int y = 0; y < theDestRect.mHeight; y++)
+								{
+									int aFPSrcX = theSrcRect.mX * 0x10000;
+
+									ulong* aDestPixels = aDestPixelsRow;
+									uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+									for (int x = 0; x < theDestRect.mWidth; x++)
+									{
+										uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+										ulong src = aColorTable[*aSrcPixels];
+										ulong dest = *aDestPixels;
+
+										if (src != 0)
+										{
+											int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+											int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+											int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+											*(aDestPixels--) =
+												(r << aRedShift) |
+												(g << aGreenShift) |
+												(b << aBlueShift);
+										}
+										else
+											aDestPixels--;
+
+										aFPSrcX += anAddX;
+									}
+
+									aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+									aFPSrcY += anAddY;
+								}
+							}
+						}
+
+						UnlockSurface();
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		if (!StretchBltClipHelper(theSrcRectOrig, theClipRect, theDestRectOrig, theSrcRect, theDestRect))
+			return;
+
+		if (fastStretch)
+		{
+			if ((aSrcDDImage != NULL) && (theColor == Color::White) && (theDrawMode == Graphics::DRAWMODE_NORMAL) && (!aSrcDDImage->mHasAlpha) && (!aSrcDDImage->mHasTrans) && (mSurface != NULL) && (mSurface->HasSurface()))
+			{
+				// the original surface blit is gone, nothing is drawn here
+			}
+			else if (aSrcMemoryImage != NULL)
+			{
+				aSrcMemoryImage->CommitBits();
+
+				void* aNativeAlphaData = aSrcMemoryImage->GetNativeAlphaData(mDriver->GetNativeDisplayInfo());
+
+				if (theDrawMode == Graphics::DRAWMODE_NORMAL)
+				{
+					if (aSrcMemoryImage->mColorTable == NULL)
+					{
+						uint32* aSrcBits = (uint32*) aNativeAlphaData;
+
+						{
+							if (!LockSurface())
+								return;
+
+							int aFPSrcY = theSrcRect.mY * 0x10000;
+
+							int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+							int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+							if (theColor == Color::White)
+							{
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											int a = src >> 24;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													src +
+													(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											int a = src >> 24;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													src +
+													(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+							else
+							{
+								int ca = theColor.mAlpha;
+								int cr = (theColor.mRed * ca) / 255;
+								int cg = (theColor.mGreen * ca) / 255;
+								int cb = (theColor.mBlue * ca) / 255;
+
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											int a = ((src >> 24) * ca) / 255;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											int a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+
+							UnlockSurface();
+						}
+					}
+					else
+					{
+						uint32* aColorTable = (uint32*) aNativeAlphaData;
+						uchar* aSrcBits = aSrcMemoryImage->mColorIndices;
+
+						{
+							if (!LockSurface())
+								return;
+
+							int aFPSrcY = theSrcRect.mY * 0x10000;
+
+							int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+							int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+							if (theColor == Color::White)
+							{
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											int a = src >> 24;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													src +
+													(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											int a = src >> 24;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													src +
+													(((((dest & aRMask) * oma)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+							else
+							{
+								int ca = theColor.mAlpha;
+								int cr = (theColor.mRed * ca) / 255;
+								int cg = (theColor.mGreen * ca) / 255;
+								int cb = (theColor.mBlue * ca) / 255;
+
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											int a = ((src >> 24) * ca) / 255;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++, aFPSrcX += anAddX)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											int a = ((src >> 24) * ca) / 255;
+											int oma = 256 - a;
+
+											if (a != 0)
+											{
+												int oma = 256 - a;
+
+												*(aDestPixels++) =
+													(((((dest & aRMask) * oma) + ((src & aRMask) * cr)) >> 8) & aRMask) +
+													(((((dest & aGMask) * oma) + ((src & aGMask) * cg)) >> 8) & aGMask) +
+													(((((dest & aBMask) * oma) + ((src & aBMask) * cb)) >> 8) & aBMask);
+											}
+											else
+												aDestPixels++;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+
+							UnlockSurface();
+						}
+					}
+				}
+				else
+				{
+					if (aSrcMemoryImage->mColorTable == NULL)
+					{
+						uint32* aSrcBits = (uint32*) aNativeAlphaData;
+
+						{
+							if (!LockSurface())
+								return;
+
+							int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+							int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+							int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+							int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+							int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+							int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+							int aFPSrcY = theSrcRect.mY * 0x10000;
+
+							int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+							int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+							if (theColor == Color::White)
+							{
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+												int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+												int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+												int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+												int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+							else
+							{
+								int ca = theColor.mAlpha;
+								int cr = (theColor.mRed * ca) / 255;
+								int cg = (theColor.mGreen * ca) / 255;
+								int cb = (theColor.mBlue * ca) / 255;
+
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+												int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+												int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uint32* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uint32* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = *aSrcPixels;
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+												int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+												int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+
+							UnlockSurface();
+						}
+					}
+					else
+					{
+						uint32* aColorTable = (uint32*) aNativeAlphaData;
+						uchar* aSrcBits = aSrcMemoryImage->mColorIndices;
+
+						{
+							if (!LockSurface())
+								return;
+
+							int* aMaxRedTable = mDriver->GetNativeDisplayInfo()->mRedAddTable;
+							int* aMaxGreenTable = mDriver->GetNativeDisplayInfo()->mGreenAddTable;
+							int* aMaxBlueTable = mDriver->GetNativeDisplayInfo()->mBlueAddTable;
+
+							int aRedShift = mDriver->GetNativeDisplayInfo()->mRedShift;
+							int aGreenShift = mDriver->GetNativeDisplayInfo()->mGreenShift;
+							int aBlueShift = mDriver->GetNativeDisplayInfo()->mBlueShift;
+
+							int aFPSrcY = theSrcRect.mY * 0x10000;
+
+							int anAddX = (theSrcRect.mWidth * 0x10000) / theDestRect.mWidth;
+							int anAddY = (theSrcRect.mHeight * 0x10000) / theDestRect.mHeight;
+
+							if (theColor == Color::White)
+							{
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+												int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+												int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) + (src & aRMask)) >> aRedShift];
+												int g = aMaxGreenTable[((dest & aGMask) + (src & aGMask)) >> aGreenShift];
+												int b = aMaxBlueTable[((dest & aBMask) + (src & aBMask)) >> aBlueShift];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+							else
+							{
+								int ca = theColor.mAlpha;
+								int cr = (theColor.mRed * ca) / 255;
+								int cg = (theColor.mGreen * ca) / 255;
+								int cb = (theColor.mBlue * ca) / 255;
+
+								if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 16)
+								{
+									ushort* aDestPixelsRow = ((ushort*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/2) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ushort* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+												int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+												int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/2;
+										aFPSrcY += anAddY;
+									}
+								}
+								else if (mLockedSurfaceDesc.ddpfPixelFormat.dwRGBBitCount == 32)
+								{
+									ulong* aDestPixelsRow = ((ulong*) mLockedSurfaceDesc.lpSurface) + (theDestRect.mY * mLockedSurfaceDesc.lPitch/4) + theDestRect.mX;
+
+									ulong aRMask = mLockedSurfaceDesc.ddpfPixelFormat.dwRBitMask;
+									ulong aGMask = mLockedSurfaceDesc.ddpfPixelFormat.dwGBitMask;
+									ulong aBMask = mLockedSurfaceDesc.ddpfPixelFormat.dwBBitMask;
+
+									for (int y = 0; y < theDestRect.mHeight; y++)
+									{
+										int aFPSrcX = theSrcRect.mX * 0x10000;
+
+										ulong* aDestPixels = aDestPixelsRow;
+										uchar* aSrcPixelsRow = aSrcBits + (aSrcMemoryImage->mWidth * (aFPSrcY >> 16));
+
+										for (int x = 0; x < theDestRect.mWidth; x++)
+										{
+											uchar* aSrcPixels = aSrcPixelsRow + (aFPSrcX >> 16);
+
+											ulong src = aColorTable[*aSrcPixels];
+											ulong dest = *aDestPixels;
+
+											if (src != 0)
+											{
+												int r = aMaxRedTable[((dest & aRMask) >> aRedShift) + ((((src & aRMask) >> aRedShift) * cr) >> 8)];
+												int g = aMaxGreenTable[((dest & aGMask) >> aGreenShift) + ((((src & aGMask) >> aGreenShift) * cg) >> 8)];
+												int b = aMaxBlueTable[((dest & aBMask) >> aBlueShift) + ((((src & aBMask) >> aBlueShift) * cb) >> 8)];
+
+												*(aDestPixels++) =
+													(r << aRedShift) |
+													(g << aGreenShift) |
+													(b << aBlueShift);
+											}
+											else
+												aDestPixels++;
+
+											aFPSrcX += anAddX;
+										}
+
+										aDestPixelsRow += mLockedSurfaceDesc.lPitch/4;
+										aFPSrcY += anAddY;
+									}
+								}
+							}
+
+							UnlockSurface();
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			if ((mDrawToBits) || (mHasAlpha) || (mHasTrans) || (mDriver->Is3D()))
+			{
+				MemoryImage::BltStretched(theImage, theDestRectOrig, theSrcRectOrig, theClipRect, theColor, theDrawMode, fastStretch, mirror);
+				return;
+			}
+
+			MemoryImage aTempImage(mApp);
+			Rect aTempRect(0, 0, theDestRect.mWidth, theDestRect.mHeight);
+
+			aTempImage.Create(theDestRect.mWidth, theDestRect.mHeight);
+			aTempImage.SlowStretchBlt(theImage, aTempRect, theSrcRect, theColor, 0);
+
+			Blt(&aTempImage, theDestRect.mX, theDestRect.mY, aTempRect, theColor, theDrawMode);
+		}
+
+		DeleteAllNonSurfaceData();
+	}
+
+	DeleteAllNonSurfaceData();
 }
 
 void DeviceImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
