@@ -154,7 +154,7 @@ bool BSpline::GetNextPoint(float &x, float &y, float &t, float i_maxStepDistance
 	float aT = t;
 	float aX;
 	float aY;
-	do
+	while (true)
 	{
 		aT += aStep;
 		aX = GetXPoint(aT);
@@ -163,7 +163,9 @@ bool BSpline::GetNextPoint(float &x, float &y, float &t, float i_maxStepDistance
 		float dy = aY - aStartY;
 		if (aMaxDistSq <= dx * dx + dy * dy)
 			break;
-	} while (!(aT > (float)(mXPoints.size() - 1)));
+		if (aT > mXPoints.size() - 1)
+			break;
+	}
 
 	x = aX;
 	y = aY;

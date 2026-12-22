@@ -8,6 +8,9 @@
 #include "SexyAppFramework/Common.h"
 
 #include "PlantAnimRig_PowerLily.h"
+#include "ReflectionBuilder.h"
+
+/////////////// Lifecycle ///////////////
 
 PlantAnimRig_PowerLily::PlantAnimRig_PowerLily()
 {
@@ -17,7 +20,18 @@ PlantAnimRig_PowerLily::~PlantAnimRig_PowerLily()
 {
 }
 
-#include "ReflectionBuilder.h"
+/////////////// Logic ///////////////
+
+bool PlantAnimRig_PowerLily::PlayPlantFoodSpawn(AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	if (PlayAndStop("animation", SELECT_EXACT, i_onAnimStopped) == -1)
+		return false;
+
+	m_state = PLANTANIM_USERDEFINED;
+	return true;
+}
+
+/////////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(PlantAnimRig_PowerLily);
 

@@ -185,11 +185,8 @@ void RtDbTable::IntegrityCheck()
 
 void RtDbTable::GrowSlotVector(uint32 inSlotCount, const std::string& theFilename)
 {
-	if (gSexyAppBase && gSexyAppBase->mResourceManager && gSexyAppBase->mResourceManager->GetDelayLoadedRSBSlotCount())
-	{
-		if (theFilename == gSexyAppBase->mResourceManager->GetLastNonDelayLoadRSBManifestName())
-			inSlotCount += gSexyAppBase->mResourceManager->GetDelayLoadedRSBSlotCount();
-	}
+	if (gSexyAppBase && gSexyAppBase->mResourceManager && gSexyAppBase->mResourceManager->GetDelayLoadedRSBSlotCount() && theFilename == gSexyAppBase->mResourceManager->GetLastNonDelayLoadRSBManifestName())
+		inSlotCount += gSexyAppBase->mResourceManager->GetDelayLoadedRSBSlotCount();
 
 	uint32 oldSlotCount = mSlotCount;
 	Slot* oldSlots = mSlots;
@@ -229,8 +226,8 @@ void RtDbTable::GrowSlotVector(uint32 inSlotCount, const std::string& theFilenam
 				head->RingSetNextDirect((Slot*)((char*)next + delta));
 		}
 
-		slot = (Slot*)((char*)mSlots + oldSize);
 	}
+	slot = mSlots + oldSlotCount;
 
 	for (uint32 i = oldSlotCount; i < mSlotCount; i++, slot++)
 	{
@@ -282,23 +279,33 @@ void RtDbTable::FreeSlot(Slot* inSlot, bool inDeferDelete)
 		mCondemnedSlotCount++;
 		return;
 	}
+
 	if (inSlot - mSlots <= 0xffff)
 	{
 		if (inSlot->mRevision < 0xfffffffe)
 		{
 			inSlot->RingLinkAfter(&mFreeListHead);
-		mFreeSlotCount++;
-			return;
+			mFreeSlotCount++;
+		}
+		else
+		{
+			inSlot->RingLinkAfter(&mRetiredListHead);
+			mRetiredSlotCount++;
 		}
 	}
-	else if (inSlot->mRevision < 0xffffff)
+	else
 	{
-		inSlot->RingLinkBefore(&mFreeListHead);
-		mFreeSlotCount++;
-		return;
+		if (inSlot->mRevision < 0xffffff)
+		{
+			inSlot->RingLinkBefore(&mFreeListHead);
+			mFreeSlotCount++;
+		}
+		else
+		{
+			inSlot->RingLinkAfter(&mRetiredListHead);
+			mRetiredSlotCount++;
+		}
 	}
-	inSlot->RingLinkAfter(&mRetiredListHead);
-		mRetiredSlotCount++;
 }
 
 void RtDbTable::RunDeferredDeletions()
@@ -345,20 +352,16 @@ void RtDbTable::SetSlotObjectDeletionMode(Slot* inSlot, EObjectDeletionMode inMo
 RtId RtDbTable::AllocId(RtObject* inObject, EObjectDeletionMode inObjectDeletionMode, bool inIsStandalone, RtId::Uid* inOptExistingUid)
 {
 	Slot* slot = AllocSlot();
-	uint32 refCount = slot->mRefCountAndFlags + 1;
-	if (__builtin_expect(!inIsStandalone, 1))
-		slot->mRefCountAndFlags = refCount | Slot::SLOTF_Used;
-	else
-		slot->mRefCountAndFlags = refCount | Slot::SLOTF_Used | Slot::SLOTF_Standalone;
+	slot->mRefCountAndFlags++;
+	slot->mRefCountAndFlags |= Slot::SLOTF_Used;
+	if (inIsStandalone)
+		slot->mRefCountAndFlags |= Slot::SLOTF_Standalone;
+
 	mUsedSlotCount++;
 	slot->mObject = inObject;
 	SetSlotObjectDeletionMode(slot, inObjectDeletionMode);
-
 	RtId id = GetIdForSlot(slot);
-	if (inOptExistingUid)
-		slot->mUid = *inOptExistingUid;
-	else
-		slot->mUid = RtId::Uid(id);
+	slot->mUid = inOptExistingUid ? *inOptExistingUid : RtId::Uid(id);
 
 	mUidToIdMap[slot->mUid] = id.GetValue();
 	OnIdCreated(id);
@@ -506,8 +509,9 @@ bool RtDbTable::GetObjectIsWatched(const RtId& inId) const
 RtId::Uid RtDbTable::GetUidForId(const RtId& inId) const
 {
 	Slot* slot = GetSlotForId(inId, true);
-	RtId::Uid uid = slot ? slot->mUid : RtId::Uid();
-	return uid;
+	if (!slot)
+		return RtId::Uid();
+	return slot->mUid;
 }
 
 RtId RtDbTable::GetIdForUid(const RtId::Uid& inUid) const
@@ -800,29 +804,6 @@ bool RtDbTable::saveToFile(RtSerialRtonWriter& rtonWriter, const std::string& fi
 	return gSexyAppBase->WriteBytesToFile(fileName, data, dataLen);
 }
 
-bool RtDbTable::SavePackage(RtSerialRtonWriter& rtonWriter, const std::string& inPackageFileName, const bool inAsJSON, const bool doEncryption)
-{
-	bool result = false;
-	RtSerialRtonSync sync(&rtonWriter);
-	if (SerializeTable(&sync))
-	{
-		if (inPackageFileName.empty())
-		{
-			result = saveToFile(rtonWriter, WStringToString(mCurrentPackageFileName), inAsJSON, doEncryption);
-		}
-		else
-		{
-			result = saveToFile(rtonWriter, inPackageFileName, inAsJSON, doEncryption);
-			if (result)
-			{
-				RtName name(StringToWString(inPackageFileName));
-				SetCurrentPackageName(name);
-			}
-		}
-	}
-	return result;
-}
-
 /////////////// Serialization ///////////////
 
 void RtDbTable::SerializeAllAliasesToRton(RtSerialRtonWriter& inRtonWriter, const std::string& inArrayKeyName)
@@ -865,83 +846,6 @@ bool RtDbTable::SerializeRtIdAliasesToRton(RtSerialRtonWriter& inRtonWriter, con
 		}
 	}
 	inRtonWriter.EndArray();
-	return true;
-}
-
-bool RtDbTable::SerializeTableFirstPass(RtSerialRtonSync* inSync, std::vector<RtObject*>& inoutObjectList, const std::string& fileName)
-{
-	if (inSync->IsWriting())
-		return true;
-
-	RtSerialRtonReader* reader = inSync->GetReader();
-	reader->BeginDocumentObject();
-	if (reader->ReadInt32("version", 0) != 1)
-		return false;
-
-	Reset(false);
-	OnTableLoadingEvent(*this);
-	RtId::StaticSetImplicitTableIndex(mTableIndex);
-
-	uint32 objectCount = 0;
-	if (reader->BeginArray("objects", objectCount))
-	{
-		inoutObjectList.reserve(objectCount);
-		inoutObjectList.resize(objectCount);
-
-		for (uint32 i = 0; i < objectCount; i++)
-		{
-			reader->BeginObject(NULL);
-
-			RtId::Uid uid;
-			std::string uidString = reader->ReadString("uid", "");
-			uid = !uidString.empty() ? RtId::Uid::StaticParse(uidString) : RtId::Uid(i, 1, 0xffffffff);
-
-			Slot* slot = AllocSlot();
-			slot->mRefCountAndFlags = (slot->mRefCountAndFlags + 1) | Slot::SLOTF_Used | Slot::SLOTF_Standalone;
-			mUsedSlotCount++;
-			slot->mObject = NULL;
-			SetSlotObjectDeletionMode(slot, ODM_Auto);
-
-			RtId id = GetIdForSlot(slot);
-			slot->mUid = uid;
-			mUidToIdMap[slot->mUid] = id.GetValue();
-			OnIdCreated(id);
-
-			RtClass* objectClass;
-			RtObject* object;
-			const char* className = reader->ReadStringDirect("objclass");
-			if (className && (objectClass = RtClass::StaticGetClassNamed(className)) && (object = slot->mObject = objectClass->New()))
-			{
-				inoutObjectList[i] = object;
-
-				uint32 aliasCount = 0;
-				if (reader->BeginArray("aliases", aliasCount))
-				{
-					for (uint32 j = 0; j < aliasCount; j++)
-					{
-						std::wstring alias = reader->ReadWString(NULL, L"");
-						if (!alias.empty())
-						{
-							RtName aliasName(alias);
-							if (!(mAliasNameToUidMap.find(aliasName) != mAliasNameToUidMap.end()))
-								mAliasNameToUidMap[RtName(alias)] = slot->mUid;
-						}
-					}
-					reader->EndArray();
-				}
-			}
-			else
-			{
-				ReleaseId(id);
-			}
-
-			reader->EndObject();
-		}
-		reader->EndArray();
-	}
-
-	RtId::StaticSetImplicitTableIndex(0xffffffff);
-	reader->EndDocumentObject();
 	return true;
 }
 

@@ -79,6 +79,27 @@ void Transform::RotateDeg(float rot)
 
 /////////////// Matrix ///////////////
 
+void Transform::Scale(float sx, float sy)
+{
+	if (!mComplex)
+	{
+		if (mHaveRot || mTransX1 != 0 || mTransY1 != 0 || (sx < 0 && sx * mScaleX != -1) || sy < 0 || ((mTransX2 != 0 || mTransY2 != 0) && sx != sy))
+		{
+			MakeComplex();
+			mMatrix.Scale(sx, sy);
+			return;
+		}
+		mNeedCalcMatrix = true;
+		mHaveScale = true;
+		mScaleX *= sx;
+		mScaleY *= sy;
+		mTransX2 *= sx;
+		mTransY2 *= sy;
+	}
+	else
+		mMatrix.Scale(sx, sy);
+}
+
 void Transform::MakeComplex()
 {
 	if (!mComplex)

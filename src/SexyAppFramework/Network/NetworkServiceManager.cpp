@@ -263,6 +263,27 @@ NetworkServiceManager::RequestId NetworkServiceManager::MakeRequest( const Struc
 	return inUseRequestId;
 }
 
+void NetworkServiceManager::HttpReceivedResponse(IHttpTransaction* http)
+{
+	Slot* slot = (Slot*)http->GetUserData();
+	if (UpdateRequestsPendingCancel(slot))
+		return;
+
+	int statusCode = slot->request.httpTransaction->GetStatusCode();
+	if (slot->request.IsResumableRequest() && (!slot->request.GetResumableRequestInfo() || !slot->request.GetResumableRequestInfo()->IsValidResumableDownloadHttpStatus(statusCode)))
+		slot->request.ConvertToNonResumableRequest();
+	if (slot->request.IsResumableRequest())
+	{
+		std::string contentRange = http->GetResponseHeader("Content-Range");
+		std::string lastModified = http->GetResponseHeader("Last-Modified");
+		int responseLength = http->GetResponseLength();
+		slot->request.GetResumableRequestInfo()->DispatchProgressNotification(slot->request.listener, slot->request.context);
+		slot->request.GetResumableRequestInfo()->HandleReceivedResponse(slot->request.listener, slot->request.context, contentRange, lastModified, statusCode, responseLength);
+	}
+	else
+		slot->responseBuffer = slot->response.GetBufferForTextRead();
+}
+
 void NetworkServiceManager::HttpReceivedData( IHttpTransaction* http, void* data, size_t length )
 {
 	Slot* slot = (Slot*)http->GetUserData();

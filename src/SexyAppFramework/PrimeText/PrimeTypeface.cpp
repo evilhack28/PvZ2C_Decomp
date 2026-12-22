@@ -232,42 +232,40 @@ PrimeTypeface* PrimeTypeface::FitString_Line(SexyString text, int maxWidth, int&
 {
 	EA::Text::Typesetter aTypesetter;
 	PrimeTypeface* aTypeface = this;
-	PrimeTypeface* aCurrent;
 	int aWidth;
+	PrimeTypeface* aShrunk;
 	do
 	{
-		aCurrent = aTypeface;
-		aWidth = aCurrent->SizeString_Line(text);
-		if (__builtin_expect(aWidth <= maxWidth, 1))
+		aWidth = aTypeface->SizeString_Line(text);
+		if (!(aWidth > maxWidth) || (aShrunk = aTypeface->ShrunkTypeface()) == NULL)
 			break;
-		aTypeface = aCurrent->ShrunkTypeface();
+
+		aTypeface = aShrunk;
 	}
-	while (aTypeface);
+	while (true);
+
 	resultWidth = aWidth;
-	return aCurrent;
+	return aTypeface;
 }
 
 PrimeTypeface* PrimeTypeface::FitString_Paragraph(SexyString text, int maxWidth, int maxHeight, int& resultHeight)
 {
-	float aLayoutWidth = maxWidth;
 	EA::Text::Typesetter aTypesetter;
+	int aMaxHeight = maxHeight + ParagraphFitSlack;
 	PrimeTypeface* aTypeface = this;
-	int aWidth, aHeight;
-	int aLimit = maxHeight + ParagraphFitSlack;
-	for (;;)
+	int aWidth;
+	int aHeight;
+	PrimeTypeface* aShrunk;
+	do
 	{
-		aTypeface->SizeString_Paragraph(text, aWidth, aHeight, aLayoutWidth);
-		if (__builtin_expect(aHeight > aLimit, 0))
-		{
-			PrimeTypeface* aShrunk = aTypeface->ShrunkTypeface();
-			if (aShrunk)
-			{
-				aTypeface = aShrunk;
-				continue;
-			}
-		}
-		break;
+		aTypeface->SizeString_Paragraph(text, aWidth, aHeight, maxWidth);
+		if (aHeight <= aMaxHeight || (aShrunk = aTypeface->ShrunkTypeface()) == NULL)
+			break;
+
+		aTypeface = aShrunk;
 	}
+	while (true);
+
 	resultHeight = aHeight;
 	return aTypeface;
 }

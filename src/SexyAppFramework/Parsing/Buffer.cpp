@@ -813,3 +813,29 @@ int Buffer::GetBitsRequired(int theNum, bool isSigned)
 		aNumBits++;
 	return isSigned ? aNumBits + 1 : aNumBits;
 }
+
+int Buffer::ReadNumBits(int theBits, bool isSigned) const
+{
+	int aByteLength = (int) mData.size();
+
+	int theNum = 0;
+	bool bset = false;
+	for (int aBitNum = 0; aBitNum < theBits; aBitNum++)
+	{
+		int aBytePos = mReadBitPos/8;
+
+		if (aBytePos >= aByteLength)
+			break;
+
+		if (bset = (mData[aBytePos] & (1<<(mReadBitPos%8))) != 0)
+			theNum |= 1<<aBitNum;
+
+		mReadBitPos++;
+	}
+
+	if ((isSigned) && (bset)) // sign extend
+		for (int aBitNum = theBits; aBitNum < 32; aBitNum++)
+			theNum |= 1<<aBitNum;
+
+	return theNum;
+}

@@ -12,6 +12,8 @@
 #include "SexyAppFramework/IFileDriver.h"
 #include "SexyAppFramework/AsyncTaskManager.h"
 #include "SexyAppFramework/NetworkServiceManager.h"
+#include "SexyAppFramework/Crypt/md5.h"
+#include <sstream>
 
 using namespace Sexy;
 
@@ -278,6 +280,70 @@ bool ResumableRequestInfo::FinalizeResumeRequest(NetworkServiceListener* nsl, co
 }
 
 /////////////// Http ///////////////
+
+void ResumableRequestInfo::Prepare(NetworkServiceManager* inNetworkManager, const std::string& inUrl)
+{
+	NetworkServiceRequest* request = getParentRequest();
+	std::string fileName = GetFileName(GetTargetFilePath(), true);
+	if (GetTargetFilePath().empty() || fileName.empty() || !gSexyAppBase->mFileDriver->IsDataPathValid(GetTargetFilePath()))
+	{
+		ResumeRequestError(request->listener, request->context, NetworkServiceListener::ErrorNum_BadTargetFilePath);
+		request->MarkForCancellation(false);
+		return;
+	}
+	mCachedFileName = "partial_" + fileName + "_" + GetMD5(inUrl);
+	AsyncTaskManager* taskManager = AsyncTaskManager::DefaultAsyncTaskManager();
+	for (uint i = 0; ; i++)
+	{
+		std::stringstream queueName;
+		queueName << mCachedFileName << "_" << i;
+		mQueueName = queueName.str();
+		if (!taskManager->GetQueueByName(mQueueName))
+		{
+			taskManager->CreateQueue(mQueueName);
+			break;
+		}
+	}
+	bool resuming = false;
+	if (GetPos() != -1)
+	{
+		std::string cachedFilePath = GetResumeCachedFolder() + GetCachedFileName();
+		if (gSexyAppBase->FileExists(cachedFilePath))
+		{
+			uint64 fileSize = gSexyAppBase->mFileDriver->GetFileSize(cachedFilePath);
+			mLength = fileSize;
+			std::string requestInfoFilename = cachedFilePath + ".txt";
+			int fileResumePos = 0;
+			std::string fileLastModified = "";
+			bool read = ReadResumeFile(requestInfoFilename, fileResumePos, fileLastModified);
+			if (read && fileResumePos > 0 && fileSize >= fileResumePos)
+			{
+				if (fileSize == fileResumePos)
+				{
+					taskManager->AddTaskToQueue(new AsyncFinalizeResumeRequestTask(inNetworkManager, this, request->listener, request->context), getQueueName());
+					taskManager->AddTaskToQueue(new AsyncQueueCompletedSuccessfullyTask(request->TakeResumableInfoAndMarkForCancellation(false), request->listener, request->context), getQueueName());
+				}
+				else
+				{
+					ClearPos();
+					IncrPos(fileResumePos);
+					setLastModifiedTimeStamp(fileLastModified);
+					std::stringstream range;
+					range << "bytes=" << GetPos() << "-";
+					request->httpTransaction->SetRequestHeader("Range", range.str());
+					if (mUseIfRangeHeader)
+						request->httpTransaction->SetRequestHeader("If-Range", getLastModifiedTimeStamp());
+				}
+				resuming = true;
+			}
+		}
+	}
+	if (!resuming)
+	{
+		DeletePartialFiles();
+		ClearPos();
+	}
+}
 
 void ResumableRequestInfo::HandleReceivedResponse(NetworkServiceListener* listener, const void* context, std::string& RH_contentRange, std::string& RH_lastModified, int statusCode, int responseLength)
 {

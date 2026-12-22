@@ -10,6 +10,7 @@
 #include <EAStdC/EAScanf.h>
 #include <EAStdC/internal/ScanfCore.h>
 #include <EAStdC/EACType.h>
+#include <EAStdC/EAString.h>
 #include <EAStdC/EAMathHelp.h>
 #include <math.h>
 #include EA_ASSERT_HEADER
@@ -21,6 +22,8 @@ namespace EA
 {
 namespace StdC
 {
+extern uint8_t utf8lengthTable[256];
+
 namespace ScanfLocal
 {
 
@@ -1825,6 +1828,2731 @@ uint64_t ReadUint64_32(ReadFunction32 pReadFunction, void* pContext,
 
     return nValue;
 }
+
+const double powerTable[18] = { 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11 };
+
+double DoubleValue::ToDouble() const
+{
+    if(mExponent >= -6 && mExponent <= 11) // If we can handle the result quickly and accurately with a simple implementation...
+    {
+        // We could handle exponents bigger than this if we used a bigger table or (better) if we 
+        // wrote code that allowed us to apply a multiplier to the existing table. On the other hand,
+        // for our purposes it is uncommon to work with such huge numbers.
+        double result = 0.0;
+
+        for(int i = 0; i < mSigLen; ++i)
+            result = (result * 10.0) + (float)(mSigStr[i] - '0');
+
+        result *= powerTable[mExponent + 6];  // +6 because our smallest exponent above is 1e-6
+
+        return result;
+    }
+    else
+    {
+        // Negative exponents mean the number has a fractional component. 
+        // However, floating point hardware can't perfectly represent decimal
+        // fractions. A result of this, as noted in the above papers, is that
+        // a simple loop which multiplies by 10 won't yield an ideal floating 
+        // point representation for all decimal values. In the absence of 
+        // FPU hardware support for decimal to binary conversions, the only 
+        // way to achieve the ideal solution is to use an iterative approximating
+        // algorithm.
+        //
+        // Until we implement that algorithm we do a fallback to the system
+        // provided strtod function, which in many cases will implement such 
+        // an algorithm itself internally.
+
+        char buffer[kMaxSignificandDigits + 12];
+        int     i;
+
+        for(i = 0; i < mSigLen; ++i)
+            buffer[i] = mSigStr[i];
+
+        if(mExponent)
+        {
+            int multiplier;
+            int e = mExponent;
+
+            buffer[i++] = 'e';
+
+            if(e < 0)
+            {
+                buffer[i++] = '-';
+                e = -e;
+            }
+
+            if(e >= 100)
+                multiplier = 100;
+            else if(e >= 10)
+                multiplier = 10;
+            else
+                multiplier = 1;
+
+            while(multiplier)
+            {
+                buffer[i++] = (char)('0' + (e / multiplier));
+                e          %= multiplier;
+                multiplier /= 10;
+            }
+        }
+
+        buffer[i] = 0;
+
+        return strtod(buffer, NULL);  // This is not a fast function. That's why we want to replace it.
+    }
+}
+
+double ReadDouble8(ReadFunction8 pReadFunction, void* pContext,
+                   int nMaxFieldWidth, int cDecimalPoint, int& nReadCount, int& bOverflow)
+{
+    int             c;
+    DoubleValue     doubleValue;                // The string representation of the value, to be converted to actual value.
+    double          dValue            = 0.0;
+    int             nSpaceCount       = 0;
+    int             nSignCount        = 0;      // There's supposed to be just zero or one of these.
+    int             nFieldCount       = 0;
+    int             nExponent         = 0;
+    int             nExponentAdd      = 0;
+    bool            bNegative         = false;
+    bool            bExponentNegative = false;
+    ReadDoubleState state             = kRDSLeadingSpace;
+    const int       kRDSDone          = kRDSError | kRDSEnd;
+    const int       kRDSSuccess       = kRDSSignificandLeading | kRDSIntegerDigits  |
+                                        kRDSFractionLeading    | kRDSFractionDigits |
+                                        kRDSExponentLeading    | kRDSExponentDigits |
+                                        kRDSEnd;
+    nReadCount = 0;
+    bOverflow  = 0;
+
+    c = pReadFunction(kReadActionRead, 0, pContext);
+    nFieldCount++;
+
+    while((c != kReadError) && (nFieldCount <= nMaxFieldWidth) && !(state & kRDSDone))
+    {
+        switch((int)state)
+        {
+            case kRDSLeadingSpace:
+            {
+                if(Isspace((char8_t)c))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nSpaceCount++;
+                    break;
+                }
+
+                switch(c)
+                {
+                    case '-':
+                        bNegative = true;
+                        // Fall through
+                    case '+':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        nSignCount++;
+                        break;
+
+                    case 'i':  // Start of an "INF" or "INFINITY" sequence.
+                    case 'I':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSInfinity;
+                        break;
+
+                    case 'n':  // Start of an "NAN" or "NAN(...)" sequence.
+                    case 'N':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSNAN;
+                        break;
+
+                    default:
+                        state = kRDSSignificandBegin;
+                        break;
+                }
+
+                break;
+            }
+
+            case kRDSSignificandBegin:
+            {
+                if(c == cDecimalPoint)  // If there is no significand but there is instead the fraction-starting '.' char...
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSFractionBegin;
+                }
+                else if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSSignificandLeading;  // We eat leading zeroes.
+                }
+                else if(Isdigit((char8_t)c))
+                    state = kRDSIntegerDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSSignificandLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSIntegerDigits;
+
+                break;
+            }
+
+            case kRDSIntegerDigits:
+            {
+                if(Isdigit((char8_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                        doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    else
+                        nExponentAdd++; // Lose significant digits but increase the exponent multiplier, so that the final result is close intended value, though chopped.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                {
+                    if(c == cDecimalPoint)
+                    {
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSFractionDigits;
+                    }
+                    else
+                        state = kRDSSignificandEnd;
+                }
+
+                break;
+            }
+
+            case kRDSFractionBegin:
+            {
+                if(Isdigit((char8_t)c))
+                    state = kRDSFractionDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSFractionDigits:
+            {
+                if(Isdigit((char8_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                    {
+                        nExponentAdd--;  // Fractional digits reduce our multiplier.
+
+                        if((c != '0') || doubleValue.mSigLen)
+                            doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    } // Else lose the remaining fractional part.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSSignificandEnd;
+
+                break;
+            }
+
+            case kRDSSignificandEnd:
+            {
+                if(Toupper((char8_t)c) == 'E')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentBegin;
+                    break;
+                }
+
+                state = kRDSEnd;
+                break;
+            }
+
+            case kRDSExponentBegin:
+            {
+                if(c == '+')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else if(c == '-')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    bExponentNegative = 1;
+                }
+
+                state = kRDSExponentBeginDigits;
+
+                break;
+            }
+
+            case kRDSExponentBeginDigits:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentLeading;
+                }
+                else if(Isdigit((char8_t)c))
+                    state = kRDSExponentDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSExponentLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSExponentDigits;
+
+                break;
+            }
+
+            case kRDSExponentDigits:
+            {
+                if(Isdigit((char8_t)c))
+                {
+                    nExponent = (nExponent * 10) + (c - '0');
+
+                    if(nExponent > kMaxDoubleExponent)
+                        bOverflow = 1;
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSEnd;
+
+                break;
+            }
+
+            case kRDSInfinity:
+            {
+                // The C99 Standard specifies that we accept "INF" or "INFINITY", ignoring case.
+                int i = 1; // We have already matched the first 'I' char.
+
+                while((i < 8) && ((int)Toupper((char8_t)c) == (int)"INFINITY"[i]))
+                {
+                    i++;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+
+                if((i == 3) || (i == 8))
+                {
+                    if(bNegative)
+                        dValue = -kFloat64Infinity;
+                    else
+                        dValue =  kFloat64Infinity;
+
+                    nReadCount = nSpaceCount + nSignCount + i;
+
+                    return dValue; // Question: Do some FPUs refuse to accept infinity as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSNAN:
+            {
+                // The C99 Standard specifies that we accept "NAN" or "NAN(n-char-sequence)", ignoring case. The n-char-sequence is implementation-defined but is a string specifying a particular NAN.
+                int      i = 1; // We have already matched the first 'N' char.
+                int      j = 0;
+                //char8_t pNANString[24]; pNANString[0] = 0;
+
+                while((i < 4) && ((int)Toupper((char8_t)c) == (int)"NAN("[i]))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    i++;
+                }
+
+                if((i == 3) || (i == 4))
+                {
+                    if(i == 4)
+                    {
+                        while((j < 32) && (Isdigit((char8_t)c) || Isalpha((char8_t)c)))
+                        {
+                            //pNANString[j] = (char16_t)c;
+                            c = pReadFunction(kReadActionRead, 0, pContext);
+                            nFieldCount++;
+                            j++;
+                        }
+
+                        if(c != ')')
+                        {
+                            state = kRDSError;
+                            break;
+                        }
+                        else
+                            j++;
+                    }
+
+                    // We currently ignore pNANString. To consider: Support some explicit NAN types based on the content of pNANString.
+                    //pNANString[j] = 0;
+
+                    if(bNegative)
+                        dValue = -kFloat64NAN;
+                    else
+                        dValue =  kFloat64NAN;
+
+                    nReadCount = nSpaceCount + nSignCount + i + j;
+
+                    return dValue; // Question: Don't some FPUs refuse to accept NANs as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+        } // switch()
+
+    } // while()
+
+    // Return the final char back to the stream. It will typically be a 0 (nul terminator) char.
+    pReadFunction(kReadActionUnread, c, pContext);
+
+    if(state & kRDSSuccess)
+    {
+        nFieldCount--;
+        nReadCount = nFieldCount + nSpaceCount;
+    }
+    else
+    {
+        nFieldCount = 0;
+        nReadCount  = 0;
+    }
+
+    if(bExponentNegative)
+        nExponent = -nExponent;
+
+    // We've got a mSigStr/mExponent that is something like "123"/0 for the case of "123"
+    // We've got a mSigStr/mExponent that is something like "123456"/-3 for the case of "123.456"
+    // We remove trailing zeroes until we have at most just one trailing zero.
+    int i = doubleValue.mSigLen - 1;
+    const char8_t* pSig = doubleValue.mSigStr + i;
+
+    while((i > 0) && (*pSig == '0'))
+    {
+        i--;
+        nExponentAdd++;
+        pSig--;
+    }
+
+    if(i >= 0)
+        doubleValue.mSigLen  = (int16_t)(i + 1);
+    else
+    {
+        // In this case we have no significand or a significand of all zeroes.
+        // Thus we have zero with some exponent, and the result is always zero,
+        // even if we had some kind of apparent exponent overflow.
+        bOverflow = false;
+
+        return bNegative ? -0.0 : 0.0; // Usage of -0.0 requires that precise floating point be enabled under VC++. We ensure that above via EA_ENABLE_PRECISE_FP().
+
+        // Alternative processing:
+        // doubleValue.mSigLen    = 1;
+        // doubleValue.mSigStr[0] = '0';  // Leave nExponent as it is, which is probably zero.
+    }
+
+    doubleValue.mExponent = (int16_t)(nExponent + nExponentAdd);
+
+    if((doubleValue.mExponent < kMinDoubleExponent) || (doubleValue.mExponent > kMaxDoubleExponent))
+        bOverflow = 1;
+    // Note that it's still possible to have overflow if the exponent is present and less than max.
+
+    if(bOverflow)
+    {
+        if(bExponentNegative)       // If the value is very small, return zero.
+            return 0.0;
+        else
+        {
+            // We don't set errno here; instead we set it in the caller.
+            // errno = ERANGE;              // C99 standard, section 7.20.1.3-10
+
+            if(bNegative)                   // If the value is a very large negative value...
+                return -HUGE_VAL;    //    The C99 Standard (7.20.1.3-10) specifies that we return HUGE_VAL in the case of overflow.
+            else                            // Else the value is a very large positive value.
+                return  HUGE_VAL;
+        }
+    }
+
+    dValue = doubleValue.ToDouble();
+
+    if(dValue > DBL_MAX)   // If the value is denormalized too big...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+        dValue    = HUGE_VAL;
+    }
+    else if((dValue != 0.0) && (dValue < DBL_MIN))   // If the value is denormalized too small...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+      //dValue    = 0.0;        // "If the result underflows (7.12.1), the functions return a value whose magnitude is no greater than the smallest normalized positive number in the return type; whether errno acquires the value ERANGE is implementation-defined."
+    }
+
+    if(bNegative)
+        dValue = -dValue;
+
+    return dValue;
+}
+
+
+int VscanfCore(ReadFunction8 pReadFunction, void* pContext, const char8_t* pFormat, va_list arguments)
+{
+    int                 nAssignmentCount = 0;       // Number of assigned fields. This is the return value of this function. -1 in case of error.
+    int                 nConversionCount = 0;       // Number of processed fields. Will be >= the number of assigned fields.
+    int                 nReadCount;                 // Temporary holder.
+    int                 nReadCountSum = 0;          // Used to support the %n field.
+    const char8_t*      pFormatCurrent = pFormat;   // Current position within entire fd string.
+    char8_t*            pArgumentCurrent = NULL;    // Pointer to current va_list argument.
+    FormatData          fd;
+    int                 c = 0;                      // Temporary character.
+    long                longValue = 0;
+    unsigned long       ulongValue = 0;
+    long long           longLongValue = 0;
+    unsigned long long  ulongLongValue = 0;
+    double              dValue;
+    int                 bNegative;
+    int                 bIntegerOverflow;
+    int                 nBase;
+
+    pReadFunction(kReadActionBegin, sizeof(*pFormat), pContext);
+
+    while(*pFormatCurrent)
+    {
+        char8_t cFormat = *pFormatCurrent;
+
+        if(Isspace(cFormat))
+        {
+            do{
+                cFormat = *++pFormatCurrent;
+            } while(Isspace(cFormat));
+
+            while(Isspace((char8_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                ++nReadCountSum;
+
+            pReadFunction(kReadActionUnread, c, pContext);
+            continue;
+        }
+
+        if(cFormat != '%')
+        {
+            if((c = pReadFunction(kReadActionRead, 0, pContext)) != (int)cFormat)
+            {
+                pReadFunction(kReadActionUnread, c, pContext);
+                goto Done;
+            }
+
+            ++nReadCountSum;
+            ++pFormatCurrent;
+            continue;
+        }
+
+        pFormatCurrent = ReadFormat8(pFormatCurrent, &fd);
+
+        if((fd.mnType == '%') || fd.mbSkipAssignment)
+            pArgumentCurrent = NULL;
+        else
+            pArgumentCurrent = (char8_t*)va_arg(arguments, void*); // User arguments are always passed as pointers.
+
+        if((fd.mnType != 'n') && (pReadFunction(kReadActionGetLastError, 0, pContext) || pReadFunction(kReadActionGetAtEnd, 0, pContext)))
+            break;
+
+        switch (fd.mnType)
+        {
+            case '%':
+            {
+                while(Isspace((char8_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                    ++nReadCountSum;
+
+                if(c != '%')
+                {
+                    pReadFunction(kReadActionUnread, c, pContext);
+                    goto Done;
+                }
+
+                ++nReadCountSum;
+                break;
+            }
+
+            case 'n':
+            {
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch(fd.mModifier)
+                    {
+                        case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)nReadCountSum; break;
+                        case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)nReadCountSum; break;
+                        case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)nReadCountSum; break;
+                        case kModifierLong: *(long*)pArgumentCurrent = (long)nReadCountSum; break;
+                        case kModifierInt16:
+                        case kModifierShort: *(short*)pArgumentCurrent = (short)nReadCountSum; break;
+                        case kModifierInt8:
+                        case kModifierChar: *(char*)pArgumentCurrent = (char)nReadCountSum; break;
+                        case kModifierNone: *(int*)pArgumentCurrent = (int)nReadCountSum; break;
+                        default: break;
+                    }
+                }
+                continue;
+            }
+
+            case 'b':
+            case 'o':
+            case 'u':
+            case 'i':
+            case 'd':
+            case 'x':
+            case 'X':
+            {
+                if(fd.mnType == 'b')
+                    nBase = 2;
+                else if(fd.mnType == 'o')
+                    nBase = 8;
+                else if((fd.mnType == 'u') || (fd.mnType == 'd'))
+                    nBase = 10;
+                else if(fd.mnType == 'i')
+                    nBase = 0;
+                else
+                    nBase = 16;
+
+                switch(fd.mModifier)
+                {
+                    case kModifierInt64:
+                    case kModifierLongLong:
+                        ulongLongValue = ReadUint64_8(pReadFunction, pContext, UINT64_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt32:
+                    case kModifierLong:
+                        ulongValue = ReadUint64_8(pReadFunction, pContext, UINT32_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt16:
+                    case kModifierShort:
+                        ulongValue = ReadUint64_8(pReadFunction, pContext, UINT16_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt8:
+                    case kModifierChar:
+                    default:
+                        ulongValue = ReadUint64_8(pReadFunction, pContext, UINT8_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+                }
+
+                if(!nReadCount)
+                    goto Done;
+
+                if((fd.mnType == 'i') || (fd.mnType == 'd'))
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = -ulongLongValue;
+                        else
+                            longValue = -ulongValue;
+                    }
+                    else
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = (long long)ulongLongValue;
+                        else
+                            longValue = (long)ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)longLongValue; break;
+                            case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)longLongValue; break;
+                            case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)longValue; break;
+                            case kModifierLong: *(long*)pArgumentCurrent = (long)longValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(short*)pArgumentCurrent = (short)longValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(char*)pArgumentCurrent = (char)longValue; break;
+                            case kModifierNone: *(int*)pArgumentCurrent = (int)longValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+                else
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            ulongLongValue = -ulongLongValue;
+                        else
+                            ulongValue = -ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(uint64_t*)pArgumentCurrent = (uint64_t)ulongLongValue; break;
+                            case kModifierLongLong: *(unsigned long long*)pArgumentCurrent = (unsigned long long)ulongLongValue; break;
+                            case kModifierInt32: *(uint32_t*)pArgumentCurrent = (uint32_t)ulongValue; break;
+                            case kModifierLong: *(unsigned long*)pArgumentCurrent = (unsigned long)ulongValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(unsigned short*)pArgumentCurrent = (unsigned short)ulongValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(unsigned char*)pArgumentCurrent = (unsigned char)ulongValue; break;
+                            case kModifierNone: *(unsigned int*)pArgumentCurrent = (unsigned int)ulongValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'F':
+            case 'g':
+            case 'G':
+            case 'a':
+            case 'A':
+            {
+                dValue = ReadDouble8(pReadFunction, pContext, fd.mnWidth, fd.mDecimalPoint, nReadCount, bIntegerOverflow);
+
+                if(!nReadCount)
+                    goto Done;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch (fd.mModifier)
+                    {
+                        case kModifierLongDouble: *(long double*)pArgumentCurrent = dValue; break;
+                        case kModifierDouble:     *(double*)      pArgumentCurrent = (double)dValue; break;
+                        case kModifierNone:       *(float*)       pArgumentCurrent = (float) dValue; break;
+                        default:                 break;
+                    }
+
+                    nAssignmentCount++;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 's':
+            case 'S':
+            {
+                c = pReadFunction(kReadActionRead, 0, pContext);
+
+                while(Isspace((char8_t)c))
+                {
+                    ++nReadCountSum;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                }
+
+                pReadFunction(kReadActionUnread, c, pContext);
+            }
+
+            case '[':
+            {
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int stringTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            stringTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            stringTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            stringTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            stringTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get8(c))
+                    {
+                        uint8_t c8 = (uint8_t)c;
+
+                        switch(stringTypeSize)
+                        {
+                            case 1:
+                                *((uint8_t*)pArgumentCurrent) = c8;
+                                ++pArgumentCurrent;
+                                break;
+
+                            case 2:
+                            case 4:
+                            {
+                                if(c8 < 128)
+                                {
+                                    if(stringTypeSize == 2)
+                                        *((char16_t*)pArgumentCurrent) = c8;
+                                    else
+                                        *((char32_t*)pArgumentCurrent) = c8;
+                                }
+                                else
+                                {
+                                    char8_t      buffer[7];
+                                    const size_t utf8Len = utf8lengthTable[c8];
+                                    char16_t     c16[2];
+                                    char32_t     c32[2];
+                                    int          result;
+
+                                    buffer[0] = (char8_t)c8;
+
+                                    for(size_t i = 1; i < utf8Len; ++i)
+                                    {
+                                        c = pReadFunction(kReadActionRead, 0, pContext);
+
+                                        if(c < 0)
+                                        {
+                                            nAssignmentCount = -1;
+                                            goto Done;
+                                        }
+
+                                        ++nReadCount;
+                                        buffer[i] = (char8_t)c;
+                                    }
+
+                                    if(stringTypeSize == 2)
+                                        result = Strlcpy(c16, buffer, 2, utf8Len);
+                                    else
+                                        result = Strlcpy(c32, buffer, 2, utf8Len);
+
+                                    if(result < 0)
+                                    {
+                                        nAssignmentCount = -1;
+                                        goto Done;
+                                    }
+
+                                    if(stringTypeSize == 2)
+                                        *((char16_t*)pArgumentCurrent) = c16[0];
+                                    else
+                                        *((char32_t*)pArgumentCurrent) = c32[0];
+                                }
+
+                                pArgumentCurrent += stringTypeSize;
+                                break;
+                            }
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        goto Done;
+                    }
+
+                    switch (stringTypeSize)
+                    {
+                        case 1:
+                            *((char*)pArgumentCurrent)  = 0;
+                            break;
+
+                        case 2:
+                            *((char16_t*)pArgumentCurrent) = 0;
+                            break;
+
+                        case 4:
+                            *((char32_t*)pArgumentCurrent) = 0;
+                            break;
+                    }
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get8(c))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        break;
+                    }
+                }
+
+                if(fd.mnWidth >= 0)
+                    pReadFunction(kReadActionUnread, c, pContext);
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'c':
+            case 'C':
+            {
+                if(!fd.mbWidthSpecified)
+                    fd.mnWidth = 1;
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int charTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            charTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            charTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            charTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            charTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                    {
+                        switch (charTypeSize)
+                        {
+                            case 1:
+                                *((char*)pArgumentCurrent) = (char)(uint8_t)(unsigned)c;
+                                break;
+
+                            case 2:
+                                *((char16_t*)pArgumentCurrent) = (char16_t)c;
+                                break;
+
+                            case 4:
+                                *((char32_t*)pArgumentCurrent) = (char32_t)c;
+                                break;
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                        goto Done;
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                        goto Done;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case kFormatError:
+            default:
+                goto Done;
+        }
+    }
+
+    Done:
+    if((nConversionCount == 0) && pReadFunction(kReadActionGetLastError, 0, pContext))
+        nAssignmentCount = -1;
+    pReadFunction(kReadActionEnd, 0, pContext);
+    return nAssignmentCount;
+}
+
+double ReadDouble16(ReadFunction16 pReadFunction, void* pContext,
+                   int nMaxFieldWidth, int cDecimalPoint, int& nReadCount, int& bOverflow)
+{
+    int             c;
+    DoubleValue     doubleValue;                // The string representation of the value, to be converted to actual value.
+    double          dValue            = 0.0;
+    int             nSpaceCount       = 0;
+    int             nSignCount        = 0;      // There's supposed to be just zero or one of these.
+    int             nFieldCount       = 0;
+    int             nExponent         = 0;
+    int             nExponentAdd      = 0;
+    bool            bNegative         = false;
+    bool            bExponentNegative = false;
+    ReadDoubleState state             = kRDSLeadingSpace;
+    const int       kRDSDone          = kRDSError | kRDSEnd;
+    const int       kRDSSuccess       = kRDSSignificandLeading | kRDSIntegerDigits  |
+                                        kRDSFractionLeading    | kRDSFractionDigits |
+                                        kRDSExponentLeading    | kRDSExponentDigits |
+                                        kRDSEnd;
+    nReadCount = 0;
+    bOverflow  = 0;
+
+    c = pReadFunction(kReadActionRead, 0, pContext);
+    nFieldCount++;
+
+    while((c != kReadError) && (nFieldCount <= nMaxFieldWidth) && !(state & kRDSDone))
+    {
+        switch((int)state)
+        {
+            case kRDSLeadingSpace:
+            {
+                if(Isspace((char16_t)c))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nSpaceCount++;
+                    break;
+                }
+
+                switch(c)
+                {
+                    case '-':
+                        bNegative = true;
+                        // Fall through
+                    case '+':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        nSignCount++;
+                        break;
+
+                    case 'i':  // Start of an "INF" or "INFINITY" sequence.
+                    case 'I':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSInfinity;
+                        break;
+
+                    case 'n':  // Start of an "NAN" or "NAN(...)" sequence.
+                    case 'N':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSNAN;
+                        break;
+
+                    default:
+                        state = kRDSSignificandBegin;
+                        break;
+                }
+
+                break;
+            }
+
+            case kRDSSignificandBegin:
+            {
+                if(c == cDecimalPoint)  // If there is no significand but there is instead the fraction-starting '.' char...
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSFractionBegin;
+                }
+                else if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSSignificandLeading;  // We eat leading zeroes.
+                }
+                else if(Isdigit((char16_t)c))
+                    state = kRDSIntegerDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSSignificandLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSIntegerDigits;
+
+                break;
+            }
+
+            case kRDSIntegerDigits:
+            {
+                if(Isdigit((char16_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                        doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    else
+                        nExponentAdd++; // Lose significant digits but increase the exponent multiplier, so that the final result is close intended value, though chopped.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                {
+                    if(c == cDecimalPoint)
+                    {
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSFractionDigits;
+                    }
+                    else
+                        state = kRDSSignificandEnd;
+                }
+
+                break;
+            }
+
+            case kRDSFractionBegin:
+            {
+                if(Isdigit((char16_t)c))
+                    state = kRDSFractionDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSFractionDigits:
+            {
+                if(Isdigit((char16_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                    {
+                        nExponentAdd--;  // Fractional digits reduce our multiplier.
+
+                        if((c != '0') || doubleValue.mSigLen)
+                            doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    } // Else lose the remaining fractional part.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSSignificandEnd;
+
+                break;
+            }
+
+            case kRDSSignificandEnd:
+            {
+                if(Toupper((char16_t)c) == 'E')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentBegin;
+                    break;
+                }
+
+                state = kRDSEnd;
+                break;
+            }
+
+            case kRDSExponentBegin:
+            {
+                if(c == '+')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else if(c == '-')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    bExponentNegative = 1;
+                }
+
+                state = kRDSExponentBeginDigits;
+
+                break;
+            }
+
+            case kRDSExponentBeginDigits:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentLeading;
+                }
+                else if(Isdigit((char16_t)c))
+                    state = kRDSExponentDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSExponentLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSExponentDigits;
+
+                break;
+            }
+
+            case kRDSExponentDigits:
+            {
+                if(Isdigit((char16_t)c))
+                {
+                    nExponent = (nExponent * 10) + (c - '0');
+
+                    if(nExponent > kMaxDoubleExponent)
+                        bOverflow = 1;
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSEnd;
+
+                break;
+            }
+
+            case kRDSInfinity:
+            {
+                // The C99 Standard specifies that we accept "INF" or "INFINITY", ignoring case.
+                int i = 1; // We have already matched the first 'I' char.
+
+                while((i < 8) && ((int)Toupper((char16_t)c) == (int)"INFINITY"[i]))
+                {
+                    i++;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+
+                if(i == 3)
+                {
+                    if(bNegative)
+                        dValue = -kFloat64Infinity;
+                    else
+                        dValue =  kFloat64Infinity;
+
+                    nReadCount = nSpaceCount + nSignCount + i;
+
+                    return dValue; // Question: Do some FPUs refuse to accept infinity as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSNAN:
+            {
+                // The C99 Standard specifies that we accept "NAN" or "NAN(n-char-sequence)", ignoring case. The n-char-sequence is implementation-defined but is a string specifying a particular NAN.
+                int      i = 1; // We have already matched the first 'N' char.
+                int      j = 0;
+                //char16_t pNANString[24]; pNANString[0] = 0;
+
+                while((i < 4) && ((int)Toupper((char16_t)c) == (int)"NAN("[i]))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    i++;
+                }
+
+                if((i == 3) || (i == 4))
+                {
+                    if(i == 4)
+                    {
+                        while((j < 32) && (Isdigit((char16_t)c) || Isalpha((char16_t)c)))
+                        {
+                            //pNANString[j] = (char16_t)c;
+                            c = pReadFunction(kReadActionRead, 0, pContext);
+                            nFieldCount++;
+                            j++;
+                        }
+
+                        if(c != ')')
+                        {
+                            state = kRDSError;
+                            break;
+                        }
+                        else
+                            j++;
+                    }
+
+                    // We currently ignore pNANString. To consider: Support some explicit NAN types based on the content of pNANString.
+                    //pNANString[j] = 0;
+
+                    if(bNegative)
+                        dValue = -kFloat64NAN;
+                    else
+                        dValue =  kFloat64NAN;
+
+                    nReadCount = nSpaceCount + nSignCount + i + j;
+
+                    return dValue; // Question: Don't some FPUs refuse to accept NANs as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+        } // switch()
+
+    } // while()
+
+    // Return the final char back to the stream. It will typically be a 0 (nul terminator) char.
+    pReadFunction(kReadActionUnread, c, pContext);
+
+    if(state & kRDSSuccess)
+    {
+        nFieldCount--;
+        nReadCount = nFieldCount + nSpaceCount;
+    }
+    else
+    {
+        nFieldCount = 0;
+        nReadCount  = 0;
+    }
+
+    if(bExponentNegative)
+        nExponent = -nExponent;
+
+    // We've got a mSigStr/mExponent that is something like "123"/0 for the case of "123"
+    // We've got a mSigStr/mExponent that is something like "123456"/-3 for the case of "123.456"
+    // We remove trailing zeroes until we have at most just one trailing zero.
+    int i = doubleValue.mSigLen - 1;
+    const char8_t* pSig = doubleValue.mSigStr + i;
+
+    while((i > 0) && (*pSig == '0'))
+    {
+        i--;
+        nExponentAdd++;
+        pSig--;
+    }
+
+    if(i >= 0)
+        doubleValue.mSigLen  = (int16_t)(i + 1);
+    else
+    {
+        // In this case we have no significand or a significand of all zeroes.
+        // Thus we have zero with some exponent, and the result is always zero,
+        // even if we had some kind of apparent exponent overflow.
+        bOverflow = false;
+
+        return bNegative ? -0.0 : 0.0; // Usage of -0.0 requires that precise floating point be enabled under VC++. We ensure that above via EA_ENABLE_PRECISE_FP().
+
+        // Alternative processing:
+        // doubleValue.mSigLen    = 1;
+        // doubleValue.mSigStr[0] = '0';  // Leave nExponent as it is, which is probably zero.
+    }
+
+    doubleValue.mExponent = (int16_t)(nExponent + nExponentAdd);
+
+    if((doubleValue.mExponent < kMinDoubleExponent) || (doubleValue.mExponent > kMaxDoubleExponent))
+        bOverflow = 1;
+    // Note that it's still possible to have overflow if the exponent is present and less than max.
+
+    if(bOverflow)
+    {
+        if(bExponentNegative)       // If the value is very small, return zero.
+            return 0.0;
+        else
+        {
+            // We don't set errno here; instead we set it in the caller.
+            // errno = ERANGE;              // C99 standard, section 7.20.1.3-10
+
+            if(bNegative)                   // If the value is a very large negative value...
+                return -HUGE_VAL;    //    The C99 Standard (7.20.1.3-10) specifies that we return HUGE_VAL in the case of overflow.
+            else                            // Else the value is a very large positive value.
+                return  HUGE_VAL;
+        }
+    }
+
+    dValue = doubleValue.ToDouble();
+
+    if(dValue > DBL_MAX)   // If the value is denormalized too big...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+        dValue    = HUGE_VAL;
+    }
+    else if((dValue != 0.0) && (dValue < DBL_MIN))   // If the value is denormalized too small...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+      //dValue    = 0.0;        // "If the result underflows (7.12.1), the functions return a value whose magnitude is no greater than the smallest normalized positive number in the return type; whether errno acquires the value ERANGE is implementation-defined."
+    }
+
+    if(bNegative)
+        dValue = -dValue;
+
+    return dValue;
+}
+
+
+int VscanfCore(ReadFunction16 pReadFunction, void* pContext, const char16_t* pFormat, va_list arguments)
+{
+    int                 nAssignmentCount = 0;       // Number of assigned fields. This is the return value of this function. -1 in case of error.
+    int                 nConversionCount = 0;       // Number of processed fields. Will be >= the number of assigned fields.
+    int                 nReadCount;                 // Temporary holder.
+    int                 nReadCountSum = 0;          // Used to support the %n field.
+    const char16_t*     pFormatCurrent = pFormat;   // Current position within entire fd string.
+    char8_t*            pArgumentCurrent = NULL;    // Pointer to current va_list argument.
+    FormatData          fd;
+    int                 c = 0;                      // Temporary character.
+    long                longValue = 0;
+    unsigned long       ulongValue = 0;
+    long long           longLongValue = 0;
+    unsigned long long  ulongLongValue = 0;
+    double              dValue;
+    int                 bNegative;
+    int                 bIntegerOverflow;
+    int                 nBase;
+
+    pReadFunction(kReadActionBegin, sizeof(*pFormat), pContext);
+
+    while(*pFormatCurrent)
+    {
+        char16_t cFormat = *pFormatCurrent;
+
+        if(Isspace(cFormat))
+        {
+            do{
+                cFormat = *++pFormatCurrent;
+            } while(Isspace(cFormat));
+
+            while(Isspace((char16_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                ++nReadCountSum;
+
+            pReadFunction(kReadActionUnread, c, pContext);
+            continue;
+        }
+
+        if(cFormat != '%')
+        {
+            if((c = pReadFunction(kReadActionRead, 0, pContext)) != (int)cFormat)
+            {
+                pReadFunction(kReadActionUnread, c, pContext);
+                goto Done;
+            }
+
+            ++nReadCountSum;
+            ++pFormatCurrent;
+            continue;
+        }
+
+        pFormatCurrent = ReadFormat16(pFormatCurrent, &fd);
+
+        if((fd.mnType == '%') || fd.mbSkipAssignment)
+            pArgumentCurrent = NULL;
+        else
+            pArgumentCurrent = (char8_t*)va_arg(arguments, void*); // User arguments are always passed as pointers.
+
+        if((fd.mnType != 'n') && (pReadFunction(kReadActionGetLastError, 0, pContext) || pReadFunction(kReadActionGetAtEnd, 0, pContext)))
+            break;
+
+        switch (fd.mnType)
+        {
+            case '%':
+            {
+                while(Isspace((char16_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                    ++nReadCountSum;
+
+                if(c != '%')
+                {
+                    pReadFunction(kReadActionUnread, c, pContext);
+                    goto Done;
+                }
+
+                ++nReadCountSum;
+                break;
+            }
+
+            case 'n':
+            {
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch(fd.mModifier)
+                    {
+                        case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)nReadCountSum; break;
+                        case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)nReadCountSum; break;
+                        case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)nReadCountSum; break;
+                        case kModifierLong: *(long*)pArgumentCurrent = (long)nReadCountSum; break;
+                        case kModifierInt16:
+                        case kModifierShort: *(short*)pArgumentCurrent = (short)nReadCountSum; break;
+                        case kModifierInt8:
+                        case kModifierChar: *(char*)pArgumentCurrent = (char)nReadCountSum; break;
+                        case kModifierNone: *(int*)pArgumentCurrent = (int)nReadCountSum; break;
+                        default: break;
+                    }
+                }
+                continue;
+            }
+
+            case 'b':
+            case 'o':
+            case 'u':
+            case 'i':
+            case 'd':
+            case 'x':
+            case 'X':
+            {
+                if(fd.mnType == 'b')
+                    nBase = 2;
+                else if(fd.mnType == 'o')
+                    nBase = 8;
+                else if((fd.mnType == 'u') || (fd.mnType == 'd'))
+                    nBase = 10;
+                else if(fd.mnType == 'i')
+                    nBase = 0;
+                else
+                    nBase = 16;
+
+                switch(fd.mModifier)
+                {
+                    case kModifierInt64:
+                    case kModifierLongLong:
+                        ulongLongValue = ReadUint64_16(pReadFunction, pContext, UINT64_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt32:
+                    case kModifierLong:
+                        ulongValue = ReadUint64_16(pReadFunction, pContext, UINT32_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt16:
+                    case kModifierShort:
+                        ulongValue = ReadUint64_16(pReadFunction, pContext, UINT16_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt8:
+                    case kModifierChar:
+                    default:
+                        ulongValue = ReadUint64_16(pReadFunction, pContext, UINT8_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+                }
+
+                if(!nReadCount)
+                    goto Done;
+
+                if((fd.mnType == 'i') || (fd.mnType == 'd'))
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = -ulongLongValue;
+                        else
+                            longValue = -ulongValue;
+                    }
+                    else
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = (long long)ulongLongValue;
+                        else
+                            longValue = (long)ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)longLongValue; break;
+                            case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)longLongValue; break;
+                            case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)longValue; break;
+                            case kModifierLong: *(long*)pArgumentCurrent = (long)longValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(short*)pArgumentCurrent = (short)longValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(char*)pArgumentCurrent = (char)longValue; break;
+                            case kModifierNone: *(int*)pArgumentCurrent = (int)longValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+                else
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            ulongLongValue = -ulongLongValue;
+                        else
+                            ulongValue = -ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(uint64_t*)pArgumentCurrent = (uint64_t)ulongLongValue; break;
+                            case kModifierLongLong: *(unsigned long long*)pArgumentCurrent = (unsigned long long)ulongLongValue; break;
+                            case kModifierInt32: *(uint32_t*)pArgumentCurrent = (uint32_t)ulongValue; break;
+                            case kModifierLong: *(unsigned long*)pArgumentCurrent = (unsigned long)ulongValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(unsigned short*)pArgumentCurrent = (unsigned short)ulongValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(unsigned char*)pArgumentCurrent = (unsigned char)ulongValue; break;
+                            case kModifierNone: *(unsigned int*)pArgumentCurrent = (unsigned int)ulongValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'F':
+            case 'g':
+            case 'G':
+            case 'a':
+            case 'A':
+            {
+                dValue = ReadDouble16(pReadFunction, pContext, fd.mnWidth, fd.mDecimalPoint, nReadCount, bIntegerOverflow);
+
+                if(!nReadCount)
+                    goto Done;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch (fd.mModifier)
+                    {
+                        case kModifierLongDouble: *(long double*)pArgumentCurrent = dValue; break;
+                        case kModifierDouble:     *(double*)      pArgumentCurrent = (double)dValue; break;
+                        case kModifierNone:       *(float*)       pArgumentCurrent = (float) dValue; break;
+                        default:                 break;
+                    }
+
+                    nAssignmentCount++;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 's':
+            case 'S':
+            {
+                c = pReadFunction(kReadActionRead, 0, pContext);
+
+                while(Isspace((char16_t)c))
+                {
+                    ++nReadCountSum;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                }
+
+                pReadFunction(kReadActionUnread, c, pContext);
+            }
+
+            case '[':
+            {
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int stringTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            stringTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            stringTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            stringTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            stringTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get16(c))
+                    {
+                        char16_t c16 = (char16_t)(unsigned)c;
+
+                        switch(stringTypeSize)
+                        {
+                            case 1:
+                                // This Strlcpy (16 to 8) can never fail.
+                                pArgumentCurrent += Strlcpy((char8_t*)pArgumentCurrent, &c16, 7, 1);
+                                break;
+
+                            case 2:
+                                *((char16_t*)pArgumentCurrent) = (char16_t)c16;
+                                pArgumentCurrent += sizeof(char16_t);
+                                break;
+
+                            case 4:
+                                *((char32_t*)pArgumentCurrent) = c16;
+                                pArgumentCurrent += sizeof(char32_t);
+                                break;
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        goto Done;
+                    }
+
+                    switch (stringTypeSize)
+                    {
+                        case 1:
+                            *((char*)pArgumentCurrent)  = 0;
+                            break;
+
+                        case 2:
+                            *((char16_t*)pArgumentCurrent) = 0;
+                            break;
+
+                        case 4:
+                            *((char32_t*)pArgumentCurrent) = 0;
+                            break;
+                    }
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get16(c))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        break;
+                    }
+                }
+
+                if(fd.mnWidth >= 0)
+                    pReadFunction(kReadActionUnread, c, pContext);
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'c':
+            case 'C':
+            {
+                if(!fd.mbWidthSpecified)
+                    fd.mnWidth = 1;
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int charTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            charTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            charTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            charTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            charTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                    {
+                        switch (charTypeSize)
+                        {
+                            case 1:
+                                *((char*)pArgumentCurrent) = (char)(uint8_t)(unsigned)c;
+                                break;
+
+                            case 2:
+                                *((char16_t*)pArgumentCurrent) = (char16_t)c;
+                                break;
+
+                            case 4:
+                                *((char32_t*)pArgumentCurrent) = (char32_t)c;
+                                break;
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                        goto Done;
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                        goto Done;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case kFormatError:
+            default:
+                goto Done;
+        }
+    }
+
+    Done:
+    if((nConversionCount == 0) && pReadFunction(kReadActionGetLastError, 0, pContext))
+        nAssignmentCount = -1;
+    pReadFunction(kReadActionEnd, 0, pContext);
+    return nAssignmentCount;
+}
+
+double ReadDouble32(ReadFunction32 pReadFunction, void* pContext,
+                   int nMaxFieldWidth, int cDecimalPoint, int& nReadCount, int& bOverflow)
+{
+    int             c;
+    DoubleValue     doubleValue;                // The string representation of the value, to be converted to actual value.
+    double          dValue            = 0.0;
+    int             nSpaceCount       = 0;
+    int             nSignCount        = 0;      // There's supposed to be just zero or one of these.
+    int             nFieldCount       = 0;
+    int             nExponent         = 0;
+    int             nExponentAdd      = 0;
+    bool            bNegative         = false;
+    bool            bExponentNegative = false;
+    ReadDoubleState state             = kRDSLeadingSpace;
+    const int       kRDSDone          = kRDSError | kRDSEnd;
+    const int       kRDSSuccess       = kRDSSignificandLeading | kRDSIntegerDigits  |
+                                        kRDSFractionLeading    | kRDSFractionDigits |
+                                        kRDSExponentLeading    | kRDSExponentDigits |
+                                        kRDSEnd;
+    nReadCount = 0;
+    bOverflow  = 0;
+
+    c = pReadFunction(kReadActionRead, 0, pContext);
+    nFieldCount++;
+
+    while((c != kReadError) && (nFieldCount <= nMaxFieldWidth) && !(state & kRDSDone))
+    {
+        switch((int)state)
+        {
+            case kRDSLeadingSpace:
+            {
+                if(Isspace((char32_t)c))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nSpaceCount++;
+                    break;
+                }
+
+                switch(c)
+                {
+                    case '-':
+                        bNegative = true;
+                        // Fall through
+                    case '+':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        nSignCount++;
+                        break;
+
+                    case 'i':  // Start of an "INF" or "INFINITY" sequence.
+                    case 'I':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSInfinity;
+                        break;
+
+                    case 'n':  // Start of an "NAN" or "NAN(...)" sequence.
+                    case 'N':
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSNAN;
+                        break;
+
+                    default:
+                        state = kRDSSignificandBegin;
+                        break;
+                }
+
+                break;
+            }
+
+            case kRDSSignificandBegin:
+            {
+                if(c == cDecimalPoint)  // If there is no significand but there is instead the fraction-starting '.' char...
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSFractionBegin;
+                }
+                else if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSSignificandLeading;  // We eat leading zeroes.
+                }
+                else if(Isdigit((char32_t)c))
+                    state = kRDSIntegerDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSSignificandLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSIntegerDigits;
+
+                break;
+            }
+
+            case kRDSIntegerDigits:
+            {
+                if(Isdigit((char32_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                        doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    else
+                        nExponentAdd++; // Lose significant digits but increase the exponent multiplier, so that the final result is close intended value, though chopped.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                {
+                    if(c == cDecimalPoint)
+                    {
+                        c = pReadFunction(kReadActionRead, 0, pContext);
+                        nFieldCount++;
+                        state = kRDSFractionDigits;
+                    }
+                    else
+                        state = kRDSSignificandEnd;
+                }
+
+                break;
+            }
+
+            case kRDSFractionBegin:
+            {
+                if(Isdigit((char32_t)c))
+                    state = kRDSFractionDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSFractionDigits:
+            {
+                if(Isdigit((char32_t)c))
+                {
+                    if(doubleValue.mSigLen < kMaxSignificandDigits)  // If we have any more room...
+                    {
+                        nExponentAdd--;  // Fractional digits reduce our multiplier.
+
+                        if((c != '0') || doubleValue.mSigLen)
+                            doubleValue.mSigStr[doubleValue.mSigLen++] = (char)c;
+                    } // Else lose the remaining fractional part.
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSSignificandEnd;
+
+                break;
+            }
+
+            case kRDSSignificandEnd:
+            {
+                if(Toupper((char32_t)c) == 'E')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentBegin;
+                    break;
+                }
+
+                state = kRDSEnd;
+                break;
+            }
+
+            case kRDSExponentBegin:
+            {
+                if(c == '+')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else if(c == '-')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    bExponentNegative = 1;
+                }
+
+                state = kRDSExponentBeginDigits;
+
+                break;
+            }
+
+            case kRDSExponentBeginDigits:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    state = kRDSExponentLeading;
+                }
+                else if(Isdigit((char32_t)c))
+                    state = kRDSExponentDigits;
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSExponentLeading:
+            {
+                if(c == '0')
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSExponentDigits;
+
+                break;
+            }
+
+            case kRDSExponentDigits:
+            {
+                if(Isdigit((char32_t)c))
+                {
+                    nExponent = (nExponent * 10) + (c - '0');
+
+                    if(nExponent > kMaxDoubleExponent)
+                        bOverflow = 1;
+
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+                else
+                    state = kRDSEnd;
+
+                break;
+            }
+
+            case kRDSInfinity:
+            {
+                // The C99 Standard specifies that we accept "INF" or "INFINITY", ignoring case.
+                int i = 1; // We have already matched the first 'I' char.
+
+                while((i < 8) && ((int)Toupper((char32_t)c) == (int)"INFINITY"[i]))
+                {
+                    i++;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                }
+
+                if(i == 3)
+                {
+                    if(bNegative)
+                        dValue = -kFloat64Infinity;
+                    else
+                        dValue =  kFloat64Infinity;
+
+                    nReadCount = nSpaceCount + nSignCount + i;
+
+                    return dValue; // Question: Do some FPUs refuse to accept infinity as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+            case kRDSNAN:
+            {
+                // The C99 Standard specifies that we accept "NAN" or "NAN(n-char-sequence)", ignoring case. The n-char-sequence is implementation-defined but is a string specifying a particular NAN.
+                int      i = 1; // We have already matched the first 'N' char.
+                int      j = 0;
+                //char32_t pNANString[24]; pNANString[0] = 0;
+
+                while((i < 4) && ((int)Toupper((char32_t)c) == (int)"NAN("[i]))
+                {
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                    nFieldCount++;
+                    i++;
+                }
+
+                if((i == 3) || (i == 4))
+                {
+                    if(i == 4)
+                    {
+                        while((j < 32) && (Isdigit((char32_t)c) || Isalpha((char32_t)c)))
+                        {
+                            //pNANString[j] = (char16_t)c;
+                            c = pReadFunction(kReadActionRead, 0, pContext);
+                            nFieldCount++;
+                            j++;
+                        }
+
+                        if(c != ')')
+                        {
+                            state = kRDSError;
+                            break;
+                        }
+                        else
+                            j++;
+                    }
+
+                    // We currently ignore pNANString. To consider: Support some explicit NAN types based on the content of pNANString.
+                    //pNANString[j] = 0;
+
+                    if(bNegative)
+                        dValue = -kFloat64NAN;
+                    else
+                        dValue =  kFloat64NAN;
+
+                    nReadCount = nSpaceCount + nSignCount + i + j;
+
+                    return dValue; // Question: Don't some FPUs refuse to accept NANs as-is?
+                }
+                else
+                    state = kRDSError;
+
+                break;
+            }
+
+        } // switch()
+
+    } // while()
+
+    // Return the final char back to the stream. It will typically be a 0 (nul terminator) char.
+    pReadFunction(kReadActionUnread, c, pContext);
+
+    if(state & kRDSSuccess)
+    {
+        nFieldCount--;
+        nReadCount = nFieldCount + nSpaceCount;
+    }
+    else
+    {
+        nFieldCount = 0;
+        nReadCount  = 0;
+    }
+
+    if(bExponentNegative)
+        nExponent = -nExponent;
+
+    // We've got a mSigStr/mExponent that is something like "123"/0 for the case of "123"
+    // We've got a mSigStr/mExponent that is something like "123456"/-3 for the case of "123.456"
+    // We remove trailing zeroes until we have at most just one trailing zero.
+    int i = doubleValue.mSigLen - 1;
+    const char8_t* pSig = doubleValue.mSigStr + i;
+
+    while((i > 0) && (*pSig == '0'))
+    {
+        i--;
+        nExponentAdd++;
+        pSig--;
+    }
+
+    if(i >= 0)
+        doubleValue.mSigLen  = (int16_t)(i + 1);
+    else
+    {
+        // In this case we have no significand or a significand of all zeroes.
+        // Thus we have zero with some exponent, and the result is always zero,
+        // even if we had some kind of apparent exponent overflow.
+        bOverflow = false;
+
+        return bNegative ? -0.0 : 0.0; // Usage of -0.0 requires that precise floating point be enabled under VC++. We ensure that above via EA_ENABLE_PRECISE_FP().
+
+        // Alternative processing:
+        // doubleValue.mSigLen    = 1;
+        // doubleValue.mSigStr[0] = '0';  // Leave nExponent as it is, which is probably zero.
+    }
+
+    doubleValue.mExponent = (int16_t)(nExponent + nExponentAdd);
+
+    if((doubleValue.mExponent < kMinDoubleExponent) || (doubleValue.mExponent > kMaxDoubleExponent))
+        bOverflow = 1;
+    // Note that it's still possible to have overflow if the exponent is present and less than max.
+
+    if(bOverflow)
+    {
+        if(bExponentNegative)       // If the value is very small, return zero.
+            return 0.0;
+        else
+        {
+            // We don't set errno here; instead we set it in the caller.
+            // errno = ERANGE;              // C99 standard, section 7.20.1.3-10
+
+            if(bNegative)                   // If the value is a very large negative value...
+                return -HUGE_VAL;    //    The C99 Standard (7.20.1.3-10) specifies that we return HUGE_VAL in the case of overflow.
+            else                            // Else the value is a very large positive value.
+                return  HUGE_VAL;
+        }
+    }
+
+    dValue = doubleValue.ToDouble();
+
+    if(dValue > DBL_MAX)   // If the value is denormalized too big...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+        dValue    = HUGE_VAL;
+    }
+    else if((dValue != 0.0) && (dValue < DBL_MIN))   // If the value is denormalized too small...
+    {
+      // We don't set errno here; instead we set it in the caller.
+      //errno = ERANGE;         // C99 standard, section 7.20.1.3-10
+        bOverflow = 1;
+      //dValue    = 0.0;        // "If the result underflows (7.12.1), the functions return a value whose magnitude is no greater than the smallest normalized positive number in the return type; whether errno acquires the value ERANGE is implementation-defined."
+    }
+
+    if(bNegative)
+        dValue = -dValue;
+
+    return dValue;
+}
+
+int VscanfCore(ReadFunction32 pReadFunction, void* pContext, const char32_t* pFormat, va_list arguments)
+{
+    int                 nAssignmentCount = 0;       // Number of assigned fields. This is the return value of this function. -1 in case of error.
+    int                 nConversionCount = 0;       // Number of processed fields. Will be >= the number of assigned fields.
+    int                 nReadCount;                 // Temporary holder.
+    int                 nReadCountSum = 0;          // Used to support the %n field.
+    const char32_t*     pFormatCurrent = pFormat;   // Current position within entire fd string.
+    char8_t*            pArgumentCurrent = NULL;    // Pointer to current va_list argument.
+    FormatData          fd;
+    int                 c = 0;                      // Temporary character.
+    long                longValue = 0;
+    unsigned long       ulongValue = 0;
+    long long           longLongValue = 0;
+    unsigned long long  ulongLongValue = 0;
+    double              dValue;
+    int                 bNegative;
+    int                 bIntegerOverflow;
+    int                 nBase;
+
+    pReadFunction(kReadActionBegin, sizeof(*pFormat), pContext);
+
+    while(*pFormatCurrent)
+    {
+        char32_t cFormat = *pFormatCurrent;
+
+        if(Isspace(cFormat))
+        {
+            do{
+                cFormat = *++pFormatCurrent;
+            } while(Isspace(cFormat));
+
+            while(Isspace((char32_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                ++nReadCountSum;
+
+            pReadFunction(kReadActionUnread, c, pContext);
+            continue;
+        }
+
+        if(cFormat != '%')
+        {
+            if((c = pReadFunction(kReadActionRead, 0, pContext)) != (int)cFormat)
+            {
+                pReadFunction(kReadActionUnread, c, pContext);
+                goto Done;
+            }
+
+            ++nReadCountSum;
+            ++pFormatCurrent;
+            continue;
+        }
+
+        pFormatCurrent = ReadFormat32(pFormatCurrent, &fd);
+
+        if((fd.mnType == '%') || fd.mbSkipAssignment)
+            pArgumentCurrent = NULL;
+        else
+            pArgumentCurrent = (char8_t*)va_arg(arguments, void*); // User arguments are always passed as pointers.
+
+        if((fd.mnType != 'n') && (pReadFunction(kReadActionGetLastError, 0, pContext) || pReadFunction(kReadActionGetAtEnd, 0, pContext)))
+            break;
+
+        switch (fd.mnType)
+        {
+            case '%':
+            {
+                while(Isspace((char32_t)(c = pReadFunction(kReadActionRead, 0, pContext))))
+                    ++nReadCountSum;
+
+                if(c != '%')
+                {
+                    pReadFunction(kReadActionUnread, c, pContext);
+                    goto Done;
+                }
+
+                ++nReadCountSum;
+                break;
+            }
+
+            case 'n':
+            {
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch(fd.mModifier)
+                    {
+                        case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)nReadCountSum; break;
+                        case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)nReadCountSum; break;
+                        case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)nReadCountSum; break;
+                        case kModifierLong: *(long*)pArgumentCurrent = (long)nReadCountSum; break;
+                        case kModifierInt16:
+                        case kModifierShort: *(short*)pArgumentCurrent = (short)nReadCountSum; break;
+                        case kModifierInt8:
+                        case kModifierChar: *(char*)pArgumentCurrent = (char)nReadCountSum; break;
+                        case kModifierNone: *(int*)pArgumentCurrent = (int)nReadCountSum; break;
+                        default: break;
+                    }
+                }
+                continue;
+            }
+
+            case 'b':
+            case 'o':
+            case 'u':
+            case 'i':
+            case 'd':
+            case 'x':
+            case 'X':
+            {
+                if(fd.mnType == 'b')
+                    nBase = 2;
+                else if(fd.mnType == 'o')
+                    nBase = 8;
+                else if((fd.mnType == 'u') || (fd.mnType == 'd'))
+                    nBase = 10;
+                else if(fd.mnType == 'i')
+                    nBase = 0;
+                else
+                    nBase = 16;
+
+                switch(fd.mModifier)
+                {
+                    case kModifierInt64:
+                    case kModifierLongLong:
+                        ulongLongValue = ReadUint64_32(pReadFunction, pContext, UINT64_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt32:
+                    case kModifierLong:
+                        ulongValue = ReadUint64_32(pReadFunction, pContext, UINT32_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt16:
+                    case kModifierShort:
+                        ulongValue = ReadUint64_32(pReadFunction, pContext, UINT16_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+
+                    case kModifierInt8:
+                    case kModifierChar:
+                    default:
+                        ulongValue = ReadUint64_32(pReadFunction, pContext, UINT8_MAX, nBase, fd.mnWidth, nReadCount, bNegative, bIntegerOverflow);
+                        break;
+                }
+
+                if(!nReadCount)
+                    goto Done;
+
+                if((fd.mnType == 'i') || (fd.mnType == 'd'))
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = -ulongLongValue;
+                        else
+                            longValue = -ulongValue;
+                    }
+                    else
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            longLongValue = (long long)ulongLongValue;
+                        else
+                            longValue = (long)ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(int64_t*)pArgumentCurrent = (int64_t)longLongValue; break;
+                            case kModifierLongLong: *(long long*)pArgumentCurrent = (long long)longLongValue; break;
+                            case kModifierInt32: *(int32_t*)pArgumentCurrent = (int32_t)longValue; break;
+                            case kModifierLong: *(long*)pArgumentCurrent = (long)longValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(short*)pArgumentCurrent = (short)longValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(char*)pArgumentCurrent = (char)longValue; break;
+                            case kModifierNone: *(int*)pArgumentCurrent = (int)longValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+                else
+                {
+                    if(bNegative)
+                    {
+                        if((fd.mModifier == kModifierLongLong) || (fd.mModifier == kModifierInt64))
+                            ulongLongValue = -ulongLongValue;
+                        else
+                            ulongValue = -ulongValue;
+                    }
+
+                    if(pArgumentCurrent) // If we should write the value to a user argument...
+                    {
+                        switch(fd.mModifier)
+                        {
+                            case kModifierInt64: *(uint64_t*)pArgumentCurrent = (uint64_t)ulongLongValue; break;
+                            case kModifierLongLong: *(unsigned long long*)pArgumentCurrent = (unsigned long long)ulongLongValue; break;
+                            case kModifierInt32: *(uint32_t*)pArgumentCurrent = (uint32_t)ulongValue; break;
+                            case kModifierLong: *(unsigned long*)pArgumentCurrent = (unsigned long)ulongValue; break;
+                            case kModifierInt16:
+                            case kModifierShort: *(unsigned short*)pArgumentCurrent = (unsigned short)ulongValue; break;
+                            case kModifierInt8:
+                            case kModifierChar: *(unsigned char*)pArgumentCurrent = (unsigned char)ulongValue; break;
+                            case kModifierNone: *(unsigned int*)pArgumentCurrent = (unsigned int)ulongValue; break;
+                            default: break;
+                        }
+
+                        nAssignmentCount++;
+                    }
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'F':
+            case 'g':
+            case 'G':
+            case 'a':
+            case 'A':
+            {
+                dValue = ReadDouble32(pReadFunction, pContext, fd.mnWidth, fd.mDecimalPoint, nReadCount, bIntegerOverflow);
+
+                if(!nReadCount)
+                    goto Done;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    switch (fd.mModifier)
+                    {
+                        case kModifierLongDouble: *(long double*)pArgumentCurrent = dValue; break;
+                        case kModifierDouble:     *(double*)      pArgumentCurrent = (double)dValue; break;
+                        case kModifierNone:       *(float*)       pArgumentCurrent = (float) dValue; break;
+                        default:                 break;
+                    }
+
+                    nAssignmentCount++;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 's':
+            case 'S':
+            {
+                c = pReadFunction(kReadActionRead, 0, pContext);
+
+                while(Isspace((char32_t)c))
+                {
+                    ++nReadCountSum;
+                    c = pReadFunction(kReadActionRead, 0, pContext);
+                }
+
+                pReadFunction(kReadActionUnread, c, pContext);
+            }
+
+            case '[':
+            {
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int stringTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            stringTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            stringTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            stringTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            stringTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get32(c))
+                    {
+                        char32_t c32 = (char32_t)(unsigned)c;
+
+                        switch(stringTypeSize)
+                        {
+                            case 1:
+                                // This Strlcpy (32 to 8) can never fail.
+                                pArgumentCurrent += Strlcpy((char8_t*)pArgumentCurrent, &c32, 7, 1);
+                                break;
+
+                            case 2:
+                                *((char16_t*)pArgumentCurrent) = (char16_t)c32;
+                                pArgumentCurrent += sizeof(char16_t);
+                                break;
+
+                            case 4:
+                                *((char32_t*)pArgumentCurrent) = c32;
+                                pArgumentCurrent += sizeof(char32_t);
+                                break;
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        goto Done;
+                    }
+
+                    switch (stringTypeSize)
+                    {
+                        case 1:
+                            *((char*)pArgumentCurrent)  = 0;
+                            break;
+
+                        case 2:
+                            *((char16_t*)pArgumentCurrent) = 0;
+                            break;
+
+                        case 4:
+                            *((char32_t*)pArgumentCurrent) = 0;
+                            break;
+                    }
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1) && fd.mCharBitmap.Get32(c))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                    {
+                        pReadFunction(kReadActionUnread, c, pContext);
+                        break;
+                    }
+                }
+
+                if(fd.mnWidth >= 0)
+                    pReadFunction(kReadActionUnread, c, pContext);
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case 'c':
+            case 'C':
+            {
+                if(!fd.mbWidthSpecified)
+                    fd.mnWidth = 1;
+                nReadCount = 0;
+
+                if(pArgumentCurrent) // If we should write the value to a user argument...
+                {
+                    int charTypeSize;
+
+                    switch (fd.mModifier)
+                    {
+                        case kModifierInt8:
+                        case kModifierChar:
+                            charTypeSize = 1;
+                            break;
+
+                        case kModifierInt16:
+                            charTypeSize = 2;
+                            break;
+
+                        case kModifierInt32:
+                            charTypeSize = 4;
+                            break;
+
+                        case kModifierWChar:
+                            charTypeSize = sizeof(wchar_t);
+                            break;
+
+                        default:
+                            goto Done;
+                    }
+
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                    {
+                        switch (charTypeSize)
+                        {
+                            case 1:
+                                *((char*)pArgumentCurrent) = (char)(uint8_t)(unsigned)c;
+                                break;
+
+                            case 2:
+                                *((char16_t*)pArgumentCurrent) = (char16_t)c;
+                                break;
+
+                            case 4:
+                                *((char32_t*)pArgumentCurrent) = (char32_t)c;
+                                break;
+                        }
+
+                        ++nReadCount;
+                    }
+
+                    if(!nReadCount)
+                        goto Done;
+
+                    nAssignmentCount++;
+                }
+                else
+                {
+                    while(fd.mnWidth-- && ((c = pReadFunction(kReadActionRead, 0, pContext)) != -1))
+                        ++nReadCount;
+
+                    if(!nReadCount)
+                        goto Done;
+                }
+
+                nReadCountSum += nReadCount;
+                nConversionCount++;
+                break;
+            }
+
+            case kFormatError:
+            default:
+                goto Done;
+        }
+    }
+
+    Done:
+    if((nConversionCount == 0) && pReadFunction(kReadActionGetLastError, 0, pContext))
+        nAssignmentCount = -1;
+    pReadFunction(kReadActionEnd, 0, pContext);
+    return nAssignmentCount;
+}
+
 
 } // namespace ScanfLocal
 } // namespace StdC

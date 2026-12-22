@@ -150,6 +150,9 @@ INCLUDES = [
     '-isystem', f'{STL}/libs/arm64-v8a/include',
     '-isystem', f'{SYSROOT}/usr/include',
     '-I', HEADERS,
+    '-I', f'{HEADERS}/ThirdParty',
+    '-I', f'{HEADERS}/ThirdParty/Wwise',
+    '-I', f'{HEADERS}/ThirdParty/GCC',
     '-I', f'{HEADERS}/PvZ',
     '-I', f'{HEADERS}/SexyAppFramework',
 ]
@@ -177,7 +180,7 @@ LIBSUPCXX = ['-frtti', '-finline', '-fno-stack-protector']
 LIBRARY_FLAGS = {
     # libsupc++
     'src/ThirdParty/std/exception/': LIBSUPCXX,
-    'src/ThirdParty/cxxabi/': LIBSUPCXX + ['-fexceptions', '-fno-unswitch-loops', '-I', f'{HEADERS}/libsupc++'],
+    'src/ThirdParty/cxxabi/': LIBSUPCXX + ['-fexceptions', '-fno-unswitch-loops', '-I', f'{HEADERS}/ThirdParty/GCC/libsupc++'],
     'src/ThirdParty/std/stdFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
     'src/ThirdParty/gnu_cxx/gnu_cxxFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
     'src/ThirdParty/cxxabi/new_opv.cpp': ['-std=gnu++98'],
@@ -185,11 +188,11 @@ LIBRARY_FLAGS = {
     'src/ThirdParty/cxxabi/eh_globals.cpp': ['-std=gnu++98'],
     'src/ThirdParty/cxxabi/eh_alloc.cpp': ['-std=gnu++98', '-fdata-sections', '-fsection-anchors'],
     'src/ThirdParty/std/exception/bad_array_length.cpp': ['-std=gnu++1y'],
-    'src/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/libiberty'],
+    'src/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/ThirdParty/GCC/libiberty'],
 
     # libgcc
     'src/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector',
-                                          '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-I', f'{HEADERS}/libgcc-4.9'],
+                                          '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-I', f'{HEADERS}/ThirdParty/GCC/libgcc-4.9'],
     'src/ThirdParty/CLibraries/libgcc/unwind-dw2.cpp': ['-fexceptions', '-fsection-anchors'],
     'src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
 
@@ -197,11 +200,11 @@ LIBRARY_FLAGS = {
     'src/ThirdParty/eastl/': ['-fsection-anchors'],
 
     # C libraries
-    'src/ThirdParty/CLibraries/png/': AS_C + ['-I', f'{HEADERS}/libpng-1.0.5'],
+    'src/ThirdParty/CLibraries/png/': AS_C + ['-I', f'{HEADERS}/ThirdParty/libpng-1.0.5'],
     'src/ThirdParty/CLibraries/jpeg/': AS_C + ['-DNO_GETENV', '-I', f'{HEADERS}/SexyAppFramework/ImageLib/jpeg'],
-    'src/ThirdParty/CLibraries/lua/': AS_C + ['-I', f'{HEADERS}/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/tolua/': AS_C + ['-fsection-anchors', '-I', f'{HEADERS}/tolua', '-I', f'{HEADERS}/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/cjson/': AS_C + ['-I', f'{HEADERS}/lua-cjson', '-I', f'{HEADERS}/lua-5.1.4'],
+    'src/ThirdParty/CLibraries/lua/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
+    'src/ThirdParty/CLibraries/tolua/': AS_C + ['-fsection-anchors', '-I', f'{HEADERS}/ThirdParty/Lua/tolua', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
+    'src/ThirdParty/CLibraries/cjson/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-cjson', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
     'src/ThirdParty/CLibraries/fontfusion/': AS_C + ['-I', f'{EATECH}/FontFusion/4.5a.06/core'],
 }
 

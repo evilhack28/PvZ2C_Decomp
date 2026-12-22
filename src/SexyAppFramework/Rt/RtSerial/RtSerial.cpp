@@ -417,36 +417,33 @@ public:
 bool RtSerial::RtonToJson(const uchar* inPtr, uint32 inSizeBytes, std::string& outJson, bool inShouldOutputNewLines)
 {
 	outJson = "";
-	bool result = !inPtr || !inSizeBytes;
-	if (result)
+	if (!inPtr || !inSizeBytes)
+		return false;
+	RtSerialBuffer buffer((uchar*)inPtr, inSizeBytes);
+	buffer.SetIsReading(true);
+	if (buffer.ReadInt32Fixed() != RTSERIAL_RTON_MAGIC_BEGIN)
+		return false;
+	if (buffer.ReadInt16Fixed() != 1)
+		return false;
+	uint16 flags = buffer.ReadInt16Fixed();
+	if (flags > 1)
+		return false;
+	if (flags == 1)
 	{
-		result = false;
+		if (buffer.ReadInt8Fixed() != (int8)RtSerialRtonTag::MemObject)
+			return false;
 	}
-	else
-	{
-		RtSerialBuffer buffer((uchar*)inPtr, inSizeBytes);
-		buffer.SetIsReading(true);
-		if (__builtin_expect(buffer.ReadInt32Fixed() == RTSERIAL_RTON_MAGIC_BEGIN, 0) && __builtin_expect(buffer.ReadInt16Fixed() == 1, 1))
-		{
-			uint16 flags = buffer.ReadInt16Fixed();
-			if (flags < 2 && (flags != 1 || buffer.ReadInt8Fixed() == (int8)RtSerialRtonTag::MemObject))
-			{
-				outJson += "{";
-				RtonToJsonConverter converter(inShouldOutputNewLines);
-				converter.mBuffer = &buffer;
-				converter.mScopeStack.push_back(false);
-				converter.ConvertMembers(outJson, 4);
-				converter.mScopeStack.pop_back();
-				if (__builtin_expect(buffer.ReadInt32Fixed() == RTSERIAL_RTON_MAGIC_END, 1))
-				{
-					result = true;
-					std::string newLine = inShouldOutputNewLines ? "\r\n" : "";
-					outJson += StrFormat("%s}%s", newLine.c_str(), newLine.c_str());
-				}
-			}
-		}
-	}
-	return result;
+	outJson += "{";
+	RtonToJsonConverter converter(inShouldOutputNewLines);
+	converter.mBuffer = &buffer;
+	converter.mScopeStack.push_back(false);
+	converter.ConvertMembers(outJson, 4);
+	converter.mScopeStack.pop_back();
+	if (buffer.ReadInt32Fixed() != RTSERIAL_RTON_MAGIC_END)
+		return false;
+	std::string newLine = inShouldOutputNewLines ? "\r\n" : "";
+	outJson += StrFormat("%s}%s", newLine.c_str(), newLine.c_str());
+	return true;
 }
 
 bool RtSerial::JsonToRton(const char* inJson, RtSerialRtonWriter& outRton, std::string& outErrorString)

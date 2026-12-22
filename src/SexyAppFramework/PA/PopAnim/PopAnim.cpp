@@ -873,8 +873,10 @@ void PopAnim::DrawSprite(Graphics* g, const PASpriteInst* theSpriteInst, const P
 
 			Image* anImage = aPAImage->mImage;
 			Rect aSrcRect = anImage->GetCelRect(0);
-			aDrawTransform.mMatrix.m02 = aSrcRect.mWidth * 0.5f * aDrawTransform.mMatrix.m00 + aSrcRect.mHeight * 0.5f * aDrawTransform.mMatrix.m01 + aDrawTransform.mMatrix.m02;
-			aDrawTransform.mMatrix.m12 = aSrcRect.mWidth * 0.5f * aDrawTransform.mMatrix.m10 + aSrcRect.mHeight * 0.5f * aDrawTransform.mMatrix.m11 + aDrawTransform.mMatrix.m12;
+			float aHalfWidth = aSrcRect.mWidth * 0.5f;
+			float aHalfHeight = aSrcRect.mHeight * 0.5f;
+			aDrawTransform.mMatrix.m02 = aHalfWidth * aDrawTransform.mMatrix.m00 + aHalfHeight * aDrawTransform.mMatrix.m01 + aDrawTransform.mMatrix.m02;
+			aDrawTransform.mMatrix.m12 = aHalfWidth * aDrawTransform.mMatrix.m10 + aHalfHeight * aDrawTransform.mMatrix.m11 + aDrawTransform.mMatrix.m12;
 			g->DrawImageMatrix(anImage, aDrawTransform.mMatrix.GetMatrix3(), aSrcRect, 0, 0);
 		}
 	}
@@ -939,8 +941,10 @@ void PopAnim::DrawSpriteReplaceLayerWithImage(Graphics* g, const PASpriteInst* t
 				g->SetDrawMode(aPAImage->mDrawMode);
 
 			Rect aSrcRect = theImage->GetCelRect(0);
-			aDrawTransform.mMatrix.m02 = aSrcRect.mWidth * 0.5f * aDrawTransform.mMatrix.m00 + aSrcRect.mHeight * 0.5f * aDrawTransform.mMatrix.m01 + aDrawTransform.mMatrix.m02;
-			aDrawTransform.mMatrix.m12 = aSrcRect.mWidth * 0.5f * aDrawTransform.mMatrix.m10 + aSrcRect.mHeight * 0.5f * aDrawTransform.mMatrix.m11 + aDrawTransform.mMatrix.m12;
+			float aHalfWidth = aSrcRect.mWidth * 0.5f;
+			float aHalfHeight = aSrcRect.mHeight * 0.5f;
+			aDrawTransform.mMatrix.m02 = aHalfWidth * aDrawTransform.mMatrix.m00 + aHalfHeight * aDrawTransform.mMatrix.m01 + aDrawTransform.mMatrix.m02;
+			aDrawTransform.mMatrix.m12 = aHalfWidth * aDrawTransform.mMatrix.m10 + aHalfHeight * aDrawTransform.mMatrix.m11 + aDrawTransform.mMatrix.m12;
 			if (theSpriteInst->mDef->mExportName == theLayer)
 				g->DrawImageMatrix(theImage, aDrawTransform.mMatrix.GetMatrix3(), aSrcRect, 0, 0);
 		}
@@ -963,8 +967,7 @@ void PopAnim::Draw(Graphics* g)
 		mTransDirty = false;
 	}
 
-	float aScale = mDrawScale;
-	if (aScale > 0.98f && aScale < 1.02f)
+	if (mDrawScale > 0.98f && mDrawScale < 1.02f)
 	{
 		PATransform aTransform;
 		aTransform.mMatrix = mTransform;
@@ -976,10 +979,10 @@ void PopAnim::Draw(Graphics* g)
 		float m01 = mTransform.m01;
 		float m10 = mTransform.m10;
 		float m11 = mTransform.m11;
-		mTransform.m00 = m00 * aScale;
-		mTransform.m01 = m01 * aScale;
-		mTransform.m10 = m10 * aScale;
-		mTransform.m11 = m11 * aScale;
+		mTransform.m00 = m00 * mDrawScale;
+		mTransform.m01 = m01 * mDrawScale;
+		mTransform.m10 = m10 * mDrawScale;
+		mTransform.m11 = m11 * mDrawScale;
 
 		PATransform aTransform;
 		aTransform.mMatrix = mTransform;
@@ -1055,8 +1058,7 @@ void PopAnim::DrawReplaceLayerWithImage(Graphics* g, const std::string& theLayer
 		mTransDirty = false;
 	}
 
-	float aScale = mDrawScale;
-	if (aScale > 0.98f && aScale < 1.02f)
+	if (mDrawScale > 0.98f && mDrawScale < 1.02f)
 	{
 		PATransform aTransform;
 		aTransform.mMatrix = mTransform;
@@ -1068,10 +1070,10 @@ void PopAnim::DrawReplaceLayerWithImage(Graphics* g, const std::string& theLayer
 		float m01 = mTransform.m01;
 		float m10 = mTransform.m10;
 		float m11 = mTransform.m11;
-		mTransform.m00 = m00 * aScale;
-		mTransform.m01 = m01 * aScale;
-		mTransform.m10 = m10 * aScale;
-		mTransform.m11 = m11 * aScale;
+		mTransform.m00 = m00 * mDrawScale;
+		mTransform.m01 = m01 * mDrawScale;
+		mTransform.m10 = m10 * mDrawScale;
+		mTransform.m11 = m11 * mDrawScale;
 
 		PATransform aTransform;
 		aTransform.mMatrix = mTransform;
@@ -1086,9 +1088,8 @@ void PopAnim::DrawReplaceLayerWithImage(Graphics* g, const std::string& theLayer
 
 bool PopAnim::BlendTo(const std::string& theFrameLabel, float theBlendTicks, float theAnimStartDelay)
 {
-	bool aSuccess = SetupSpriteInst("");
-	if (!aSuccess)
-		return aSuccess;
+	if (!SetupSpriteInst(""))
+		return false;
 
 	if (mTransDirty)
 	{
@@ -1097,16 +1098,14 @@ bool PopAnim::BlendTo(const std::string& theFrameLabel, float theBlendTicks, flo
 	}
 
 	std::multimap<std::string, BlendSrcData> aBlendSrcMap;
-	PASpriteInst* aMainSpriteInst = mMainSpriteInst;
-	PAFrame* aCurFrame = &aMainSpriteInst->mDef->mFrames[(int)aMainSpriteInst->mFrameNum];
+	PAFrame* aCurFrame = &mMainSpriteInst->mDef->mFrames[(int)mMainSpriteInst->mFrameNum];
 	PATransform aTransform;
 	Color aColor;
 	for (int i = 0; i < (int)aCurFrame->mFrameObjectPosIndexVector.size(); i++)
 	{
 		int aPosIndex = aCurFrame->mFrameObjectPosIndexVector[i];
-		PASpriteInst* aSpriteInst = mMainSpriteInst;
-		PAObjectPos* anObjectPos = &aSpriteInst->mDef->mObjectPosVector[aPosIndex];
-		PAObjectInst* anObjectInst = &aSpriteInst->mChildren[anObjectPos->mObjectNum];
+		PAObjectPos* anObjectPos = &mMainSpriteInst->mDef->mObjectPosVector[aPosIndex];
+		PAObjectInst* anObjectInst = &mMainSpriteInst->mChildren[anObjectPos->mObjectNum];
 		if (anObjectInst->mSpriteInst != NULL)
 		{
 			const std::string& aKey = anObjectInst->mSpriteInst->mDef->mExportName;
@@ -1116,7 +1115,7 @@ bool PopAnim::BlendTo(const std::string& theFrameLabel, float theBlendTicks, flo
 				aTransform = anObjectInst->mSpriteInst->mCurTransform;
 			}
 			else
-				CalcObjectPos(aSpriteInst, anObjectPos, &aTransform, &aColor);
+				CalcObjectPos(mMainSpriteInst, anObjectPos, &aTransform, &aColor);
 
 			BlendSrcData aBlendSrcData;
 			aBlendSrcData.mTransform = aTransform;
@@ -1137,43 +1136,38 @@ bool PopAnim::BlendTo(const std::string& theFrameLabel, float theBlendTicks, flo
 	}
 	else
 	{
-		int aFrameNum;
-		aSuccess = SetupSpriteInst("");
-		if (aSuccess && (aFrameNum = mMainAnimDef->mMainSpriteDef->GetLabelFrame(theFrameLabel)) != -1)
-		{
-			mLastPlayedFrameLabel = theFrameLabel;
-			Play(aFrameNum, false);
-			mTransDirty = true;
-		}
-		else
-			aSuccess = false;
+		if (!SetupSpriteInst(""))
+			return false;
+
+		int aFrameNum = mMainAnimDef->mMainSpriteDef->GetLabelFrame(theFrameLabel);
+		if (aFrameNum == -1)
+			return false;
+
+		mLastPlayedFrameLabel = theFrameLabel;
+		Play(aFrameNum, false);
+		mTransDirty = true;
 	}
 
-	if (aSuccess)
+	for (int i = 0; i < (int)mMainSpriteInst->mDef->mObjectDefVector.size(); i++)
 	{
-		aMainSpriteInst = mMainSpriteInst;
-		for (int i = 0; i < (int)aMainSpriteInst->mDef->mObjectDefVector.size(); i++)
+		PAObjectInst* anObjectInst = &mMainSpriteInst->mChildren[i];
+		if (anObjectInst->mSpriteInst != NULL)
 		{
-			PAObjectInst* anObjectInst = &aMainSpriteInst->mChildren[i];
-			if (anObjectInst->mSpriteInst != NULL)
+			std::multimap<std::string, BlendSrcData>::iterator anItr = aBlendSrcMap.find(anObjectInst->mSpriteInst->mDef->mExportName);
+			if (anItr != aBlendSrcMap.end())
 			{
-				std::multimap<std::string, BlendSrcData>::iterator anItr = aBlendSrcMap.find(anObjectInst->mSpriteInst->mDef->mExportName);
-				if (anItr != aBlendSrcMap.end())
-				{
-					anObjectInst->mIsBlending = true;
-					anObjectInst->mBlendSrcColor = anItr->second.mColor;
-					anObjectInst->mBlendSrcTransform = anItr->second.mTransform;
-				}
-				else
-					anObjectInst->mIsBlending = false;
-				aMainSpriteInst = mMainSpriteInst;
+				anObjectInst->mIsBlending = true;
+				anObjectInst->mBlendSrcColor = anItr->second.mColor;
+				anObjectInst->mBlendSrcTransform = anItr->second.mTransform;
 			}
+			else
+				anObjectInst->mIsBlending = false;
 		}
-
-		while (aBlendSrcMap.size() != 0)
-			aBlendSrcMap.erase(aBlendSrcMap.begin());
 	}
-	return aSuccess;
+
+	while (aBlendSrcMap.size() != 0)
+		aBlendSrcMap.erase(aBlendSrcMap.begin());
+	return true;
 }
 
 /////////////// Reflection ///////////////

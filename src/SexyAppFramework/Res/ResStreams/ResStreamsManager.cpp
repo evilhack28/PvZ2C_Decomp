@@ -9,11 +9,17 @@
 
 #include "SexyAppFramework/ResStreamsManager.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
+#include "SexyAppFramework/SexyTime.h"
 
 using namespace Sexy;
 
 bool CheckFileTag(std::string, std::string);
 
+static void Align(uint32& theSize, int theBytes)
+{
+	int mod = theSize % theBytes;
+	theSize += mod ? theBytes - mod : 0;
+}
 
 /////////////// Groups ///////////////
 
@@ -535,6 +541,281 @@ void ResStreamsManager::OnResidentDataFinished(ResStreamsLoadDesc* theLoadDesc)
 	ResStreamGroupHeader* aHeader = (ResStreamGroupHeader*)theLoadDesc->pool->GetResidentDataMemory(theLoadDesc->instance);
 	theLoadDesc->group->InitGroupStream(aHeader, theLoadDesc->instance);
 	theLoadDesc->resident_loaded = true;
+}
+
+bool ResStreamsManager::StartResidentDataLoad(ResStreamsLoadDesc* theLoadDesc)
+{
+	theLoadDesc->pool->Allocate();
+	mApp->mResStreamsDriver->AttachGroupToPool(theLoadDesc->pool, theLoadDesc->instance, theLoadDesc->pool->mPrevOccupant[theLoadDesc->instance], theLoadDesc->group);
+	uint32 anInstance = theLoadDesc->instance;
+	theLoadDesc->pool->mPrevOccupant[anInstance] = theLoadDesc->group;
+	int* aPrevOccupantIndex = theLoadDesc->pool->mPrevOccupantIndex;
+	aPrevOccupantIndex[anInstance] = LookupGroupIndex(theLoadDesc->group->mName);
+	theLoadDesc->group->StartLoad();
+	ResStreamsGroup* aLoadGroup = theLoadDesc->group;
+	aLoadGroup->mLoadStartTime = SexyTime();
+	theLoadDesc->group->mDiskIOStartTime = SexyTime();
+	std::string aGroupName = theLoadDesc->group->mName;
+	theLoadDesc->file->DirectSeek(theLoadDesc->group->mFileLocation);
+	if (theLoadDesc->group->mDesc->data_resident_file_size + theLoadDesc->group->mDesc->data_common_size != 0)
+	{
+		IResStreamsDriver::Task* aTask = mApp->mResStreamsDriver->CreateReadTaskWithoutBuffer(theLoadDesc->file, (uint8*)theLoadDesc->pool->GetResidentDataMemory(theLoadDesc->instance), theLoadDesc->group->mDesc->data_resident_file_size + theLoadDesc->group->mDesc->data_common_size, theLoadDesc->group->mFileLocation);
+		aTask->SetAuxData(0x1001);
+		aTask->SetAuxPtr(theLoadDesc);
+		mPendingTasks.push_back(aTask);
+	}
+	return true;
+}
+
+bool ResStreamsManager::StartGPUDataLoad(ResStreamsLoadDesc* theLoadDesc)
+{
+	if (theLoadDesc->group->mDesc->data_gpu_file_size == 0)
+	{
+		theLoadDesc->gpu_data_loaded = true;
+		StartLoadNextGroup();
+		return false;
+	}
+
+	theLoadDesc->curGPUReadBytes = 0;
+	theLoadDesc->curGPUDecompBytes = 0;
+	theLoadDesc->numBytesInHoldoverTile = 0;
+	theLoadDesc->curTexture = 0;
+	theLoadDesc->curTile = 0;
+	if ((int)theLoadDesc->group->GetNumTextures() > 0)
+	{
+		ResStreamTextureDescriptor* aTexDesc = theLoadDesc->group->GetTextureDescriptor(0);
+		uint32 aDataSize = mApp->mResStreamsDriver->GetFileDataSizeForTexture(aTexDesc);
+		theLoadDesc->tileSize = mApp->mResStreamsDriver->GetGPUTileSizeForTexture(aTexDesc);
+		theLoadDesc->numTilesToDecode = aDataSize / theLoadDesc->tileSize;
+		Align(aDataSize, 4096);
+		theLoadDesc->numTilesToRead = aDataSize / theLoadDesc->tileSize;
+	}
+
+	std::string aGroupName = theLoadDesc->group->mName;
+	theLoadDesc->file->DirectSeek((long)theLoadDesc->group->mDesc->data_gpu_location + theLoadDesc->group->mFileLocation);
+	IResStreamsDriver::Task* aTask;
+	uint32 anAuxData;
+	if (theLoadDesc->group->mDesc->compression_type != 0)
+	{
+		uint32 aReadSize = eastl::min_alt(theLoadDesc->group->mDesc->data_gpu_file_size, mApp->mResStreamsDriver->GetReadBufferSize());
+		aTask = mApp->mResStreamsDriver->CreateReadTask(theLoadDesc->file, aReadSize);
+		anAuxData = 0x2002;
+	}
+	else
+	{
+		uint32 aReadSize = eastl::min_alt(theLoadDesc->group->mDesc->data_gpu_file_size, mApp->mResStreamsDriver->GetReadBufferSize());
+		aTask = mApp->mResStreamsDriver->CreateReadTask(theLoadDesc->file, aReadSize);
+		anAuxData = 0x1002;
+	}
+	aTask->SetAuxData(anAuxData);
+	aTask->SetAuxPtr(theLoadDesc);
+	mPendingTasks.push_back(aTask);
+	return true;
+}
+
+void ResStreamsManager::OnAdvanceTiles(ResStreamsLoadDesc* theLoadDesc)
+{
+	if (theLoadDesc->curTile >= theLoadDesc->numTilesToRead)
+	{
+		theLoadDesc->curTile = 0;
+		theLoadDesc->curTexture++;
+		if (theLoadDesc->curTexture < theLoadDesc->group->GetNumTextures())
+		{
+			ResStreamTextureDescriptor* aTexDesc = theLoadDesc->group->GetTextureDescriptor(theLoadDesc->curTexture);
+			uint32 aDataSize = mApp->mResStreamsDriver->GetFileDataSizeForTexture(aTexDesc);
+			theLoadDesc->tileSize = mApp->mResStreamsDriver->GetGPUTileSizeForTexture(aTexDesc);
+			theLoadDesc->numTilesToDecode = aDataSize / theLoadDesc->tileSize;
+			Align(aDataSize, 4096);
+			theLoadDesc->numTilesToRead = aDataSize / theLoadDesc->tileSize;
+		}
+	}
+}
+
+void ResStreamsManager::KickOffDecodeTask(void* taskPtr)
+{
+	IResStreamsDriver::Task* aTask = (IResStreamsDriver::Task*)taskPtr;
+	ResStreamsLoadDesc* aLoadDesc = (ResStreamsLoadDesc*)aTask->GetAuxPtr();
+	uint32 aBytesRead = aTask->GetNumBytesRead();
+	uint32 aOffset = 0;
+
+	if (aLoadDesc->numBytesInHoldoverTile != 0)
+	{
+		uint8* aSrc = (uint8*)aTask->GetOutBuffer()->GetPtr();
+		uint32 aTileRemaining = aLoadDesc->tileSize - aLoadDesc->numBytesInHoldoverTile;
+		aOffset = eastl::min_alt(aTileRemaining, aBytesRead);
+		memcpy((uint8*)aLoadDesc->mHoldoverBuffer->GetPtr() + aLoadDesc->numBytesInHoldoverTile, aSrc, aOffset);
+		aLoadDesc->numBytesInHoldoverTile += aOffset;
+		if (aOffset & 3)
+		{
+			memmove(aTask->GetOutBuffer()->GetPtr(), (uint8*)aTask->GetOutBuffer()->GetPtr() + aOffset, aBytesRead - aOffset);
+			aBytesRead -= aOffset;
+			aOffset = 0;
+		}
+
+		if (aLoadDesc->numBytesInHoldoverTile >= aLoadDesc->tileSize)
+		{
+			ResStreamTextureDescriptor* aTexDesc = aLoadDesc->group->GetTextureDescriptor(aLoadDesc->curTexture);
+			GLuint aTexRef = aLoadDesc->group->GetTextureReference(aLoadDesc->curTexture);
+			GLuint aTexMultiRef = aLoadDesc->group->GetTextureMultiReference(aLoadDesc->curTexture);
+			if (aLoadDesc->curTile < aLoadDesc->numTilesToDecode)
+			{
+				IResStreamsDriver::Task* aNewTask = mApp->mResStreamsDriver->CreateDecodeTask(aLoadDesc->mHoldoverBuffer, 0, aTexDesc, aTexRef, aTexMultiRef, aLoadDesc->curTile, 1);
+				aNewTask->SetAuxData(0x2002);
+				aNewTask->SetAuxPtr(aLoadDesc);
+				aLoadDesc->numOutstandingDecodes++;
+				mPendingTasks.push_back(aNewTask);
+			}
+			aLoadDesc->mHoldoverBuffer = NULL;
+			aLoadDesc->numBytesInHoldoverTile = 0;
+			aLoadDesc->curTile++;
+			OnAdvanceTiles(aLoadDesc);
+		}
+	}
+
+	if (aOffset < aBytesRead)
+	{
+		uint32 aNumTiles = (aBytesRead - aOffset) / aLoadDesc->tileSize;
+		while (aNumTiles != 0)
+		{
+			uint32 aTilesLeft = aLoadDesc->numTilesToRead - aLoadDesc->curTile;
+			uint32 aCount = eastl::min_alt(aNumTiles, aTilesLeft);
+			uint32 aAligned = aCount;
+			while (((aAligned * aLoadDesc->tileSize) & 3) && aAligned > 1)
+				aAligned--;
+			if (aAligned == 1)
+			{
+				memmove(aTask->GetOutBuffer()->GetPtr(), (uint8*)aTask->GetOutBuffer()->GetPtr() + aOffset, aBytesRead - aOffset);
+				aBytesRead = aBytesRead - aOffset;
+				aOffset = 0;
+				aAligned = aCount;
+			}
+			else if (aOffset & 3)
+			{
+				memmove(aTask->GetOutBuffer()->GetPtr(), (uint8*)aTask->GetOutBuffer()->GetPtr() + aOffset, aBytesRead - aOffset);
+				aBytesRead = aBytesRead - aOffset;
+				aOffset = 0;
+			}
+
+			ResStreamTextureDescriptor* aTexDesc = aLoadDesc->group->GetTextureDescriptor(aLoadDesc->curTexture);
+			GLuint aTexRef = aLoadDesc->group->GetTextureReference(aLoadDesc->curTexture);
+			GLuint aTexMultiRef = aLoadDesc->group->GetTextureMultiReference(aLoadDesc->curTexture);
+			if (aLoadDesc->curTile < aLoadDesc->numTilesToDecode)
+			{
+				uint32 aDecodeCount = aAligned;
+				if (aLoadDesc->curTile + aAligned >= aLoadDesc->numTilesToDecode)
+					aDecodeCount = aLoadDesc->numTilesToDecode - aLoadDesc->curTile;
+				IResStreamsDriver::Task* aNewTask = mApp->mResStreamsDriver->CreateDecodeTask(aTask->GetOutBuffer(), aOffset, aTexDesc, aTexRef, aTexMultiRef, aLoadDesc->curTile, aDecodeCount);
+				aNewTask->SetAuxData(0x2002);
+				aNewTask->SetAuxPtr(aLoadDesc);
+				aLoadDesc->numOutstandingDecodes++;
+				mPendingTasks.push_back(aNewTask);
+			}
+			aLoadDesc->curTile += aAligned;
+			aOffset += aAligned * aLoadDesc->tileSize;
+			OnAdvanceTiles(aLoadDesc);
+			aNumTiles = (aBytesRead - aOffset) / aLoadDesc->tileSize;
+		}
+	}
+	if (aOffset < aBytesRead)
+	{
+		uint8* aSrc = (uint8*)aTask->GetOutBuffer()->GetPtr();
+		if (!aLoadDesc->mHoldoverBuffer)
+			aLoadDesc->mHoldoverBuffer = mApp->mResStreamsDriver->GetFreeHoldoverBuffer();
+		memcpy(aLoadDesc->mHoldoverBuffer->GetPtr(), aSrc + aOffset, aBytesRead - aOffset);
+		aLoadDesc->numBytesInHoldoverTile += aBytesRead - aOffset;
+	}
+}
+
+void ResStreamsManager::OnTaskFinished(void* taskPtr)
+{
+	IResStreamsDriver::Task* aTask = (IResStreamsDriver::Task*)taskPtr;
+	ResStreamsLoadDesc* aLoadDesc = (ResStreamsLoadDesc*)aTask->GetAuxPtr();
+	switch (aTask->GetType())
+	{
+	case IResStreamsDriver::TASK_READDISK:
+	{
+		uint32 anAuxData = aTask->GetAuxData();
+		if (anAuxData & 1)
+		{
+			OnResidentDataFinished(aLoadDesc);
+			StartGPUDataLoad(aLoadDesc);
+		}
+		else if (anAuxData & 2)
+		{
+			aLoadDesc->curGPUReadBytes += aTask->GetNumBytesRead();
+			if (aLoadDesc->group->mDesc->compression_type != 0)
+			{
+				IResStreamsDriver::Task* aNewTask = mApp->mResStreamsDriver->CreateDecompressTask(aTask->GetOutBuffer(), aTask->GetNumBytesRead(), !aLoadDesc->started_gpu_decompress);
+				aLoadDesc->started_gpu_decompress = true;
+				aNewTask->SetAuxData(0x2002);
+				aNewTask->SetAuxPtr(aLoadDesc);
+				mPendingTasks.push_back(aNewTask);
+				ExecuteTasks();
+			}
+			else
+			{
+				KickOffDecodeTask(aTask);
+			}
+
+			if (aLoadDesc->curGPUReadBytes < aLoadDesc->group->mDesc->data_gpu_file_size)
+			{
+				std::string aGroupName = aLoadDesc->group->mName;
+				IResStreamsDriver::Task* aNewTask;
+				uint32 anAuxData;
+				if (aLoadDesc->group->mDesc->compression_type != 0)
+				{
+					uint32 aReadSize = eastl::min_alt(aLoadDesc->group->mDesc->data_gpu_file_size - aLoadDesc->curGPUReadBytes, mApp->mResStreamsDriver->GetReadBufferSize());
+					aNewTask = mApp->mResStreamsDriver->CreateReadTask(aLoadDesc->file, aReadSize);
+					anAuxData = 0x2002;
+				}
+				else
+				{
+					uint32 aReadSize = eastl::min_alt(aLoadDesc->group->mDesc->data_gpu_file_size - aLoadDesc->curGPUReadBytes, mApp->mResStreamsDriver->GetReadBufferSize());
+					aNewTask = mApp->mResStreamsDriver->CreateReadTask(aLoadDesc->file, aReadSize);
+					anAuxData = 0x1002;
+				}
+				aNewTask->SetAuxData(anAuxData);
+				aNewTask->SetAuxPtr(aLoadDesc);
+				mPendingTasks.push_back(aNewTask);
+				ExecuteTasks();
+			}
+			else
+			{
+				StartLoadNextGroup();
+			}
+		}
+		break;
+	}
+	case IResStreamsDriver::TASK_DECOMPRESS:
+	{
+		uint32 anAuxData = aTask->GetAuxData();
+		if (anAuxData & 1)
+		{
+		}
+		else if (anAuxData & 2)
+		{
+			aLoadDesc->curGPUDecompBytes += aTask->GetNumBytesRead();
+			if (!aTask->DidFinishDecompression())
+			{
+				IResStreamsDriver::Task* aNewTask = mApp->mResStreamsDriver->CreateDecompressTask(aTask->GetInBuffer(), aTask);
+				aNewTask->SetAuxData(0x2002);
+				aNewTask->SetAuxPtr(aLoadDesc);
+				mPendingTasks.push_back(aNewTask);
+				ExecuteTasks();
+			}
+			KickOffDecodeTask(aTask);
+		}
+		break;
+	}
+	case IResStreamsDriver::TASK_DECODE:
+		if (aTask->GetAuxData() & 2)
+		{
+			aLoadDesc->numOutstandingDecodes--;
+			if (aLoadDesc->curTexture >= aLoadDesc->group->GetNumTextures() && aLoadDesc->numOutstandingDecodes == 0)
+				OnGPUDataFinished(aLoadDesc);
+		}
+		break;
+	}
 }
 
 ResStreamCompositeDescriptor* ResStreamsManager::GetComposite(uint32 theIndex)

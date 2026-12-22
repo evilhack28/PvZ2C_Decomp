@@ -79,8 +79,8 @@ def find_header(cls):
     return None
 
 
-def member_names(cls, hdr):
-    """Data-member identifiers declared inside `class/struct <cls> { ... }` (brace-tracked)."""
+def member_decls(cls, hdr):
+    """[(name, declared type)] of the data members declared inside `class/struct <cls> { ... }` (brace-tracked)."""
     txt = open(os.path.join(config.HEADERS, hdr), encoding='utf-8', errors='ignore').read()
     m = re.search(rf'\b(?:class|struct)\s+{cls}\b[^{{;]*{{', txt)
     if not m:
@@ -100,19 +100,44 @@ def member_names(cls, hdr):
     body = re.sub(r'/\*.*?\*/', '', body, flags=re.S)
     # drop nested {...} (method bodies, nested types)
     body = re.sub(r'\{[^{}]*\}', ';', body)
-    names = []
+    decls = []
     for stmt in body.split(';'):
         stmt = re.sub(r'^\s*(?:public|private|protected)\s*:\s*', '', stmt.strip())
         stmt = stmt.strip()
+        if '=' in stmt and '(' not in stmt.split('=')[0]:
+            stmt = stmt.split('=')[0].strip()            # `bool m_x = false` -> `bool m_x`
         if not stmt or '(' in stmt or '=' in stmt:      # methods / initialisers: skip
             continue
         if re.match(r'^(typedef|using|friend|enum|virtual|struct|class|template)\b', stmt):
             continue
         stmt = re.sub(r'^\s*(?:mutable|static)\s+', '', stmt)
         mm = re.search(r'\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*$', stmt)
-        if mm and mm.group(1) not in names:
-            names.append(mm.group(1))
-    return names
+        if mm and mm.group(1) not in [d[0] for d in decls]:
+            decls.append((mm.group(1), stmt[:mm.start()].strip()))
+    return decls
+
+
+def member_names(cls, hdr):
+    return [n for n, _ in member_decls(cls, hdr)]
+
+
+def all_member_types(cls, hdr, _seen=None):
+    """{member name: declared type} of cls plus every visible base."""
+    _seen = _seen or set()
+    if cls in _seen or not hdr:
+        return {}
+    _seen.add(cls)
+    out = {}
+    for b in base_classes(cls, hdr):
+        out.update(all_member_types(b, find_header(b), _seen))
+    out.update(member_decls(cls, hdr))
+    return out
+
+
+def pointee(type_str):
+    """`Plant` for `Plant*` / `class Plant *`, else None."""
+    mm = re.match(r'^(?:const\s+)?(?:class\s+|struct\s+)?([\w:]+)\s*\*$', type_str or '')
+    return mm.group(1).split('::')[-1] if mm else None
 
 
 def base_classes(cls, hdr):
@@ -242,6 +267,63 @@ def clone_body(elf, addr, names, got=None):
     text = '; '.join(parts)
     return text if FULL or len(text) <= 90 else text[:87] + '...'
 
+NOWRITE = ('str', 'strb', 'strh', 'stur', 'sturb', 'sturh', 'stp', 'cmp', 'cmn', 'tst', 'ret', 'cbz', 'cbnz', 'tbz', 'tbnz',
+           'fcmp', 'fcmpe', 'ccmp', 'b', 'bl', 'br', 'blr', 'nop', 'prfm')
+_dem_cache, _static_cache = {}, {}
+
+
+def _reg(tok):
+    """Register number of x5 / w5 (not sp, xzr, v/s/d regs), else None."""
+    mm = re.fullmatch(r'[xw](\d+)', tok.strip())
+    return int(mm.group(1)) if mm else None
+
+
+def callee_params(sym):
+    """(param type strings, is_instance_method) of a game function, from its demangled name; None if no parameter list."""
+    if sym not in _dem_cache:
+        d = demangle(sym)
+        mm = re.match(r'^(.*?[\w>~\]])\((.*)\)\s*(?:const)?$', d)
+        if not mm:
+            _dem_cache[sym] = None
+        else:
+            params, depth, cur = [], 0, ''
+            for c in mm.group(2):
+                depth += {'<': 1, '(': 1, '>': -1, ')': -1}.get(c, 0)
+                if c == ',' and depth == 0:
+                    params.append(cur.strip())
+                    cur = ''
+                else:
+                    cur += c
+            if cur.strip():
+                params.append(cur.strip())
+            qual = mm.group(1).split('::')
+            inst = len(qual) > 1 and not is_static(qual[-2], qual[-1].lstrip('~'))
+            _dem_cache[sym] = ([p for p in params if p != 'void'], inst)
+    return _dem_cache[sym]
+
+
+def is_static(cls, method):
+    key = (cls, method)
+    if key not in _static_cache:
+        hdr = find_header(cls)
+        txt = ''
+        if hdr:
+            txt = open(os.path.join(config.HEADERS, hdr), encoding='utf-8', errors='ignore').read()
+        _static_cache[key] = bool(re.search(r'\bstatic\b[^;{}()]*\b' + re.escape(method) + r'\s*\(', txt)) or not hdr and False
+    return _static_cache[key]
+
+
+def member_enum(cls, name, type_str):
+    """enum_type of a member; an int-typed `m_state` falls back to `<Class>State` (the game keeps states as uint)."""
+    return enum_type(type_str) or (enum_type(f'{cls}State') if name == 'm_state' and cls else None)
+
+
+def enum_type(type_str):
+    """The enum/flag type name a parameter or member type means, or None."""
+    from lib import enumnames
+    t = re.sub(r'\b(const|class|struct|enum)\b|[&\s]', '', type_str or '')
+    return t.split('::')[-1] if t and enumnames.known(t) else None
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -267,12 +349,23 @@ def main():
 
     symbols = []
     for sym in map(qname.clean, args.symbol):
-        symbols += unmatched(sym, args.max) if sym.endswith('.cpp') else [sym]
+        symbols += unmatched(sym, args.max) if sym.endswith('.cpp') else [resolve(sym, elf)]
     if len(symbols) > 1:
         args.asm_only = True
     for sym in symbols:
         show(sym, args, elf, names, got)
         print()
+
+
+def resolve(sym, elf):
+    """A typed Class::method or bare name with exactly one game match becomes that mangled name."""
+    if re.fullmatch(r'0x[0-9a-fA-F]+', sym) or elf.function(sym):
+        return sym
+    hits = qname.near((n for n, v, s, sh, t in elf.symbols() if t == 2 and sh), sym)
+    if len(hits) == 1:
+        print(f'({sym} -> {hits[0]})')
+        return hits[0]
+    return sym
 
 
 def unmatched(source, limit):
@@ -348,8 +441,38 @@ def show(symbol, args, elf, names, got):
     print('\n--- ASM ---')
     pages, vptr_regs = {}, {}
     calls, vslots, memoff = {}, {}, {}
-    for ins in MD.disasm(code, addr):
+    from lib import enumnames
+    types = all_member_types(cls, hdr) if cls and hdr else {}
+    cmaps = {}                                            # class -> (offset map, member types)
+
+    def cmap(c):
+        if c not in cmaps:
+            h = find_header(c)
+            cmaps[c] = (offset_map(c, h)[0], all_member_types(c, h)) if h else ({}, {})
+        return cmaps[c]
+
+    regcls = {0: cls} if cls and not raw else {}          # register number -> class it points to
+    regimm, regmem = {}, {}                               # reg -> (value, row index) / member enum type
+    inss = list(MD.disasm(code, addr))
+    targets = {int(i.op_str.split(',')[-1].strip().lstrip('#'), 0) for i in inss
+               if (i.mnemonic in ('b', 'cbz', 'cbnz', 'tbz', 'tbnz') or i.mnemonic.startswith('b.')) and '#' in i.op_str}
+    rows, rowof = [], {}
+
+    def addnote(a, text):
+        rows[rowof[a]][1] += f'   {CYAN}{text}{OFF}'
+
+    for ins in inss:
         m, ops, note = ins.mnemonic, ins.op_str, ''
+        first = ops.split(',')[0].strip() if ops else ''
+        dst = _reg(first)
+        if ins.address in targets:
+            regimm.clear()
+            regmem.clear()
+        before = dict(regcls)                              # a load may overwrite its own base register
+        if dst is not None and m not in NOWRITE:
+            regcls.pop(dst, None)
+            regimm.pop(dst, None)
+            regmem.pop(dst, None)
 
         if m == 'adrp':
             r, v = [x.strip() for x in ops.split(',')]
@@ -363,42 +486,65 @@ def show(symbol, args, elf, names, got):
                     note = f'   "{txt}"'
                 elif tgt in names:
                     note = f'   {names[tgt]}'
-        elif m in ('ldr', 'ldrb', 'ldrsw', 'str', 'strb') and '[' in ops:
-            dst = ops.split(',')[0].strip()
+        elif m in ('ldr', 'ldrb', 'ldrh', 'ldrsw', 'str', 'strb', 'strh', 'stur', 'ldur') and '[' in ops:
             inner = ops[ops.index('[') + 1:ops.rindex(']')]
             parts = [x.strip() for x in inner.split(',')]
             base = parts[0]
             off = int(parts[1][1:], 0) if len(parts) > 1 and parts[1].startswith('#') else 0
             if len(parts) == 1 and m == 'ldr':
-                vptr_regs[dst] = ('vptr', base)      # xD = *xBase  -> maybe a vtable ptr
+                vptr_regs[first] = ('vptr', base)      # xD = *xBase  -> maybe a vtable ptr
             elif base in vptr_regs and m == 'ldr':
-                vptr_regs[dst] = ('slot', off)
-                for t, rows in vrows.items():
-                    if off in rows:
-                        note = f'   {YEL}vslot {off:#x} = {rows[off]}{OFF} ({t})'
-                        vslots[off] = rows[off]
+                vptr_regs[first] = ('slot', off)
+                for t, rws in vrows.items():
+                    if off in rws:
+                        note = f'   {YEL}vslot {off:#x} = {rws[off]}{OFF} ({t})'
+                        vslots[off] = rws[off]
                         break
                 else:
                     note = f'   {YEL}vslot {off:#x}{OFF}'
                     vslots.setdefault(off, '?')
             elif base != 'sp' and base != 'x29' and off:
-                if off in members:
-                    note = f'   {members[off]}'
-                    memoff[off] = members[off]
+                breg = _reg(base)
+                bcls = before.get(breg)
+                mp, mt = cmap(bcls) if bcls else (members, types)
+                label = None
+                if off in mp:
+                    label = mp[off]
+                else:
+                    below = [k for k in mp if k < off and off - k <= 0x10]
+                    if below and bcls:
+                        label = f'{mp[max(below)]}+{off - max(below):#x}?'
+                where = f'{bcls}::' if bcls and bcls != cls else ''
+                if label:
+                    note = f'   {where}{label}'
+                    memoff[(bcls, off) if bcls and bcls != cls else off] = f'{where}{label}'
                 elif off >= 0x10:
-                    note = f'   +{off:#x}'
-                    memoff.setdefault(off, '?')
+                    note = f'   {where}+{off:#x}'
+                    memoff.setdefault((bcls, off) if bcls and bcls != cls else off, '?')
+                mtype = mt.get(mp.get(off, ''), '')
+                if m.startswith('ldr') and dst is not None:
+                    pc = pointee(mtype)
+                    if pc and m == 'ldr':
+                        regcls[dst] = pc
+                    et = member_enum(bcls or cls, mp.get(off), mtype)
+                    if et:
+                        regmem[dst] = (et, mp.get(off))
+                elif m.startswith('st') and dst is not None and dst in regimm:
+                    et = member_enum(bcls or cls, mp.get(off), mtype)
+                    nm = enumnames.name_of(et, regimm[dst][0]) if et else None
+                    if nm:
+                        rows[regimm[dst][1]][1] += f'   {CYAN}{et}: {nm}{OFF}'
         elif m == 'ldr' and '#0x' in ops and '[' not in ops:
             reg, imm = [x.strip() for x in ops.split(',', 1)]
             tgt = int(imm.lstrip('#'), 0)
-            raw = elf.read_at(tgt, 8)
-            if raw:
+            rawv = elf.read_at(tgt, 8)
+            if rawv:
                 if reg[0] == 's':
-                    note = f'   = {struct.unpack("<f", raw[:4])[0]}f'
+                    note = f'   = {struct.unpack("<f", rawv[:4])[0]}f'
                 elif reg[0] == 'd':
-                    note = f'   = {struct.unpack("<d", raw)[0]}'
+                    note = f'   = {struct.unpack("<d", rawv)[0]}'
                 else:
-                    note = f'   = {int.from_bytes(raw, "little"):#x}'
+                    note = f'   = {int.from_bytes(rawv, "little"):#x}'
         elif m in ('b', 'bl') and ops.startswith('#'):
             t = int(ops.lstrip('#'), 0)
             if addr <= t < addr + size:
@@ -407,19 +553,51 @@ def show(symbol, args, elf, names, got):
                 note = f'   {names[t]}'
                 if m == 'bl':
                     calls[names[t]] = calls.get(names[t], 0) + 1
+                cp = callee_params(names[t])
+                if cp:
+                    shift = 1 if cp[1] else 0
+                    for k, ptype in enumerate(cp[0]):
+                        et = enum_type(ptype)
+                        if et and (k + shift) in regimm:
+                            nm = enumnames.name_of(et, regimm[k + shift][0])
+                            if nm:
+                                rows[regimm[k + shift][1]][1] += f'   {CYAN}{et}: {nm}{OFF}'
             else:
                 body = clone_body(elf, t, names, got)
                 note = f'   {CYAN}[clone]{OFF} {body}' if body else f'   {t:#x}'
                 calls[f'{t:#x} [clone] {body}'] = calls.get(f'{t:#x} [clone] {body}', 0) + 1
+            regimm.clear()
+            regmem.clear()
         elif m in ('mov', 'movz', 'movn') and '#' in ops:
             try:
                 v = int(ops.split('#')[1].split(',')[0], 0)
                 if 8 < abs(v) < 0x7fffffff:
                     note = f'   {GREY}({v}){OFF}'
+                if dst is not None:
+                    regimm[dst] = (v, len(rows))
             except (ValueError, IndexError):
                 pass
+        elif m == 'mov' and dst is not None:
+            src = _reg(ops.split(',')[1]) if ',' in ops else None
+            if src in regcls and first.startswith('x'):
+                regcls[dst] = regcls[src]
+        elif m == 'cmp' and '#' in ops:
+            src = _reg(ops.split(',')[0])
+            if src in regmem:
+                try:
+                    v = int(ops.split('#')[1], 0)
+                    et, mname = regmem[src]
+                    nm = enumnames.name_of(et, v)
+                    if nm:
+                        note = f'   {CYAN}{mname} == {et}: {nm}{OFF}'
+                except ValueError:
+                    pass
 
-        print(f'  {ins.address:#x}  {m:<9s} {ops}{note}')
+        rowof[ins.address] = len(rows)
+        rows.append([ins.address, f'  {ins.address:#x}  {m:<9s} {ops}{note}'])
+
+    for _, text in rows:
+        print(text)
 
     print('\n--- REFERENCES ---')
     def _cut(k):
@@ -431,10 +609,16 @@ def show(symbol, args, elf, names, got):
         line += (', ' if line else '') + f'+{clones} clones (in the asm above)'
     print('calls  :', line or '-')
     print('vslots :', ', '.join(f'{o:#x}={n}' for o, n in sorted(vslots.items())) or '-')
-    unknown = sorted(o for o, n in memoff.items() if n == '?')
-    print('members:', ', '.join(f'{o:#x}={n}' for o, n in sorted(memoff.items()) if n != '?') or '-')
+    def _key(k):
+        return (k[0], k[1]) if isinstance(k, tuple) else ('', k)
+
+    def _fmt(k):
+        c, o = _key(k)
+        return f'{c}+{o:#x}' if c else f'{o:#x}'
+    unknown = sorted((k for k, n in memoff.items() if n == '?'), key=_key)
+    print('members:', ', '.join(f'{_fmt(k)}={n}' for k, n in sorted(memoff.items(), key=lambda kv: _key(kv[0])) if n != '?') or '-')
     if unknown:
-        print('  unnamed offsets:', ', '.join(hex(o) for o in unknown))
+        print('  unnamed offsets:', ', '.join(_fmt(k) for k in unknown))
 
 
 if __name__ == '__main__':

@@ -89,6 +89,39 @@ def comps(sym):
     return out
 
 
+def _tail_args(tgt, movs):
+    """`Method(a, b)` for a tail call whose arguments are the given `mov wN,#imm` instructions, enum values spelled by name; None if any is unknown."""
+    import recon
+    from lib import enumnames
+    cp = recon.callee_params(tgt) if tgt else None
+    if not cp or not cp[1]:
+        return None
+    regs = {}
+    for i in movs:
+        mm = re.match(r'[wx](\d+), #(-?(?:0x[0-9a-f]+|\d+))$', i.op_str)
+        if not mm:
+            return None
+        regs[int(mm.group(1))] = int(mm.group(2), 0)
+    args = []
+    for k, ptype in enumerate(cp[0]):
+        if k + 1 not in regs:
+            return None
+        v, t = regs[k + 1], re.sub(r'\b(const|class|struct)\b|[&\s]', '', ptype)
+        if t == 'bool':
+            args.append('true' if v else 'false')
+        elif recon.enum_type(ptype):
+            nm = enumnames.name_of(recon.enum_type(ptype), v)
+            if not nm or ' | ' in nm and len(nm) > 60:
+                return None
+            args.append(nm)
+        elif t in ('int', 'uint', 'unsignedint'):
+            args.append(str(v))
+        else:
+            return None
+    meth = recon.demangle(tgt).split('(')[0].split('::')[-1]
+    return '%s(%s)' % (meth, ', '.join(args))
+
+
 def guess(elf, syms, name):
     found = elf.function(name)
     if not found:
@@ -152,6 +185,21 @@ def guess(elf, syms, name):
             off = imm(body[0].op_str) or 0
             return name, f'{{\n\t{fld(off)} = i_arg;\n}}', 65 if off in fields else 40, \
                 f'str into member +{off:#x}'
+
+    # ---- negated flag getter: ldrb w0,[x0,#N]; eor w0,w0,#1; ret ---------
+    if len(body) == 2 and [i.mnemonic for i in body] == ['ldrb', 'eor'] and re.match(r'w0, \[x0(?:, #\S+)?\]$', body[0].op_str) \
+       and body[1].op_str == 'w0, w0, #1':
+        off = imm(body[0].op_str) or 0
+        return name, f'{{\n\treturn !{fld(off) if off in fields else f"%M{off:#x}%"};\n}}', 70 if off in fields else 40, f'ldrb [x0,+{off:#x}]; eor #1 -- negated flag'
+
+    # ---- member-pointer tail call: ldr x0,[x0,#N]; mov args; b <method> ---
+    if len(body) >= 2 and body[0].mnemonic == 'ldr' and body[-1].mnemonic == 'b' and cls \
+       and re.match(r'x0, \[x0(?:, #\S+)?\]$', body[0].op_str) and all(i.mnemonic == 'mov' for i in body[1:-1]):
+        tgt = syms.get(branch_target(body[-1]), '')
+        got = _tail_args(tgt, body[1:-1])
+        if got:
+            off = imm(body[0].op_str) or 0
+            return name, f'{{\n\t__TAIL__ {fld(off) if off in fields else f"%M{off:#x}%"}->{got};\n}}', 55 if off in fields else 35, f'member pointer +{off:#x}, tail call {tgt}'
 
     # ---- member tail-thunk: add x0,x0,#N; b <fn> ----------------------
     if bm == ['add', 'b'] and body[0].op_str.startswith('x0, x0, #'):

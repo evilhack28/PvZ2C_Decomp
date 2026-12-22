@@ -715,40 +715,41 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 	else
 	{
 		RtSerialRtonReader* reader = inSync->GetReader();
-		if (GetReferenceTypeCategory() != RTC_Array)
-			return false;
-
-		uint8* elementPtr = (uint8*)inInstancePtr;
-		uint32 count = GetArrayItemCount();
-		if (innerType->GetTypeCategory() == TC_Simple)
+		if (GetReferenceTypeCategory() == RTC_Array)
 		{
-			switch (static_cast<RSimpleType*>(innerType)->GetSimpleTypeCategory())
+			uint8* elementPtr = (uint8*)inInstancePtr;
+			uint32 count = GetArrayItemCount();
+			if (innerType->GetTypeCategory() == TC_Simple)
 			{
-			case RSimpleType::STC_AChar:
-			{
-				std::string str = reader->ReadString(inKey);
-				strncpy((char*)elementPtr, str.c_str(), count);
-				return true;
+				switch (static_cast<RSimpleType*>(innerType)->GetSimpleTypeCategory())
+				{
+				case RSimpleType::STC_AChar:
+				{
+					std::string str = reader->ReadString(inKey);
+					strncpy((char*)elementPtr, str.c_str(), count);
+					return true;
+				}
+				case RSimpleType::STC_WChar:
+				{
+					std::wstring str = reader->ReadWString(inKey);
+					wcsncpy((wchar_t*)elementPtr, str.c_str(), count);
+					return true;
+				}
+				}
 			}
-			case RSimpleType::STC_WChar:
-			{
-				std::wstring str = reader->ReadWString(inKey);
-				wcsncpy((wchar_t*)elementPtr, str.c_str(), count);
-				return true;
-			}
-			}
-		}
 
-		uint32 readCount = 0;
-		reader->BeginArray(inKey, readCount);
-		count = std::min(count, readCount);
-		for (uint32 i = 0; i < count; i++)
-		{
-			innerType->InstanceRtonSync(elementPtr, inSync, RtSerialRtonKey(NULL));
-			elementPtr += innerSize;
+			uint32 readCount = 0;
+			reader->BeginArray(inKey, readCount);
+			count = std::min(count, readCount);
+			for (uint32 i = 0; i < count; i++)
+			{
+				innerType->InstanceRtonSync(elementPtr, inSync, RtSerialRtonKey(NULL));
+				elementPtr += innerSize;
+			}
+			reader->EndArray();
+			return true;
 		}
-		reader->EndArray();
-		return true;
+		return false;
 	}
 }
 
@@ -1145,27 +1146,30 @@ std::string RClass::InstanceToString(const void* inInstancePtr) const
 	RAttribute* attribute = GetAttributes(true)->GetNamed("ToStringMethod");
 	std::string methodName = attribute ? attribute->GetValue()->GetString() : "";
 	RMethod* method = methodName.empty() ? NULL : GetMethods(true)->GetNamed(methodName);
-	if (!method)
-		return "";
-
-	RFunctionType* methodType = (RFunctionType*)method->GetType();
-	char buffer[256];
-	std::vector<CRefInvokeVariant> args;
-	CRefInvokeVariant returnValue;
-	uint32 argCount = methodType->GetArgTypeCount();
-	if (__builtin_expect(argCount == 2, 0))
-		goto addBuffer;
-	if (__builtin_expect(argCount == 3, 0))
+	if (method)
 	{
-		args.push_back(CRefInvokeVariant(inInstancePtr));
-		inInstancePtr = NULL;
-	addBuffer:
-		args.push_back(CRefInvokeVariant((const void*)buffer));
-		args.push_back(CRefInvokeVariant((uint32)sizeof(buffer)));
+		RFunctionType* methodType = (RFunctionType*)method->GetType();
+		char buffer[256];
+		std::vector<CRefInvokeVariant> args;
+		CRefInvokeVariant returnValue;
+		uint32 argCount = methodType->GetArgTypeCount();
+		if (argCount == 2)
+		{
+			args.push_back(CRefInvokeVariant((const void*)buffer));
+			args.push_back(CRefInvokeVariant((uint32)sizeof(buffer)));
+		}
+		else if (argCount == 3)
+		{
+			args.push_back(CRefInvokeVariant(inInstancePtr));
+			inInstancePtr = NULL;
+			args.push_back(CRefInvokeVariant((const void*)buffer));
+			args.push_back(CRefInvokeVariant((uint32)sizeof(buffer)));
+		}
+		if (method->Invoke(&returnValue, (void*)inInstancePtr, args))
+			return std::string(buffer);
+		return StrFormat("(%s)", GetName());
 	}
-	if (method->Invoke(&returnValue, (void*)inInstancePtr, args))
-		return std::string(buffer);
-	return StrFormat("(%s)", GetName());
+	return "";
 }
 
 bool RClass::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inSync, const RtSerialRtonKey& inKey, const std::vector<std::string>& inMemberWildcards) const
@@ -1508,40 +1512,39 @@ done:
 
 bool REvent::StaticInvokeSerialCommand(RtSerialRtonReader* inReader, RtSerialRtonWriter* inWriter)
 {
-	bool result = !inReader || !inWriter;
-	if (result || !inReader->BeginDocumentObject())
+	if (!inReader || !inWriter)
+		return false;
+
+	if (!inReader->BeginDocumentObject())
 		return false;
 
 	RtId methodId = inReader->ReadRtId("event");
 	RtId thisId = inReader->ReadRtId("this");
 	REvent* event = RtDb::GetDb()->GetObjectForId(methodId)->Cast<REvent>();
 	RtObject* thisObject = RtDb::GetDb()->GetObjectForId(thisId);
-	if (thisObject && event && event->GetIsSerialCommand())
+	if (!event || !thisObject || !event->GetIsSerialCommand())
 	{
-		result = true;
-		uint32 argCount = 0;
-		bool hasArgs = inReader->BeginArray("args", argCount);
-		inWriter->BeginDocumentObject();
-		inWriter->BeginObject("returns");
-		{
-			RtSerialCommand command(argCount, hasArgs ? inReader : NULL, inWriter, "", "*");
-			std::vector<CRefInvokeVariant> args;
-			args.push_back(CRefInvokeVariant(&command));
-			CRefInvokeVariant returnValue;
-			event->Invoke(&returnValue, thisObject, args);
-		}
-		inWriter->EndObject();
-		inWriter->EndDocumentObject();
-		if (hasArgs)
-			inReader->EndArray();
 		inReader->EndDocumentObject();
+		return false;
 	}
-	else
+
+	uint32 argCount = 0;
+	bool hasArgs = inReader->BeginArray("args", argCount);
+	inWriter->BeginDocumentObject();
+	inWriter->BeginObject("returns");
 	{
-		result = false;
-		inReader->EndDocumentObject();
+		RtSerialCommand command(argCount, hasArgs ? inReader : NULL, inWriter, "", "*");
+		std::vector<CRefInvokeVariant> args;
+		args.push_back(CRefInvokeVariant(&command));
+		CRefInvokeVariant returnValue;
+		event->Invoke(&returnValue, thisObject, args);
 	}
-	return result;
+	inWriter->EndObject();
+	inWriter->EndDocumentObject();
+	if (hasArgs)
+		inReader->EndArray();
+	inReader->EndDocumentObject();
+	return true;
 }
 
 bool REvent::Invoke(CRefInvokeVariant* outReturnValue, void* inThis, const std::vector<CRefInvokeVariant>& inArgs)
@@ -1555,40 +1558,39 @@ bool REvent::Invoke(CRefInvokeVariant* outReturnValue, void* inThis, const std::
 
 bool RMethod::StaticInvokeSerialCommand(RtSerialRtonReader* inReader, RtSerialRtonWriter* inWriter)
 {
-	bool result = !inReader || !inWriter;
-	if (result || !inReader->BeginDocumentObject())
+	if (!inReader || !inWriter)
+		return false;
+
+	if (!inReader->BeginDocumentObject())
 		return false;
 
 	RtId methodId = inReader->ReadRtId("method");
 	RtId thisId = inReader->ReadRtId("this");
 	RMethod* method = RtDb::GetDb()->GetObjectForId(methodId)->Cast<RMethod>();
 	RtObject* thisObject = RtDb::GetDb()->GetObjectForId(thisId);
-	if (method && method->CanInvokeSerialCommand(thisObject != NULL))
+	if (!method || !method->CanInvokeSerialCommand(thisObject != NULL))
 	{
-		result = true;
-		uint32 argCount = 0;
-		bool hasArgs = inReader->BeginArray("args", argCount);
-		inWriter->BeginDocumentObject();
-		inWriter->BeginObject("returns");
-		{
-			RtSerialCommand command(argCount, hasArgs ? inReader : NULL, inWriter, "", "*");
-			std::vector<CRefInvokeVariant> args;
-			args.push_back(CRefInvokeVariant(&command));
-			CRefInvokeVariant returnValue;
-			method->Invoke(&returnValue, thisObject, args);
-		}
-		inWriter->EndObject();
-		inWriter->EndDocumentObject();
-		if (hasArgs)
-			inReader->EndArray();
 		inReader->EndDocumentObject();
+		return false;
 	}
-	else
+
+	uint32 argCount = 0;
+	bool hasArgs = inReader->BeginArray("args", argCount);
+	inWriter->BeginDocumentObject();
+	inWriter->BeginObject("returns");
 	{
-		result = false;
-		inReader->EndDocumentObject();
+		RtSerialCommand command(argCount, hasArgs ? inReader : NULL, inWriter, "", "*");
+		std::vector<CRefInvokeVariant> args;
+		args.push_back(CRefInvokeVariant(&command));
+		CRefInvokeVariant returnValue;
+		method->Invoke(&returnValue, thisObject, args);
 	}
-	return result;
+	inWriter->EndObject();
+	inWriter->EndDocumentObject();
+	if (hasArgs)
+		inReader->EndArray();
+	inReader->EndDocumentObject();
+	return true;
 }
 
 /////////////// REnum ///////////////
@@ -1900,23 +1902,28 @@ RFunctionType* IRefManualSymbolBuilder::GetFunctionType(RFunctionType::ECallType
 
 RFunctionType* CRefManualSymbolBuilder::GetFunctionType(RFunctionType::ECallType inCallType, RType* inThisType, RType* inReturnType, const std::vector<RType*>& inArgTypes)
 {
-	bool cacheable = false;
-	uint64 key;
 	size_t argCount = inArgTypes.size();
+	uint64 key;
+	bool cacheable = false;
 	if (argCount <= 2)
 	{
-		RType* arg0 = argCount ? inArgTypes[0] : NULL;
-		RType* arg1 = argCount == 2 ? inArgTypes[1] : NULL;
-		if ((!inThisType || inThisType->mTypeDbIndex <= 0xFFFE)
+		RType* arg0 = NULL;
+		RType* arg1 = NULL;
+		if (argCount > 0)
+			arg0 = inArgTypes[0];
+		if (argCount > 1)
+			arg1 = inArgTypes[1];
+		cacheable = (!inThisType || inThisType->mTypeDbIndex <= 0xFFFE)
 			&& (!inReturnType || inReturnType->mTypeDbIndex <= 0xFFFE)
 			&& (!arg0 || arg0->mTypeDbIndex <= 0xFFFE)
-			&& (!arg1 || arg1->mTypeDbIndex <= 0xFFFE))
+			&& (!arg1 || arg1->mTypeDbIndex <= 0xFFFE);
+		if (cacheable)
 		{
-			key = ((uint64)(inThisType ? inThisType->mTypeDbIndex : 0xFFFF) << 48)
-				| ((uint64)(inReturnType ? inReturnType->mTypeDbIndex : 0xFFFF) << 32)
-				| ((uint64)(arg0 ? arg0->mTypeDbIndex : 0xFFFF) << 16)
-				| (uint64)(arg1 ? arg1->mTypeDbIndex : 0xFFFF);
-			cacheable = true;
+			uint64 thisIndex = (inThisType ? inThisType->mTypeDbIndex : 0xFFFF);
+			uint64 returnIndex = (inReturnType ? inReturnType->mTypeDbIndex : 0xFFFF);
+			uint64 arg0Index = (arg0 ? arg0->mTypeDbIndex : 0xFFFF);
+			uint64 arg1Index = (arg1 ? arg1->mTypeDbIndex : 0xFFFF);
+			key = (thisIndex << 48) | (returnIndex << 32) | (arg0Index << 16) | arg1Index;
 			std::map<uint64, RFunctionType*>::iterator it = mFunctionTypes.find(key);
 			if (it != mFunctionTypes.end())
 				return it->second;
@@ -1954,9 +1961,17 @@ RCustomType* CRefManualSymbolBuilder::GetCustomType(RCustomType::ECustomTypeCate
 	switch (inCategory)
 	{
 	case RCustomType::CTC_StdString:
+		type->mTypeSize = 8;
+		break;
 	case RCustomType::CTC_StdWString:
+		type->mTypeSize = 8;
+		break;
 	case RCustomType::CTC_WeakRtId:
+		type->mTypeSize = 8;
+		break;
 	case RCustomType::CTC_StrongRtId:
+		type->mTypeSize = 8;
+		break;
 	case RCustomType::CTC_EmbeddedObject:
 		type->mTypeSize = 8;
 		break;
@@ -1967,6 +1982,8 @@ RCustomType* CRefManualSymbolBuilder::GetCustomType(RCustomType::ECustomTypeCate
 		type->mTypeSize = 80;
 		break;
 	case RCustomType::CTC_StdMap:
+		type->mTypeSize = 48;
+		break;
 	case RCustomType::CTC_StdSet:
 		type->mTypeSize = 48;
 		break;
@@ -1974,6 +1991,7 @@ RCustomType* CRefManualSymbolBuilder::GetCustomType(RCustomType::ECustomTypeCate
 		type->mTypeSize = 0;
 		break;
 	}
+
 	type->mTypeThisAdjust = 0;
 	type->mCustomTypeCategory = inCategory;
 	type->mInnerType.mPtr = inInnerType;
@@ -2714,32 +2732,29 @@ bool CRefSymbolDb::WriteRtonRepresentation(RtSerialBuffer* inBuffer)
 RNamedType* CRefSymbolDb::GetTypeForRTTITypeName(const char* inTypeName)
 {
 	std::string typeName = inTypeName;
-	RNamedType* result;
-	bool isEnum;
-	size_t prefixLength;
+	size_t nameStart;
+	bool isEnum = false;
 	if (typeName.substr(0, 5) == "enum ")
 	{
+		nameStart = 5;
 		isEnum = true;
-		prefixLength = 5;
 	}
-	else if (typeName.substr(0, 6) == "class ")
+	else
 	{
-		isEnum = false;
-		prefixLength = 6;
+		if (!(typeName.substr(0, 6) == "class "))
+			return NULL;
+		nameStart = 6;
 	}
-	else
-		return NULL;
-	size_t end = typeName.find(' ', prefixLength);
+	size_t nameEnd = typeName.find(' ', nameStart);
 	std::string name;
-	size_t length = end;
-	if (end != std::string::npos)
-		length = end - prefixLength;
-	name = typeName.substr(prefixLength, length);
-	if (isEnum)
-		result = GetEnums()->GetNamed(name);
+	if (nameEnd == std::string::npos)
+		name = typeName.substr(nameStart);
 	else
-		result = GetClasses()->GetNamed(name);
-	return result;
+		name = typeName.substr(nameStart, nameEnd - nameStart);
+	if (isEnum)
+		return GetEnums()->GetNamed(name);
+	else
+		return GetClasses()->GetNamed(name);
 }
 
 void CRefSymbolDb::EnsureFullyLoaded()

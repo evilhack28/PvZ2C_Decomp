@@ -8,6 +8,7 @@ import random
 import re
 import sys
 import time
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -530,7 +531,8 @@ def confirm(ex, game, jobs):
 
 def evaluate(job):
     src_dir, stem, tag, full, mangled, build_dir = job
-    obj = os.path.join(build_dir, f'pm{tag}.o')
+    # one object name per function, so runs on different functions can go side by side
+    obj = os.path.join(build_dir, f'pm{zlib.crc32(mangled.encode()):08x}_{tag}.o')
     done, _err = fastcc.compile_text(os.path.join(src_dir, f'{stem}.cpp'), full, obj)
     if done is None:
         return None

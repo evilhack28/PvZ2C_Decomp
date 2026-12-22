@@ -17,6 +17,11 @@
 #include <AK/SoundEngine/Common/IAkStreamMgr.h>
 #include <AK/SoundEngine/Common/AkStreamMgrModule.h>
 #include <AK/MusicEngine/Common/AkMusicEngine.h>
+#include <AK/SoundEngine/Common/AkModule.h>
+#include <AK/SoundEngine/Common/AkQueryParameters.h>
+#include <AK/Tools/Common/AkMonitorError.h>
+#include <AK/Plugin/AkSilenceSourceFactory.h>
+#include <AK/Plugin/AkVorbisFactory.h>
 
 using namespace Sexy;
 

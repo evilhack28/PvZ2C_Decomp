@@ -230,23 +230,24 @@ void Graphics::FillRect(int theX, int theY, int theWidth, int theHeight)
 void Graphics::DrawRect(int theX, int theY, int theWidth, int theHeight)
 {
 	const Color& aColor = GetFinalColor();
-	if (aColor.mAlpha != 0)
-	{
-		Rect aRect((int)mTransX + theX, (int)mTransY + theY, theWidth, theHeight);
-		Rect aTestRect((int)mTransX + theX, (int)mTransY + theY, theWidth + 1, theHeight + 1);
+	if (aColor.mAlpha == 0)
+		return;
 
-		if (aTestRect == aTestRect.Intersection(mClipRect))
-		{
-			SetAsCurrentContext();
-			mRenderDevice->DrawRect(aRect, aColor, mDrawMode);
-		}
-		else
-		{
-			FillRect(theX, theY, theWidth + 1, 1);
-			FillRect(theX, theY + theHeight, theWidth + 1, 1);
-			FillRect(theX, theY + 1, 1, theHeight - 1);
-			FillRect(theX + theWidth, theY + 1, 1, theHeight - 1);
-		}
+	Rect aDestRect((int)mTransX + theX, (int)mTransY + theY, theWidth, theHeight);
+	Rect aFullDestRect((int)mTransX + theX, (int)mTransY + theY, theWidth + 1, theHeight + 1);
+	Rect aFullClippedRect = aFullDestRect.Intersection(mClipRect);
+
+	if (aFullDestRect == aFullClippedRect)
+	{
+		SetAsCurrentContext();
+		mRenderDevice->DrawRect(aDestRect, aColor, mDrawMode);
+	}
+	else
+	{
+		FillRect(theX, theY, theWidth + 1, 1);
+		FillRect(theX, theY + theHeight, theWidth + 1, 1);
+		FillRect(theX, theY + 1, 1, theHeight - 1);
+		FillRect(theX + theWidth, theY + 1, 1, theHeight - 1);
 	}
 }
 
@@ -278,81 +279,6 @@ void Graphics::DrawImageBoxStretch(const Rect& theDest, Image* theComponentImage
 	DrawImageBoxStretch(Rect(0, 0, theComponentImage->mWidth, theComponentImage->mHeight), theDest, theComponentImage);
 }
 
-void Graphics::DrawImageBoxStretch(const Rect& theSrc, const Rect& theDest, Image* theComponentImage)
-{
-	int aSrcWidth = theSrc.mWidth;
-	int aSrcHeight = theSrc.mHeight;
-
-	if (aSrcWidth > 0 && aSrcHeight > 0)
-	{
-		int aSrcX = theSrc.mX;
-		int aSrcY = theSrc.mY;
-
-		int aThirdWidth = aSrcWidth / 3;
-		int aThirdHeight = aSrcHeight / 3;
-
-		int aMidWidthDelta = aThirdWidth * -2;
-		int aMidHeightDelta = aThirdHeight * -2;
-
-		int aMidWidth = aSrcWidth + aMidWidthDelta;
-		int aMidHeight = aSrcHeight + aMidHeightDelta;
-
-		int aCornerWidth = aThirdWidth;
-		if (theDest.mWidth < aThirdWidth * 2)
-		{
-			aCornerWidth = theDest.mWidth / 2;
-			if (theDest.mWidth & 1)
-				aCornerWidth = aCornerWidth + 1;
-			aMidWidthDelta = aCornerWidth * -2;
-		}
-
-		int aCornerHeight = aThirdHeight;
-		if (theDest.mHeight < aThirdHeight * 2)
-		{
-			aCornerHeight = theDest.mHeight / 2;
-			if (theDest.mHeight & 1)
-				aCornerHeight = aCornerHeight + 1;
-			aMidHeightDelta = aCornerHeight * -2;
-		}
-
-		int aSrcMidX = aSrcX + aThirdWidth;
-		int aSrcRightX = aSrcMidX + aMidWidth;
-		int aSrcMidY = aSrcY + aThirdHeight;
-		int aSrcBottomY = aSrcMidY + aMidHeight;
-
-		DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY, aCornerWidth, aCornerHeight),
-			Rect(aSrcX, aSrcY, aThirdWidth, aThirdHeight));
-		DrawImage(theComponentImage, Rect((theDest.mX + theDest.mWidth) - aCornerWidth, theDest.mY, aCornerWidth, aCornerHeight),
-			Rect(aSrcRightX, aSrcY, aThirdWidth, aThirdHeight));
-		DrawImage(theComponentImage, Rect(theDest.mX, (theDest.mY + theDest.mHeight) - aCornerHeight, aCornerWidth, aCornerHeight),
-			Rect(aSrcX, aSrcBottomY, aThirdWidth, aThirdHeight));
-		DrawImage(theComponentImage, Rect((theDest.mX + theDest.mWidth) - aCornerWidth, (theDest.mY + theDest.mHeight) - aCornerHeight, aCornerWidth, aCornerHeight),
-			Rect(aSrcRightX, aSrcBottomY, aThirdWidth, aThirdHeight));
-
-		if (aMidWidthDelta + theDest.mWidth > 0)
-		{
-			DrawImage(theComponentImage, Rect(aCornerWidth + theDest.mX, theDest.mY, aMidWidthDelta + theDest.mWidth, aCornerHeight),
-				Rect(aSrcMidX, aSrcY, aMidWidth, aThirdHeight));
-			DrawImage(theComponentImage, Rect(aCornerWidth + theDest.mX, (theDest.mY + theDest.mHeight) - aCornerHeight, aMidWidthDelta + theDest.mWidth, aCornerHeight),
-				Rect(aSrcMidX, aSrcBottomY, aMidWidth, aThirdHeight));
-		}
-
-		if (aMidHeightDelta + theDest.mHeight > 0)
-		{
-			DrawImage(theComponentImage, Rect(theDest.mX, aCornerHeight + theDest.mY, aCornerWidth, aMidHeightDelta + theDest.mHeight),
-				Rect(aSrcX, aSrcMidY, aThirdWidth, aMidHeight));
-			DrawImage(theComponentImage, Rect((theDest.mX + theDest.mWidth) - aCornerWidth, aCornerHeight + theDest.mY, aCornerWidth, aMidHeightDelta + theDest.mHeight),
-				Rect(aSrcRightX, aSrcMidY, aThirdWidth, aMidHeight));
-
-			if (aMidWidthDelta + theDest.mWidth > 0 && aMidHeightDelta + theDest.mHeight > 0)
-			{
-				DrawImage(theComponentImage, Rect(aCornerWidth + theDest.mX, aCornerHeight + theDest.mY, aMidWidthDelta + theDest.mWidth, aMidHeightDelta + theDest.mHeight),
-					Rect(aSrcMidX, aSrcMidY, aMidWidth, aMidHeight));
-			}
-		}
-	}
-}
-
 void Graphics::DrawImageCel(Image* theImageStrip, int theX, int theY, int theCel)
 {
 	DrawImageCel(theImageStrip, theX, theY, theCel % theImageStrip->mNumCols, theCel / theImageStrip->mNumCols);
@@ -365,104 +291,86 @@ void Graphics::DrawImageCel(Image* theImageStrip, const Rect& theDestRect, int t
 
 void Graphics::DrawImageCel(Image* theImageStrip, int theX, int theY, int theCelCol, int theCelRow)
 {
-	if (theCelRow >= 0 && theCelCol >= 0 &&
-		theCelRow < theImageStrip->mNumRows && theCelCol < theImageStrip->mNumCols)
-	{
-		int aCelWidth = 0;
-		if (theImageStrip->mNumCols != 0)
-			aCelWidth = theImageStrip->mWidth / theImageStrip->mNumCols;
+	if (theCelRow < 0 || theCelCol < 0 || theCelRow >= theImageStrip->mNumRows || theCelCol >= theImageStrip->mNumCols)
+		return;
 
-		int aCelHeight = 0;
-		if (theImageStrip->mNumRows != 0)
-			aCelHeight = theImageStrip->mHeight / theImageStrip->mNumRows;
+	int aCelWidth = theImageStrip->mWidth / theImageStrip->mNumCols;
+	int aCelHeight = theImageStrip->mHeight / theImageStrip->mNumRows;
+	Rect aSrcRect(aCelWidth * theCelCol, aCelHeight * theCelRow, aCelWidth, aCelHeight);
 
-		DrawImage(theImageStrip, theX, theY,
-			Rect(aCelWidth * theCelCol, aCelHeight * theCelRow, aCelWidth, aCelHeight));
-	}
+	DrawImage(theImageStrip, theX, theY, aSrcRect);
 }
 
 void Graphics::DrawImageCel(Image* theImageStrip, const Rect& theDestRect, int theCelCol, int theCelRow)
 {
-	if (theCelRow >= 0 && theCelCol >= 0 &&
-		theCelRow < theImageStrip->mNumRows && theCelCol < theImageStrip->mNumCols)
-	{
-		int aCelWidth = 0;
-		if (theImageStrip->mNumCols != 0)
-			aCelWidth = theImageStrip->mWidth / theImageStrip->mNumCols;
+	if (theCelRow < 0 || theCelCol < 0 || theCelRow >= theImageStrip->mNumRows || theCelCol >= theImageStrip->mNumCols)
+		return;
 
-		int aCelHeight = 0;
-		if (theImageStrip->mNumRows != 0)
-			aCelHeight = theImageStrip->mHeight / theImageStrip->mNumRows;
+	int aCelWidth = theImageStrip->mWidth / theImageStrip->mNumCols;
+	int aCelHeight = theImageStrip->mHeight / theImageStrip->mNumRows;
+	Rect aSrcRect(aCelWidth * theCelCol, aCelHeight * theCelRow, aCelWidth, aCelHeight);
 
-		DrawImage(theImageStrip, theDestRect,
-			Rect(aCelWidth * theCelCol, aCelHeight * theCelRow, aCelWidth, aCelHeight));
-	}
+	DrawImage(theImageStrip, theDestRect, aSrcRect);
 }
 
 void Graphics::DrawImageTransformHelper(Image* theImage, const Transform& theTransform, const Rect& theSrcRect, float x, float y, bool useFloat)
 {
-	if (theTransform.mComplex || (Get3D() != NULL && useFloat))
+	if (theTransform.mComplex || (Get3D() && useFloat))
 	{
 		DrawImageMatrix(theImage, theTransform.GetMatrix(), theSrcRect, x, y);
 		return;
 	}
 
-	float aHalfWidth = (float)theSrcRect.mWidth * 0.5f;
-	float aHalfHeight = (float)theSrcRect.mHeight * 0.5f;
+	// Translate into appropriate graphics call
+	float w2 = theSrcRect.mWidth / 2.0f;
+	float h2 = theSrcRect.mHeight / 2.0f;
 
 	if (theTransform.mHaveRot)
 	{
-		aHalfWidth = aHalfWidth - theTransform.mTransX1;
-		aHalfHeight = aHalfHeight - theTransform.mTransY1;
+		float rx = w2 - theTransform.mTransX1;
+		float ry = h2 - theTransform.mTransY1;
 
-		float aX = (theTransform.mTransX2 + 0.5f + x) - aHalfWidth;
-		float aY = (theTransform.mTransY2 + 0.5f + y) - aHalfHeight;
+		x = x + theTransform.mTransX2 - rx + 0.5f;
+		y = y + theTransform.mTransY2 - ry + 0.5f;
 
 		if (useFloat)
-			DrawImageRotatedF(theImage, aX, aY, theTransform.mRot, aHalfWidth, aHalfHeight, &theSrcRect);
+			DrawImageRotatedF(theImage, x, y, theTransform.mRot, rx, ry, &theSrcRect);
 		else
-			DrawImageRotated(theImage, (int)aX, (int)aY, theTransform.mRot, (int)aHalfWidth, (int)aHalfHeight, &theSrcRect);
+			DrawImageRotated(theImage, (int)x, (int)y, theTransform.mRot, (int)rx, (int)ry, &theSrcRect);
 	}
-	else if (!theTransform.mHaveScale)
+	else if (theTransform.mHaveScale)
 	{
-		float aX = (theTransform.mTransX1 + theTransform.mTransX2 + 0.5f + x) - aHalfWidth;
-		float aY = (theTransform.mTransY1 + theTransform.mTransY2 + 0.5f + y) - aHalfHeight;
+		bool mirror = false;
+		if (theTransform.mScaleX == -1)
+		{
+			if (theTransform.mScaleY == 1)
+			{
+				x = x + theTransform.mTransX1 + theTransform.mTransX2 - w2 + 0.5f;
+				y = y + theTransform.mTransY1 + theTransform.mTransY2 - h2 + 0.5f;
+				DrawImageMirror(theImage, (int)x, (int)y, theSrcRect);
+				return;
+			}
+			mirror = true;
+		}
 
-		if (useFloat)
-			DrawImageF(theImage, aX, aY, theSrcRect);
-		else
-			DrawImage(theImage, (int)aX, (int)aY, theSrcRect);
+		float sw = w2 * theTransform.mScaleX;
+		float sh = h2 * theTransform.mScaleY;
+
+		x = x + theTransform.mTransX2 - sw;
+		y = y + theTransform.mTransY2 - sh;
+
+		Rect aDestRect((int)x, (int)y, (int)(sw * 2), (int)(sh * 2));
+		DrawImageMirror(theImage, aDestRect, theSrcRect, mirror);
 	}
 	else
 	{
-		bool aMirror;
-		if (theTransform.mScaleX == -1.0f)
-		{
-			aMirror = true;
-			if (theTransform.mScaleY == 1.0f)
-			{
-				DrawImageMirror(theImage,
-					(int)((theTransform.mTransX1 + theTransform.mTransX2 + 0.5f + x) - aHalfWidth),
-					(int)((theTransform.mTransY1 + theTransform.mTransY2 + 0.5f + y) - aHalfHeight),
-					theSrcRect, true);
-				return;
-			}
-		}
+		x = x + theTransform.mTransX1 + theTransform.mTransX2 - w2 + 0.5f;
+		y = y + theTransform.mTransY1 + theTransform.mTransY2 - h2 + 0.5f;
+
+		if (useFloat)
+			DrawImageF(theImage, x, y, theSrcRect);
 		else
-		{
-			aMirror = false;
-		}
-
-		aHalfWidth = aHalfWidth * theTransform.mScaleX;
-		aHalfHeight = theTransform.mScaleY * aHalfHeight;
-
-		Rect aDestRect(
-			(int)((x + theTransform.mTransX2) - aHalfWidth),
-			(int)((y + theTransform.mTransY2) - aHalfHeight),
-			(int)(aHalfWidth + aHalfWidth),
-			(int)(aHalfHeight + aHalfHeight));
-
-		DrawImageMirror(theImage, aDestRect, theSrcRect, aMirror);
+			DrawImage(theImage, (int)x, (int)y, theSrcRect);
 	}
 }
 
@@ -493,25 +401,25 @@ void Graphics::DrawImageRotated(Image* theImage, int theX, int theY, double theR
 
 void Graphics::DrawImageRotatedF(Image* theImage, float theX, float theY, double theRot, const Rect* theSrcRect)
 {
-	if (theSrcRect != NULL)
-		DrawImageRotatedF(theImage, theX, theY, theRot, theSrcRect->mWidth * 0.5f, theSrcRect->mHeight * 0.5f, theSrcRect);
+	if (theSrcRect == NULL)
+		DrawImageRotatedF(theImage, theX, theY, theRot, theImage->GetWidth() / 2.0f, theImage->GetHeight() / 2.0f, theSrcRect);
 	else
-		DrawImageRotatedF(theImage, theX, theY, theRot, theImage->GetWidth() * 0.5f, theImage->GetHeight() * 0.5f, NULL);
+		DrawImageRotatedF(theImage, theX, theY, theRot, theSrcRect->mWidth / 2.0f, theSrcRect->mHeight / 2.0f, theSrcRect);
 }
 
 void Graphics::DrawImageRotatedF(Image* theImage, float theX, float theY, double theRot, float theRotCenterX, float theRotCenterY, const Rect* theSrcRect)
 {
-	SetAsCurrentContext();
+	theX += mTransX;
+	theY += mTransY;
 
+	SetAsCurrentContext();
 	if (theSrcRect == NULL)
 	{
 		Rect aSrcRect(0, 0, theImage->mWidth, theImage->mHeight);
-		mRenderDevice->BltRotated(theImage, theX + mTransX, theY + mTransY, aSrcRect, mClipRect, GetImageColor(), mDrawMode, theRot, theRotCenterX, theRotCenterY);
+		mRenderDevice->BltRotated(theImage, theX, theY, aSrcRect, mClipRect, GetImageColor(), mDrawMode, theRot, theRotCenterX, theRotCenterY);
 	}
 	else
-	{
-		mRenderDevice->BltRotated(theImage, theX + mTransX, theY + mTransY, *theSrcRect, mClipRect, GetImageColor(), mDrawMode, theRot, theRotCenterX, theRotCenterY);
-	}
+		mRenderDevice->BltRotated(theImage, theX, theY, *theSrcRect, mClipRect, GetImageColor(), mDrawMode, theRot, theRotCenterX, theRotCenterY);
 }
 
 void Graphics::DrawImageRotated(Image* theImage, int theX, int theY, double theRot, const Rect* theSrcRect)
@@ -544,23 +452,25 @@ void Graphics::DrawImageMirror(Image* theImage, int theX, int theY, const Rect& 
 		return;
 	}
 
-	if (theSrcRect.mX + theSrcRect.mWidth <= theImage->GetWidth() &&
-		theSrcRect.mY + theSrcRect.mHeight <= theImage->GetHeight())
+	theX += (int)mTransX;
+	theY += (int)mTransY;
+
+	if ((theSrcRect.mX + theSrcRect.mWidth > theImage->GetWidth()) ||
+		(theSrcRect.mY + theSrcRect.mHeight > theImage->GetHeight()))
+		return;
+
+	Rect aDestRect = Rect(theX, theY, theSrcRect.mWidth, theSrcRect.mHeight).Intersection(mClipRect);
+
+	int aTotalClip = theSrcRect.mWidth - aDestRect.mWidth;
+	int aLeftClip = aDestRect.mX - theX;
+	int aRightClip = aTotalClip - aLeftClip;
+
+	Rect aSrcRect(theSrcRect.mX + aRightClip, theSrcRect.mY + aDestRect.mY - theY, aDestRect.mWidth, aDestRect.mHeight);
+
+	if ((aSrcRect.mWidth > 0) && (aSrcRect.mHeight > 0))
 	{
-		int aX = (int)mTransX + theX;
-		int aY = (int)mTransY + theY;
-
-		Rect aClippedRect = Rect(aX, aY, theSrcRect.mWidth, theSrcRect.mHeight).Intersection(mClipRect);
-		Rect aSrcRect(
-			((theSrcRect.mWidth - aClippedRect.mWidth) - (aClippedRect.mX - aX)) + theSrcRect.mX,
-			(theSrcRect.mY + aClippedRect.mY) - aY,
-			aClippedRect.mWidth, aClippedRect.mHeight);
-
-		if (aSrcRect.mWidth > 0 && aSrcRect.mHeight > 0)
-		{
-			SetAsCurrentContext();
-			mRenderDevice->BltMirror(theImage, aClippedRect.mX, aClippedRect.mY, aSrcRect, GetImageColor(), mDrawMode);
-		}
+		SetAsCurrentContext();
+		mRenderDevice->BltMirror(theImage, aDestRect.mX, aDestRect.mY, aSrcRect, GetImageColor(), mDrawMode);
 	}
 }
 
@@ -768,92 +678,66 @@ bool Graphics::DrawLineClipHelper(double* theStartX, double* theStartY, double* 
 	double aEndX = *theEndX;
 	double aEndY = *theEndY;
 
-	if (aEndX < aStartX)
+	// Clip X
+	if (aStartX > aEndX)
 	{
 		std::swap(aStartX, aEndX);
 		std::swap(aStartY, aEndY);
 	}
 
-	if ((double)mClipRect.mX > aStartX)
+	if (aStartX < mClipRect.mX)
 	{
-		if ((double)mClipRect.mX > aEndX)
+		if (aEndX < mClipRect.mX)
 			return false;
 
-		aStartY = aStartY + ((aEndY - aStartY) / (aEndX - aStartX)) * ((double)mClipRect.mX - aStartX);
-		aStartX = (double)mClipRect.mX;
+		double aSlope = (aEndY - aStartY) / (aEndX - aStartX);
+		aStartY += (mClipRect.mX - aStartX) * aSlope;
+		aStartX = mClipRect.mX;
 	}
 
-	int aRight = mClipRect.mX + mClipRect.mWidth;
-	if ((double)aRight <= aEndX)
+	if (aEndX >= mClipRect.mX + mClipRect.mWidth)
 	{
-		if ((double)aRight <= aStartX)
+		if (aStartX >= mClipRect.mX + mClipRect.mWidth)
 			return false;
 
-		double aClipX = (double)(aRight - 1);
-		aEndY = aEndY + ((aEndY - aStartY) / (aEndX - aStartX)) * (aClipX - aEndX);
-		aEndX = aClipX;
+		double aSlope = (aEndY - aStartY) / (aEndX - aStartX);
+		aEndY += (mClipRect.mX + mClipRect.mWidth - 1 - aEndX) * aSlope;
+		aEndX = mClipRect.mX + mClipRect.mWidth - 1;
 	}
 
-	if (aEndY < aStartY)
+	// Clip Y
+	if (aStartY > aEndY)
 	{
 		std::swap(aStartX, aEndX);
 		std::swap(aStartY, aEndY);
 	}
 
-	if (aStartY < (double)mClipRect.mY)
+	if (aStartY < mClipRect.mY)
 	{
-		if (aEndY < (double)mClipRect.mY)
+		if (aEndY < mClipRect.mY)
 			return false;
 
-		aStartX = aStartX + ((aEndX - aStartX) / (aEndY - aStartY)) * ((double)mClipRect.mY - aStartY);
-		aStartY = (double)mClipRect.mY;
+		double aSlope = (aEndX - aStartX) / (aEndY - aStartY);
+		aStartX += (mClipRect.mY - aStartY) * aSlope;
+		aStartY = mClipRect.mY;
 	}
 
-	int aBottom = mClipRect.mY + mClipRect.mHeight;
-	double aResultX = aEndX;
-	double aResultY = aEndY;
-	if ((double)aBottom <= aEndY)
+	if (aEndY >= mClipRect.mY + mClipRect.mHeight)
 	{
-		if ((double)aBottom <= aStartY)
+		if (aStartY >= mClipRect.mY + mClipRect.mHeight)
 			return false;
 
-		aResultY = (double)(aBottom - 1);
-		aResultX = aEndX + (aResultY - aEndY) * ((aEndX - aStartX) / (aEndY - aStartY));
+		double aSlope = (aEndX - aStartX) / (aEndY - aStartY);
+		aEndX += (mClipRect.mY + mClipRect.mHeight - 1 - aEndY) * aSlope;
+		aEndY = mClipRect.mY + mClipRect.mHeight - 1;
 	}
 
 	*theStartX = aStartX;
 	*theStartY = aStartY;
-	*theEndX = aResultX;
-	*theEndY = aResultY;
+	*theEndX = aEndX;
+	*theEndY = aEndY;
+
 	return true;
-}
-
-void Graphics::DrawLine(float theStartX, float theStartY, float theEndX, float theEndY)
-{
-	double aStartX = theStartX + mTransX;
-	double aStartY = theStartY + mTransY;
-	double aEndX = theEndX + mTransX;
-	double aEndY = theEndY + mTransY;
-
-	if (DrawLineClipHelper(&aStartX, &aStartY, &aEndX, &aEndY))
-	{
-		SetAsCurrentContext();
-		mRenderDevice->DrawLine(aStartX, aStartY, aEndX, aEndY, GetFinalColor(), mDrawMode, false);
-	}
-}
-
-void Graphics::DrawLineAA(float theStartX, float theStartY, float theEndX, float theEndY)
-{
-	double aStartX = theStartX + mTransX;
-	double aStartY = theStartY + mTransY;
-	double aEndX = theEndX + mTransX;
-	double aEndY = theEndY + mTransY;
-
-	if (DrawLineClipHelper(&aStartX, &aStartY, &aEndX, &aEndY))
-	{
-		SetAsCurrentContext();
-		mRenderDevice->DrawLine(aStartX, aStartY, aEndX, aEndY, GetFinalColor(), mDrawMode, true);
-	}
 }
 
 /////////////// text ///////////////
@@ -914,59 +798,759 @@ int Graphics::GetWordWrappedHeight(int theWidth, const SexyString& theLine, int 
 
 void Graphics::PFInsert(int i, int y)
 {
-	int j = (i < mPFNumVertices - 1) ? i + 1 : 0;
+	int j;
+	double dx;
+	const Point *p, *q;
 
-	int yi = mPFPoints[i].mY;
-	int yj = mPFPoints[j].mY;
-
-	int hi = i, lo = j, yhi = yi, ylo = yj;
-	if (yi < yj)
+	j = i < mPFNumVertices - 1 ? i + 1 : 0;
+	if (mPFPoints[i].mY < mPFPoints[j].mY)
 	{
-		hi = j;
-		lo = i;
-		yhi = yj;
-		ylo = yi;
+		p = &mPFPoints[i];
+		q = &mPFPoints[j];
 	}
-
-	Edge* anEdge = &mPFActiveEdgeList[mPFNumActiveEdges];
-	double aDX = (double)(mPFPoints[hi].mX - mPFPoints[lo].mX) / (double)(yhi - ylo);
-	anEdge->mDX = aDX;
-	anEdge->mX = mTransX + (double)mPFPoints[lo].mX + aDX * ((0.5 - mTransY) + y - ylo);
-	anEdge->i = i;
-	anEdge->b = ylo - (double)mPFPoints[lo].mX * (1.0 / aDX);
-
+	else
+	{
+		p = &mPFPoints[j];
+		q = &mPFPoints[i];
+	}
+	/* initialize x position at intersection of edge with scanline y */
+	mPFActiveEdgeList[mPFNumActiveEdges].mDX = dx = (q->mX - p->mX) / (double)(q->mY - p->mY);
+	mPFActiveEdgeList[mPFNumActiveEdges].mX = dx * (y + 0.5 - p->mY - mTransY) + p->mX + mTransX;
+	mPFActiveEdgeList[mPFNumActiveEdges].i = i;
+	mPFActiveEdgeList[mPFNumActiveEdges].b = p->mY - 1.0 / dx * p->mX;
 	mPFNumActiveEdges++;
 }
 
 void Graphics::PFDelete(int i)
 {
-	if (mPFNumActiveEdges < 1)
-		return;
+	int j;
 
-	int anIndex;
-	if (mPFActiveEdgeList[0].i == i)
-	{
-		anIndex = 0;
-	}
-	else
-	{
-		anIndex = 1;
-		while (true)
-		{
-			if (mPFActiveEdgeList[anIndex].i == i)
-				break;
-			anIndex++;
-			if (anIndex >= mPFNumActiveEdges)
-				return;
-		}
-	}
+	for (j = 0; j < mPFNumActiveEdges && mPFActiveEdgeList[j].i != i; j++);
+	if (j >= mPFNumActiveEdges)
+		return;	/* edge not in active list; happens at aMinY */
 
 	mPFNumActiveEdges--;
-	memmove(&mPFActiveEdgeList[anIndex], &mPFActiveEdgeList[anIndex + 1], (mPFNumActiveEdges - anIndex) * sizeof(Edge));
+	memcpy(&mPFActiveEdgeList[j], &mPFActiveEdgeList[j + 1], (mPFNumActiveEdges - j) * sizeof(mPFActiveEdgeList[0]));
 }
 
 int Graphics::DrawStringWordWrapped(const SexyString& theLine, int theX, int theY, int theWrapWidth, int theLineSpacing, int theJustification, int* theMaxWidth)
 {
 	int aYOffset = mFont->GetAscent() - mFont->GetAscentPadding();
 	return WriteWordWrapped(Rect(theX, theY - aYOffset, theWrapWidth, 0), theLine, theLineSpacing, theJustification, theMaxWidth);
+}
+
+/////////////// polygon fill ///////////////
+
+void Graphics::PolyFill(const Point *theVertexList, int theNumVertices, bool convex)
+{
+	SetAsCurrentContext();
+	if (convex && mRenderDevice->CanFillPoly())
+	{
+		RenderDevice* aDevice = mRenderDevice;
+		const Color& aColor = GetFinalColor();
+		aDevice->FillPoly(theVertexList, theNumVertices, &mClipRect, aColor, mDrawMode, mTransX, mTransY);
+		return;
+	}
+	//The rest is only in C++
+	RenderDevice::Span aSpans[MAX_TEMP_SPANS];
+	int aSpanPos = 0;
+
+    int k, y0, y1, y, i, j, xl, xr;
+    int *ind;		/* list of vertex indices, sorted by mPFPoints[ind[j]].y */
+
+	int aMinX = mClipRect.mX;
+	int aMaxX = mClipRect.mX + mClipRect.mWidth - 1;
+	int aMinY = mClipRect.mY;
+	int aMaxY = mClipRect.mY + mClipRect.mHeight - 1;
+
+    mPFNumVertices = theNumVertices;
+    mPFPoints = theVertexList;
+
+	if (mPFNumVertices<=0) return;
+
+    ind = new int[mPFNumVertices];
+    mPFActiveEdgeList = new Edge[mPFNumVertices];
+
+    /* create y-sorted array of indices ind[k] into vertex list */
+    for (k=0; k<mPFNumVertices; k++)
+		ind[k] = k;
+    qsort(ind, mPFNumVertices, sizeof ind[0], PFCompareInd);	/* sort ind by mPFPoints[ind[k]].y */
+
+    mPFNumActiveEdges = 0;				/* start with empty active list */
+    k = 0;				/* ind[k] is next vertex to process */
+    y0 = max(aMinY, (int)ceil(mPFPoints[ind[0]].mY-0.5 + mTransY));		/* ymin of polygon */
+    y1 = min(aMaxY, (int)floor(mPFPoints[ind[mPFNumVertices-1]].mY-0.5 + mTransY));	/* ymax of polygon */
+
+    for (y=y0; y<=y1; y++)
+	{
+		// step through scanlines
+		// scanline y is at y+.5 in continuous coordinates
+
+		// check vertices between previous scanline and current one, if any
+		for (; (k < mPFNumVertices) && (mPFPoints[ind[k]].mY + mTransY <= y + 0.5); k++)
+		{
+			// to simplify, if mPFPoints.mY=y+.5, pretend it's above
+			// invariant: y-.5 < mPFPoints[i].mY <= y+.5
+			i = ind[k];
+			// insert or delete edges before and after vertex i (i-1 to i,
+			// and i to i+1) from active list if they cross scanline y
+
+			j = i>0 ? i-1 : mPFNumVertices-1;	// vertex previous to i
+			if (mPFPoints[j].mY + mTransY <= y-0.5)	// old edge, remove from active list
+				PFDelete(j);
+			else if (mPFPoints[j].mY + mTransY > y+0.5)	// new edge, add to active list
+				PFInsert(j, y);
+
+			j = i<mPFNumVertices-1 ? i+1 : 0;	// vertex next after i
+			if (mPFPoints[j].mY + mTransY <= y-0.5)	// old edge, remove from active list
+				PFDelete(i);
+			else if (mPFPoints[j].mY + mTransY > y+0.5)	// new edge, add to active list
+				PFInsert(i, y);
+		}
+
+		// sort active edge list by active[j].mX
+		qsort(mPFActiveEdgeList, mPFNumActiveEdges, sizeof mPFActiveEdgeList[0], PFCompareActive);
+
+		// draw horizontal segments for scanline y
+		for (j = 0; j < mPFNumActiveEdges; j += 2)
+		{	// draw horizontal segments
+			// span 'tween j & j+1 is inside, span tween j+1 & j+2 is outside
+			xl = (int) ceil(mPFActiveEdgeList[j].mX-0.5);		// left end of span
+			if (xl<aMinX)
+				xl = aMinX;
+			xr = (int) floor(mPFActiveEdgeList[j+1].mX-0.5);	// right end of span
+			if (xr>aMaxX)
+				xr = aMaxX;
+
+			if ((xl <= xr) && (aSpanPos < MAX_TEMP_SPANS))
+			{
+				RenderDevice::Span* aSpan = &aSpans[aSpanPos++];
+				aSpan->mY = y;
+				aSpan->mX = xl;
+				aSpan->mWidth = xr - xl + 1;
+			}
+
+			mPFActiveEdgeList[j].mX += mPFActiveEdgeList[j].mDX;	// increment edge coords
+			mPFActiveEdgeList[j+1].mX += mPFActiveEdgeList[j+1].mDX;
+		}
+	}
+
+	RenderDevice* aDevice = mRenderDevice;
+	const Color& aColor = GetFinalColor();
+	aDevice->FillScanLines(aSpans, aSpanPos, aColor, mDrawMode);
+
+	delete[] ind;
+	delete[] mPFActiveEdgeList;
+}
+
+void Graphics::PolyFillAA(const Point *theVertexList, int theNumVertices, bool convex)
+{
+	SetAsCurrentContext();
+	if (convex && mRenderDevice->CanFillPoly())
+	{
+		RenderDevice* aDevice = mRenderDevice;
+		const Color& aColor = GetFinalColor();
+		aDevice->FillPoly(theVertexList, theNumVertices, &mClipRect, aColor, mDrawMode, mTransX, mTransY);
+		return;
+	}
+
+	int i;
+
+	RenderDevice::Span aSpans[MAX_TEMP_SPANS];
+	int aSpanPos = 0;
+
+	static uint8 aCoverageBuffer[256*256];
+	int aCoverLeft, aCoverRight, aCoverTop, aCoverBottom;
+
+	for (i = 0; i < theNumVertices; ++i)
+	{
+		const Point* aPt = &theVertexList[i];
+		if (i == 0)
+		{
+			aCoverLeft = aCoverRight = aPt->mX;
+			aCoverTop = aCoverBottom = aPt->mY;
+		}
+		else
+		{
+			aCoverLeft = min(aCoverLeft, aPt->mX);
+			aCoverRight = max(aCoverRight, aPt->mX);
+			aCoverTop = min(aCoverTop, aPt->mY);
+			aCoverBottom = max(aCoverBottom, aPt->mY);
+		}
+		aCoverTop -= 5;
+		aCoverLeft -= 5;
+		aCoverRight += 5;
+		aCoverBottom += 5;
+	}
+	int aCoverWidth = (aCoverRight - aCoverLeft + 1 + 4) & ~3;
+	int aCoverHeight = (aCoverBottom - aCoverTop + 1 + 4) & ~3;
+	uint8* coverPtr = aCoverageBuffer;
+	if (aCoverWidth > 256 || aCoverHeight > 256)
+		coverPtr = new uint8[aCoverWidth*aCoverHeight];
+	memset(coverPtr, 0, aCoverWidth*aCoverHeight);
+
+    int k, y0, y1, y, j, xl, xr;
+    int *ind;		/* list of vertex indices, sorted by mPFPoints[ind[j]].y */
+
+	int aMinX = mClipRect.mX;
+	int aMaxX = mClipRect.mX + mClipRect.mWidth - 1;
+	int aMinY = mClipRect.mY;
+	int aMaxY = mClipRect.mY + mClipRect.mHeight - 1;
+
+    mPFNumVertices = theNumVertices;
+    mPFPoints = theVertexList;
+
+	if (mPFNumVertices<=0) return;
+
+    ind = new int[mPFNumVertices];
+    mPFActiveEdgeList = new Edge[mPFNumVertices];
+
+    /* create y-sorted array of indices ind[k] into vertex list */
+    for (k=0; k<mPFNumVertices; k++)
+		ind[k] = k;
+    qsort(ind, mPFNumVertices, sizeof ind[0], PFCompareInd);	/* sort ind by mPFPoints[ind[k]].y */
+
+    mPFNumActiveEdges = 0;				/* start with empty active list */
+    k = 0;				/* ind[k] is next vertex to process */
+    y0 = max(aMinY, (int)ceil(mPFPoints[ind[0]].mY-0.5 + mTransY));		/* ymin of polygon */
+    y1 = min(aMaxY, (int)floor(mPFPoints[ind[mPFNumVertices-1]].mY-0.5 + mTransY));	/* ymax of polygon */
+
+    for (y=y0; y<=y1; y++)
+	{
+		// step through scanlines
+		// scanline y is at y+.5 in continuous coordinates
+
+		// check vertices between previous scanline and current one, if any
+		for (; (k < mPFNumVertices) && (mPFPoints[ind[k]].mY + mTransY <= y + 0.5); k++)
+		{
+			// to simplify, if mPFPoints.mY=y+.5, pretend it's above
+			// invariant: y-.5 < mPFPoints[i].mY <= y+.5
+			i = ind[k];
+			// insert or delete edges before and after vertex i (i-1 to i,
+			// and i to i+1) from active list if they cross scanline y
+
+			j = i>0 ? i-1 : mPFNumVertices-1;	// vertex previous to i
+			if (mPFPoints[j].mY + mTransY <= y-0.5)	// old edge, remove from active list
+				PFDelete(j);
+			else if (mPFPoints[j].mY + mTransY > y+0.5)	// new edge, add to active list
+				PFInsert(j, y);
+
+			j = i<mPFNumVertices-1 ? i+1 : 0;	// vertex next after i
+			if (mPFPoints[j].mY + mTransY <= y-0.5)	// old edge, remove from active list
+				PFDelete(i);
+			else if (mPFPoints[j].mY + mTransY > y+0.5)	// new edge, add to active list
+				PFInsert(i, y);
+		}
+
+		// sort active edge list by active[j].mX
+		qsort(mPFActiveEdgeList, mPFNumActiveEdges, sizeof mPFActiveEdgeList[0], PFCompareActive);
+
+		// draw horizontal segments for scanline y
+		for (j = 0; j < mPFNumActiveEdges; j += 2)
+		{	// draw horizontal segments
+			// span 'tween j & j+1 is inside, span tween j+1 & j+2 is outside
+			xl = (int) ceil(mPFActiveEdgeList[j].mX-0.5);		// left end of span
+			int lErr = int((fabs((mPFActiveEdgeList[j].mX-0.5) - xl)) * 255);
+			if (xl<aMinX)
+			{
+				xl = aMinX;
+				lErr = 255;
+			}
+			xr = (int) floor(mPFActiveEdgeList[j+1].mX-0.5);	// right end of span
+			int rErr = int((fabs((mPFActiveEdgeList[j+1].mX-0.5) - xr)) * 255);
+			if (xr>aMaxX)
+			{
+				xr = aMaxX;
+				rErr = 255;
+			}
+
+			if ((xl <= xr) && (aSpanPos < MAX_TEMP_SPANS))
+			{
+				RenderDevice::Span* aSpan = &aSpans[aSpanPos++];
+				aSpan->mY = y;
+				aSpan->mX = xl;
+				aSpan->mWidth = xr - xl + 1;
+
+				int aRow = y - aCoverTop;
+				uint8* coverRow = coverPtr + aCoverWidth * aRow;
+				if (xr == xl)
+				{
+					coverRow[xl-aCoverLeft] = min(255, coverRow[xl-aCoverLeft] + ((lErr*rErr)>>8));
+				}
+				else
+				{
+					if (fabs(mPFActiveEdgeList[j].mDX) > 1.0f) // mostly horizontal on the left edge
+					{
+						double m = 1.0 / mPFActiveEdgeList[j].mDX,
+								b = mPFActiveEdgeList[j].b,
+								c = fabs(mPFActiveEdgeList[j].mDX);
+						do
+						{
+							double _y =	m * xl + b;
+							lErr = min(255, int(fabs((_y) - y - .5) * 255));
+							coverRow[xl-aCoverLeft] = min(255, coverRow[xl-aCoverLeft] + lErr);
+							xl++;
+							c -= 1.0;
+						} while (xl <= xr && c > 0);
+					}
+					else
+					{
+						coverRow[xl-aCoverLeft] = min(255, coverRow[xl-aCoverLeft] + lErr);
+						xl++;
+					}
+
+					if (fabs(mPFActiveEdgeList[j+1].mDX) > 1.0f) // mostly horizontal on the right edge
+					{
+						double m = 1.0 / mPFActiveEdgeList[j+1].mDX,
+								b = mPFActiveEdgeList[j+1].b,
+								c = fabs(mPFActiveEdgeList[j+1].mDX);
+						do
+						{
+							double _y =	m * xr + b;
+							rErr = min(255, int(fabs((_y) - y - .5) * 255));
+							coverRow[xr-aCoverLeft] = min(255, coverRow[xr-aCoverLeft] + rErr);
+							xr--;
+							c -= 1.0;
+						} while (xr >= xl && c > 0);
+					}
+					else
+					{
+						coverRow[xr-aCoverLeft] = min(255, coverRow[xr-aCoverLeft] + rErr);
+						xr--;
+					}
+
+					if (xl <= xr)
+						memset(&coverRow[xl-aCoverLeft], 255, xr-xl+1);
+				}
+			}
+
+			mPFActiveEdgeList[j].mX += mPFActiveEdgeList[j].mDX;	// increment edge coords
+			mPFActiveEdgeList[j+1].mX += mPFActiveEdgeList[j+1].mDX;
+		}
+	}
+
+	RenderDevice* aDevice = mRenderDevice;
+	const Color& aColor = GetFinalColor();
+	aDevice->FillScanLinesWithCoverage(aSpans, aSpanPos, aColor, mDrawMode, coverPtr, aCoverLeft, aCoverTop, aCoverWidth, aCoverHeight);
+
+	if (coverPtr != aCoverageBuffer) delete[] coverPtr;
+	delete[] ind;
+	delete[] mPFActiveEdgeList;
+}
+
+/////////////// text (cont.) ///////////////
+
+int Graphics::WriteString(const SexyString& theString, int theX, int theY, int theWidth, int theJustification, bool drawString, int theOffset, int theLength, int theOldColor)
+{
+	if (theOldColor==-1)
+		theOldColor = GetFinalColor().ToInt();
+
+	if (drawString)
+	{
+		switch (theJustification)
+		{
+		case 0:
+			theX += (theWidth - WriteString(theString, theX, theY, theWidth, -1, false, theOffset, theLength, theOldColor))/2;
+			break;
+		case 1:
+			theX += theWidth - WriteString(theString, theX, theY, theWidth, -1, false, theOffset, theLength, theOldColor);
+			break;
+		}
+	}
+
+	if(theLength<0 || theOffset+theLength>(int)theString.length())
+		theLength = (int)theString.length();
+	else
+		theLength = theOffset + theLength;
+
+
+	SexyString aString;
+	int aXOffset = 0;
+
+	for (int i = theOffset; i < theLength; i++)
+	{
+		if ((theString[i] == '^') && mWriteColoredString)
+		{
+			if (i+1<theLength && theString[i+1] == '^') // literal '^'
+			{
+				aString += _S('^');
+				i++;
+			}
+			else if (i>theLength-8) // badly formatted color specification
+				break;
+			else // change color instruction
+			{
+				uint32 aColor = 0;
+				if (theString[i+1]==_S('o'))
+				{
+					if (sexystrncmp(theString.c_str()+i+1, _S("oldclr"), 6) == 0)
+						aColor = theOldColor;
+				}
+				else
+				{
+					for (int aDigitNum = 0; aDigitNum < 6; aDigitNum++)
+					{
+						SexyChar aChar = theString[i+aDigitNum+1];
+						int aVal = 0;
+
+						if ((aChar >= _S('0')) && (aChar <= _S('9')))
+							aVal = aChar - _S('0');
+						else if ((aChar >= _S('A')) && (aChar <= _S('F')))
+							aVal = (aChar - _S('A')) + 10;
+						else if ((aChar >= _S('a')) && (aChar <= _S('f')))
+							aVal = (aChar - _S('a')) + 10;
+
+						aColor += (aVal << ((5 - aDigitNum) * 4));
+					}
+				}
+
+				if (drawString)
+				{
+					DrawString(aString, theX + aXOffset, theY);
+					SetColor(Color((aColor >> 16) & 0xFF, (aColor >> 8) & 0xFF, (aColor) & 0xFF, GetColor().mAlpha));
+				}
+
+				i += 7;
+
+				aXOffset += GetFont()->StringWidth(aString);
+
+				aString = _S("");
+			}
+		}
+		else
+			aString += theString[i];
+	}
+
+	if (drawString)
+	{
+		DrawString(aString, theX + aXOffset, theY);
+	}
+
+	aXOffset += GetFont()->StringWidth(aString);
+
+	return aXOffset;
+}
+
+static int WriteWordWrappedHelper(Graphics *g, const SexyString& theString, int theX, int theY, int theWidth, int theJustification, bool drawString, int theOffset, int theLength, int theOldColor, int theMaxChars)
+{
+	if (theOffset+theLength>theMaxChars)
+	{
+		theLength = theMaxChars-theOffset;
+		if (theLength<=0)
+			return -1;
+	}
+
+	return g->WriteString(theString,theX,theY,theWidth,theJustification,drawString,theOffset,theLength,theOldColor);
+}
+
+int	Graphics::WriteWordWrapped(const Rect& theRect, const SexyString& theLine, int theLineSpacing, int theJustification, int *theMaxWidth, int theMaxChars, int *theLastWidth, int *theLineCount, bool drawString)
+{
+	Color anOrigColor = GetColor();
+	int anOrigColorInt = anOrigColor.ToInt();
+	if ((anOrigColorInt&0xFF000000)==0xFF000000)
+		anOrigColorInt &= ~0xFF000000;
+
+	if (theMaxChars<0)
+		theMaxChars = (int)theLine.length();
+
+	Font* aFont = GetFont();
+
+	int aYOffset = aFont->GetAscent() - aFont->GetAscentPadding();
+
+	if (theLineSpacing == -1)
+		theLineSpacing = aFont->GetLineSpacing();
+
+	SexyString aCurString;
+	int aLength;
+	int aCurPos = 0;
+	int aLineStartPos = 0;
+	int aCurWidth = 0;
+	SexyChar aCurChar = 0;
+	SexyChar aPrevChar = 0;
+	int aSpacePos = -1;
+	int aMaxWidth = 0;
+	int aLineCount = 0;
+	int anIndentX = 0;
+
+	if (theLastWidth != NULL)
+	{
+		anIndentX = *theLastWidth;
+		aCurWidth = anIndentX;
+	}
+
+	while (aCurPos < theLine.length())
+	{
+		aCurChar = theLine[aCurPos];
+		if(aCurChar==_S('^') && mWriteColoredString) // Handle special color modifier
+		{
+			if(aCurPos+1<theLine.length())
+			{
+				if(theLine[aCurPos+1]==_S('^'))
+					aCurPos++; // literal '^' -> just skip the extra '^'
+				else
+				{
+					aCurPos+=8;
+					continue; // skip the color specifier when calculating the width
+				}
+			}
+		}
+		else if(aCurChar==_S(' '))
+			aSpacePos = aCurPos;
+		else if(aCurChar==_S('\n'))
+		{
+			aCurWidth = theRect.mWidth+1; // force word wrap
+			aSpacePos = aCurPos;
+			aCurPos++; // skip enter on next go round
+		}
+
+		aCurWidth += aFont->CharWidthKern(aCurChar, aPrevChar);
+		aPrevChar = aCurChar;
+
+		if(aCurWidth > theRect.mWidth) // need to wrap
+		{
+			int aWrittenWidth;
+			aLineCount++;
+			if(aSpacePos!=-1)
+			{
+				int aPhysPos = theRect.mY + aYOffset + (int)mTransY;
+				if ((aPhysPos >= mClipRect.mY) && (aPhysPos < mClipRect.mY + mClipRect.mHeight + theLineSpacing))
+				{
+					WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
+						theJustification, drawString, aLineStartPos, aSpacePos-aLineStartPos, anOrigColorInt, theMaxChars);
+				}
+
+				aWrittenWidth = aCurWidth + anIndentX;
+
+				if (aWrittenWidth<0)
+					break;
+
+				aCurPos = aSpacePos+1;
+				if (aCurChar != _S('\n'))
+				{
+					while (aCurPos<theLine.length() && theLine[aCurPos]==_S(' '))
+						aCurPos++;
+				}
+				aLineStartPos = aCurPos;
+			}
+			else
+			{
+				if(aCurPos<aLineStartPos+1)
+					aCurPos++; // ensure at least one character gets written
+
+				aWrittenWidth = WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
+					theJustification, drawString, aLineStartPos, aCurPos-aLineStartPos, anOrigColorInt, theMaxChars);
+
+				if (aWrittenWidth<0)
+					break;
+
+				if (theMaxWidth!=NULL && aWrittenWidth>*theMaxWidth)
+					*theMaxWidth = aWrittenWidth;
+				if (theLastWidth!=NULL)
+					*theLastWidth = aWrittenWidth;
+			}
+
+			if (aWrittenWidth > aMaxWidth)
+				aMaxWidth = aWrittenWidth;
+
+			aLineStartPos = aCurPos;
+			aSpacePos = -1;
+			aCurWidth = 0;
+			aPrevChar = 0;
+			anIndentX = 0;
+			aYOffset += theLineSpacing;
+		}
+		else
+			aCurPos++;
+	}
+
+	aLength = (int)theLine.length();
+	if (aLineStartPos < aLength) // write the last piece
+	{
+		int aWrittenWidth = WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
+			theJustification, drawString, aLineStartPos, aLength-aLineStartPos, anOrigColorInt, theMaxChars);
+
+		if (aWrittenWidth>=0)
+		{
+			if (aWrittenWidth > aMaxWidth)
+				aMaxWidth = aWrittenWidth;
+
+			if (theMaxWidth!=NULL && aWrittenWidth>*theMaxWidth)
+				*theMaxWidth = aWrittenWidth;
+			if (theLastWidth!=NULL)
+				*theLastWidth = aWrittenWidth;
+
+			aYOffset += theLineSpacing;
+		}
+	}
+	else if (aCurChar == '\n')
+	{
+		aYOffset += theLineSpacing;
+		if (theLastWidth != NULL)
+			*theLastWidth = 0;
+	}
+
+	SetColor(anOrigColor);
+
+	if (theMaxWidth!=NULL)
+		*theMaxWidth = aMaxWidth;
+	if (theLineCount!=NULL)
+		*theLineCount = aLineCount;
+
+	return aYOffset + aFont->GetDescent() - theLineSpacing;
+}
+
+/////////////// image boxes / strips ///////////////
+
+void Graphics::DrawImageBoxStretch(const Rect& theSrc, const Rect& theDest, Image* theComponentImage)
+{
+	if (theSrc.mWidth <= 0 || theSrc.mHeight <= 0)
+		return;
+
+	int cw = theSrc.mWidth / 3;
+	int ch = theSrc.mHeight / 3;
+	int cx = theSrc.mX;
+	int cy = theSrc.mY;
+	int cmw = theSrc.mWidth - cw * 2;
+	int cmh = theSrc.mHeight - ch * 2;
+	int dcw = cw;
+	int dch = ch;
+	if (theDest.mWidth < cw * 2)
+	{
+		dcw = theDest.mWidth / 2;
+		if (theDest.mWidth & 1)
+			dcw++;
+	}
+	if (theDest.mHeight < ch * 2)
+	{
+		dch = theDest.mHeight / 2;
+		if (theDest.mHeight & 1)
+			dch++;
+	}
+
+	DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY, dcw, dch), Rect(cx, cy, cw, ch));
+	DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY, dcw, dch), Rect(cx + cw + cmw, cy, cw, ch));
+	DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY + theDest.mHeight - dch, dcw, dch), Rect(cx, cy + ch + cmh, cw, ch));
+	DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY + theDest.mHeight - dch, dcw, dch), Rect(cx + cw + cmw, cy + ch + cmh, cw, ch));
+
+	if (theDest.mWidth - dcw * 2 > 0)
+	{
+		DrawImage(theComponentImage, Rect(theDest.mX + dcw, theDest.mY, theDest.mWidth - dcw * 2, dch), Rect(cx + cw, cy, cmw, ch));
+		DrawImage(theComponentImage, Rect(theDest.mX + dcw, theDest.mY + theDest.mHeight - dch, theDest.mWidth - dcw * 2, dch), Rect(cx + cw, cy + ch + cmh, cmw, ch));
+	}
+	if (theDest.mHeight - dch * 2 > 0)
+	{
+		DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY + dch, dcw, theDest.mHeight - dch * 2), Rect(cx, cy + ch, cw, cmh));
+		DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY + dch, dcw, theDest.mHeight - dch * 2), Rect(cx + cw + cmw, cy + ch, cw, cmh));
+	}
+	if (theDest.mWidth - dcw * 2 > 0 && theDest.mHeight - dch * 2 > 0)
+		DrawImage(theComponentImage, Rect(theDest.mX + dcw, theDest.mY + dch, theDest.mWidth - dcw * 2, theDest.mHeight - dch * 2), Rect(cx + cw, cy + ch, cmw, cmh));
+}
+
+void Graphics::DrawImageBox(const Rect& theSrc, const Rect& theDest, Image* theComponentImage)
+{
+	if (theSrc.mWidth <= 0 || theSrc.mHeight <= 0)
+		return;
+
+	int cw = theSrc.mWidth / 3;
+	int ch = theSrc.mHeight / 3;
+	int cx = theSrc.mX;
+	int cy = theSrc.mY;
+	int cmw = theSrc.mWidth - cw * 2;
+	int cmh = theSrc.mHeight - ch * 2;
+	int dcw = cw;
+	int dch = ch;
+	bool stretched = false;
+	if (theDest.mWidth < cw * 2)
+	{
+		dcw = theDest.mWidth / 2;
+		if (theDest.mWidth & 1)
+			dcw++;
+		stretched = true;
+	}
+	if (theDest.mHeight < ch * 2)
+	{
+		dch = theDest.mHeight / 2;
+		if (theDest.mHeight & 1)
+			dch++;
+		stretched = true;
+	}
+	Rect aClipRect = mClipRect;
+
+	if (stretched)
+	{
+		DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY, dcw, dch), Rect(cx, cy, cw, ch));
+		DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY, dcw, dch), Rect(cx + cw + cmw, cy, cw, ch));
+		DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY + theDest.mHeight - dch, dcw, dch), Rect(cx, cy + ch + cmh, cw, ch));
+		DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY + theDest.mHeight - dch, dcw, dch), Rect(cx + cw + cmw, cy + ch + cmh, cw, ch));
+
+		ClipRect(theDest.mX + dcw, theDest.mY, theDest.mWidth - dcw * 2, theDest.mHeight);
+		for (int aCol = 0; aCol < (theDest.mWidth - cw * 2 + cmw - 1) / cmw; aCol++)
+		{
+			DrawImage(theComponentImage, Rect(theDest.mX + dcw + aCol * cmw, theDest.mY, cmw, dch), Rect(cx + cw, cy, cmw, ch));
+			DrawImage(theComponentImage, Rect(theDest.mX + dcw + aCol * cmw, theDest.mY + theDest.mHeight - dch, cmw, dch), Rect(cx + cw, cy + ch + cmh, cmw, ch));
+		}
+		mClipRect = aClipRect;
+
+		ClipRect(theDest.mX, theDest.mY + dch, theDest.mWidth, theDest.mHeight - dch * 2);
+		for (int aRow = 0; aRow < (theDest.mHeight - ch * 2 + cmh - 1) / cmh; aRow++)
+		{
+			DrawImage(theComponentImage, Rect(theDest.mX, theDest.mY + dch + aRow * cmh, dcw, cmh), Rect(cx, cy + ch, cw, cmh));
+			DrawImage(theComponentImage, Rect(theDest.mX + theDest.mWidth - dcw, theDest.mY + dch + aRow * cmh, dcw, cmh), Rect(cx + cw + cmw, cy + ch, cw, cmh));
+		}
+		mClipRect = aClipRect;
+
+		ClipRect(theDest.mX + dcw, theDest.mY + dch, theDest.mWidth - dcw * 2, theDest.mHeight - dch * 2);
+		for (int aCol = 0; aCol < (theDest.mWidth - dcw * 2 + cmw - 1) / cmw; aCol++)
+			for (int aRow = 0; aRow < (theDest.mHeight - dch * 2 + cmh - 1) / cmh; aRow++)
+				DrawImage(theComponentImage, theDest.mX + dcw + aCol * cmw, theDest.mY + dch + aRow * cmh, Rect(cx + dcw, cy + dch, cmw, cmh));
+	}
+	else
+	{
+		DrawImage(theComponentImage, theDest.mX, theDest.mY, Rect(cx, cy, cw, ch));
+		DrawImage(theComponentImage, theDest.mX + theDest.mWidth - cw, theDest.mY, Rect(cx + cw + cmw, cy, cw, ch));
+		DrawImage(theComponentImage, theDest.mX, theDest.mY + theDest.mHeight - ch, Rect(cx, cy + ch + cmh, cw, ch));
+		DrawImage(theComponentImage, theDest.mX + theDest.mWidth - cw, theDest.mY + theDest.mHeight - ch, Rect(cx + cw + cmw, cy + ch + cmh, cw, ch));
+
+		ClipRect(theDest.mX + cw, theDest.mY, theDest.mWidth - cw * 2, theDest.mHeight);
+		for (int aCol = 0; aCol < (theDest.mWidth - cw * 2 + cmw - 1) / cmw; aCol++)
+		{
+			DrawImage(theComponentImage, theDest.mX + cw + aCol * cmw, theDest.mY, Rect(cx + cw, cy, cmw, ch));
+			DrawImage(theComponentImage, theDest.mX + cw + aCol * cmw, theDest.mY + theDest.mHeight - ch, Rect(cx + cw, cy + ch + cmh, cmw, ch));
+		}
+		mClipRect = aClipRect;
+
+		ClipRect(theDest.mX, theDest.mY + ch, theDest.mWidth, theDest.mHeight - ch * 2);
+		for (int aRow = 0; aRow < (theDest.mHeight - ch * 2 + cmh - 1) / cmh; aRow++)
+		{
+			DrawImage(theComponentImage, theDest.mX, theDest.mY + ch + aRow * cmh, Rect(cx, cy + ch, cw, cmh));
+			DrawImage(theComponentImage, theDest.mX + theDest.mWidth - cw, theDest.mY + ch + aRow * cmh, Rect(cx + cw + cmw, cy + ch, cw, cmh));
+		}
+		mClipRect = aClipRect;
+
+		ClipRect(theDest.mX + cw, theDest.mY + ch, theDest.mWidth - cw * 2, theDest.mHeight - ch * 2);
+		for (int aCol = 0; aCol < (theDest.mWidth - cw * 2 + cmw - 1) / cmw; aCol++)
+			for (int aRow = 0; aRow < (theDest.mHeight - ch * 2 + cmh - 1) / cmh; aRow++)
+				DrawImage(theComponentImage, theDest.mX + cw + aCol * cmw, theDest.mY + ch + aRow * cmh, Rect(cx + cw, cy + ch, cmw, cmh));
+	}
+	mClipRect = aClipRect;
+}
+
+void Graphics::DrawTrianglesTexStrip(Image* theTexture, const TriVertex theVertices[], int theNumTriangles, const Color& theColor, int theDrawMode, float tx, float ty, bool blend)
+{
+	SetAsCurrentContext();
+
+	TriVertex aVertices[100][3];
+	int aTriNum = 0;
+	while (aTriNum < theNumTriangles)
+	{
+		int aMaxTriangles = std::min(100, theNumTriangles - aTriNum);
+		for (int i = 0; i < aMaxTriangles; i++)
+		{
+			aVertices[i][0] = theVertices[aTriNum];
+			aVertices[i][1] = theVertices[aTriNum + 1];
+			aVertices[i][2] = theVertices[aTriNum + 2];
+			aTriNum++;
+		}
+		mRenderDevice->BltTriangles(theTexture, aVertices, aMaxTriangles, theColor, theDrawMode, tx, ty, blend);
+	}
 }

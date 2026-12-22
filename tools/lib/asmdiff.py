@@ -11,6 +11,7 @@ A function that survives that identically is the same code.
 
 import difflib
 import functools
+import os
 import re
 
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
@@ -396,20 +397,70 @@ def _tail(addend):
     return f'+{addend}' if addend else ''
 
 
+_WWISE_NAMES = None
+_WWISE_RANGE = (0x538b5b8, 0x548bbe5)   # the statically linked Wwise 2014.1.6 engine
+_WWISE_TSV = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'wwise-names-2014-bytes.tsv')
+
+
+def _wwise_names():
+    """Game address -> symbol of the stripped Wwise engine functions. Each row of the
+    table is a function of the NDK prebuilt libAk*.a whose bytes (relocation words
+    wildcarded) occur exactly once in the game; ambiguous rows are left out. Only
+    addresses inside the engine range and of at least 16 bytes are taken, and a name
+    the game itself exports wins (see _addr_table)."""
+    global _WWISE_NAMES
+    if _WWISE_NAMES is None:
+        out = {}
+        try:
+            with open(_WWISE_TSV, encoding='utf-8') as f:
+                next(f, None)
+                for line in f:
+                    p = line.rstrip('\n').split('\t')
+                    if len(p) >= 5 and not p[4].endswith('AMBIG') and int(p[1]) >= 16:
+                        a = int(p[0], 16)
+                        if _WWISE_RANGE[0] <= a < _WWISE_RANGE[1]:
+                            out[a] = p[2]
+        except OSError:
+            pass
+        # identical bytes under several names (PKa/PKc overloads, aliases): label none of them
+        for tsv in (_WWISE_TSV,):
+            try:
+                seen = {}
+                with open(tsv, encoding='utf-8') as f:
+                    next(f, None)
+                    for line in f:
+                        p = line.rstrip('\n').split('\t')
+                        if len(p) >= 5:
+                            seen.setdefault(int(p[0], 16), set()).add(p[2])
+                for a, ns in seen.items():
+                    if len(ns) > 1:
+                        out.pop(a, None)
+            except OSError:
+                pass
+        # matched by shape, not bytes: the game's copy allocates 0x1a0 where 2014.1.6 allocates 0x1a8
+        out.setdefault(0x5482ad0, '_Z22CreateVorbisFilePluginPv')
+        _WWISE_NAMES = out
+    return _WWISE_NAMES
+
+
 def _addr_table(elf, attr, types):
     """address -> names, cached on the Elf itself. Keying this by id() handed
     one object file another's table once CPython reused the address."""
     table = getattr(elf, attr, None)
     if table is None:
+        from lib import pvzelf
+        key = elf._big_key()
+
         def build():
             out = {}
             for n, v, s, shndx, t in elf.symbols():
                 if shndx and t in types:
                     out.setdefault(v, set()).add(n)
+            if key:
+                for v, n in _wwise_names().items():
+                    out.setdefault(v, {n})
             return out
         # the game library is opened several times per run: one table per process for it
-        from lib import pvzelf
-        key = elf._big_key()
         table = pvzelf._cached(key, attr + repr(types), build) if key else build()
         setattr(elf, attr, table)
     return table

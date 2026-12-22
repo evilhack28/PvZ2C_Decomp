@@ -375,6 +375,24 @@ void ScrollWidget::SnapToPage()
 	SetPage(hpage, vpage, true);
 }
 
+void ScrollWidget::CircleTouchMotion(FPoint delta)
+{
+	if (mCircleScroll)
+	{
+		float margin = (mCircleAdditionWidth * 3) / 10;
+		if (mScrollOffset.mX < margin + mScrollMin.mX && delta.mX < 0.0f)
+		{
+			mScrollOffset.mX = (float)mCircleAdditionWidth + mScrollOffset.mX;
+			mScrollOffsetReference = FPoint(mCircleAdditionWidth + mScrollOffsetReference.mX, mScrollOffsetReference.mY);
+		}
+		else if (mScrollOffset.mX > mScrollMax.mX - margin && delta.mX > 0.0f)
+		{
+			mScrollOffset.mX = mScrollOffset.mX - mCircleAdditionWidth;
+			mScrollOffsetReference = FPoint(mScrollOffsetReference.mX - mCircleAdditionWidth, mScrollOffsetReference.mY);
+		}
+	}
+}
+
 void ScrollWidget::TouchesCanceled()
 {
 	if (mClient && mClientLastDown && !mScrollTracking)

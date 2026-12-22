@@ -322,7 +322,8 @@ EAIO_API bool File::Exists(const char16_t* pPath)
 			if(strstr(path8, APPBUNDLE_PATH_PREFIX) == path8) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
 			{
 				AutoJNIEnv autoEnv;
-				return AssetManagerJNI::Exists(autoEnv, path8 + APPBUNDLE_PATH_PREFIX_LENGTH);
+				const bool result = AssetManagerJNI::Exists(autoEnv, path8 + APPBUNDLE_PATH_PREFIX_LENGTH);
+				return result;
 			}
 
 			struct stat tempStat;
@@ -346,7 +347,8 @@ EAIO_API bool File::Exists(const char* pPath)
 		if(strstr(pPath, APPBUNDLE_PATH_PREFIX) == pPath) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
 		{
 			AutoJNIEnv autoEnv;
-			return AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+			const bool result = AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+			return result;
 		}
 
 		struct stat tempStat;
@@ -661,7 +663,8 @@ EAIO_API bool File::Stat(const char* pPath, StatData& statData)
 	if(strstr(pPath, APPBUNDLE_PATH_PREFIX) == pPath) // If the path begins with the APPBUNDLE_PATH_PREFIX prefix..
 	{
 		AutoJNIEnv autoEnv;
-		return AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+		const bool result = AssetManagerJNI::Exists(autoEnv, pPath + APPBUNDLE_PATH_PREFIX_LENGTH);
+		return result;
 	}
 
 	struct stat tempStat;

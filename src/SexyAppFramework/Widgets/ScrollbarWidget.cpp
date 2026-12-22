@@ -259,7 +259,7 @@ void ScrollbarWidget::Update()
         }
         else if (++mUpdateAcc >= 25)
         {
-            SetValue(mPageSize + mValue);
+            SetValue(mValue + mPageSize);
             mUpdateAcc = 20;
         }
         break;
@@ -304,7 +304,7 @@ void ScrollbarWidget::MouseDown(int x, int y, int theBtnNum, int theClickCount)
             mMouseDownY = y;
             break;
         case 1:
-            SetValue(mPageSize + mValue);
+            SetValue(mValue + mPageSize);
             mUpdateMode = UPDATE_MODE_PGDN;
             mUpdateAcc = 0;
             break;

@@ -3645,6 +3645,158 @@ EASTDC_API char32_t* FtoaEnglish(double dValue, char32_t* pResult, int nResultCa
 	return pResult;
 }
 
+EASTDC_API double StrtodEnglish(const char* pValue, char** ppEnd)
+{
+	// This implementation is an exact copy of StrtodEnglish but 
+	// with char in place of char16_t. For the time being, if 
+	// you do maintenance on either of these functions, you need to 
+	// copy the result to the other version.
+	int            c;
+	double         dTotal(0.0);
+	char        chSign('+');
+	const char* pEnd = pValue;
+
+	while(Isspace(*pValue))
+		++pValue;    //Remove leading spaces.
+
+	pEnd =  pValue;
+	c    = *pValue++;
+	if(c == '-' || c == '+'){
+		chSign = (char)c;
+		pEnd   = pValue;
+		c      = *pValue++;
+	}
+
+	while((unsigned)(c - '0') < 10){
+		dTotal = (10 * dTotal) + (c - '0');
+		pEnd = pValue;
+		c = *pValue++;
+	}
+
+	if(c == '.'){
+		double dMultiplier(1); //Possibly some BCD variable would be more accurate.
+
+		pEnd = pValue;
+		c    = *pValue++;
+		while((unsigned)(c - '0') < 10){
+			dMultiplier *= 0.1;
+			dTotal += (c - '0') * dMultiplier;
+			pEnd = pValue;
+			c    = *pValue++;
+		}
+	}
+
+	if(c == 'e' || c == 'E'){
+		int     nExponentValue(0);
+		double  dExponentTotal;
+		char chExponentSign('+');
+
+		pEnd = pValue;
+		c    = *pValue++; //Move past the exponent.
+
+		if(c == '-' || c == '+'){
+			chExponentSign = (char)c;
+			pEnd = pValue;
+			c    = *pValue++; //Move past the '+' or '-' sign.
+		}
+
+		while((unsigned)(c - '0') < 10){
+			nExponentValue = (10 * nExponentValue) + (c - '0');
+			pEnd = pValue;
+			c    = *pValue++;
+		}
+
+		dExponentTotal = ::pow(10.0, (double)nExponentValue); // The CRT pow function is actually somewhat slow and weak.
+															  // It would be very nice to change this to at least implement
+		if(chExponentSign == '-')                             // the low exponents with a lookup table.
+			dExponentTotal = 1/dExponentTotal;
+		dTotal *= dExponentTotal;
+	}
+
+	if(ppEnd)
+		*ppEnd = (char*)pEnd;
+
+	if(chSign == '-')
+		return -dTotal;
+	return dTotal;
+}
+
+EASTDC_API double StrtodEnglish(const char16_t* pValue, char16_t** ppEnd)
+{
+	// This implementation is an exact copy of StrtodEnglish8 but 
+	// with char16_t in place of char. For the time being, if you
+	// do maintenance on either of these functions, you need to 
+	// copy the result to the other version.
+	char16_t        c;
+	double          dTotal(0.0);
+	char16_t        chSign('+');
+	const char16_t* pEnd = pValue;
+
+	while(Isspace(*pValue))
+		++pValue;    // Remove leading spaces.
+
+	pEnd =  pValue;
+	c    = *pValue++;
+	if(c == '-' || c == '+'){
+		chSign = (char16_t)c;
+		pEnd   = pValue;
+		c      = *pValue++;
+	}
+
+	while((unsigned)(c - '0') < 10){
+		dTotal = (10 * dTotal) + (c - '0');
+		pEnd = pValue;
+		c = *pValue++;
+	}
+
+	if(c == '.'){
+		double dMultiplier(1); // Possibly some BCD variable would be more accurate.
+
+		pEnd = pValue;
+		c    = *pValue++;
+		while((unsigned)(c - '0') < 10){
+			dMultiplier *= 0.1;
+			dTotal += (c - '0') * dMultiplier;
+			pEnd = pValue;
+			c    = *pValue++;
+		}
+	}
+
+	if(c == 'e' || c == 'E'){
+		int      nExponentValue(0);
+		double   dExponentTotal;
+		char16_t chExponentSign('+');
+
+		pEnd = pValue;
+		c    = *pValue++; //Move past the exponent.
+
+		if(c == '-' || c == '+'){
+			chExponentSign = (char16_t)c;
+			pEnd = pValue;
+			c    = *pValue++; // Move past the '+' or '-' sign.
+		}
+
+		while((unsigned)(c - '0') < 10){
+			nExponentValue = (int)((10 * nExponentValue) + (c - '0'));
+			pEnd = pValue;
+			c    = *pValue++;
+		}
+
+		dExponentTotal = ::pow(10.0, (double)nExponentValue);  // The CRT pow function is actually somewhat slow and weak.
+															   // It would be very nice to change this to at least implement
+		if(chExponentSign == '-')                              // the low exponents with a lookup table.
+			dExponentTotal = 1/dExponentTotal;
+		dTotal *= dExponentTotal;
+	}
+
+	if(ppEnd)
+		*ppEnd = (char16_t*)pEnd;
+
+	if(chSign == '-')
+		return -dTotal;
+	return dTotal;
+}
+
 EASTDC_API double StrtodEnglish(const char32_t* pValue, char32_t** ppEnd)
 {
 	// This implementation is an exact copy of StrtodEnglish8 but 

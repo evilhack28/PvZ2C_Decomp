@@ -8,12 +8,31 @@
 #include "SexyAppFramework/Common.h"
 
 #include "Plant_HoyaCordata.h"
+#include "ReflectionBuilder.h"
+
+/////////////// Lifecycle ///////////////
 
 PlantAnimRig_HoyaCordata::~PlantAnimRig_HoyaCordata()
 {
 }
 
-#include "ReflectionBuilder.h"
+/////////////// Logic ///////////////
+
+std::string PlantAnimRig_HoyaCordata::getIdleAnimationName()
+{
+	return i_idleTag;
+}
+
+bool PlantAnimRig_HoyaCordata::playSingleAnimation(std::string i_animLabel, PopAnimRig::AnimStoppedReflectionDelegate i_onAnimStopped)
+{
+	if (PlayAndStop(i_animLabel, SELECT_EXACT, i_onAnimStopped) == -1)
+		return false;
+
+	m_plant->m_state = HOYACORDATABUFFERPLANTPLANTFOODLOOP;
+	return true;
+}
+
+/////////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(PlantAnimRig_HoyaCordata);
 

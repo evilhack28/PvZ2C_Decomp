@@ -192,45 +192,44 @@ uint32 RtSerialRtonReader::GetArrayCount(HValue inArray)
 
 RtSerialRtonReader::HKey RtSerialRtonReader::GetChildNamed(HValue inObject, const std::string& inName)
 {
-	if (inObject)
+	if (!inObject)
+		return 0;
+
+	RtSerialRtonDecodeBuffer::DMemStringMap::iterator nameIt = mDecodeBuffer->mMemStringMap.find(inName);
+	if (nameIt == mDecodeBuffer->mMemStringMap.end())
+		return 0;
+
+	RtSerialBuffer* buffer = &mDecodeBuffer->mBuffer;
+	buffer->SeekStart(inObject);
+	if (buffer->ReadInt8Fixed() != (int8)RtSerialRtonTag::MemObject)
+		return 0;
+
+	HKey key = buffer->Tell();
+	uint8 tag = buffer->ReadInt8Fixed();
+	while (tag != RtSerialRtonTag::MarkerObjectEnd)
 	{
-		RtSerialRtonDecodeBuffer::DMemStringMap::iterator nameIt = mDecodeBuffer->mMemStringMap.find(inName);
-		if (nameIt != mDecodeBuffer->mMemStringMap.end())
+		switch (tag)
 		{
-			RtSerialBuffer* buffer = &mDecodeBuffer->mBuffer;
-			buffer->SeekStart(inObject);
-			if (buffer->ReadInt8Fixed() == (int8)RtSerialRtonTag::MemObject)
-			{
-				HKey key = buffer->Tell();
-				int8 tag = buffer->ReadInt8Fixed();
-				while (tag != (int8)RtSerialRtonTag::MarkerObjectEnd)
-				{
-					switch (tag)
-					{
-					case (int8)RtSerialRtonTag::MemKeyStringNew:
-					case (int8)RtSerialRtonTag::MemKeyWStringNew:
-					{
-						int32 skip = buffer->ReadInt32Fixed();
-						if (nameIt->second == buffer->Tell())
-							return key;
-						buffer->SeekCurrent(skip);
-						break;
-					}
-					case (int8)RtSerialRtonTag::MemKeyStringExisting:
-					case (int8)RtSerialRtonTag::MemKeyWStringExisting:
-						if (buffer->ReadInt32Fixed() == nameIt->second)
-							return key;
-						break;
-					default:
-						goto nextKey;
-					}
-					buffer->SeekStart(buffer->ReadInt32Fixed());
-				nextKey:
-					key = buffer->Tell();
-					tag = buffer->ReadInt8Fixed();
-				}
-			}
+		case RtSerialRtonTag::MemKeyStringNew:
+		case RtSerialRtonTag::MemKeyWStringNew:
+		{
+			int32 skip = buffer->ReadInt32Fixed();
+			if (nameIt->second == buffer->Tell())
+				return key;
+			buffer->SeekCurrent(skip);
+			buffer->SeekStart(buffer->ReadInt32Fixed());
+			break;
 		}
+		case RtSerialRtonTag::MemKeyStringExisting:
+		case RtSerialRtonTag::MemKeyWStringExisting:
+			if (buffer->ReadInt32Fixed() == nameIt->second)
+				return key;
+			buffer->SeekStart(buffer->ReadInt32Fixed());
+			break;
+		}
+
+		key = buffer->Tell();
+		tag = buffer->ReadInt8Fixed();
 	}
 	return 0;
 }
@@ -796,13 +795,21 @@ RtId RtSerialRtonReader::GetRtId(HValue inValue, const RtId& inDefaultValue)
 		switch (tag)
 		{
 		case RtSerialRtonTag::Int8Fixed:
+			return RtId();
 		case RtSerialRtonTag::UInt8Fixed:
+			return RtId();
 		case RtSerialRtonTag::Int16Fixed:
+			return RtId();
 		case RtSerialRtonTag::UInt16Fixed:
+			return RtId();
 		case RtSerialRtonTag::Int32Fixed:
+			return RtId();
 		case RtSerialRtonTag::Float:
+			return RtId();
 		case RtSerialRtonTag::UInt32Fixed:
+			return RtId();
 		case RtSerialRtonTag::Double:
+			return RtId();
 		case RtSerialRtonTag::MemBool:
 			return RtId();
 		case RtSerialRtonTag::UInt64Fixed:
@@ -836,11 +843,17 @@ RtId RtSerialRtonReader::GetRtId(HValue inValue, const RtId& inDefaultValue)
 			return id;
 		}
 		case RtSerialRtonTag::Int8Zero:
+			return RtId();
 		case RtSerialRtonTag::UInt8Zero:
+			return RtId();
 		case RtSerialRtonTag::Int16Zero:
+			return RtId();
 		case RtSerialRtonTag::UInt16Zero:
+			return RtId();
 		case RtSerialRtonTag::Int32Zero:
+			return RtId();
 		case RtSerialRtonTag::FloatZero:
+			return RtId();
 		case RtSerialRtonTag::UInt32Zero:
 			return RtId();
 		}
@@ -998,7 +1011,12 @@ std::wstring RtSerialRtonReader::GetWString(HValue inValue, const std::wstring& 
 
 bool RtSerialRtonReader::GetInvokeVariant(HValue inValue, RtInvokeVariant& outVariant)
 {
-	if (inValue)
+	if (!inValue)
+	{
+		outVariant = RtInvokeVariant((uint32)0);
+		return false;
+	}
+
 	{
 		RtSerialBuffer* buffer = &mDecodeBuffer->mBuffer;
 		buffer->SeekStart(inValue);
@@ -1065,13 +1083,25 @@ bool RtSerialRtonReader::GetInvokeVariant(HValue inValue, RtInvokeVariant& outVa
 		case RtSerialRtonTag::MemBool:
 			outVariant = RtInvokeVariant(buffer->ReadInt8Fixed() != 0);
 			return true;
-		case RtSerialRtonTag::Int8Zero:
-		case RtSerialRtonTag::UInt8Zero:
-		case RtSerialRtonTag::Int16Zero:
-		case RtSerialRtonTag::UInt16Zero:
-		case RtSerialRtonTag::Int32Zero:
-		case RtSerialRtonTag::FloatZero:
-		case RtSerialRtonTag::UInt32Zero:
+		case RtSerialRtonTag::MemKeyStringNew:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemKeyStringExisting:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemKeyWStringNew:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemKeyWStringExisting:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemObject:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemArray:
+			outVariant = RtInvokeVariant((uint32)0);
+			return false;
+		case RtSerialRtonTag::MemBinaryBlob:
 			outVariant = RtInvokeVariant((uint32)0);
 			return false;
 		}

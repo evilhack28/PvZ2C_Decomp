@@ -229,6 +229,18 @@ def todo_symbols(obj):
     return sorted(todo)
 
 
+def member_offsets(cls):
+    """{offset: member} of cls, then of its visible base classes (what guess.py's %M0x..% placeholders name)."""
+    own = dict(ctorinit.offsets(cls))
+    try:
+        import recon
+        for off, name in recon.offset_map(cls, None)[0].items():
+            own.setdefault(off, name)
+    except Exception:
+        pass
+    return own
+
+
 def method_candidates(todo, gelf, gs, minconf):
     out = []
     for sym in todo:
@@ -237,7 +249,7 @@ def method_candidates(todo, gelf, gs, minconf):
         _, body, conf, why = G.guess(gelf, gs, sym)
         comps = P._components(sym)
         if body and len(comps) >= 2 and '/*+' in body:
-            offs = ctorinit.offsets(comps[-2][0])
+            offs = member_offsets(comps[-2][0])
             body = re.sub(r'/\*\+(0x[0-9a-f]+)\*/', lambda mm: offs.get(int(mm.group(1), 16), '/*?*/'), body)
         if not body or conf < minconf or '/*' in body or '//' in body or 'i_on' in body:
             continue
@@ -264,11 +276,12 @@ def method_candidates(todo, gelf, gs, minconf):
         if '%M' in body:
             def sub(mm):
                 return ctorinit.offsets(cls).get(int(mm.group(1), 16), '@@')
-            body = re.sub(r'%(M0x[0-9a-f]+)%', lambda mm: ctorinit.offsets(cls).get(int(mm.group(1)[1:], 16), '@@'), body)
+            body = re.sub(r'%(M0x[0-9a-f]+)%', lambda mm: member_offsets(cls).get(int(mm.group(1)[1:], 16), '@@'), body)
             if '@@' in body:
                 continue
         body = re.sub(r'\t(\w+) = ([2-9]|\d\d+);', lambda mm: '\t%s = (decltype(%s))%s;' % (mm.group(1), mm.group(1), mm.group(2)), body)
         if '__TAIL__' in body:
+            body = body.replace('__TAIL__ ', '' if ret == 'void' or ret.endswith(' void') else 'return ')
             body = body.replace('__TAIL__', '' if ret == 'void' or ret.endswith(' void') else 'return')
         const = ' const' if sym.startswith('_ZNK') else ''
         inc = ''

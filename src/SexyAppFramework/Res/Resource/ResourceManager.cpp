@@ -300,20 +300,14 @@ void ResourceManager::RemoveUngroupedSharedImage(Image* inImage)
 
 void ResourceManager::PrepareLoadResourcesList(const char** theGroups)
 {
-	ResStreamsManager* aStreamsManager = mApp->mResStreamsManager;
-	if (aStreamsManager == NULL)
+	if (mApp->mResStreamsManager == NULL || !mApp->mResStreamsManager->IsInitialized("dynamic.rsb"))
 		return;
 
-	if (!aStreamsManager->IsInitialized("dynamic.rsb"))
-		return;
-
-	const char* aGroupName = *theGroups++;
-	while (aGroupName != NULL)
+	for (int i = 0; theGroups[i] != NULL; i++)
 	{
-		uint32 aGroupIndex = mApp->mResStreamsManager->LookupGroup(aGroupName);
+		uint32 aGroupIndex = mApp->mResStreamsManager->LookupGroup(theGroups[i]);
 		if (aGroupIndex != 0xFFFFFFFF)
 			mApp->mResStreamsManager->LoadGroup(aGroupIndex);
-		aGroupName = *theGroups++;
 	}
 }
 
@@ -403,24 +397,23 @@ uint32 ResourceManager::GetLocaleSetForLocaleName(const std::string& theLocaleNa
 
 bool ResourceManager::InitForDecompressRsbFile(int inBaseArtRes, int inCurArtRes, const std::string& inRSBFileName, const std::string& inManifestFileName, bool canIgnore)
 {
-	bool aResult = false;
-	if (!inManifestFileName.empty())
-	{
-		mBaseArtRes = inBaseArtRes;
-		mCurArtRes = inCurArtRes;
+	if (inManifestFileName.empty())
+		return false;
 
-		bool aNoRSB = inRSBFileName.empty();
-		aResult = aNoRSB;
-		if (!aNoRSB && mApp->mResStreamsManager != NULL)
-		{
-			std::string aBasePath = mApp->mFileDriver->GetLoadDataPath();
-			std::string aTarRsbPath = "";
-			aResult = mApp->mResStreamsManager->DecompressRsbFile(aBasePath, inRSBFileName, mPhonePath, mSDCardPath, canIgnore, aTarRsbPath);
-			if (!aResult)
-				aResult = aNoRSB;
-		}
+	mBaseArtRes = inBaseArtRes;
+	mCurArtRes = inCurArtRes;
+
+	if (!inRSBFileName.empty())
+	{
+		if (mApp->mResStreamsManager == NULL)
+			return false;
+
+		std::string aBasePath = mApp->mFileDriver->GetLoadDataPath();
+		std::string aTarRsbPath = "";
+		if (!mApp->mResStreamsManager->DecompressRsbFile(aBasePath, inRSBFileName, mPhonePath, mSDCardPath, canIgnore, aTarRsbPath))
+			return false;
 	}
-	return aResult;
+	return true;
 }
 
 void ResourceManager::PreLoadRsb(const std::string& inRSBFileName)
@@ -678,22 +671,19 @@ bool ResourceManager::ResizeTables(uint32 iAdvancedSlotCount, const std::string&
 			return true;
 	}
 
-	uint32 aSlotIndex = mInfoTable->GetTableOptions()->mInitialSlotCount;
+	int aSlotIndex = mInfoTable->GetTableOptions()->mInitialSlotCount;
 	mInfoTable->ResizeTable(iAdvancedSlotCount, theFilename);
 	mHiddenInfoTable->ResizeTable(iAdvancedSlotCount, theFilename);
 	mInstanceTable->ResizeTable(iAdvancedSlotCount, theFilename);
 
 	if (GetDelayLoadedRSBSlotCount() != 0 && theFilename == GetLastNonDelayLoadRSBManifestName())
-		iAdvancedSlotCount += mDelayLoadedRSBSlotCount;	uint32 aEndIndex = aSlotIndex + iAdvancedSlotCount;
-	if (aSlotIndex < aEndIndex)
+		iAdvancedSlotCount += mDelayLoadedRSBSlotCount;
+
+	for (uint32 i = aSlotIndex; i < aSlotIndex + iAdvancedSlotCount; i++)
 	{
-		do
-		{
-		aSlotIndex++;
 		RtId anInfoId = mInfoTable->AllocId(NULL, RtDbTable::ODM_Auto, true, NULL);
 		anInfoId = mInstanceTable->AllocId(NULL, RtDbTable::ODM_Auto, true, NULL);
 		mInstanceTable->SetObjectIsWatched(anInfoId, true);
-		} while (aSlotIndex < aEndIndex);
 	}
 	return true;
 }
@@ -774,8 +764,7 @@ bool ResourceManager::AddRsb(const std::string& basePath, const std::string& inR
 		return false;
 	}
 
-	uint8 aResult = inRSBFileName.empty();
-	if (!aResult)
+	if (!inRSBFileName.empty())
 	{
 		if (mApp->mResStreamsManager == NULL)
 		{
@@ -783,9 +772,7 @@ bool ResourceManager::AddRsb(const std::string& basePath, const std::string& inR
 			ShowResourceError(true);
 			return false;
 		}
-
-		aResult = mApp->mResStreamsManager->AddRSB(basePath, inRSBFileName, mPhonePath, mSDCardPath, aResult);
-		if (!aResult)
+		if (!mApp->mResStreamsManager->AddRSB(basePath, inRSBFileName, mPhonePath, mSDCardPath, false))
 		{
 			Fail("ResourceManager::Init: RSB Initialization failed");
 			ShowResourceError(true);
@@ -794,10 +781,12 @@ bool ResourceManager::AddRsb(const std::string& basePath, const std::string& inR
 	}
 
 	SexyTime();
-	aResult = ParseResourcesFile(inManifestFileName);
-	if (!aResult)
+	if (!ParseResourcesFile(inManifestFileName))
+	{
 		ShowResourceError(true);
-	return aResult;
+		return false;
+	}
+	return true;
 }
 
 uint32 ResourceManager::ReadResourceFileSlotCount(const std::string& theFilename)
@@ -830,66 +819,245 @@ uint32 ResourceManager::ReadResourceFileSlotCount(const std::string& theFilename
 
 RtWeakPtr<BaseResource> ResourceManager::GetResourceForStringId(ResourceInfoClass* theType, const std::string& theId, bool optional)
 {
-	ResourceInfo* aResInfo;
-	const char* aTypeName;
-	int i;
+	if (gSexyAppBase->mShutdown)
+		return RtId();
 
-	if (gSexyAppBase->mShutdown || theId.empty())
-		goto Empty;
+	if (theId.empty())
+		return RtId();
 
+	ResourceInfo* aResInfo = NULL;
 	if (theType == NULL)
 	{
-		i = 0;
-		do
+		for (int i = 0; i < (int)mResInfoClasses.size(); i++)
 		{
-			if (i >= (int)mResInfoClasses.size())
-			{
-				if (optional)
-					goto Empty;
-				aTypeName = "Unknown-type";
-				goto NotFound;
-			}
 			aResInfo = GetResInfoForStringId(mResInfoClasses[i], theId);
-			i++;
-		} while (aResInfo == NULL);
-
-		if (!optional)
-			goto Check;
+			if (aResInfo != NULL)
+				break;
+		}
 	}
 	else
 	{
 		aResInfo = GetResInfoForStringId(theType, theId);
-		if (!optional)
-		{
-			if (aResInfo != NULL)
-				goto Check;
-			goto NamedNotFound;
-		}
-		if (aResInfo == NULL)
-			goto Empty;
 	}
-	return RtWeakPtr<BaseResource>(aResInfo->GetInstanceRtId());
 
-Check:
+	if (optional)
+		return aResInfo != NULL ? aResInfo->GetInstanceRtId() : RtId();
+
+	if (aResInfo != NULL)
 	{
 		RtWeakPtr<BaseResource> aResource = aResInfo->GetInstanceRtId();
 		if (aResource)
-			return RtWeakPtr<BaseResource>(aResource.GetId());
+			return aResource.GetId();
 	}
+
+	Fail(StrFormat("%s resource not found: %s", theType != NULL ? theType->GetName() : "Unknown-type", theId.c_str()));
+	return RtId();
+}
+
+RtWeakPtr<BaseResource> ResourceManager::GetResourceForPath(ResourceInfoClass* theType, const std::string& thePath, bool optional)
+{
+	if (gSexyAppBase->mShutdown)
+		return RtId();
+
+	ResourceInfo* aResInfo = NULL;
 	if (theType == NULL)
 	{
-		aTypeName = "Unknown-type";
-		goto NotFound;
+		for (int i = 0; i < (int)mResInfoClasses.size(); i++)
+		{
+			aResInfo = GetResInfoForPath(mResInfoClasses[i], thePath);
+			if (aResInfo != NULL)
+				break;
+		}
+	}
+	else
+	{
+		aResInfo = GetResInfoForPath(theType, thePath);
 	}
 
-NamedNotFound:
-	aTypeName = theType->GetName();
+	if (optional)
+		return aResInfo != NULL ? aResInfo->GetInstanceRtId() : RtId();
 
-NotFound:
-	Fail(StrFormat("%s resource not found: %s", aTypeName, theId.c_str()));
+	if (aResInfo != NULL)
+	{
+		RtWeakPtr<BaseResource> aResource = aResInfo->GetInstanceRtId();
+		if (aResource)
+			return aResource.GetId();
+	}
 
-Empty:
-	return RtWeakPtr<BaseResource>(RtId());
+	Fail(StrFormat("%s resource not found for path: %s", theType != NULL ? theType->GetName() : "Unknown-type", thePath.c_str()));
+	return RtId();
+}
+
+DeviceImage* ResourceManager::BuildImage(const std::string& theFileName, bool commitBits, bool allowTriReps)
+{
+	ResStreamsManager* aResStreamsManager = gSexyAppBase->mResStreamsManager;
+	if (aResStreamsManager != NULL && aResStreamsManager->IsInitialized("dynamic.rsb"))
+	{
+		std::string aFileName = theFileName + ".ptx";
+		uint32 aGroupIndex = aResStreamsManager->GetGroupForFile(aFileName, false);
+		if (aGroupIndex != 0xFFFFFFFF)
+		{
+			Image* anImage = NULL;
+			if (aResStreamsManager->GetImage(aGroupIndex, aFileName, &anImage))
+				return (DeviceImage*)anImage;
+		}
+	}
+
+	DeviceImage* anOptimizedImage = gSexyAppBase->mAppDriver->GetOptimizedImage(theFileName, commitBits, allowTriReps);
+	if (anOptimizedImage != NULL)
+		return anOptimizedImage;
+
+	anOptimizedImage = gSexyAppBase->mAppDriver->GetOptimizedImage(theFileName, commitBits, allowTriReps);
+	if (anOptimizedImage != NULL)
+		return anOptimizedImage;
+
+	AutoCrit anAutoCrit(gSexyAppBase->mGetImageCritSect);
+	ImageLib::Image* aLoadedImage = ImageLib::GetImage(theFileName);
+	if (aLoadedImage == NULL)
+		return NULL;
+
+	DeviceImage* aNewImage = new DeviceImage(gSexyAppBase);
+	if (!allowTriReps)
+		aNewImage->AddImageFlags(ImageFlag_NoTriRep);
+	aNewImage->SetBits(aLoadedImage->GetBits(), aLoadedImage->GetWidth(), aLoadedImage->GetHeight(), commitBits);
+	aNewImage->mFilePath = theFileName;
+	delete aLoadedImage;
+	return aNewImage;
+}
+
+uint32 ResourceManager::GetLocSetForLocaleName(const std::string& theLocaleName)
+{
+	if (ResourceManagerInfo::sInstance != NULL)
+	{
+		ResGenInfo* aInfo = NULL;
+		{
+			ResGenInfoMap::iterator anItr = ResourceManagerInfo::sInstance->mResGenInfoMap.find("properties/resources.rton");
+			if (anItr != ResourceManagerInfo::sInstance->mResGenInfoMap.end())
+			{
+				aInfo = &anItr->second;
+			}
+			else
+			{
+				for (anItr = ResourceManagerInfo::sInstance->mResGenInfoMap.begin(); anItr != ResourceManagerInfo::sInstance->mResGenInfoMap.end(); ++anItr)
+				{
+					if (!anItr->second.mRgLocales.empty())
+					{
+						aInfo = &anItr->second;
+						break;
+					}
+				}
+			}
+		}
+
+		if (aInfo == NULL || aInfo->mRgLocales.empty())
+			return 'ENUS';
+
+		std::string aLocaleName = Upper(theLocaleName);
+		{
+			std::string aStripped;
+			for (const char* aChar = aLocaleName.c_str(); *aChar; aChar++)
+			{
+				if (*aChar != '-')
+					aStripped += *aChar;
+			}
+			aLocaleName = aStripped;
+		}
+
+		size_t aLength = aLocaleName.length();
+		if (aLength <= 1)
+			return 'ENUS';
+
+		for (int aMatchLen = std::min((int)aLength, 4); aMatchLen > 1; aMatchLen--)
+		{
+			for (int i = 0; i < (int)aInfo->mRgLocales.size(); i++)
+			{
+				uint32 aLocSet = aInfo->mRgLocales[i];
+				char aCode[4];
+				aCode[0] = aLocSet >> 24;
+				aCode[1] = aLocSet >> 16;
+				aCode[2] = aLocSet >> 8;
+				aCode[3] = aLocSet;
+				int j;
+				for (j = 0; j < aMatchLen; j++)
+				{
+					if (aLocaleName[j] != aCode[j])
+						break;
+				}
+				if (j == aMatchLen)
+					return aLocSet;
+			}
+		}
+
+		return 'ENUS';
+	}
+
+	return 'ENUS';
+}
+
+bool ResourceManager::ParseGroupResources(ResourceGroup* theGroup, uint32 uBaseIndex)
+{
+	uint32 aCount = 0;
+	if (!mRtonReader->BeginArray("resources", aCount))
+	{
+		Fail("Missing resources array");
+		return false;
+	}
+
+	for (uint32 i = 0; i < aCount; i++)
+	{
+		mRtonReader->BeginObject(NULL);
+
+		{
+			const char* aTypeName = mRtonReader->ReadStringDirect("type");
+			if (aTypeName == NULL)
+			{
+				Fail("No resource \"type\" found");
+				return false;
+			}
+
+			RtName aTypeRtName = StringToWString(aTypeName);
+			ManifestTypeNameToInfoClassMap::iterator aTypeItr = mManifestTypeNameToInfoClassMap.find(aTypeRtName);
+			if (aTypeItr != mManifestTypeNameToInfoClassMap.end())
+			{
+				ResourceInfoClass::FPreCreateFilter aFilter = aTypeItr->second->GetPreCreateFilterFunc();
+				if (aFilter == NULL || aFilter(this))
+				{
+					ResourceInfo* aResInfo = aTypeItr->second->New()->Cast<ResourceInfo>();
+
+					int aSlot = mRtonReader->ReadInt32("slot", -1);
+					if (aSlot >= 0)
+					{
+						RtId anId(RtDb::SYSTEMTABLE_ResourceInfo, aSlot + uBaseIndex, true);
+						mInfoTable->ReplaceObjectForId(anId, aResInfo);
+						aResInfo->SetRtId(anId);
+					}
+					else
+					{
+						RtId anId = mHiddenInfoTable->AllocId(aResInfo);
+						aResInfo->SetRtId(anId);
+					}
+
+					if (!ParseCommonResource(aResInfo, aTypeItr->second, theGroup))
+						return false;
+					if (!aResInfo->ParseRton())
+						return false;
+
+					aResInfo->ApplyConfig();
+					aResInfo->mReloadIdx = mReloadIdx;
+				}
+			}
+			else
+			{
+				Fail(StrFormat("Unsupported resource type \"%s\"", aTypeName));
+				return false;
+			}
+		}
+
+		mRtonReader->EndObject();
+	}
+
+	mRtonReader->EndArray();
+	return true;
 }
 
 int ResourceManager::GetResourceCount(ResourceInfoClass* theType, bool curArtResOnly, bool curLocSetOnly)
@@ -924,44 +1092,43 @@ RtId ResourceManager::RegisterResourceInternal(RtMixedPtrBase* outId, BaseResour
 	if (outId != NULL)
 		outId->SetId(RtId(), false);
 
-	if (inRes != NULL)
+	if (inRes == NULL)
+		return RtId();
+
+	if (inRes->GetRtId())
+		return RtId();
+
+	if (inType == BaseResource::RRT_Normal)
 	{
-		bool aIsRegistered = inRes->GetRtId();
-		if (!aIsRegistered)
+		RtId anId(RtDb::SYSTEMTABLE_ResourceInstances, inInfoId.GetSlotIndex(), inInfoId.GetRevision());
+		RtDb::GetDb()->ReplaceObjectForId(anId, inRes);
+		RtDb::GetDb()->SetObjectDeletionMode(anId, RtDbTable::ODM_Auto);
+		inRes->mResourceRtId = anId;
+		inRes->mInfoRtId = inInfoId;
+		if (outId != NULL)
+			outId->SetId(anId, false);
+		return anId;
+	}
+	else if (inType == BaseResource::RRT_Hidden)
+	{
+		RtId anId = RtDb::GetDb()->AllocId(RtDb::SYSTEMTABLE_ResourceInstancesHidden, inRes, RtDbTable::ODM_Auto, true, NULL);
+		inRes->mResourceRtId = anId;
+		inRes->mInfoRtId = inInfoId;
+		if (outId != NULL)
+			outId->SetId(anId, false);
+		return anId;
+	}
+	else if (inType == BaseResource::RRT_Ungrouped)
+	{
+		RtId anId = RtDb::GetDb()->AllocId(RtDb::SYSTEMTABLE_ResourceInstancesUngrouped, inRes, RtDbTable::ODM_Auto, true, NULL);
+		inRes->mResourceRtId = anId;
+		inRes->mInfoRtId = RtId();
+		if (outId != NULL)
 		{
-			if (inType == BaseResource::RRT_Ungrouped)
-			{
-				RtId anId = RtDb::GetDb()->AllocId(RtDb::SYSTEMTABLE_ResourceInstancesUngrouped, inRes, RtDbTable::ODM_Auto, true, NULL);
-				inRes->mResourceRtId = anId;
-				inRes->mInfoRtId = RtId();
-				if (outId != NULL)
-				{
-					outId->SetId(anId, true);
-					outId->Possess();
-				}
-				return anId;
-			}
-			if (inType == BaseResource::RRT_Normal)
-			{
-				RtId anId(RtDb::SYSTEMTABLE_ResourceInstances, inInfoId.GetSlotIndex(), inInfoId.GetRevision());
-				RtDb::GetDb()->ReplaceObjectForId(anId, inRes);
-				RtDb::GetDb()->SetObjectDeletionMode(anId, RtDbTable::ODM_Auto);
-				inRes->mResourceRtId = anId;
-				inRes->mInfoRtId = inInfoId;
-				if (outId != NULL)
-					outId->SetId(anId, aIsRegistered);
-				return anId;
-			}
-			if (inType == BaseResource::RRT_Hidden)
-			{
-				RtId anId = RtDb::GetDb()->AllocId(RtDb::SYSTEMTABLE_ResourceInstancesHidden, inRes, RtDbTable::ODM_Auto, true, NULL);
-				inRes->mResourceRtId = anId;
-				inRes->mInfoRtId = inInfoId;
-				if (outId != NULL)
-					outId->SetId(anId, aIsRegistered);
-				return anId;
-			}
+			outId->SetId(anId, true);
+			outId->Possess();
 		}
+		return anId;
 	}
 
 	return RtId();
