@@ -171,6 +171,99 @@ int CurvedVal::GetLengthInUpdates()
 	return -1;
 }
 
+double CurvedVal::GetOutVal(double theInVal)
+{
+	double anAngle;
+	switch (mRamp)
+	{
+	case RAMP_NONE:
+	case RAMP_LINEAR:
+		if (mMode == MODE_PING_PONG)
+		{
+			if (theInVal - mInMin <= (mInMax - mInMin) / 2.0)
+				return mOutMin + (theInVal - mInMin) / (mInMax - mInMin) * (mOutMax - mOutMin) * 2.0;
+			else
+				return mOutMin + (1.0 - (theInVal - mInMin) / (mInMax - mInMin)) * (mOutMax - mOutMin) * 2.0;
+		}
+		else
+		{
+			if (mInMin == mInMax)
+				return mOutMin;
+			else
+				return mOutMin + (theInVal - mInMin) / (mInMax - mInMin) * (mOutMax - mOutMin);
+		}
+	case RAMP_SLOW_TO_FAST:
+		anAngle = (theInVal - mInMin) / (mInMax - mInMin) * 3.14159 / 2.0;
+		if (mMode == MODE_PING_PONG)
+			anAngle *= 2.0;
+		if (anAngle > 3.14159 / 2.0)
+			anAngle = 3.14159 - anAngle;
+		return mOutMin + (1.0 - cos(anAngle)) * (mOutMax - mOutMin);
+	case RAMP_FAST_TO_SLOW:
+		anAngle = (theInVal - mInMin) / (mInMax - mInMin) * 3.14159 / 2.0;
+		if (mMode == MODE_PING_PONG)
+			anAngle *= 2.0;
+		return mOutMin + sinf(anAngle) * (mOutMax - mOutMin);
+	case RAMP_SLOW_FAST_SLOW:
+		anAngle = (theInVal - mInMin) / (mInMax - mInMin) * 3.14159;
+		if (mMode == MODE_PING_PONG)
+			anAngle *= 2.0;
+		return mOutMin + (1.0 - cos(anAngle)) / 2.0 * (mOutMax - mOutMin);
+	case RAMP_FAST_SLOW_FAST:
+		anAngle = (theInVal - mInMin) / (mInMax - mInMin) * 3.14159;
+		if (mMode == MODE_PING_PONG)
+			anAngle *= 2.0;
+		if (anAngle > 3.14159)
+			anAngle = 3.14159 * 2 - anAngle;
+		if (anAngle < 3.14159 / 2.0)
+			return mOutMin + sinf(anAngle) / 2.0 * (mOutMax - mOutMin);
+		else
+			return mOutMin + (2.0 - sinf(anAngle)) / 2.0 * (mOutMax - mOutMin);
+	case RAMP_CURVEDATA:
+	{
+		CheckCurveChange();
+
+		if (mCurveCacheRecord == NULL)
+			return 0;
+
+		if (mInMax - mInMin == 0)
+			return 0;
+
+		float aCheckInVal = std::min((float)((theInVal - mInMin) / (mInMax - mInMin)), 1.0f);
+		if (mMode == MODE_PING_PONG)
+		{
+			if (aCheckInVal > 0.5f)
+				aCheckInVal = (1.0f - aCheckInVal) * 2.0f;
+			else
+				aCheckInVal *= 2.0f;
+		}
+
+		if (mIsHermite)
+		{
+			double anOutVal = mOutMin + mCurveCacheRecord->mHermiteCurve.Evaluate(aCheckInVal) * (mOutMax - mOutMin);
+			if (!mNoClip)
+			{
+				if (mOutMin < mOutMax)
+					anOutVal = std::min(std::max(anOutVal, mOutMin), mOutMax);
+				else
+					anOutVal = std::max(std::min(anOutVal, mOutMin), mOutMax);
+			}
+			return anOutVal;
+		}
+
+		float aGX = aCheckInVal * (CV_NUM_SPLINE_POINTS - 1);
+		int aLeft = (int)aGX;
+		if (aLeft == CV_NUM_SPLINE_POINTS - 1)
+			return mOutMin + mCurveCacheRecord->mTable[aLeft] * (mOutMax - mOutMin);
+
+		float aFrac = aGX - aLeft;
+		return mOutMin + (mCurveCacheRecord->mTable[aLeft] * (1.0f - aFrac) + mCurveCacheRecord->mTable[aLeft + 1] * aFrac) * (mOutMax - mOutMin);
+	}
+	default:
+		return mOutMin;
+	}
+}
+
 double CurvedVal::GetOutVal()
 {
 	return mCurOutVal = GetOutVal(GetInVal());

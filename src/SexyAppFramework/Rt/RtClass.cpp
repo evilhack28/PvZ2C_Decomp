@@ -46,6 +46,18 @@ bool RtClass::IsDerivedFrom(const RtClass* inClass) const
 	return false;
 }
 
+RtProtocol* RtClass::FindProtocol(RtProtocolClass* inClass) const
+{
+	int count = mClassProtocolVector.size();
+	for (int i = 0; i < count; i++)
+	{
+		RtProtocol* protocol = mClassProtocolVector[i];
+		if (protocol && protocol->IsA(inClass))
+			return protocol;
+	}
+	return GetSuper() ? GetSuper()->FindProtocol(inClass) : NULL;
+}
+
 RtClass* RtClass::StaticGetClassNamed(const char* inClassName)
 {
 	std::string name(inClassName);

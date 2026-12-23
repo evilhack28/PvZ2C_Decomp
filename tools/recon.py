@@ -74,7 +74,7 @@ def find_header(cls):
                 txt = open(p, encoding='utf-8', errors='ignore').read()
             except OSError:
                 continue
-            if re.search(rf'\b(class|struct)\s+{cls}\b\s*[:{{]', txt):
+            if re.search(rf'\b(class|struct)\s+{re.escape(cls)}\b\s*[:{{]', txt):
                 return os.path.relpath(p, config.HEADERS).replace(os.sep, '/')
     return None
 

@@ -70,6 +70,39 @@ size_t Base64::SizeForDecodeBuffer(size_t inputLength) const
 /////////////// Encoding ///////////////
 
 
+size_t Base64::Encode(uchar* output, const uchar* input, size_t inputLength) const
+{
+	uchar* out = output;
+	while (inputLength > 2)
+	{
+		*out++ = mEncodeTable[input[0] >> 2];
+		*out++ = mEncodeTable[((input[0] & 0x3) << 4) + (input[1] >> 4)];
+		*out++ = mEncodeTable[((input[1] & 0xf) << 2) + (input[2] >> 6)];
+		*out++ = mEncodeTable[input[2] & 0x3f];
+		input += 3;
+		inputLength -= 3;
+	}
+	if (inputLength > 1)
+	{
+		*out++ = mEncodeTable[input[0] >> 2];
+		*out++ = mEncodeTable[((input[0] & 0x3) << 4) + (input[1] >> 4)];
+		*out++ = mEncodeTable[(input[1] & 0xf) << 2];
+		if (mPaddingChar)
+			*out++ = mPaddingChar;
+	}
+	else if (inputLength > 0)
+	{
+		*out++ = mEncodeTable[input[0] >> 2];
+		*out++ = mEncodeTable[(input[0] & 0x3) << 4];
+		if (mPaddingChar)
+		{
+			*out++ = mPaddingChar;
+			*out++ = mPaddingChar;
+		}
+	}
+	return out - output;
+}
+
 void Base64::Encode(Buffer* outputBuffer, const uchar* input, size_t inputLength)
 {
     outputBuffer->Resize(SizeForEncodeBuffer(inputLength));

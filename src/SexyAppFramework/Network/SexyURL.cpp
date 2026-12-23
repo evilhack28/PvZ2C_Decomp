@@ -168,6 +168,19 @@ bool SexyURL::SplitStringFromRight(const std::string& str, Range range, char sep
 	return false;
 }
 
+std::string SexyURL::ValueForKey(const char* key, KeyedValues& keyedValues) const
+{
+	for (KeyedValues::iterator it = keyedValues.begin(); it != keyedValues.end(); ++it)
+	{
+		if (mAbsoluteString.compare(it->key.begin, it->key.length(), key) == 0)
+		{
+			std::string value = DecodedPart(it->value);
+			return value;
+		}
+	}
+	return mAbsoluteString.substr(0, 0);
+}
+
 std::string SexyURL::QueryValueForKey(const char* key) const
 {
 	if (mQueryValues.empty() && !mQuery.empty())
@@ -197,6 +210,35 @@ void SexyURL::CrackKeyedValues(Range source, char pairSeparator, const char keyS
 		if (SplitStringFromLeft(mAbsoluteString, pair, keySeparator, &keyedValue.key, &keyedValue.value))
 			keyedValues.push_back(keyedValue);
 	}
+}
+
+size_t SexyURL::SeparateStringIntoParts(const std::string& str, Range range, const char* separators, ...) const
+{
+	size_t count = 0;
+	va_list args;
+	va_start(args, separators);
+	Range* part = va_arg(args, Range*);
+	size_t begin = range.begin;
+	while (begin < range.end)
+	{
+		size_t end = range.end;
+		if (*separators)
+			end = std::min(range.end, str.find_first_of(separators, begin));
+		do
+		{
+			if (end > begin)
+				count++;
+			part->begin = begin;
+			part->end = end;
+			part = va_arg(args, Range*);
+			if (!*separators || str[end] == *separators++)
+				break;
+			begin = end;
+		} while (true);
+		begin = end + 1;
+	}
+	va_end(args);
+	return count;
 }
 
 void SexyURL::IdentifyComponents()

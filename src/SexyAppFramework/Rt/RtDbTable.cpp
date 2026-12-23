@@ -804,6 +804,123 @@ bool RtDbTable::saveToFile(RtSerialRtonWriter& rtonWriter, const std::string& fi
 	return gSexyAppBase->WriteBytesToFile(fileName, data, dataLen);
 }
 
+bool RtDbTable::SavePackage(RtSerialRtonWriter& rtonWriter, const std::string& inPackageFileName, const bool inAsJSON, const bool doEncryption)
+{
+	RtSerialRtonSync sync(&rtonWriter);
+	bool result = false;
+	if (SerializeTable(&sync))
+	{
+		bool nameChanged = false;
+		if (!inPackageFileName.empty())
+		{
+			result = saveToFile(rtonWriter, inPackageFileName, inAsJSON, doEncryption);
+			if (result)
+				nameChanged = true;
+		}
+		else
+		{
+			result = saveToFile(rtonWriter, WStringToString(mCurrentPackageFileName), inAsJSON, doEncryption);
+		}
+
+		if (nameChanged)
+		{
+			RtName name(StringToWString(inPackageFileName));
+			SetCurrentPackageName(name);
+		}
+	}
+	return result;
+}
+
+bool RtDbTable::SerializeTableFirstPass(RtSerialRtonSync* inSync, std::vector<RtObject*>& inoutObjectList, const std::string& fileName)
+{
+	if (inSync->IsWriting())
+		return true;
+
+	RtSerialRtonReader* reader = inSync->GetReader();
+	reader->BeginDocumentObject();
+	if (reader->ReadInt32("version", 0) != 1)
+		return false;
+
+	Reset(false);
+	OnTableLoadingEvent(*this);
+	RtId::StaticSetImplicitTableIndex(mTableIndex);
+
+	uint32 objectCount = 0;
+	if (reader->BeginArray("objects", objectCount))
+	{
+		inoutObjectList.reserve(objectCount);
+		inoutObjectList.resize(objectCount);
+
+		for (uint32 i = 0; i < objectCount; i++)
+		{
+			reader->BeginObject(NULL);
+			{
+
+				RtId::Uid uid;
+				std::string uidString = reader->ReadString("uid", "");
+				uid = !uidString.empty() ? RtId::Uid::StaticParse(uidString) : RtId::Uid(i, 1, 0xffffffff);
+
+				Slot* slot = AllocSlot();
+				slot->mRefCountAndFlags++;
+				slot->mRefCountAndFlags |= Slot::SLOTF_Used;
+				slot->mRefCountAndFlags |= Slot::SLOTF_Standalone;
+				mUsedSlotCount++;
+				slot->mObject = NULL;
+				SetSlotObjectDeletionMode(slot, ODM_Auto);
+
+				RtId id = GetIdForSlot(slot);
+				slot->mUid = uid;
+				mUidToIdMap[slot->mUid] = id.GetValue();
+				OnIdCreated(id);
+
+				const char* className = reader->ReadStringDirect("objclass");
+				if (className)
+				{
+					RtClass* objectClass = RtClass::StaticGetClassNamed(className);
+					if (objectClass)
+					{
+						RtObject* object = objectClass->New();
+						slot->mObject = object;
+						if (object)
+						{
+							inoutObjectList[i] = object;
+
+							uint32 aliasCount = 0;
+							if (reader->BeginArray("aliases", aliasCount))
+							{
+								for (uint32 j = 0; j < aliasCount; j++)
+								{
+									std::wstring alias = reader->ReadWString(NULL, L"");
+									if (!alias.empty())
+									{
+										RtName aliasName(alias);
+										if (!(mAliasNameToUidMap.find(aliasName) != mAliasNameToUidMap.end()))
+											mAliasNameToUidMap[RtName(alias)] = slot->mUid;
+									}
+								}
+								reader->EndArray();
+							}
+						}
+						else
+							ReleaseId(id);
+					}
+					else
+						ReleaseId(id);
+				}
+				else
+					ReleaseId(id);
+			}
+
+			reader->EndObject();
+		}
+		reader->EndArray();
+	}
+
+	RtId::StaticSetImplicitTableIndex(0xffffffff);
+	reader->EndDocumentObject();
+	return true;
+}
+
 /////////////// Serialization ///////////////
 
 void RtDbTable::SerializeAllAliasesToRton(RtSerialRtonWriter& inRtonWriter, const std::string& inArrayKeyName)

@@ -28,6 +28,71 @@ bool ImageRes::StaticPreCreateFilter(ResourceManager* theManager)
 	return true;
 }
 
+bool ImageRes::DoLoad()
+{
+	AutoCrit aCrit(mManager->mLoadCrit);
+	std::string aPath = mPath;
+	if (strncmp(aPath.c_str(), "!ref:", 5) == 0)
+	{
+		std::string aRefName = aPath.substr(5);
+		ImageRes* aRefRes = mManager->GetResInfoForStringIdT<Image>(aRefName);
+		RtWeakPtr<Image> aRefImage(aRefRes != NULL ? aRefRes->GetInstanceRtId() : RtId());
+		if (!aRefImage)
+			return mManager->Fail("Ref Image not found: " + aRefName);
+		if ((Image*)aRefImage == NULL)
+			return mManager->Fail("Ref Image not found: " + aRefName);
+
+		mInstanceRtId = RtId(RtDb::SYSTEMTABLE_ResourceInstances, mRtId.GetSlotIndex(), mRtId.GetRevision());
+		RtDb::GetDb()->ReplaceObjectForId(mInstanceRtId, aRefImage);
+		RtDb::GetDb()->SetObjectDeletionMode(mInstanceRtId, RtDbTable::ODM_Never);
+		mSrcRefResInfo = aRefRes->mRtId;
+		return true;
+	}
+
+	bool aIsAtlas = !mAtlasNameStorage.empty();
+	ResourceManager::GetImageOptions anOpts;
+	anOpts.mTestOnly = true;
+	anOpts.mResGroup = mResGroup;
+	anOpts.mVariant = "";
+	RtMixedPtr<Image> anImage;
+	mManager->GetImage(anImage, aPath, &anOpts);
+	if ((Image*)anImage != NULL)
+	{
+		if ((Image*)anImage != NULL)
+		{
+			if (mRtId && mRtId.GetTableIndex() == RtDb::SYSTEMTABLE_ResourceInfo)
+			{
+				mInstanceRtId = RtId(RtDb::SYSTEMTABLE_ResourceInstances, mRtId.GetSlotIndex(), mRtId.GetRevision());
+				RtDb::GetDb()->ReplaceObjectForId(mInstanceRtId, anImage);
+				RtDb::GetDb()->SetObjectDeletionMode(mInstanceRtId, RtDbTable::ODM_Never);
+			}
+			else
+			{
+				mInstanceRtId = anImage;
+			}
+			mSrcRefResInfo = anImage->GetResourceInfoRtId();
+			return true;
+		}
+	}
+	bool isNew = false;
+	anOpts = ResourceManager::GetImageOptions();
+	anOpts.mIsInAtlas = aIsAtlas;
+	anOpts.mAllowTriReps = !mNoTriRep;
+	anOpts.mInfoId = GetRtId();
+	anOpts.mResGroup = mResGroup;
+	anOpts.mVariant = "";
+	anOpts.mUseWidth = aIsAtlas ? mAtlasW : 0;
+	anOpts.mUseHeight = aIsAtlas ? mAtlasH : 0;
+	mManager->GetImage(anImage, aPath, &anOpts, &isNew);
+	if (!anImage)
+		return mManager->Fail(StrFormat("Failed to load image: %s", aPath.c_str()));
+	if (anImage->Cast<DeviceImage>() == NULL)
+		return mManager->Fail(StrFormat("Failed to load image: %s", aPath.c_str()));
+	mInstanceRtId = anImage.GetId();
+	ApplyConfig();
+	return true;
+}
+
 void ImageRes::ApplyConfig()
 {
 	if (mSrcRefResInfo)

@@ -319,6 +319,65 @@ BigInt BigInt::Gcd(const BigInt& theBigInt)
 	return aTemp;
 }
 
+BigInt gSmallPrimes[] =
+{
+	3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
+	53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109,
+	113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191,
+	193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251
+};
+
+bool BigInt::IsPrime() const
+{
+	if (*this == BigInt(0))
+		return false;
+	if (*this == BigInt(1))
+		return false;
+
+		BigInt aQuotient;
+		BigInt aRemainder;
+		for (int i = 0; i < 53; i++)
+		{
+			Divide(gSmallPrimes[i], aQuotient, aRemainder);
+			if (aRemainder.mNumWords == 0)
+				return false;
+		}
+
+	BigInt aNMinus1 = *this - BigInt(1);
+	int s = 0;
+	while (((aNMinus1.mWords[s >> 4] >> (s & 0xF)) & 1) == 0)
+		s++;
+	BigInt d = aNMinus1 >> s;
+	if (s == 0)
+		return false;
+	int aNumBits = NumBits();
+	for (int i = 0; i < 5; i++)
+	{
+		BigInt a = RandNum(aNumBits);
+		if (a >= *this)
+			a = a - *this;
+		if (a == BigInt(0))
+			a = BigInt(1);
+
+		int r = 0;
+		BigInt x = a.ModPow(d, *this);
+		if (x != BigInt(1))
+		{
+			while (r < s && x != aNMinus1)
+			{
+				x = x.ModPow(BigInt(2), *this);
+				if (x == BigInt(1))
+					return false;
+				r++;
+			}
+			if (x != aNMinus1)
+				return false;
+		}
+	}
+
+	return true;
+}
+
 /////////////// Conversion ///////////////
 
 std::string BigInt::ToHex() const

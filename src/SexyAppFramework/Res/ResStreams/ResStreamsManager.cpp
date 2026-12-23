@@ -818,6 +818,87 @@ void ResStreamsManager::OnTaskFinished(void* taskPtr)
 	}
 }
 
+void ResStreamsManager::Update()
+{
+	if (mApp->mShutdown)
+		return;
+
+	if (!mLoadingQueueCritSect.TryLock())
+		return;
+
+	bool isMainThread = mApp->IsMainThread();
+	for (int i = 0; i < 5; i++)
+	{
+		if (mPendingTasks.empty() && mExecutedTasks.empty() && FindNextGroupToLoad() && !mLoadingQueue.empty())
+		{
+			StartLoadNextGroup();
+		}
+
+		RSTaskList::iterator anItr = mPendingTasks.begin();
+		while (anItr != mPendingTasks.end())
+		{
+			IResStreamsDriver::Task* aTask = (IResStreamsDriver::Task*)*anItr;
+			if (aTask->CanExecute() && (isMainThread || aTask->CanExecuteOffMainThread()))
+			{
+				anItr = mPendingTasks.erase(anItr);
+				aTask->Execute();
+				mExecutedTasks.push_back(aTask);
+			}
+			else
+			{
+				anItr++;
+			}
+		}
+
+		anItr = mExecutedTasks.begin();
+		while (anItr != mExecutedTasks.end())
+		{
+			IResStreamsDriver::Task* aTask = (IResStreamsDriver::Task*)*anItr;
+			aTask->Update();
+			if (aTask->IsDone())
+			{
+				if (aTask->HasError())
+				{
+					mHasError = true;
+					mLoadingQueueCritSect.Unlock();
+					return;
+				}
+				OnTaskFinished(aTask);
+				anItr = mExecutedTasks.erase(anItr);
+				aTask->Finish();
+				delete aTask;
+			}
+			else
+			{
+				anItr++;
+			}
+		}
+
+		ResStreamsLoadList::iterator aLoadItr = mLoadingQueue.begin();
+		while (aLoadItr != mLoadingQueue.end())
+		{
+			ResStreamsLoadDesc* aLoadDesc = *aLoadItr;
+			if (aLoadDesc->IsFinished())
+			{
+				aLoadDesc->group->mStatus = RESIDENT;
+				if (aLoadDesc->report_load_stats)
+				{
+					aLoadDesc->group->mTotalLoadTime = SexyTime() - aLoadDesc->group->mLoadStartTime;
+				}
+				aLoadItr = mLoadingQueue.erase(aLoadItr);
+				delete aLoadDesc;
+			}
+			else
+			{
+				aLoadItr++;
+			}
+		}
+	}
+
+	mIsIdle = mLoadingQueue.empty();
+	mLoadingQueueCritSect.Unlock();
+}
+
 ResStreamCompositeDescriptor* ResStreamsManager::GetComposite(uint32 theIndex)
 {
 	for (std::list<RSBDesc*>::iterator anItr = mRsbList.begin(); anItr != mRsbList.end(); ++anItr)

@@ -460,9 +460,11 @@ SexyMatrix3 PrimeGlyphMesh::CalculateScaleTransform(float startOffsetX, float st
 	aMatrix.LoadIdentity();
 	aMatrix.m00 = mScaleX;
 	aMatrix.m11 = mScaleY;
+	float aX = startOffsetX + mScaleOriginX;
+	float aY = startOffsetY + mScaleOriginY;
 	float aShiftX = (mScaleWidth * 0.5f) * (mScaleX + -1.0f);
 	float aShiftY = (mScaleHeight * 0.5f) * (mScaleY + -1.0f);
-	aMatrix.m02 = (startOffsetX + mScaleOriginX) * (1.0f - mScaleX) - aShiftX;
-	aMatrix.m12 = (startOffsetY + mScaleOriginY) * (1.0f - mScaleY) - aShiftY;
+	aMatrix.m02 = aX * (1.0f - mScaleX) - aShiftX;
+	aMatrix.m12 = aY * (1.0f - mScaleY) - aShiftY;
 	return aMatrix;
 }

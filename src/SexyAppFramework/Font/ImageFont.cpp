@@ -83,6 +83,88 @@ ImageFont::ImageFont(const ImageFont& theImageFont) :
 		mActiveLayerList = theImageFont.mActiveLayerList;
 }
 
+ImageFont::ImageFont(SexyAppBase* theSexyApp, const std::string& theFontDescFileName, const std::string& theImagePathPrefix)
+{
+	{
+		AutoCrit aCrit(gSexyAppBase->mCritSect);
+		gSexyAppBase->mImageFontSet.insert(this);
+	}
+	mWantAlphaCorrection = false;
+	mScale = 1.0;
+	mFontData = new FontData();
+	mFontData->Ref();
+	mFontData->mImagePathPrefix = theImagePathPrefix;
+
+	std::string aCacheFileName = theFontDescFileName + ".cfw2";
+	std::string aLocalCachedFontFileName = "cached\\" + aCacheFileName;
+	std::string aCachedFontFileName = GetAppDataFolder() + aLocalCachedFontFileName;
+	Buffer aBuf;
+	bool aGotBuf = false;
+	if (theSexyApp->ReadBufferFromFile(aCacheFileName, &aBuf, true) && aBuf.GetDataLen() >= 16)
+		aGotBuf = true;
+	else if (theSexyApp->ReadBufferFromFile(aLocalCachedFontFileName, &aBuf, true) && aBuf.GetDataLen() >= 16)
+		aGotBuf = true;
+	else if (theSexyApp->ReadBufferFromFile(aCachedFontFileName, &aBuf, true) && aBuf.GetDataLen() >= 16)
+		aGotBuf = true;
+
+	bool readCacheSuccess = false;
+	if (aGotBuf)
+	{
+		if (theSexyApp->mResStreamsManager != NULL && theSexyApp->mResStreamsManager->IsInitialized("dynamic.rsb"))
+		{
+			SerializeReadEndian(aBuf.GetDataPtr() + 16, aBuf.GetDataLen() - 16);
+			readCacheSuccess = true;
+		}
+		else
+		{
+			Buffer aDescBuf;
+			if (theSexyApp->ReadBufferFromFile(theFontDescFileName, &aDescBuf, true))
+			{
+				MD5Context aMD5Context;
+				MD5Init(&aMD5Context);
+				MD5Update(&aMD5Context, aDescBuf.GetDataPtr(), aDescBuf.GetDataLen());
+				uchar aDigest[16];
+				MD5Final(aDigest, &aMD5Context);
+				if (memcmp(aBuf.GetDataPtr(), aDigest, 16) == 0)
+				{
+					SerializeRead(aBuf.GetDataPtr() + 16, aBuf.GetDataLen() - 16);
+					readCacheSuccess = true;
+				}
+			}
+		}
+	}
+
+	if (!readCacheSuccess)
+	{
+		mFontData->Load(theSexyApp, theFontDescFileName);
+		mPointSize = mFontData->mDefaultPointSize;
+		mActivateAllLayers = false;
+		GenerateActiveFontLayers();
+		mActiveListValid = true;
+		mForceScaledImagesWhite = false;
+
+		if (theSexyApp->mWriteFontCacheDir)
+		{
+			Buffer aDescBuf;
+			if (theSexyApp->ReadBufferFromFile(theFontDescFileName, &aDescBuf, true))
+			{
+				MD5Context aMD5Context;
+				MD5Init(&aMD5Context);
+				MD5Update(&aMD5Context, aDescBuf.GetDataPtr(), aDescBuf.GetDataLen());
+				uchar aDigest[16];
+				MD5Final(aDigest, &aMD5Context);
+				MkDir(GetFileDir(aCachedFontFileName));
+				int aSize = SerializeWrite(NULL, 0);
+				uchar* aBytes = new uchar[aSize + 16];
+				memcpy(aBytes, aDigest, 16);
+				SerializeWrite(aBytes + 16, aSize);
+				theSexyApp->WriteBytesToFile(aCachedFontFileName, aBytes, aSize + 16);
+				delete[] aBytes;
+			}
+		}
+	}
+}
+
 ImageFont::~ImageFont()
 {
 	{
@@ -202,6 +284,229 @@ int ImageFont::CharWidthKern(SexyChar theChar, SexyChar thePrevChar)
 int ImageFont::CharWidth(SexyChar theChar)
 {
 	return CharWidthKern(theChar, 0);
+}
+
+namespace Sexy
+{
+	extern uint32 FONT_PALETTES[8][256];
+}
+
+CritSect gRenderCritSec;
+static const int POOL_SIZE = 4096;
+static RenderCommand gRenderCommandPool[POOL_SIZE];
+static RenderCommand* gRenderTail[256];
+static RenderCommand* gRenderHead[256];
+
+void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, const SexyString& theString, const Color& theColor, const Rect* theClipRect, RectList* theDrawnAreas, int* theWidth)
+{
+	AutoCrit anAutoCrit(gRenderCritSec);
+
+	int aPoolIdx;
+	for (aPoolIdx = 0; aPoolIdx < 256; aPoolIdx++)
+	{
+		gRenderHead[aPoolIdx] = NULL;
+		gRenderTail[aPoolIdx] = NULL;
+	}
+
+	if (theDrawnAreas != NULL)
+		theDrawnAreas->clear();
+
+	if (!mFontData->mInitialized)
+	{
+		if (theWidth != NULL)
+			*theWidth = 0;
+		return;
+	}
+
+	Prepare();
+
+	bool colorizeImages = g->GetColorizeImages();
+	g->SetColorizeImages(true);
+
+	int aCurXPos = theX;
+	int aCurPoolIdx = 0;
+	for (uint32 aCharNum = 0; aCharNum < theString.length(); aCharNum++)
+	{
+		SexyChar aChar = GetMappedChar(theString[aCharNum]);
+		SexyChar aNextChar = 0;
+		if (aCharNum < theString.length() - 1)
+			aNextChar = GetMappedChar(theString[aCharNum + 1]);
+
+		int aMaxXPos = aCurXPos;
+		for (ActiveFontLayerList::iterator anItr = mActiveLayerList.begin(); anItr != mActiveLayerList.end(); ++anItr)
+		{
+			ActiveFontLayer* anActiveFontLayer = &*anItr;
+			CharData* aCharData = anActiveFontLayer->mBaseFontLayer->GetCharData(aChar);
+			int aLayerXPos = aCurXPos;
+			int anImageX;
+			int anImageY;
+			int aCharWidth;
+			int aSpacing;
+
+			int aLayerPointSize = anActiveFontLayer->mBaseFontLayer->mPointSize;
+			double aScale = mScale;
+			if (aLayerPointSize != 0)
+				aScale *= (double)mPointSize / aLayerPointSize;
+
+			if (aScale == 1.0)
+			{
+				anImageX = aLayerXPos + anActiveFontLayer->mBaseFontLayer->mOffset.mX + aCharData->mOffset.mX;
+				anImageY = theY - (anActiveFontLayer->mBaseFontLayer->mAscent - anActiveFontLayer->mBaseFontLayer->mOffset.mY - aCharData->mOffset.mY);
+				aCharWidth = aCharData->mWidth;
+				if (aNextChar != 0)
+				{
+					aSpacing = anActiveFontLayer->mBaseFontLayer->mSpacing;
+					if (aCharData->mKerningCount)
+					{
+						int aKernCount = aCharData->mKerningCount;
+						FontLayer::KerningValue* aKernData = (FontLayer::KerningValue*)&anActiveFontLayer->mBaseFontLayer->mKerningData[aCharData->mKerningFirst];
+						for (int i = 0; i < aKernCount; i++, aKernData++)
+						{
+							if (aKernData->mChar == aNextChar)
+								aSpacing += aKernData->mOffset;
+						}
+					}
+				}
+				else
+					aSpacing = 0;
+			}
+			else
+			{
+				anImageX = aLayerXPos + (int)floor((anActiveFontLayer->mBaseFontLayer->mOffset.mX + aCharData->mOffset.mX) * aScale);
+				anImageY = theY - (int)floor((anActiveFontLayer->mBaseFontLayer->mAscent - anActiveFontLayer->mBaseFontLayer->mOffset.mY - aCharData->mOffset.mY) * aScale);
+				aCharWidth = (int)(aCharData->mWidth * aScale);
+				if (aNextChar != 0)
+				{
+					aSpacing = anActiveFontLayer->mBaseFontLayer->mSpacing;
+					if (aCharData->mKerningCount)
+					{
+						int aKernCount = aCharData->mKerningCount;
+						FontLayer::KerningValue* aKernData = (FontLayer::KerningValue*)&anActiveFontLayer->mBaseFontLayer->mKerningData[aCharData->mKerningFirst];
+						for (int i = 0; i < aKernCount; i++, aKernData++)
+						{
+							if (aKernData->mChar == aNextChar)
+								aSpacing += (int)(aKernData->mOffset * aScale);
+						}
+					}
+				}
+				else
+					aSpacing = 0;
+			}
+
+			Color aColor;
+			if (anActiveFontLayer->mColorStack.empty())
+			{
+				aColor.mRed = min(theColor.mRed * anActiveFontLayer->mBaseFontLayer->mColorMult.mRed / 255 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mRed, 255);
+				aColor.mGreen = min(theColor.mGreen * anActiveFontLayer->mBaseFontLayer->mColorMult.mGreen / 255 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mGreen, 255);
+				aColor.mBlue = min(theColor.mBlue * anActiveFontLayer->mBaseFontLayer->mColorMult.mBlue / 255 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mBlue, 255);
+				aColor.mAlpha = min(theColor.mAlpha * anActiveFontLayer->mBaseFontLayer->mColorMult.mAlpha / 255 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mAlpha, 255);
+			}
+			else
+			{
+				Color aStackColor = anActiveFontLayer->mColorStack.back();
+				aColor.mRed = min(theColor.mRed * anActiveFontLayer->mBaseFontLayer->mColorMult.mRed * aStackColor.mRed / 65025 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mRed * aStackColor.mRed / 255, 255);
+				aColor.mGreen = min(theColor.mGreen * anActiveFontLayer->mBaseFontLayer->mColorMult.mGreen * aStackColor.mGreen / 65025 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mGreen * aStackColor.mGreen / 255, 255);
+				aColor.mBlue = min(theColor.mBlue * anActiveFontLayer->mBaseFontLayer->mColorMult.mBlue * aStackColor.mBlue / 65025 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mBlue * aStackColor.mBlue / 255, 255);
+				aColor.mAlpha = min(theColor.mAlpha * anActiveFontLayer->mBaseFontLayer->mColorMult.mAlpha * aStackColor.mAlpha / 65025 + anActiveFontLayer->mBaseFontLayer->mColorAdd.mAlpha * aStackColor.mAlpha / 255, 255);
+			}
+
+			int anOrder = anActiveFontLayer->mBaseFontLayer->mBaseOrder + aCharData->mOrder;
+
+			if (aCurPoolIdx >= POOL_SIZE)
+				break;
+
+			RenderCommand* aRenderCommand = &gRenderCommandPool[aCurPoolIdx++];
+			aRenderCommand->mFontLayer = anActiveFontLayer;
+			aRenderCommand->mColor = aColor;
+			aRenderCommand->mDest[0] = anImageX;
+			aRenderCommand->mDest[1] = anImageY;
+			aRenderCommand->mSrc[0] = anActiveFontLayer->mScaledCharImageRects[aChar].mX;
+			aRenderCommand->mSrc[1] = anActiveFontLayer->mScaledCharImageRects[aChar].mY;
+			aRenderCommand->mSrc[2] = anActiveFontLayer->mScaledCharImageRects[aChar].mWidth;
+			aRenderCommand->mSrc[3] = anActiveFontLayer->mScaledCharImageRects[aChar].mHeight;
+			aRenderCommand->mMode = anActiveFontLayer->mBaseFontLayer->mDrawMode;
+			aRenderCommand->mNext = NULL;
+
+			int anOrderIdx = min(max(anOrder + 128, 0), 255);
+			if (gRenderTail[anOrderIdx] == NULL)
+			{
+				gRenderTail[anOrderIdx] = aRenderCommand;
+				gRenderHead[anOrderIdx] = aRenderCommand;
+			}
+			else
+			{
+				gRenderTail[anOrderIdx]->mNext = aRenderCommand;
+				gRenderTail[anOrderIdx] = aRenderCommand;
+			}
+
+			if (theDrawnAreas != NULL)
+			{
+				Rect aDestRect = Rect(anImageX, anImageY, anActiveFontLayer->mScaledCharImageRects[aChar].mWidth, anActiveFontLayer->mScaledCharImageRects[aChar].mHeight);
+				theDrawnAreas->push_back(aDestRect);
+			}
+
+			aLayerXPos += aCharWidth + aSpacing;
+			if (aLayerXPos > aMaxXPos)
+				aMaxXPos = aLayerXPos;
+		}
+
+		aCurXPos = aMaxXPos;
+	}
+
+	if (theWidth != NULL)
+		*theWidth = aCurXPos - theX;
+
+	Color anOrigColor = g->GetColor();
+	for (aPoolIdx = 0; aPoolIdx < 256; aPoolIdx++)
+	{
+		RenderCommand* aRenderCommand = gRenderHead[aPoolIdx];
+		while (aRenderCommand != NULL)
+		{
+			if (aRenderCommand->mFontLayer != NULL)
+			{
+				int anOldDrawMode = g->GetDrawMode();
+				if (aRenderCommand->mMode != -1)
+					g->SetDrawMode(aRenderCommand->mMode);
+				g->SetColor(Color(aRenderCommand->mColor));
+				int aPalette = (aRenderCommand->mColor.mRed * 19660 + aRenderCommand->mColor.mGreen * 38666 + aRenderCommand->mColor.mBlue * 7208) >> 21;
+				if (aRenderCommand->mFontLayer->mUseAlphaCorrection && aRenderCommand->mFontLayer->mBaseFontLayer->mUseAlphaCorrection && mAlphaCorrectionEnabled && aPalette != 7)
+				{
+					MemoryImage* aScaledImage0 = aRenderCommand->mFontLayer->mScaledImages[0]->Cast<MemoryImage>();
+					if (g->Is3D())
+					{
+						MemoryImage* aScaledImageCur = aRenderCommand->mFontLayer->mScaledImages[aPalette]->Cast<MemoryImage>();
+						if (aScaledImageCur == NULL || aScaledImageCur->mColorTable == NULL || aScaledImageCur->mColorTable[254] != FONT_PALETTES[aPalette][254])
+							aScaledImageCur = aRenderCommand->mFontLayer->GenerateAlphaCorrectedImage(aPalette)->Cast<MemoryImage>();
+						g->DrawImage(aScaledImageCur, aRenderCommand->mDest[0], aRenderCommand->mDest[1], Rect(aRenderCommand->mSrc[0], aRenderCommand->mSrc[1], aRenderCommand->mSrc[2], aRenderCommand->mSrc[3]));
+					}
+					else
+					{
+						if (aScaledImage0 == NULL || aScaledImage0->mColorTable == NULL)
+							aScaledImage0 = aRenderCommand->mFontLayer->GenerateAlphaCorrectedImage(0)->Cast<MemoryImage>();
+						if (aScaledImage0->mColorTable[254] != FONT_PALETTES[aPalette][254])
+						{
+							memcpy(aScaledImage0->mColorTable, FONT_PALETTES[aPalette], 256 * sizeof(uint32));
+							if (aScaledImage0->mNativeAlphaData != NULL)
+							{
+								for (int i = 0; i < 256; i++)
+								{
+									int anAlpha = FONT_PALETTES[aPalette][i] >> 24;
+									aScaledImage0->mNativeAlphaData[i] = (anAlpha << 24) | (anAlpha << 16) | (anAlpha << 8) | anAlpha;
+								}
+							}
+						}
+						g->DrawImage(aScaledImage0, aRenderCommand->mDest[0], aRenderCommand->mDest[1], Rect(aRenderCommand->mSrc[0], aRenderCommand->mSrc[1], aRenderCommand->mSrc[2], aRenderCommand->mSrc[3]));
+					}
+				}
+				else
+					g->DrawImage(aRenderCommand->mFontLayer->mScaledImages[7], aRenderCommand->mDest[0], aRenderCommand->mDest[1], Rect(aRenderCommand->mSrc[0], aRenderCommand->mSrc[1], aRenderCommand->mSrc[2], aRenderCommand->mSrc[3]));
+				g->SetDrawMode(anOldDrawMode);
+			}
+			aRenderCommand = aRenderCommand->mNext;
+		}
+	}
+	g->SetColor(anOrigColor);
+	g->SetColorizeImages(colorizeImages);
 }
 
 void ImageFont::DrawString(Graphics* g, int theX, int theY, const SexyString& theString, const Color& theColor, const Rect& theClipRect)
@@ -639,6 +944,127 @@ bool ImageFont::SerializeReadEndian(void* thePtr, int theSize)
 	SMemR(&p, &mActivateAllLayers, 1);
 	mActiveListValid = false;
 	return !failed;
+}
+
+int ImageFont::SerializeWrite(void* thePtr, int theSizeIfKnown)
+{
+	int aSize = theSizeIfKnown;
+	if (aSize <= 0)
+	{
+		int aCharMapSize = mFontData->mCharMap.size();
+		// The 64-bit locals keep these sums in size_t, as in the game.
+		size_t aCount = 29 + aCharMapSize * sizeof(int);
+		aSize = aCount;
+		FontLayerList::iterator anItr = mFontData->mFontLayerList.begin();
+		while (anItr != mFontData->mFontLayerList.end())
+		{
+			FontLayer* aFontLayer = &*anItr;
+			aSize += aFontLayer->mLayerName.length() + 4;
+			aSize += 4;
+			int aNumTags = aFontLayer->mRequiredTags.size();
+			for (int i = 0; i < aNumTags; i++)
+				aSize += aFontLayer->mRequiredTags[i].length() + 4;
+			aSize += 4;
+			aNumTags = aFontLayer->mExcludedTags.size();
+			for (int i = 0; i < aNumTags; i++)
+				aSize += aFontLayer->mExcludedTags[i].length() + 4;
+			aSize += 4;
+			int aKerningDataSize = aFontLayer->mKerningData.size();
+			int aCharDataSize = aFontLayer->mCharDataHashTable.mCharData.size();
+			aSize += 4 * aKerningDataSize;
+			size_t aCharBytes = 4 + aCharDataSize * 38;
+			aSize += aCharBytes;
+			aSize += (int)aFontLayer->mImageFileName.length() + 88UL;
+			++anItr;
+		}
+		long aTotal = aSize + 16L + (int)mFontData->mSourceFile.length() + mFontData->mFontErrorHeader.length();
+		aSize = aTotal;
+		for (int i = 0; i < (int)mTagVector.size(); i++)
+			aSize += mTagVector[i].length() + 4;
+		aSize += 10;
+	}
+	if (thePtr == NULL)
+		return aSize;
+
+	void* p = thePtr;
+	SMemW(&p, &mAscent, 4);
+	SMemW(&p, &mAscentPadding, 4);
+	SMemW(&p, &mHeight, 4);
+	SMemW(&p, &mLineSpacingOffset, 4);
+	SMemW(&p, &mFontData->mInitialized, 1);
+	SMemW(&p, &mFontData->mDefaultPointSize, 4);
+	int aCharMapSize = mFontData->mCharMap.size();
+	SMemW(&p, &aCharMapSize, 4);
+	SexyCharToSexyCharMap::iterator aCharMapItr = mFontData->mCharMap.begin();
+	while (aCharMapItr != mFontData->mCharMap.end())
+	{
+		ushort aCharFrom = aCharMapItr->first;
+		ushort aCharTo = aCharMapItr->second;
+		SMemW(&p, &aCharFrom, 2);
+		SMemW(&p, &aCharTo, 2);
+		++aCharMapItr;
+	}
+
+	int aNumFontLayers = mFontData->mFontLayerList.size();
+	SMemW(&p, &aNumFontLayers, 4);
+	FontLayerList::iterator anItr = mFontData->mFontLayerList.begin();
+	while (anItr != mFontData->mFontLayerList.end())
+	{
+		FontLayer* aFontLayer = &*anItr;
+		SMemWStr(&p, aFontLayer->mLayerName);
+		int aNumTags = aFontLayer->mRequiredTags.size();
+		SMemW(&p, &aNumTags, 4);
+		for (int i = 0; i < aNumTags; i++)
+			SMemWStr(&p, aFontLayer->mRequiredTags[i]);
+		aNumTags = aFontLayer->mExcludedTags.size();
+		SMemW(&p, &aNumTags, 4);
+		for (int i = 0; i < aNumTags; i++)
+			SMemWStr(&p, aFontLayer->mExcludedTags[i]);
+		int aKerningDataSize = aFontLayer->mKerningData.size();
+		SMemW(&p, &aKerningDataSize, 4);
+		if (aKerningDataSize != 0)
+			SMemW(&p, &aFontLayer->mKerningData[0], aKerningDataSize * sizeof(int));
+		int aCharDataSize = aFontLayer->mCharDataHashTable.mCharData.size();
+		SMemW(&p, &aCharDataSize, 4);
+		for (int i = 0; i < aCharDataSize; i++)
+		{
+			CharData* aCharData = &aFontLayer->mCharDataHashTable.mCharData[i];
+			SMemW(&p, &aFontLayer->mCharDataHashTable.mHashEntries[aCharData->mHashEntryIndex], 2);
+			SMemW(&p, &aCharData->mImageRect, 16);
+			SMemW(&p, &aCharData->mOffset, 8);
+			SMemW(&p, &aCharData->mKerningFirst, 2);
+			SMemW(&p, &aCharData->mKerningCount, 2);
+			SMemW(&p, &aCharData->mWidth, 4);
+			SMemW(&p, &aCharData->mOrder, 4);
+		}
+		SMemW(&p, &aFontLayer->mColorMult, 16);
+		SMemW(&p, &aFontLayer->mColorAdd, 16);
+		SMemWStr(&p, aFontLayer->mImageFileName);
+		SMemW(&p, &aFontLayer->mDrawMode, 4);
+		SMemW(&p, &aFontLayer->mOffset, 8);
+		SMemW(&p, &aFontLayer->mSpacing, 4);
+		SMemW(&p, &aFontLayer->mMinPointSize, 4);
+		SMemW(&p, &aFontLayer->mMaxPointSize, 4);
+		SMemW(&p, &aFontLayer->mPointSize, 4);
+		SMemW(&p, &aFontLayer->mAscent, 4);
+		SMemW(&p, &aFontLayer->mAscentPadding, 4);
+		SMemW(&p, &aFontLayer->mHeight, 4);
+		SMemW(&p, &aFontLayer->mDefaultHeight, 4);
+		SMemW(&p, &aFontLayer->mLineSpacingOffset, 4);
+		SMemW(&p, &aFontLayer->mBaseOrder, 4);
+		++anItr;
+	}
+	SMemWStr(&p, mFontData->mSourceFile);
+	SMemWStr(&p, SexyStringToString(mFontData->mFontErrorHeader));
+	SMemW(&p, &mPointSize, 4);
+	int aNumTags = mTagVector.size();
+	SMemW(&p, &aNumTags, 4);
+	for (int i = 0; i < aNumTags; i++)
+		SMemWStr(&p, mTagVector[i]);
+	SMemW(&p, &mScale, 8);
+	SMemW(&p, &mForceScaledImagesWhite, 1);
+	SMemW(&p, &mActivateAllLayers, 1);
+	return aSize;
 }
 
 /////////////// Layers ///////////////

@@ -140,9 +140,6 @@ EA_FLAGS = [
     '-DPRIME_FOR_PVZ2', '-DWANTS_WWISE_ENABLED',
 ]
 
-# what -flto did: no section anchors in game code
-LTO_FLAGS = ['-fno-section-anchors']
-
 # include paths
 INCLUDES = [
     '--sysroot', SYSROOT,
@@ -167,7 +164,7 @@ for _root, _dirs, _files in os.walk(f'{HEADERS}/PvZ'):
     if any(f.endswith('.h') for f in _files):
         INCLUDES += ['-I', _root.replace(os.sep, '/')]
 
-CXXFLAGS = NDK_FLAGS + EA_FLAGS + LTO_FLAGS + INCLUDES
+CXXFLAGS = NDK_FLAGS + EA_FLAGS + INCLUDES
 
 
 # =============================================================================
@@ -226,7 +223,6 @@ if __name__ == '__main__':
     src = sys.argv[1]
     print('NDK defaults :', ' '.join(NDK_FLAGS))
     print('EA Android.mk:', ' '.join(EA_FLAGS))
-    print('LTO effect   :', ' '.join(LTO_FLAGS))
     print('library      :', ' '.join(library_flags(src)) or '(none, game code)')
     print()
     print(' '.join([GXX, *cxxflags(src), '-c', src, '-o', 'out.o']))

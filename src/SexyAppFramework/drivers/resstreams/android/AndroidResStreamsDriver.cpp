@@ -89,6 +89,66 @@ bool AndroidResStreamsDriver::DestroyPool(ResStreamsPool* thePool)
 	return true;
 }
 
+bool AndroidResStreamsDriver::ValidateGroupTextures(ResStreamsGroup* theGroup) const
+{
+	int numTextures = theGroup->GetNumTextures();
+	int index;
+	bool result = ValidateTextureArray(theGroup->mTextures_Main, numTextures, index);
+	if (!result && theGroup->mTextures_Multi)
+		ValidateTextureArray(theGroup->mTextures_Multi, numTextures, index);
+	if (result)
+	{
+		OutputDebugStrF("MUST REALLOCATE Texture[%d] of group \"%s\"", index, theGroup->mName.c_str());
+		ReallocateGroupTextures(theGroup);
+	}
+	else
+	{
+		OutputDebugStrF("No Need to reallocate \"%s\"", theGroup->mName.c_str());
+	}
+	return result;
+}
+
+bool AndroidResStreamsDriver::AttachGroupToPool(ResStreamsPool* thePool, int theInstance, ResStreamsGroup* thePrevGroup, ResStreamsGroup* theNewGroup)
+{
+	if (thePrevGroup && thePrevGroup->mTextures_Main)
+	{
+		for (uint32 i = 0; i < thePrevGroup->GetNumTextures(); i++)
+		{
+			ResStreamTextureDescriptor* aDesc = thePrevGroup->GetTextureDescriptor(i);
+			OutputDebugStrF("AttachGroupToPool Tex Delete: %s Texture#%d  -  %d x %d  pitch=%d   format=%d", thePrevGroup->mName.c_str(), i, aDesc->width, aDesc->height, aDesc->pitch, aDesc->format);
+		}
+		GroupTexturesDeallocate(thePrevGroup);
+	}
+	if (theNewGroup && theNewGroup->GetNumTextures())
+	{
+		for (uint32 i = 0; i < theNewGroup->GetNumTextures(); i++)
+			theNewGroup->GetTextureDescriptor(i);
+
+		GLuint* aTextures = new GLuint[theNewGroup->mNumTexDescs];
+		theNewGroup->mTextures_Main = aTextures;
+		void** aTextureDatas = new void*[theNewGroup->mNumTexDescs];
+		theNewGroup->mTextureDatas = aTextureDatas;
+		mGraphicsDriver->GetRenderDevice3D()->Flush(RenderDevice3D::FLUSHF_BufferedState);
+		mGraphicsDriver->GetRenderDevice3D()->SetTexture(0, NULL);
+		glGenTextures(theNewGroup->mNumTexDescs, aTextures);
+		OpenGLIdRegistry::StaticRegisterIds(theNewGroup->mNumTexDescs, aTextures);
+		ConfigureGroupTextures(theNewGroup);
+		GLuint* aMultiTextures = theNewGroup->mTextures_Multi;
+		for (int i = 0; i < theNewGroup->GetNumTextures(); i++)
+		{
+			ResStreamTextureDescriptor* aDesc = theNewGroup->GetTextureDescriptor(i);
+			ResStreamFileGPULocationInfo aInfo;
+			aInfo.atlas_width = aDesc->width;
+			aInfo.atlas_height = aDesc->height;
+			aInfo.atlas_x = 0;
+			aInfo.atlas_y = 0;
+			GLuint aMulti = aMultiTextures ? aMultiTextures[i] : 0;
+			aTextureDatas[i] = mGraphicsDriver->GetRenderDevice3D()->CreateTextureData(&aInfo, (void*)aTextures[i], (void*)aMulti);
+		}
+	}
+	return true;
+}
+
 bool AndroidResStreamsDriver::ValidateTextureArray(void* textureArray, int count, int& firstIndexNeedsRealloc) const
 {
 	firstIndexNeedsRealloc = 0;

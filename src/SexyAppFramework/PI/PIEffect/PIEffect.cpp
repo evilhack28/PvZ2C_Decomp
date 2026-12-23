@@ -17,8 +17,6 @@
 #include "DeviceImage.h"
 #include "ImageLib/ImageLib.h"
 
-uint InterpColor(uint theColor1, uint theColor2, float thePct);
-
 /////////////// Lifecycle ///////////////
 
 PIEffect::PIEffect()
@@ -222,6 +220,28 @@ static void* GetData(PIEffect* theEffect, void* thePtr, int theSize)
 	return thePtr;
 }
 
+static void GetBestStripSize(int theCount, int theCelWidth, int theCelHeight, int& theNumCols, int& theNumRows)
+{
+	float aBestRatio = 100.0f;
+	theNumCols = theCount;
+	theNumRows = 1;
+	for (int aCheckRows = 1; aCheckRows <= theCount; aCheckRows++)
+	{
+		int aCheckCols = theCount / aCheckRows;
+		if (aCheckCols * aCheckRows == theCount)
+		{
+			float aRatioH = (float)(theCelWidth * aCheckCols) / (theCelHeight * aCheckRows);
+			float aLowestRatio = std::max(aRatioH, 1.0f / aRatioH);
+			if (aLowestRatio + 0.0001f < aBestRatio)
+			{
+				theNumRows = aCheckRows;
+				theNumCols = aCheckCols;
+				aBestRatio = aLowestRatio;
+			}
+		}
+	}
+}
+
 bool IsIdentityMatrix(const SexyMatrix3& theMatrix)
 {
 	return theMatrix.m01 == 0 && theMatrix.m02 == 0 && theMatrix.m10 == 0 && theMatrix.m12 == 0 && theMatrix.m20 == 0 && theMatrix.m21 == 0 && theMatrix.m00 == 1 && theMatrix.m11 == 1 && theMatrix.m22 == 1;
@@ -244,6 +264,34 @@ FPoint TransformFPoint(const SexyMatrix3& theMatrix, const FPoint& thePoint)
 static float DegToRad(float theDeg)
 {
 	return theDeg * (SEXYMATH_PI / 180.0f);
+}
+
+inline uint InterpColor(uint theColor1, uint theColor2, float thePct)
+{
+	uint aPct = thePct * 256;
+	uint anInvPct = 256 - aPct;
+	return (((theColor1 & 0xFF00FF) * anInvPct + (theColor2 & 0xFF00FF) * aPct) >> 8 & 0xFF00FF) | (((theColor1 & 0xFF00) * anInvPct + (theColor2 & 0xFF00) * aPct) >> 8 & 0xFF00) | (theColor1 & 0xFF000000);
+}
+
+bool LineSegmentIntersects(const FPoint& aPtA1, const FPoint& aPtA2, const FPoint& aPtB1, const FPoint& aPtB2, float* thePos, FPoint* theIntersectionPoint)
+{
+	double aDenom = (aPtB2.mY - aPtB1.mY) * (aPtA2.mX - aPtA1.mX) - (aPtB2.mX - aPtB1.mX) * (aPtA2.mY - aPtA1.mY);
+	if (aDenom == 0)
+		return false;
+	double aUa = ((aPtB2.mX - aPtB1.mX) * (aPtA1.mY - aPtB1.mY) - (aPtB2.mY - aPtB1.mY) * (aPtA1.mX - aPtB1.mX)) / aDenom;
+	if (aUa >= 0 && aUa <= 1)
+	{
+		double aUb = ((aPtA2.mX - aPtA1.mX) * (aPtA1.mY - aPtB1.mY) - (aPtA2.mY - aPtA1.mY) * (aPtA1.mX - aPtB1.mX)) / aDenom;
+		if (aUb >= 0 && aUb <= 1)
+		{
+			if (thePos != NULL)
+				*thePos = aUa;
+			if (theIntersectionPoint != NULL)
+				*theIntersectionPoint = aPtA1 + (aPtA2 - aPtA1) * aUa;
+			return true;
+		}
+	}
+	return false;
 }
 
 PIEffect* PIEffect::Duplicate()
@@ -736,6 +784,562 @@ bool PIEffect::LoadState(const Buffer& theBuffer, bool shortened)
 	return true;
 }
 
+bool PIEffect::LoadEffect(const std::string& theFileName)
+{
+	if (mDef->mRefCount > 1)
+	{
+		Deref();
+		mDef = new PIEffectDef();
+	}
+	Clear();
+	mVersion = 0;
+	mFileChecksum = 0;
+	mSrcFileName = theFileName;
+	if (!gSexyAppBase->ReadBufferFromFile(theFileName, mReadBuffer, mReadBufferLen))
+		return Fail("Unable to open file: " + theFileName);
+	mReadBufferDataPtr = (uint8*)mReadBuffer;
+	mIsPPF = Lower(theFileName).find(".ppf") != std::string::npos;
+	mBufPos = 0;
+	mChecksumPos = PI_BUFSIZE;
+
+	std::string aHeader = ReadString();
+	if (mIsPPF)
+		mVersion = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	if (mVersion < 0)
+		Fail("PPF version too old");
+	mNotes = ReadString();
+
+	int anImgNum = 0;
+	short aTexCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	for (int aTexIdx = 0; aTexIdx < aTexCount; aTexIdx++)
+	{
+		ExpectCmd("CMultiTexture");
+		PITexture* aTexture = new PITexture;
+		aTexture->mName = ReadString();
+		int aNumCels = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		aTexture->mNumCels = aNumCels;
+		if (mIsPPF)
+		{
+			int aRowCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			aTexture->mPadded = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			std::string aFileName = ReadString();
+			aTexture->mImageStrip = GetImage(aTexture->mName, aFileName);
+			if ((Image*)aTexture->mImageStrip == NULL)
+			{
+				Fail("Unable to load image: " + aFileName);
+			}
+			else
+			{
+				if (aTexture->mImageStrip->mNumCols == 1 && aTexture->mImageStrip->mNumRows == 1)
+				{
+					aTexture->mImageStrip->mNumCols = aNumCels / aRowCount;
+					aTexture->mImageStrip->mNumRows = aRowCount;
+				}
+				SetImageOpts(aTexture->mImageStrip->Cast<DeviceImage>());
+				for (int aCelIdx = 0; aCelIdx < aNumCels; aCelIdx++)
+				{
+					Rect aRect = aTexture->mImageStrip->GetCelRect(aCelIdx);
+					PITextureChunk aChunk;
+					if (aTexture->mPadded)
+					{
+						aRect.mX++;
+						aRect.mY++;
+						aRect.mWidth -= 2;
+						aRect.mHeight -= 2;
+					}
+					aChunk.mSrcTexture = aTexture;
+					if ((Image*)aTexture->mImageStrip->mAtlasImage == NULL)
+					{
+						aChunk.mImage = aTexture->mImageStrip;
+						aChunk.mU1 = aRect.mX / (float)aTexture->mImageStrip->mWidth;
+						aChunk.mV1 = aRect.mY / (float)aTexture->mImageStrip->mHeight;
+						aChunk.mU2 = (aRect.mX + aRect.mWidth) / (float)aTexture->mImageStrip->mWidth;
+						aChunk.mV2 = (aRect.mY + aRect.mHeight) / (float)aTexture->mImageStrip->mHeight;
+					}
+					else
+					{
+						mDef->mUsesAtlases = true;
+						aChunk.mImage = aTexture->mImageStrip->mAtlasImage;
+						aChunk.mU1 = (aTexture->mImageStrip->mAtlasStartX + aRect.mX) / (float)aTexture->mImageStrip->mAtlasImage->mWidth;
+						aChunk.mV1 = (aTexture->mImageStrip->mAtlasStartY + aRect.mY) / (float)aTexture->mImageStrip->mAtlasImage->mHeight;
+						aChunk.mU2 = (aTexture->mImageStrip->mAtlasStartX + aRect.mX + aRect.mWidth) / (float)aTexture->mImageStrip->mAtlasImage->mWidth;
+						aChunk.mV2 = (aTexture->mImageStrip->mAtlasStartY + aRect.mY + aRect.mHeight) / (float)aTexture->mImageStrip->mAtlasImage->mHeight;
+					}
+					aChunk.mScaleRef = (float)std::max(aRect.mWidth, aRect.mHeight);
+					aChunk.mScaleXFactor = aRect.mWidth / aChunk.mScaleRef;
+					aChunk.mScaleYFactor = aRect.mHeight / aChunk.mScaleRef;
+					aTexture->mTextureChunkVector.push_back(aChunk);
+				}
+			}
+		}
+		else
+		{
+			aTexture->mPadded = false;
+			for (int aCelIdx = 0; aCelIdx < aNumCels; aCelIdx++)
+			{
+				ExpectCmd("CTexture");
+				std::string aName = ReadString();
+				EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+				int aWidth = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+				int aHeight = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+				int aBitsPerPixel = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+				EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+
+				bool isNew = true;
+				MixedImagePtr anImage;
+				gSexyAppBase->mResourceManager->GetImage(anImage, "!" + mSrcFileName + ":" + StrFormat("%d", anImgNum++), NULL, &isNew);
+				DeviceImage* aDeviceImage = ((Image*)anImage)->Cast<DeviceImage>();
+				aDeviceImage->Create(aWidth, aHeight);
+				SetImageOpts(aDeviceImage);
+				uint32* aBits = aDeviceImage->GetBits();
+				for (int i = 0; i < aWidth * aHeight; i++)
+				{
+					if (aBitsPerPixel == 8)
+					{
+						ulong aColor = ((ulong)*(uchar*)GetData(this, &mBufTemp, 1) << 24) | 0xFFFFFF;
+						aBits[i] = aColor;
+					}
+					else
+					{
+						ulong aColor = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+						aColor = (aColor & 0xFF00FF00) | ((aColor & 0xFF) << 16) | ((aColor & 0xFF0000) >> 16);
+						aBits[i] = aColor;
+					}
+				}
+				if (isNew)
+					aDeviceImage->BitsChanged();
+				aTexture->mImageVector.push_back(anImage);
+
+				Rect aRect = ((Image*)anImage)->GetCelRect(0);
+				PITextureChunk aChunk;
+				if (aTexture->mPadded)
+				{
+					aRect.mX++;
+					aRect.mY++;
+					aRect.mWidth -= 2;
+					aRect.mHeight -= 2;
+				}
+				aChunk.mSrcTexture = aTexture;
+				aChunk.mImage = anImage;
+				aChunk.mU1 = aRect.mX / (float)((Image*)anImage)->mWidth;
+				aChunk.mV1 = aRect.mY / (float)((Image*)anImage)->mHeight;
+				aChunk.mU2 = (aRect.mX + aRect.mWidth) / (float)((Image*)anImage)->mWidth;
+				aChunk.mV2 = (aRect.mY + aRect.mHeight) / (float)((Image*)anImage)->mHeight;
+				aChunk.mScaleRef = (float)std::max(aRect.mWidth, aRect.mHeight);
+				aChunk.mScaleXFactor = aRect.mWidth / aChunk.mScaleRef;
+				aChunk.mScaleYFactor = aRect.mHeight / aChunk.mScaleRef;
+				aTexture->mTextureChunkVector.push_back(aChunk);
+			}
+		}
+		mDef->mTextureVector.push_back(aTexture);
+	}
+
+	short anEmitterCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	mDef->mEmitterVector.reserve(anEmitterCount);
+	mDef->mEmitterVector.resize(anEmitterCount);
+	for (int anEmitterIdx = 0; anEmitterIdx < anEmitterCount; anEmitterIdx++)
+	{
+		mDef->mEmitterVector[anEmitterIdx] = new PIEmitter();
+		ExpectCmd("CEmitterType");
+		if (!mIsPPF)
+			mDef->mEmitterRefMap[mStringVector.size()] = anEmitterIdx;
+		ReadEmitterType(mDef->mEmitterVector[anEmitterIdx]);
+	}
+
+	std::vector<bool> anEmitterDefUsedVector;
+	anEmitterDefUsedVector.reserve(mDef->mEmitterVector.size());
+	anEmitterDefUsedVector.resize(mDef->mEmitterVector.size());
+	std::vector<bool> aTextureUsedVector;
+	aTextureUsedVector.reserve(mDef->mTextureVector.size());
+	aTextureUsedVector.resize(mDef->mTextureVector.size());
+
+	short aLayerCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	mLayerVector.resize(aLayerCount);
+	mDef->mLayerDefVector.resize(aLayerCount);
+	for (int aLayerIdx = 0; aLayerIdx < aLayerCount; aLayerIdx++)
+	{
+		PILayerDef* aLayerDef = &mDef->mLayerDefVector[aLayerIdx];
+		PILayer* aLayer = &mLayerVector[aLayerIdx];
+		aLayer->mLayerDef = aLayerDef;
+		ExpectCmd("CLayer");
+		aLayerDef->mName = ReadString();
+
+		short anInstanceCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		aLayer->mEmitterInstanceVector.reserve(anInstanceCount);
+		aLayer->mEmitterInstanceVector.resize(anInstanceCount);
+		aLayerDef->mEmitterInstanceDefVector.reserve(anInstanceCount);
+		aLayerDef->mEmitterInstanceDefVector.resize(anInstanceCount);
+		for (int anInstanceIdx = 0; anInstanceIdx < anInstanceCount; anInstanceIdx++)
+		{
+			PIEmitterInstanceDef* anEmitterInstanceDef = &aLayerDef->mEmitterInstanceDefVector[anInstanceIdx];
+			PIEmitterInstance* anEmitterInstance = &aLayer->mEmitterInstanceVector[anInstanceIdx];
+			anEmitterInstance->mEmitterInstanceDef = anEmitterInstanceDef;
+			ExpectCmd("CEmitter");
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mFramesToPreload = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mName = ReadString();
+			anEmitterInstanceDef->mEmitterGeom = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			bool isClosed = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			if (isClosed && anEmitterInstanceDef->mEmitterGeom == PIEmitterInstanceDef::GEOM_ECLIPSE)
+				anEmitterInstanceDef->mEmitterGeom = PIEmitterInstanceDef::GEOM_CIRCLE;
+			anEmitterInstanceDef->mEmitIn = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			anEmitterInstanceDef->mEmitOut = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+
+			ulong aColor = ((ulong)*(uchar*)GetData(this, &mBufTemp, 1) << 16) | 0xFF000000;
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			aColor |= (ulong)*(uchar*)GetData(this, &mBufTemp, 1) << 8;
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			aColor |= *(uchar*)GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			GetData(this, &mBufTemp, 1);
+			anEmitterInstance->mTintColor = Color::FromInt(aColor);
+
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mEmitAtPointsNum = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mEmitterDefIdx = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterDefUsedVector[anEmitterInstanceDef->mEmitterDefIdx] = true;
+
+			PIEmitter* anEmitter = mDef->mEmitterVector[anEmitterInstanceDef->mEmitterDefIdx];
+			anEmitterInstance->mParticleDefInstanceVector.resize(anEmitter->mParticleDefVector.size());
+			for (int i = 0; i < (int)anEmitter->mParticleDefVector.size(); i++)
+				aTextureUsedVector[anEmitter->mParticleDefVector[i].mTextureIdx] = true;
+
+			ReadValue2D(&anEmitterInstanceDef->mPosition);
+			int aPointCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			for (int i = 0; i < aPointCount; i++)
+			{
+				ExpectCmd("CEPoint");
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				PIValue2D aPoint;
+				ReadEPoint(&aPoint);
+				anEmitterInstanceDef->mPoints.push_back(aPoint);
+			}
+
+			for (int i = 0; i < 17; i++)
+				ReadValue(&anEmitterInstanceDef->mValues[i]);
+			anEmitterInstanceDef->mEmitAtPointsNum2 = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			ReadValue(&anEmitterInstanceDef->mValues[17]);
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			ReadValue(&anEmitterInstanceDef->mValues[18]);
+
+			int aMaskCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			std::string aMaskFileName;
+			for (int i = 0; i < aMaskCount; i++)
+				aMaskFileName = ReadString();
+			bool hasMask = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			std::string aMaskName = ReadString();
+			if (hasMask)
+				anEmitterInstance->mMaskImage = GetImage(aMaskName, aMaskFileName);
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mInvertMask = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			anEmitterInstanceDef->mIsSuperEmitter = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+
+			int aFreeCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			for (int i = 0; i < aFreeCount; i++)
+			{
+				if (mIsPPF)
+				{
+					int anIdx = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+					anEmitterInstanceDef->mFreeEmitterIndices.push_back(anIdx);
+					anEmitterDefUsedVector[anInstanceIdx] = true;
+				}
+				else
+				{
+					int anIdx = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+					anEmitterInstanceDef->mFreeEmitterIndices.push_back(mDef->mEmitterRefMap[anIdx]);
+					anEmitterDefUsedVector[mDef->mEmitterRefMap[anIdx]] = true;
+				}
+			}
+			anEmitterInstance->mSuperEmitterParticleDefInstanceVector.resize(aFreeCount);
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+		}
+
+		short aDeflectorCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		for (int aDeflectorIdx = 0; aDeflectorIdx < aDeflectorCount; aDeflectorIdx++)
+		{
+			PIDeflector aDeflector;
+			ExpectCmd("CDeflector");
+			aDeflector.mName = ReadString();
+			aDeflector.mBounce = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			aDeflector.mHits = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			aDeflector.mThickness = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			aDeflector.mVisible = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			ReadValue2D(&aDeflector.mPos);
+			int aPointCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			for (int i = 0; i < aPointCount; i++)
+			{
+				ExpectCmd("CEPoint");
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				PIValue2D aPoint;
+				ReadEPoint(&aPoint);
+				aDeflector.mPoints.push_back(aPoint);
+			}
+			aDeflector.mCurPoints.resize(aDeflector.mPoints.size());
+			ReadValue(&aDeflector.mActive);
+			ReadValue(&aDeflector.mAngle);
+			aLayerDef->mDeflectorVector.push_back(aDeflector);
+		}
+
+		short aBlockerCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		for (int aBlockerIdx = 0; aBlockerIdx < aBlockerCount; aBlockerIdx++)
+		{
+			PIBlocker aBlocker;
+			ExpectCmd("CBlocker");
+			aBlocker.mName = ReadString();
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+			ReadValue2D(&aBlocker.mPos);
+			int aPointCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+			for (int i = 0; i < aPointCount; i++)
+			{
+				ExpectCmd("CEPoint");
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+				PIValue2D aPoint;
+				ReadEPoint(&aPoint);
+				aBlocker.mPoints.push_back(aPoint);
+			}
+			ReadValue(&aBlocker.mActive);
+			ReadValue(&aBlocker.mAngle);
+			aLayerDef->mBlockerVector.push_back(aBlocker);
+		}
+
+		ReadValue2D(&aLayerDef->mOffset);
+		aLayerDef->mOrigOffset = aLayerDef->mOffset.GetValueAt(0);
+		ReadValue(&aLayerDef->mAngle);
+
+		std::string aLayerBkgImgName = ReadString();
+		for (int i = 0; i < 32; i++)
+			GetData(this, &mBufTemp, 1);
+		short aBkgImgCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		std::string aBkgImgFileName;
+		for (int i = 0; i < aBkgImgCount; i++)
+			aBkgImgFileName = ReadString();
+		for (int i = 0; i < 36; i++)
+			GetData(this, &mBufTemp, 1);
+
+		short aForceCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		for (int aForceIdx = 0; aForceIdx < aForceCount; aForceIdx++)
+		{
+			ExpectCmd("CForce");
+			PIForce aForce;
+			aForce.mName = ReadString();
+			aForce.mVisible = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+			ReadValue2D(&aForce.mPos);
+			ReadValue(&aForce.mActive);
+			PIValue aDummyValue;
+			ReadValue(&aDummyValue);
+			ReadValue(&aForce.mStrength);
+			ReadValue(&aForce.mWidth);
+			ReadValue(&aForce.mHeight);
+			ReadValue(&aForce.mAngle);
+			ReadValue(&aForce.mDirection);
+			aLayerDef->mForceVector.push_back(aForce);
+		}
+		for (int i = 0; i < 28; i++)
+			GetData(this, &mBufTemp, 1);
+	}
+
+	// Drop emitters and textures that nothing references
+	std::vector<int> anEmitterRemapVector;
+	anEmitterRemapVector.resize(mDef->mEmitterVector.size());
+	int aNewIdx = 0;
+	for (int i = 0; i < (int)mDef->mEmitterVector.size(); i++)
+	{
+		if (anEmitterDefUsedVector[i])
+			anEmitterRemapVector[i] = aNewIdx++;
+	}
+	int aCheckIdx = 0;
+	int aDestIdx = 0;
+	for (int i = 0; i < (int)mDef->mEmitterVector.size(); i++)
+	{
+		if (!anEmitterDefUsedVector[aCheckIdx])
+		{
+			delete mDef->mEmitterVector[aDestIdx];
+			i--;
+			mDef->mEmitterVector.erase(mDef->mEmitterVector.begin() + aDestIdx);
+		}
+		else
+		{
+			aDestIdx++;
+		}
+		aCheckIdx++;
+	}
+	for (int aLayerIdx = 0; aLayerIdx < (int)mDef->mLayerDefVector.size(); aLayerIdx++)
+	{
+		PILayerDef* aLayerDef = &mDef->mLayerDefVector[aLayerIdx];
+		for (int anInstanceIdx = 0; anInstanceIdx < (int)aLayerDef->mEmitterInstanceDefVector.size(); anInstanceIdx++)
+		{
+			PIEmitterInstanceDef* anEmitterInstanceDef = &aLayerDef->mEmitterInstanceDefVector[anInstanceIdx];
+			anEmitterInstanceDef->mEmitterDefIdx = anEmitterRemapVector[anEmitterInstanceDef->mEmitterDefIdx];
+			for (int i = 0; i < (int)anEmitterInstanceDef->mFreeEmitterIndices.size(); i++)
+				anEmitterInstanceDef->mFreeEmitterIndices[i] = anEmitterRemapVector[anEmitterInstanceDef->mFreeEmitterIndices[i]];
+		}
+	}
+
+	std::vector<int> aTextureRemapVector;
+	aTextureRemapVector.resize(mDef->mTextureVector.size());
+	aNewIdx = 0;
+	for (int i = 0; i < (int)mDef->mTextureVector.size(); i++)
+	{
+		if (aTextureUsedVector[i])
+			aTextureRemapVector[i] = aNewIdx++;
+	}
+	aCheckIdx = 0;
+	aDestIdx = 0;
+	for (int i = 0; i < (int)mDef->mTextureVector.size(); i++)
+	{
+		if (!aTextureUsedVector[aCheckIdx])
+		{
+			delete mDef->mTextureVector[aDestIdx];
+			i--;
+			mDef->mTextureVector.erase(mDef->mTextureVector.begin() + aDestIdx);
+		}
+		else
+		{
+			aDestIdx++;
+		}
+		aCheckIdx++;
+	}
+	for (int anEmitterIdx = 0; anEmitterIdx < (int)mDef->mEmitterVector.size(); anEmitterIdx++)
+	{
+		PIEmitter* anEmitter = mDef->mEmitterVector[anEmitterIdx];
+		for (int i = 0; i < (int)anEmitter->mParticleDefVector.size(); i++)
+		{
+			PIParticleDef* aParticleDef = &anEmitter->mParticleDefVector[i];
+			aParticleDef->mTextureIdx = aTextureRemapVector[aParticleDef->mTextureIdx];
+		}
+	}
+
+	ulong aBkgColor = ((ulong)*(uchar*)GetData(this, &mBufTemp, 1) << 16) | 0xFF000000;
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	aBkgColor |= (ulong)*(uchar*)GetData(this, &mBufTemp, 1) << 8;
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	aBkgColor |= *(uchar*)GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	GetData(this, &mBufTemp, 1);
+	mBkgColor = Color(aBkgColor);
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	mFramerate = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	mWidth = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	mHeight = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	mFirstFrameNum = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	mLastFrameNum = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	std::string aThumbnailName = ReadString();
+	GetData(this, &mBufTemp, 1);
+	EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+
+	if (mIsPPF && mVersion >= 1)
+	{
+		int aSize = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		if (aSize > 0)
+		{
+			mStartupState.mData.resize(aSize);
+			mStartupState.mDataBitSize = aSize * 8;
+			GetData(this, &mStartupState.mData[0], aSize);
+		}
+	}
+	else
+	{
+		mStartupState.Clear();
+	}
+
+	int aPos = 0;
+	while (aPos < (int)mNotes.length())
+	{
+		std::string aLine;
+		int aNextPos = mNotes.find('\n', aPos);
+		if (aNextPos != -1)
+		{
+			aLine = Trim(mNotes.substr(aPos, aNextPos - aPos));
+			aPos = aNextPos + 1;
+		}
+		else
+		{
+			aLine = Trim(mNotes.substr(aPos));
+			aPos = mNotes.length();
+		}
+		if (aLine.length() > 0)
+		{
+			int aColonPos = aLine.find(':');
+			if (aColonPos != -1)
+				mNotesParams[Upper(aLine.substr(0, aColonPos))] = Trim(aLine.substr(aColonPos + 1));
+			else
+				mNotesParams[Upper(aLine)] = "";
+		}
+	}
+
+	std::string aRandStr = GetNotesParam("Rand");
+	aPos = 0;
+	while (aPos < (int)aRandStr.length())
+	{
+		int aCommaPos = aRandStr.find(',', aPos);
+		if (aCommaPos != -1)
+		{
+			mRandSeeds.push_back(atoi(Trim(aRandStr.substr(aPos, aCommaPos - aPos)).c_str()));
+			aPos = aCommaPos + 1;
+		}
+		else
+		{
+			mRandSeeds.push_back(atoi(Trim(aRandStr.substr(aPos)).c_str()));
+			break;
+		}
+	}
+
+	mEmitAfterTimeline = GetNotesParam("EmitAfter", "no") != "no";
+	DetermineGroupFlags();
+	if (mError.length() == 0 && !gSexyAppBase->mReloadingResources)
+		WriteToCache();
+	return mLoaded = mError.length() == 0;
+}
+
 std::string PIEffect::WriteImage(const std::string& theName, int theIdx, DeviceImage* theImage, bool* hasPadding)
 {
 	int aDotPos = mDestFileName.find('.');
@@ -959,6 +1563,288 @@ void PIEffect::WriteEPoint(PIValue2D* theValue2D)
 		WriteFloat(aPoint->mValue.mX);
 		WriteFloat(aPoint->mValue.mY);
 	}
+}
+
+bool PIEffect::SaveAsPPF(const std::string& theFileName, bool saveInitialState)
+{
+	mError.clear();
+	mDestFileName = theFileName;
+	mWriteFP = fopen(theFileName.c_str(), "wb");
+	if (mWriteFP == NULL)
+		return Fail("Unable to create file: " + theFileName);
+
+	WriteString("PPF1");
+	WriteInt(1);
+	WriteString(mNotes);
+
+	int anImageCount = 0;
+	WriteShort(mDef->mTextureVector.size());
+	for (int aTexIdx = 0; aTexIdx < (int)mDef->mTextureVector.size(); aTexIdx++)
+	{
+		PITexture* aTexture = mDef->mTextureVector[aTexIdx];
+		int aRowCount = 1;
+		bool hasPadding = false;
+		std::string aFileName;
+		if (aTexture->mImageVector.size() == 0)
+		{
+			aRowCount = aTexture->mImageStrip->mNumRows;
+			aFileName = WriteImage(aTexture->mName, anImageCount++, aTexture->mImageStrip->Cast<DeviceImage>(), &hasPadding);
+		}
+		else
+		{
+			if (aTexture->mImageVector.size() == 1)
+			{
+				aFileName = WriteImage(aTexture->mName, anImageCount++, aTexture->mImageVector[0]->Cast<DeviceImage>(), &hasPadding);
+			}
+			else
+			{
+				if (mAutoPadImages)
+				{
+					for (int aCelIdx = 0; aCelIdx < aTexture->mNumCels; aCelIdx++)
+					{
+						DeviceImage* anImage = aTexture->mImageVector[aCelIdx]->Cast<DeviceImage>();
+						uint32* aBits = anImage->GetBits();
+						for (int x = 0; x < anImage->mWidth; x++)
+						{
+							hasPadding |= (aBits[x] & 0xFF000000) != 0;
+							hasPadding |= (aBits[x + anImage->mWidth * (anImage->mHeight - 1)] & 0xFF000000) != 0;
+						}
+						for (int y = 1; y < anImage->mHeight - 1; y++)
+						{
+							hasPadding |= (aBits[anImage->mWidth * y] & 0xFF000000) != 0;
+							hasPadding |= (aBits[anImage->mWidth * y + anImage->mWidth - 1] & 0xFF000000) != 0;
+						}
+					}
+				}
+				int aPadding = hasPadding ? 1 : 0;
+				int aCelWidth = aTexture->mImageVector[0]->mWidth + aPadding * 2;
+				int aCelHeight = aTexture->mImageVector[0]->mHeight + aPadding * 2;
+				int aNumCols = aTexture->mNumCels;
+				int aNumRows = 1;
+				GetBestStripSize(aTexture->mNumCels, aCelWidth, aCelHeight, aNumCols, aNumRows);
+				DeviceImage* aNewImage = new DeviceImage();
+				aNewImage->Create(aNumCols * aCelWidth, aNumRows * aCelHeight);
+				aNewImage->SetImageMode(true, true);
+				{
+					Graphics g(aNewImage);
+					for (int i = 0; i < aTexture->mNumCels; i++)
+						g.DrawImage(aTexture->mImageVector[i], aPadding + aCelWidth * (i % aNumCols), aPadding + aCelHeight * (i / aNumCols));
+				}
+				aNewImage->mNumCols = aNumCols;
+				aNewImage->mNumRows = aNumRows;
+				aRowCount = aNumRows;
+				aFileName = WriteImage(aTexture->mName, anImageCount++, aNewImage, &hasPadding);
+				delete aNewImage;
+			}
+		}
+		WriteString(aTexture->mName);
+		WriteShort(aTexture->mNumCels);
+		WriteShort(aRowCount);
+		WriteBool(hasPadding);
+		WriteString(aFileName);
+	}
+
+	WriteShort(mDef->mEmitterVector.size());
+	for (int anEmitterIdx = 0; anEmitterIdx < (int)mDef->mEmitterVector.size(); anEmitterIdx++)
+		WriteEmitterType(mDef->mEmitterVector[anEmitterIdx]);
+
+	WriteShort(mDef->mLayerDefVector.size());
+	for (int aLayerIdx = 0; aLayerIdx < (int)mDef->mLayerDefVector.size(); aLayerIdx++)
+	{
+		PILayerDef* aLayerDef = &mDef->mLayerDefVector[aLayerIdx];
+		PILayer* aLayer = &mLayerVector[aLayerIdx];
+		WriteString(aLayerDef->mName);
+
+		WriteShort(aLayerDef->mEmitterInstanceDefVector.size());
+		for (int anEmitterIdx = 0; anEmitterIdx < (int)aLayerDef->mEmitterInstanceDefVector.size(); anEmitterIdx++)
+		{
+			PIEmitterInstanceDef* anEmitterInstanceDef = &aLayerDef->mEmitterInstanceDefVector[anEmitterIdx];
+			PIEmitterInstance* anEmitterInstance = &aLayer->mEmitterInstanceVector[anEmitterIdx];
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteInt(0);
+			WriteInt(0);
+			WriteInt(anEmitterInstanceDef->mFramesToPreload);
+			WriteInt(0);
+			WriteString(anEmitterInstanceDef->mName);
+			WriteInt(anEmitterInstanceDef->mEmitterGeom);
+			WriteFloat(0);
+			WriteFloat(0);
+			WriteBool(anEmitterInstanceDef->mEmitterGeom == PIEmitterInstanceDef::GEOM_CIRCLE);
+			WriteBool(anEmitterInstanceDef->mEmitIn);
+			WriteBool(anEmitterInstanceDef->mEmitOut);
+			WriteInt(anEmitterInstance->mTintColor.mRed);
+			WriteInt(anEmitterInstance->mTintColor.mGreen);
+			WriteInt(anEmitterInstance->mTintColor.mBlue);
+			WriteInt(0);
+			WriteInt(anEmitterInstanceDef->mEmitAtPointsNum);
+			WriteInt(anEmitterInstanceDef->mEmitterDefIdx);
+			WriteValue2D(&anEmitterInstanceDef->mPosition);
+			WriteShort(anEmitterInstanceDef->mPoints.size());
+			for (int aPointIdx = 0; aPointIdx < (int)anEmitterInstanceDef->mPoints.size(); aPointIdx++)
+			{
+				WriteFloat(0);
+				WriteFloat(0);
+				WriteEPoint(&anEmitterInstanceDef->mPoints[aPointIdx]);
+			}
+			for (int aValueIdx = 0; aValueIdx < PIEmitterInstanceDef::VALUE_SIZE_Y; aValueIdx++)
+				WriteValue(&anEmitterInstanceDef->mValues[aValueIdx]);
+			WriteInt(anEmitterInstanceDef->mEmitAtPointsNum2);
+			WriteInt(0);
+			WriteValue(&anEmitterInstanceDef->mValues[PIEmitterInstanceDef::VALUE_SIZE_Y]);
+			WriteInt(0);
+			WriteValue(&anEmitterInstanceDef->mValues[PIEmitterInstanceDef::VALUE_UNKNOWN4]);
+			DeviceImage* aMaskImage = anEmitterInstance->mMaskImage->Cast<DeviceImage>();
+			if (aMaskImage != NULL)
+			{
+				WriteShort(1);
+				std::string aFileName = WriteImage(anEmitterInstanceDef->mName, anImageCount++, aMaskImage, NULL);
+				WriteString(aFileName);
+				WriteBool(true);
+				WriteString("");
+			}
+			else
+			{
+				WriteShort(0);
+				WriteBool(false);
+				WriteString("empty");
+			}
+			WriteInt(0);
+			WriteInt(0);
+			WriteBool(anEmitterInstanceDef->mInvertMask);
+			WriteInt(0);
+			WriteInt(0);
+			WriteBool(anEmitterInstanceDef->mIsSuperEmitter);
+			WriteShort(anEmitterInstanceDef->mFreeEmitterIndices.size());
+			for (int aFreeEmitterIdx = 0; aFreeEmitterIdx < (int)anEmitterInstanceDef->mFreeEmitterIndices.size(); aFreeEmitterIdx++)
+				WriteShort(anEmitterInstanceDef->mFreeEmitterIndices[aFreeEmitterIdx]);
+			WriteInt(0);
+			WriteFloat(0);
+			WriteFloat(0);
+		}
+
+		WriteShort(aLayerDef->mDeflectorVector.size());
+		for (int aDeflectorIdx = 0; aDeflectorIdx < (int)aLayerDef->mDeflectorVector.size(); aDeflectorIdx++)
+		{
+			PIDeflector* aDeflector = &aLayerDef->mDeflectorVector[aDeflectorIdx];
+			WriteString(aDeflector->mName);
+			WriteFloat(aDeflector->mBounce);
+			WriteFloat(aDeflector->mHits);
+			WriteFloat(aDeflector->mThickness);
+			WriteBool(aDeflector->mVisible);
+			WriteValue2D(&aDeflector->mPos);
+			WriteShort(aDeflector->mPoints.size());
+			for (int aPointIdx = 0; aPointIdx < (int)aDeflector->mPoints.size(); aPointIdx++)
+			{
+				WriteFloat(0);
+				WriteFloat(0);
+				WriteEPoint(&aDeflector->mPoints[aPointIdx]);
+			}
+			WriteValue(&aDeflector->mActive);
+			WriteValue(&aDeflector->mAngle);
+		}
+
+		WriteShort(aLayerDef->mBlockerVector.size());
+		for (int aBlockerIdx = 0; aBlockerIdx < (int)aLayerDef->mBlockerVector.size(); aBlockerIdx++)
+		{
+			PIBlocker* aBlocker = &aLayerDef->mBlockerVector[aBlockerIdx];
+			WriteString(aBlocker->mName);
+			WriteInt(0);
+			WriteInt(0);
+			WriteInt(0);
+			WriteInt(0);
+			WriteInt(0);
+			WriteValue2D(&aBlocker->mPos);
+			WriteShort(aBlocker->mPoints.size());
+			for (int aPointIdx = 0; aPointIdx < (int)aBlocker->mPoints.size(); aPointIdx++)
+			{
+				WriteFloat(0);
+				WriteFloat(0);
+				WriteEPoint(&aBlocker->mPoints[aPointIdx]);
+			}
+			WriteValue(&aBlocker->mActive);
+			WriteValue(&aBlocker->mAngle);
+		}
+
+		WriteValue2D(&aLayerDef->mOffset);
+		WriteValue(&aLayerDef->mAngle);
+		WriteString("");
+		for (int i = 0; i < 32; i++)
+			WriteByte(0);
+		WriteShort(0);
+		for (int i = 0; i < 36; i++)
+			WriteByte(0);
+
+		WriteShort(aLayerDef->mForceVector.size());
+		for (int aForceIdx = 0; aForceIdx < (int)aLayerDef->mForceVector.size(); aForceIdx++)
+		{
+			PIForce* aForce = &aLayerDef->mForceVector[aForceIdx];
+			WriteString(aForce->mName);
+			WriteBool(aForce->mVisible);
+			WriteValue2D(&aForce->mPos);
+			WriteValue(&aForce->mActive);
+			WriteValue(&aForce->mWidth);
+			WriteValue(&aForce->mStrength);
+			WriteValue(&aForce->mWidth);
+			WriteValue(&aForce->mHeight);
+			WriteValue(&aForce->mAngle);
+			WriteValue(&aForce->mDirection);
+		}
+		for (int i = 0; i < 28; i++)
+			WriteByte(0);
+	}
+
+	WriteInt(mBkgColor.mRed);
+	WriteInt(mBkgColor.mGreen);
+	WriteInt(mBkgColor.mBlue);
+	WriteInt(0);
+	WriteInt(0);
+	WriteShort(mFramerate);
+	WriteShort(0);
+	WriteShort(0);
+	WriteShort(0);
+	WriteInt(mWidth);
+	WriteInt(mHeight);
+	WriteInt(0);
+	WriteInt(0);
+	WriteInt(0);
+	WriteInt(0);
+	WriteInt(0);
+	WriteInt(mFirstFrameNum);
+	WriteInt(mLastFrameNum);
+	WriteString("");
+	WriteByte(0);
+	WriteShort(0);
+	WriteShort(0);
+
+	ResetAnim();
+	if (mRandSeeds.size() > 0)
+		mRand.SRand(mRandSeeds[0]);
+	else
+		mRand.SRand(0);
+	mWantsSRand = false;
+	if (saveInitialState)
+	{
+		Update();
+		Buffer aStartupState;
+		SaveState(aStartupState, true);
+		WriteInt(aStartupState.GetDataLen());
+		fwrite(aStartupState.GetDataPtr(), 1, aStartupState.GetDataLen(), mWriteFP);
+	}
+	else
+		WriteInt(0);
+	fclose(mWriteFP);
+	return true;
 }
 
 FPoint PIEffect::GetEmitterPos(PIEmitterInstance* theEmitterInstance, bool doTransform)

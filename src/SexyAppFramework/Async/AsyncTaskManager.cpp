@@ -13,6 +13,14 @@
 
 using namespace Sexy;
 
+/////////////// Lifecycle ///////////////
+
+AsyncTaskManager::AsyncTaskManager()
+{
+	mLastQueueServiced = mQueues.end();
+	startWorkerThread();
+}
+
 /////////////// Queues ///////////////
 
 void AsyncTaskManager::AddTaskToQueue(IAsyncNetworkTask* const theTask, AsyncTaskQueue* const theQueue)

@@ -981,22 +981,22 @@ bool MemoryImage::BuildTriReps(bool inForceRebuild)
 
 /////////////// TriRepGenerator ///////////////
 
-TriRepGenerator::SpanRow::Span::Span()
+inline TriRepGenerator::SpanRow::Span::Span()
 {
 	mGroup = -1;
 	mMonotoneOpen = true;
 }
 
-TriRepGenerator::SpanSet::SpanSet()
+inline TriRepGenerator::SpanSet::SpanSet()
 {
 	mGroupCount = 0;
 }
 
-TriRepGenerator::SpanSet::~SpanSet()
+inline TriRepGenerator::SpanSet::~SpanSet()
 {
 }
 
-void TriRepGenerator::SpanSet::InitFromCoverageGrid(TriRepGenerator::CoverageGrid* inGrid)
+inline void TriRepGenerator::SpanSet::InitFromCoverageGrid(TriRepGenerator::CoverageGrid* inGrid)
 {
 	if (inGrid == NULL)
 		return;
@@ -1034,7 +1034,7 @@ void TriRepGenerator::SpanSet::InitFromCoverageGrid(TriRepGenerator::CoverageGri
 	}
 }
 
-void TriRepGenerator::SpanSet::GroupMonotoneSpans()
+inline void TriRepGenerator::SpanSet::GroupMonotoneSpans()
 {
 	int aRowCount = mRows.size();
 	int aCurGroup = 0;
@@ -1070,8 +1070,7 @@ void TriRepGenerator::SpanSet::GroupMonotoneSpans()
 	mGroupCount = aCurGroup;
 }
 
-// hidden: the game's LTO build sees it cannot be interposed, so callers keep loads across it
-__attribute__((visibility("hidden"))) bool TriRepGenerator::SpanSet::IsRangeOpen(int inStartX, int inEndX, int inY)
+inline bool TriRepGenerator::SpanSet::IsRangeOpen(int inStartX, int inEndX, int inY)
 {
 	SpanRow* aRow = &mRows[inY];
 	int aSpanCount = aRow->mSpans.size();
@@ -1085,7 +1084,7 @@ __attribute__((visibility("hidden"))) bool TriRepGenerator::SpanSet::IsRangeOpen
 }
 
 
-void TriRepGenerator::SpanSet::GeneratePointGroups(std::vector<PointGroup>& outPointGroups)
+inline void TriRepGenerator::SpanSet::GeneratePointGroups(std::vector<PointGroup>& outPointGroups)
 {
 	std::vector<PointGroup::BarGroup> aBarGroups;
 	aBarGroups.resize(mGroupCount);
@@ -1141,16 +1140,221 @@ void TriRepGenerator::SpanSet::GeneratePointGroups(std::vector<PointGroup>& outP
 	}
 }
 
-int TriRepGenerator::SpanSet::GetWinding(int p0x, int p0y, int p1x, int p1y, int p2x, int p2y)
+inline int TriRepGenerator::SpanSet::GetWinding(int p0x, int p0y, int p1x, int p1y, int p2x, int p2y)
 {
 	return (p1x - p0x) * (p2y - p0y) - (p1y - p0y) * (p2x - p0x);
 }
 
-void TriRepGenerator::SpanSet::ConvertToTris(std::vector<Sexy::MemoryImage::TriRep::Tri>& outTris)
+inline void TriRepGenerator::SpanSet::AddTri(std::vector<Sexy::MemoryImage::TriRep::Tri>& outTris, PointGroup::Point** inTri, int inWidth, int inHeight, int inGroup)
+{
+	PointGroup::Point* tri[3] = { inTri[0], inTri[1], inTri[2] };
+	if (GetWinding(tri[0]->x, tri[0]->y, tri[1]->x, tri[1]->y, tri[2]->x, tri[2]->y) < 0)
+		std::swap(tri[1], tri[2]);
+
+	outTris.push_back(Sexy::MemoryImage::TriRep::Tri(tri[0]->x / (float)inWidth, tri[0]->y / (float)inHeight, tri[1]->x / (float)inWidth, tri[1]->y / (float)inHeight, tri[2]->x / (float)inWidth, tri[2]->y / (float)inHeight));
+}
+
+inline void TriRepGenerator::SpanSet::TriangulatePointGroups(std::vector<PointGroup>& inPointGroups, std::vector<Sexy::MemoryImage::TriRep::Tri>& outTris)
+{
+	struct Local
+	{
+		static int PointCompare(const void* a, const void* b)
+		{
+			PointGroup::Point* p1 = *(PointGroup::Point**)a;
+			PointGroup::Point* p2 = *(PointGroup::Point**)b;
+			if (p1->y < p2->y)
+				return -1;
+			if (p1->y > p2->y)
+				return 1;
+			if (p1->x <= p2->x)
+				return -1;
+			return 1;
+		}
+	};
+
+	int aQuadResDim = mRows.size();
+	for (int iPointGroup = 0; iPointGroup < (int)inPointGroups.size(); iPointGroup++)
+	{
+		PointGroup* pg = &inPointGroups[iPointGroup];
+		std::vector<PointGroup::Point*> aSortedPoints;
+		PointGroup::Point* aChains[2] = { &pg->mLeftChain, &pg->mRightChain };
+		for (int iChain = 0; iChain < 2; iChain++)
+		{
+			PointGroup::Point* aChainHead = aChains[iChain];
+			for (PointGroup::Point* p = aChainHead->mChainNext; p != aChainHead; p = p->mChainNext)
+			{
+				PointGroup::Point* tri[3] = { NULL, NULL, NULL };
+				if (p->mType == PointGroup::Point::PT_EarStart)
+				{
+					tri[0] = p;
+					tri[1] = p->mChainNext;
+					tri[2] = tri[1]->mChainNext;
+				}
+				else if (p->mType == PointGroup::Point::PT_EarEnd)
+				{
+					tri[0] = p->mChainPrev->mChainPrev;
+					tri[1] = p->mChainPrev;
+					tri[2] = p;
+				}
+				if (tri[0])
+				{
+					AddTri(outTris, tri, aQuadResDim, aQuadResDim, 0);
+					PointGroup::Point* r = tri[1];
+					r->mChainNext->mChainPrev = r->mChainPrev;
+					r->mChainPrev->mChainNext = r->mChainNext;
+					r->mChainNext = r;
+					r->mChainPrev = r;
+					r->mType = PointGroup::Point::PT_Removed;
+					p->mType = PointGroup::Point::PT_Default;
+				}
+			}
+			for (PointGroup::Point* p = aChainHead->mChainNext; p != aChainHead; p = p->mChainNext)
+				aSortedPoints.push_back(p);
+		}
+
+		if (aSortedPoints.size() < 3)
+			continue;
+
+		qsort(&aSortedPoints[0], aSortedPoints.size(), sizeof(PointGroup::Point*), Local::PointCompare);
+
+		std::vector<PointGroup::Point*> aPointStack;
+		int aPointCount = aSortedPoints.size();
+		aPointStack.push_back(aSortedPoints[0]);
+		aPointStack.push_back(aSortedPoints[1]);
+		for (int iPoint = 2; iPoint < aPointCount; iPoint++)
+		{
+			PointGroup::Point* u = aSortedPoints[iPoint];
+			PointGroup::Point* vBottom = aPointStack.front();
+			PointGroup::Point* vTop = aPointStack.back();
+			bool adjBottom = u->mChainNext == vBottom || u->mChainPrev == vBottom;
+			bool adjTop = u->mChainNext == vTop || u->mChainPrev == vTop;
+			if (adjBottom && !adjTop)
+			{
+				int aStackSize = aPointStack.size();
+				for (int iStackPoint = 1; iStackPoint < aStackSize; iStackPoint++)
+				{
+					PointGroup::Point* tri[3];
+					tri[0] = aPointStack[iStackPoint - 1];
+					tri[1] = aPointStack[iStackPoint];
+					tri[2] = u;
+					AddTri(outTris, tri, aQuadResDim, aQuadResDim, 1);
+				}
+				aPointStack.clear();
+				aPointStack.push_back(vTop);
+				aPointStack.push_back(u);
+			}
+			else if (adjTop && !adjBottom)
+			{
+				while (aPointStack.size() > 1)
+				{
+					PointGroup::Point* tri[3];
+					tri[0] = *(&aPointStack.back() - 1);
+					tri[1] = aPointStack.back();
+					tri[2] = u;
+					if (u->mChainHead == &pg->mLeftChain)
+					{
+						if (GetWinding(tri[0]->x, tri[0]->y, tri[1]->x, tri[1]->y, tri[2]->x, tri[2]->y) > 0)
+							break;
+					}
+					else
+					{
+						if (GetWinding(tri[0]->x, tri[0]->y, tri[1]->x, tri[1]->y, tri[2]->x, tri[2]->y) < 0)
+							break;
+					}
+					AddTri(outTris, tri, aQuadResDim, aQuadResDim, 2);
+					aPointStack.pop_back();
+				}
+				aPointStack.push_back(u);
+			}
+		}
+	}
+}
+
+inline void TriRepGenerator::SpanSet::ConvertToTris(std::vector<Sexy::MemoryImage::TriRep::Tri>& outTris)
 {
 	std::vector<PointGroup> aPointGroups;
 	GeneratePointGroups(aPointGroups);
 	TriangulatePointGroups(aPointGroups, outTris);
+}
+
+inline TriRepGenerator::TriRepGenerator()
+{
+}
+
+inline bool TriRepGenerator::GenerateLevel(Sexy::MemoryImage::TriRep::Level* inLevel, Sexy::MemoryImage* inImage, int inGridWidth, int inGridHeight, bool inAdditive)
+{
+	if (inLevel == NULL)
+		return false;
+
+	inLevel->mDetailX = inGridWidth;
+	inLevel->mDetailY = inGridHeight;
+	inLevel->mRegionWidth = inImage->mNumCols;
+	inLevel->mRegionHeight = inImage->mNumRows;
+	inLevel->mRegions.reserve(inLevel->mRegionWidth * inLevel->mRegionHeight);
+	for (int ry = 0; ry < inLevel->mRegionHeight; ++ry)
+	{
+		for (int rx = 0; rx < inLevel->mRegionWidth; ++rx)
+		{
+			Sexy::Rect aSrcRect;
+			aSrcRect.mWidth = inImage->mWidth / inLevel->mRegionWidth;
+			aSrcRect.mHeight = inImage->mHeight / inLevel->mRegionHeight;
+			aSrcRect.mX = aSrcRect.mWidth * rx;
+			aSrcRect.mY = aSrcRect.mHeight * ry;
+			inLevel->mRegions.push_back(Sexy::MemoryImage::TriRep::Level::Region());
+			Sexy::MemoryImage::TriRep::Level::Region* aRegion = &inLevel->mRegions.back();
+			aRegion->mRect = aSrcRect;
+			CoverageGrid aCoverageGrid;
+			aCoverageGrid.InitFromImage(inImage, &aSrcRect, inGridWidth, inGridHeight, inAdditive, 85.0f);
+			if (aCoverageGrid.mGrid)
+			{
+				SpanSet aRegSpanSet;
+				aRegSpanSet.InitFromCoverageGrid(&aCoverageGrid);
+				aRegSpanSet.GroupMonotoneSpans();
+				aRegSpanSet.ConvertToTris(aRegion->mTris);
+				if (!aRegion->mTris.empty())
+				{
+					float uScale = (float)aSrcRect.mWidth / inImage->mWidth;
+					float vScale = (float)aSrcRect.mHeight / inImage->mHeight;
+					float uOffset = (float)aSrcRect.mX / inImage->mWidth;
+					float vOffset = (float)aSrcRect.mY / inImage->mHeight;
+					int aTriCount = aRegion->mTris.size();
+					Sexy::MemoryImage::TriRep::Tri* aTri = &aRegion->mTris.front();
+					for (int iTri = 0; iTri < aTriCount; ++iTri, ++aTri)
+					{
+						for (int j = 0; j < 3; ++j)
+						{
+							aTri->p[j].u = aTri->p[j].u * uScale + uOffset;
+							aTri->p[j].v = aTri->p[j].v * vScale + vOffset;
+						}
+					}
+				}
+			}
+		}
+	}
+	return !inLevel->mRegions.empty();
+}
+
+bool MemoryImage::BuildTriRep(TriRep* inTriRep, bool inAdditive, bool inForceRebuild)
+{
+	if (!inTriRep->mLevels.empty() && !inForceRebuild)
+		return true;
+	if (HasImageFlag(ImageFlag_NoTriRep | ImageFlag_RenderTarget))
+		return true;
+
+	inTriRep->mLevels.clear();
+	if (mWidth < 32 || mHeight < 32)
+		return true;
+
+	GetBits();
+	if (mBits == NULL)
+		return false;
+
+	TriRepGenerator trg;
+	inTriRep->mLevels.push_back(TriRep::Level());
+	TriRep::Level* level = &inTriRep->mLevels.back();
+	if (!trg.GenerateLevel(level, this, 16, 16, inAdditive))
+		inTriRep->mLevels.pop_back();
+	return true;
 }
 
 /////////////// Drawing ///////////////

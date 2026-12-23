@@ -48,6 +48,16 @@ NetworkServiceManager::NetworkServiceManager()
 	DeleteOldPartialFiles();
 }
 
+NetworkServiceManager::Channel* NetworkServiceManager::GetChannel( StructuredData::String channelName )
+{
+	if (channelName && *channelName && strcmp( channelName, DefaultChannelName ))
+	{
+		Channel* channel = &mNamedChannels[std::string( channelName )];
+		return channel;
+	}
+	return &mDefaultChannel;
+}
+
 NetworkServiceManager::~NetworkServiceManager()
 {
 	delete mResumeRequestTaskManager;

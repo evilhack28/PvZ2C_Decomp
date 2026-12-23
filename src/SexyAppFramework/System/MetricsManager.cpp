@@ -513,6 +513,29 @@ void MetricsManager::ServiceRequestFailed(const StructuredData* response, const 
 	}
 }
 
+void MetricsManager::EnforceReportsLimit()
+{
+	size_t aCount = mReports.size();
+	if (aCount > mReportsLimit)
+	{
+		aCount -= mReportsLimit;
+		std::for_each(mReports.begin(), mReports.begin() + aCount, [](Report* report){ delete report; });
+		mReports.erase(mReports.begin(), mReports.begin() + aCount);
+	}
+}
+
+void MetricsManager::ClearReports()
+{
+	std::for_each(mReports.begin(), mReports.end(), [](Report* report){ delete report; });
+	mReports.clear();
+}
+
+void MetricsManager::ClearSentReports()
+{
+	std::for_each(mSentReports.begin(), mSentReports.end(), [](Report* report){ delete report; });
+	mSentReports.clear();
+}
+
 /////////////// Persistence ///////////////
 
 void MetricsManager::Save()

@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 #include "SexyAppFramework/drivers/misc/iphoneos/ScrollWidget.h"
 #include "SexyAppFramework/drivers/misc/iphoneos/PageControl.h"
+#include "SexyAppFramework/SexyVector.h"
 #include "SexyAppFramework/WidgetManager.h"
 #include "ReflectionBuilder.h"
 
@@ -19,6 +20,14 @@ int ticksForSeconds(float seconds)
 }
 
 static const int SCROLL_INDICATORS_FLASH_TICKS = ticksForSeconds(1.0f);
+
+Sexy::FPoint PointAddScaled(const Sexy::FPoint &augend, const Sexy::FPoint &addend, float factor)
+{
+	Sexy::FPoint result;
+	result.mX = augend.mX + addend.mX * factor;
+	result.mY = augend.mY + addend.mY * factor;
+	return result;
+}
 
 namespace Sexy
 {
@@ -335,6 +344,124 @@ void ScrollWidget::AddOverlayImage(Image *image, const Point &offset)
 	mOverlays.push_back(overlay);
 }
 
+/////////////// Update ///////////////
+
+void ScrollWidget::Update()
+{
+	Widget::Update();
+
+	if (mVisible && !mDisabled)
+	{
+		if (!mIsDown && !mScrollTracking)
+		{
+			float aMinX = mScrollMin.mX;
+			float aMinY = mScrollMin.mY;
+			float aMaxX = mScrollMax.mX;
+			float aMaxY = mScrollMax.mY;
+
+			if (mSeekScrollTarget)
+			{
+				if (reinterpret_cast<const SexyVector2&>((const FPoint&)(mScrollTarget - mScrollOffset)).MagnitudeSquared() < 0.01f)
+				{
+					mScrollOffset = mScrollTarget;
+					mSeekScrollTarget = false;
+					if (mListener)
+						mListener->ScrollTargetReached(this);
+					if (mPagingEnabled && mPageControl)
+						mPageControl->SetCurrentPage(mCurrentPageHorizontal);
+				}
+				else
+				{
+					aMinX = aMaxX = mScrollTarget.mX;
+					aMinY = aMaxY = mScrollTarget.mY;
+				}
+			}
+
+			if (reinterpret_cast<SexyVector2&>(mScrollVelocity).MagnitudeSquared() < 0.0001f)
+			{
+				mScrollVelocity = FPoint(0.0f, 0.0f);
+				if (mCheckClientWidget && !mClientWidgetChecked)
+				{
+					CheckClientWidget();
+					mClientWidgetChecked = true;
+				}
+			}
+			else
+			{
+				bool outX = mScrollOffset.mX < aMinX || mScrollOffset.mX >= aMaxX;
+				bool outY = mScrollOffset.mY < aMinY || mScrollOffset.mY >= aMaxY;
+				FPoint aFriction;
+				aFriction.mX = outX ? 0.85f : 0.975f;
+				aFriction.mY = outY ? 0.85f : 0.975f;
+				mScrollOffset = PointAddScaled(mScrollOffset, mScrollVelocity, mTimeDTForScrolling);
+				mScrollVelocity = mScrollVelocity * aFriction;
+				if (mCheckClientWidget && !mScrollTracking)
+					CheckClientWidget();
+			}
+
+			if (mScrollOffset.mX < aMinX)
+			{
+				if (!mBounceEnabled && !mSeekScrollTarget)
+				{
+					mScrollOffset.mX = aMinX;
+					mScrollVelocity.mX = 0.0f;
+				}
+				else
+					mScrollOffset.mX += (aMinX - mScrollOffset.mX) * 0.1f;
+			}
+			else if (mScrollOffset.mX > aMaxX)
+			{
+				if (!mBounceEnabled && !mSeekScrollTarget)
+				{
+					mScrollOffset.mX = aMaxX;
+					mScrollVelocity.mX = 0.0f;
+				}
+				else
+					mScrollOffset.mX += (aMaxX - mScrollOffset.mX) * 0.1f;
+			}
+
+			if (mScrollOffset.mY < aMinY)
+			{
+				if (!mBounceEnabled && !mSeekScrollTarget)
+				{
+					mScrollOffset.mY = aMinY;
+					mScrollVelocity.mY = 0.0f;
+				}
+				else
+					mScrollOffset.mY += (aMinY - mScrollOffset.mY) * 0.1f;
+			}
+			else if (mScrollOffset.mY > aMaxY)
+			{
+				if (!mBounceEnabled && !mSeekScrollTarget)
+				{
+					mScrollOffset.mY = aMaxY;
+					mScrollVelocity.mY = 0.0f;
+				}
+				else
+					mScrollOffset.mY += (aMaxY - mScrollOffset.mY) * 0.1f;
+			}
+
+			if (mClient)
+				mClient->Move((int)mScrollOffset.mX, (int)mScrollOffset.mY);
+
+			if (mIndicatorsFlashTimer > 0)
+				mIndicatorsFlashTimer--;
+		}
+		else
+			FlashIndicators();
+
+		if (mIndicatorsFlashTimer > 0)
+		{
+			if (mIndicatorsOpacity < 1.0f)
+				mIndicatorsOpacity = std::min(1.0f, mIndicatorsOpacity + 0.05f);
+		}
+		else if (mIndicatorsFlashTimer == 0 && mIndicatorsOpacity > 0.0f)
+			mIndicatorsOpacity = std::max(0.0f, mIndicatorsOpacity - 0.02f);
+	}
+
+	MarkDirty();
+}
+
 /////////////// Drawing ///////////////
 
 void ScrollWidget::Draw(Graphics *g)
@@ -511,4 +638,182 @@ void ScrollWidget::StaticClassInit()
 	REFLECTION_CLASSBUILDER_RTCLASS_BIND;
 	REFLECTION_CLASSBUILDER_END(ScrollWidget);
 }
+void ScrollWidget::TouchMoved(const Touch &touch)
+{
+	if (mScrollTouchID != (int32)touch.ident)
+		return;
+
+	FPoint delta(FPoint(touch.location.mX, touch.location.mY) - mScrollTouchReference);
+	if (mClient && !mScrollForcePassThrough)
+	{
+		if (!mScrollTracking && (((mScrollPractical & SCROLL_HORIZONTAL) && fabsf(delta.mX) > mThresholdScale * mScrollDragThreshold.mX) || ((mScrollPractical & SCROLL_VERTICAL) && fabsf(delta.mY) > mThresholdScale * mScrollDragThreshold.mY)))
+			mScrollTracking = true;
+		if (mScrollTracking && mClientLastDown)
+		{
+			mClientLastDown->TouchesCanceled();
+			mClientLastDown->mIsDown = false;
+			mClientLastDown = NULL;
+		}
+	}
+	if (mScrollTracking)
+	{
+		mScrollSnapper->SelectSnapTarget(this);
+		TouchMotion(touch);
+		if (mCheckClientWidget)
+			CheckClientWidget();
+	}
+	else if (mClientLastDown)
+	{
+		Point delta(GetAbsPos() - mClientLastDown->GetAbsPos());
+		Point touchPoint(touch.location.mX, touch.location.mY);
+		Point location(touchPoint + delta);
+		Point clientPoint(location.mX + mClientLastDown->mX, location.mY + mClientLastDown->mY);
+		Rect insetRect = mClientLastDown->GetInsetRect();
+		bool isOver = insetRect.Contains(clientPoint);
+		if (isOver && !mClientLastDown->mIsOver)
+		{
+			mClientLastDown->mIsOver = true;
+			mClientLastDown->MouseEnter();
+		}
+		else if (!isOver && mClientLastDown->mIsOver)
+		{
+			mClientLastDown->MouseLeave();
+			mClientLastDown->mIsOver = false;
+		}
+		Touch transformedTouch(touch);
+		transformedTouch.location.mX += delta.mX;
+		transformedTouch.location.mY += delta.mY;
+		transformedTouch.previousLocation.mX += delta.mX;
+		transformedTouch.previousLocation.mY += delta.mY;
+		mClientLastDown->TouchMoved(transformedTouch);
+	}
+	MarkDirty();
+}
+
+Widget *ScrollWidget::GetClientWidgetAt(const Touch &touch, Touch &o_transformedTouch)
+{
+	int x = touch.location.mX - mClient->mX;
+	int y = touch.location.mY - mClient->mY;
+	int widgetX;
+	int widgetY;
+	int flags = WIDGETFLAGS_ALLOW_MOUSE | mWidgetManager->GetWidgetFlags();
+	bool found;
+	Widget* widget;
+
+	if (mClientLastDown)
+	{
+		Point clientPos = mClient->GetAbsPos();
+		Point downPos = mClientLastDown->GetAbsPos();
+		widget = mClientLastDown;
+		widgetX = touch.location.mX + clientPos.mX - downPos.mX;
+		widgetY = touch.location.mY + clientPos.mY - downPos.mY;
+	}
+	else
+	{
+		mClient->mWidgetFlagsMod.mRemoveFlags &= ~WIDGETFLAGS_ALLOW_MOUSE;
+		widget = mClient->GetWidgetAtHelper(x, y, flags, &found, &widgetX, &widgetY);
+		mClient->mWidgetFlagsMod.mRemoveFlags |= WIDGETFLAGS_ALLOW_MOUSE;
+	}
+
+	if (!widget || widget->mDisabled)
+	{
+		widgetX = x;
+		widgetY = y;
+		widget = mClient;
+	}
+
+	o_transformedTouch = touch;
+	o_transformedTouch.previousLocation.mX += widgetX - touch.location.mX;
+	o_transformedTouch.previousLocation.mY += widgetY - touch.location.mY;
+	o_transformedTouch.location.mX = widgetX;
+	o_transformedTouch.location.mY = widgetY;
+	return widget;
+}
+
+void ScrollWidget::ScrollRectIntoView(const Rect &rect, bool animated)
+{
+	if (!mIsDown)
+	{
+		float right = rect.mX + rect.mWidth;
+		float bottom = rect.mY + rect.mHeight;
+		float minX = std::max(std::min(0.0f, (float)mScrollMin.mX), (float)-rect.mX);
+		float minY = std::max(std::min(0.0f, (float)mScrollMin.mY), (float)-rect.mY);
+		float maxX = std::min((float)mScrollMax.mX, mWidth - right);
+		float maxY = std::min((float)mScrollMax.mY, mHeight - bottom);
+		FPoint offset;
+		offset.mX = std::min(maxX, std::max(minX, (float)mScrollOffset.mX));
+		offset.mY = std::min(maxY, std::max(minY, (float)mScrollOffset.mY));
+		SetScrollOffset(offset, animated);
+	}
+}
+
+void ScrollWidget::TouchMotion(const Touch &touch)
+{
+	FPoint delta(FPoint(touch.location.mX, touch.location.mY) - mScrollTouchReference);
+	FPoint offset(mScrollOffset);
+
+	if (mScrollPractical & SCROLL_HORIZONTAL)
+	{
+		offset.mX = mScrollOffsetReference.mX + delta.mX;
+		float min = mScrollMin.mX;
+		float max = mScrollMax.mX;
+		if (offset.mX < min)
+		{
+			offset.mX = mBounceEnabled ? offset.mX + 0.5f * (min - offset.mX) : min;
+			mScrollVelocity.mX = 0.0f;
+		}
+		else if (offset.mX > max)
+		{
+			offset.mX = mBounceEnabled ? offset.mX + 0.5f * (max - offset.mX) : max;
+			mScrollVelocity.mX = 0.0f;
+		}
+		else
+		{
+			double dt = touch.timestamp - mScrollLastTimestamp;
+			float dX = offset.mX - mScrollOffset.mX;
+			if (dt > 0.0)
+			{
+				double velocity = dX / dt;
+				double blend = std::min(1.0, dt / 0.1f);
+				mScrollVelocity.mX = blend * velocity + (1.0 - blend) * mScrollVelocity.mX;
+			}
+		}
+	}
+
+	if (mScrollPractical & SCROLL_VERTICAL)
+	{
+		offset.mY = mScrollOffsetReference.mY + delta.mY;
+		float min = mScrollMin.mY;
+		float max = mScrollMax.mY;
+		if (offset.mY < min)
+		{
+			offset.mY = mBounceEnabled ? offset.mY + 0.5f * (min - offset.mY) : min;
+			mScrollVelocity.mY = 0.0f;
+		}
+		else if (offset.mY > max)
+		{
+			offset.mY = mBounceEnabled ? offset.mY + 0.5f * (max - offset.mY) : max;
+			mScrollVelocity.mY = 0.0f;
+		}
+		else
+		{
+			float dY = offset.mY - mScrollOffset.mY;
+			double dt = touch.timestamp - mScrollLastTimestamp;
+			double velocity = dY / dt;
+			double blend = std::min(1.0, dt / 0.1f);
+			mScrollVelocity.mY = blend * velocity + (1.0 - blend) * mScrollVelocity.mY;
+		}
+	}
+
+	mScrollOffset = offset;
+	mScrollLastTimestamp = touch.timestamp;
+	CircleTouchMotion(delta);
+
+	if (mClient)
+		mClient->Move((int)mScrollOffset.mX, (int)mScrollOffset.mY);
+
+	if (mListener)
+		mListener->ScrollTouchMotion(touch);
+}
+
 }

@@ -147,6 +147,16 @@ bool StructuredDataValidator::ValidateNumber(const Value* instance, const Value*
 	return true;
 }
 
+StructuredDataValidator::SchemaValueType StructuredDataValidator::SchemaValueTypeFromString(String schemaType)
+{
+	for (int i = 0; i < SD_SCHEMA_VALUE_TYPE_COUNT; i++)
+	{
+		if (strcmp(kSchemaTypeStrings[i], schemaType) == 0)
+			return (SchemaValueType)i;
+	}
+	return SD_ANY;
+}
+
 int StructuredDataValidator::ValidateType(const Value* instance, const Value* schema, std::string& instancePath, std::string& schemaPath)
 {
 	const Value* aType = schema->ValueForName("type");

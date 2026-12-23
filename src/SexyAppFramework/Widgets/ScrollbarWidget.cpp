@@ -19,6 +19,8 @@ static int gScrollbarWidgetWidgetColors[][3] = {
 	{132, 132, 132},
 	{255, 255, 255}};
 
+/////////////// Lifecycle ///////////////
+
 ScrollbarWidget::ScrollbarWidget(int theId, ScrollListener* theScrollListener)
 {
 	mId = theId;
@@ -62,40 +64,13 @@ ScrollbarWidget::~ScrollbarWidget()
     delete mDownButton;
 }
 
-void ScrollbarWidget::SetInvisIfNoScroll(bool invisIfNoScroll)
-{
-	mInvisIfNoScroll = invisIfNoScroll;
-
-	if (mInvisIfNoScroll) 
-	{
-		SetVisible(false);
-		mDownButton->SetVisible(false);
-		mUpButton->SetVisible(false);
-	}
-}
+/////////////// Accessors ///////////////
 
 void ScrollbarWidget::SetHorizontal(bool isHorizontal)
 {
 	mHorizontal = isHorizontal;
 	mDownButton->mHorizontal = mHorizontal;
 	mUpButton->mHorizontal = mHorizontal;
-}
-
-void ScrollbarWidget::ResizeScrollbar(int theX, int theY, int theWidth, int theHeight)
-{
-    Resize(theX, theY, theWidth, theHeight);
-    if (mHorizontal)
-    {
-        int aButtonLength = mButtonLength > 0 ? mButtonLength : theHeight;
-        mUpButton->Resize(0, 0, aButtonLength, theHeight);
-        mDownButton->Resize(theWidth - aButtonLength, 0, aButtonLength, theHeight);
-    }
-    else
-    {
-        int aButtonLength = mButtonLength > 0 ? mButtonLength : theWidth;
-        mUpButton->Resize(0, 0, theWidth, aButtonLength);
-        mDownButton->Resize(0, theHeight - aButtonLength, theWidth, aButtonLength);
-    }
 }
 
 void ScrollbarWidget::SetMaxValue(double theNewMaxValue) 
@@ -118,6 +93,71 @@ void ScrollbarWidget::SetValue(double theNewValue)
 	ClampValue();
 	mScrollListener->ScrollPosition(mId, mValue);
 	MarkDirty();
+}
+
+void ScrollbarWidget::SetThumbPosition(int thePosition) 
+{
+	SetValue(((thePosition-mUpButton->mWidth) * (mMaxValue - mPageSize)) / (GetTrackSize() - GetThumbSize()));				
+}
+
+void ScrollbarWidget::SetThumbImage(Image* img)
+{
+    mThumbImage = img;
+}
+
+void ScrollbarWidget::SetBarImages(Image* theBarImage, Image* thePagingImage)
+{
+    mBarImage = theBarImage;
+    mPagingImage = thePagingImage;
+}
+
+void ScrollbarWidget::SetButtonColors(int theColors[][3], int theNumColors)
+{
+    mUpButton->SetColors(theColors, theNumColors);
+    mDownButton->SetColors(theColors, theNumColors);
+}
+
+void ScrollbarWidget::SetButtonColors(int theColors[][4], int theNumColors)
+{
+    mUpButton->SetColors(theColors, theNumColors);
+    mDownButton->SetColors(theColors, theNumColors);
+}
+
+void ScrollbarWidget::SetButtonColor(int theIdx, const Color& theColor)
+{
+    mUpButton->SetColor(theIdx, theColor);
+    mDownButton->SetColor(theIdx, theColor);
+}
+
+/////////////// Logic ///////////////
+
+void ScrollbarWidget::SetInvisIfNoScroll(bool invisIfNoScroll)
+{
+	mInvisIfNoScroll = invisIfNoScroll;
+
+	if (mInvisIfNoScroll) 
+	{
+		SetVisible(false);
+		mDownButton->SetVisible(false);
+		mUpButton->SetVisible(false);
+	}
+}
+
+void ScrollbarWidget::ResizeScrollbar(int theX, int theY, int theWidth, int theHeight)
+{
+    Resize(theX, theY, theWidth, theHeight);
+    if (mHorizontal)
+    {
+        int aButtonLength = mButtonLength > 0 ? mButtonLength : theHeight;
+        mUpButton->Resize(0, 0, aButtonLength, theHeight);
+        mDownButton->Resize(theWidth - aButtonLength, 0, aButtonLength, theHeight);
+    }
+    else
+    {
+        int aButtonLength = mButtonLength > 0 ? mButtonLength : theWidth;
+        mUpButton->Resize(0, 0, theWidth, aButtonLength);
+        mDownButton->Resize(0, theHeight - aButtonLength, theWidth, aButtonLength);
+    }
 }
 
 bool ScrollbarWidget::AtBottom() 
@@ -192,11 +232,6 @@ void ScrollbarWidget::ClampValue()
 	}
 		
 	if (mValue != anOldValue) mScrollListener->ScrollPosition(mId, mValue);
-}
-
-void ScrollbarWidget::SetThumbPosition(int thePosition) 
-{
-	SetValue(((thePosition-mUpButton->mWidth) * (mMaxValue - mPageSize)) / (GetTrackSize() - GetThumbSize()));				
 }
 
 void ScrollbarWidget::ButtonPress(int theId) 
@@ -350,35 +385,6 @@ void ScrollbarWidget::SetButtonImages(Image* button, Image* down, Image* disable
     mDownButton->mDisabledImage = disabled;
 }
 
-void ScrollbarWidget::SetThumbImage(Image* img)
-{
-    mThumbImage = img;
-}
-
-void ScrollbarWidget::SetBarImages(Image* theBarImage, Image* thePagingImage)
-{
-    mBarImage = theBarImage;
-    mPagingImage = thePagingImage;
-}
-
-void ScrollbarWidget::SetButtonColors(int theColors[][3], int theNumColors)
-{
-    mUpButton->SetColors(theColors, theNumColors);
-    mDownButton->SetColors(theColors, theNumColors);
-}
-
-void ScrollbarWidget::SetButtonColors(int theColors[][4], int theNumColors)
-{
-    mUpButton->SetColors(theColors, theNumColors);
-    mDownButton->SetColors(theColors, theNumColors);
-}
-
-void ScrollbarWidget::SetButtonColor(int theIdx, const Color& theColor)
-{
-    mUpButton->SetColor(theIdx, theColor);
-    mDownButton->SetColor(theIdx, theColor);
-}
-
 void ScrollbarWidget::RemoveAllWidgets(bool doDelete, bool recursive)
 {
     WidgetContainer::RemoveAllWidgets(doDelete, recursive);
@@ -389,8 +395,101 @@ void ScrollbarWidget::RemoveAllWidgets(bool doDelete, bool recursive)
     }
 }
 
+void ScrollbarWidget::Draw(Graphics* g)
+{
+    int aThumbSize = GetThumbSize();
+    int anOffset;
+    if (mHorizontal)
+        anOffset = (mWidth - GetTrackSize()) / 2;
+    else
+        anOffset = (mHeight - GetTrackSize()) / 2;
+    int aThumbPosition = GetThumbPosition();
+    Rect aFirstRect;
+    Rect aSecondRect;
+    Rect aThumbRect;
+    if (mHorizontal)
+    {
+        aFirstRect = Rect(anOffset, 0, aThumbPosition + aThumbSize / 2, mHeight);
+        aSecondRect = Rect(anOffset + (aThumbPosition + aThumbSize / 2), 0, GetTrackSize() - aThumbPosition - aThumbSize / 2, mHeight);
+        aThumbRect = Rect(aThumbPosition + anOffset, 0, aThumbSize, mHeight);
+    }
+    else
+    {
+        aFirstRect = Rect(0, anOffset, mWidth, aThumbPosition + aThumbSize / 2);
+        aSecondRect = Rect(0, anOffset + (aThumbPosition + aThumbSize / 2), mWidth, GetTrackSize() - aThumbPosition - aThumbSize / 2);
+        aThumbRect = Rect(0, aThumbPosition + anOffset, mWidth, aThumbSize);
+    }
+
+    if (mUpdateMode == UPDATE_MODE_PGUP)
+    {
+        if (mPagingImage != NULL)
+            g->DrawImageBox(aFirstRect, mPagingImage);
+        else
+        {
+            g->SetColor(GetColor(COLOR_BAR_PAGING));
+            g->FillRect(aFirstRect);
+        }
+    }
+    else
+    {
+        if (mBarImage != NULL)
+            g->DrawImageBox(aFirstRect, mBarImage);
+        else
+        {
+            g->SetColor(GetColor(COLOR_BAR));
+            g->FillRect(aFirstRect);
+        }
+    }
+
+    if (mUpdateMode == UPDATE_MODE_PGDN)
+    {
+        if (mPagingImage != NULL)
+            g->DrawImageBox(aSecondRect, mPagingImage);
+        else
+        {
+            g->SetColor(GetColor(COLOR_BAR_PAGING));
+            g->FillRect(aSecondRect);
+        }
+    }
+    else
+    {
+        if (mBarImage != NULL)
+            g->DrawImageBox(aSecondRect, mBarImage);
+        else
+        {
+            g->SetColor(GetColor(COLOR_BAR));
+            g->FillRect(aSecondRect);
+        }
+    }
+
+    if (aThumbSize > 0)
+        DrawThumb(g, aThumbRect);
+}
+
+void ScrollbarWidget::DrawThumb(Graphics* g, int theX, int theY, int theWidth, int theHeight)
+{
+    if (mThumbImage == NULL)
+    {
+        g->SetColor(GetColor(COLOR_THUMB));
+        g->FillRect(theX, theY, theWidth, theHeight);
+
+        g->SetColor(GetColor(COLOR_LIGHT_OUTLINE));
+        g->FillRect(theX + 1, theY + 1, theWidth - 2, 1);
+        g->FillRect(theX + 1, theY + 1, 1, theHeight - 2);
+
+        g->SetColor(GetColor(COLOR_DARK_OUTLINE));
+        g->FillRect(theX, theY + theHeight - 1, theWidth, 1);
+        g->FillRect(theX + theWidth - 1, theY, 1, theHeight);
+
+        g->SetColor(GetColor(COLOR_MEDIUM_OUTLINE));
+        g->FillRect(theX + 1, theY + theHeight - 2, theWidth - 2, 1);
+        g->FillRect(theX + theWidth - 2, theY + 1, 1, theHeight - 2);
+    }
+    else
+        g->DrawImageBox(Rect(theX, theY, theWidth, theHeight), mThumbImage);
+}
+
 void ScrollbarWidget::DrawThumb(Graphics* g, Rect theRect)
 {
     DrawThumb(g, theRect.mX, theRect.mY, theRect.mWidth, theRect.mHeight);
 }
-

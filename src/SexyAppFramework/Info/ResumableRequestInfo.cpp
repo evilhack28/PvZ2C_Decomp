@@ -267,6 +267,14 @@ bool ResumableRequestInfo::ReadResumeFile(const std::string& requestInfoFilename
 	return true;
 }
 
+bool ResumableRequestInfo::DeletePartialFiles()
+{
+	bool success = true;
+	success = gSexyAppBase->EraseFile(GetResumeCachedFolder() + GetCachedFileName()) && success;
+	success = gSexyAppBase->EraseFile(GetResumeCachedFolder() + GetCachedFileName() + ".txt") && success;
+	return success;
+}
+
 bool ResumableRequestInfo::FinalizeResumeRequest(NetworkServiceListener* nsl, const void* context)
 {
 	gSexyAppBase->mFileDriver->DeleteFile(GetTargetFilePath());

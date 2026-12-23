@@ -15,6 +15,7 @@
 #include "SexyAppFramework/WidgetManager.h"
 #include "SexyAppFramework/IFileDriver.h"
 #include "SexyAppFramework/IResStreamsDriver.h"
+#include "SexyAppFramework/ResourceManager.h"
 #include "SexyAppFramework/MTRand.h"
 #include "SexyAppFramework/SexyCache.h"
 #include "SexyAppFramework/PakLib/PakInterface.h"
@@ -1372,5 +1373,385 @@ bool AndroidAppDriver::InitConfig()
 		Android::Config::InitConfig();
 		mConfigInitted = true;
 	}
+	return true;
+}
+
+bool AndroidAppDriver::DrawDirtyStuff(bool force)
+{
+	OrientationChange();
+	MTAutoDisallowRand aDisallowRand;
+
+	uint64 aStartTime = SexyTime();
+	mApp->mIsDrawing = true;
+	bool aDrewScreen = mApp->mWidgetManager->DrawScreen();
+	mApp->mIsDrawing = false;
+
+	if (force || ((aDrewScreen || (aStartTime - mApp->mLastDrawTick) >= 1000 || mApp->mCustomCursorDirty) && (int)(aStartTime - mApp->mNextDrawTick) >= 0))
+	{
+		mApp->mLastDrawWasEmpty = false;
+		mApp->mDrawCount++;
+		int aMidTime = SexyTime();
+		mApp->mFPSCount++;
+		mApp->mFPSTime += aMidTime - aStartTime;
+		mApp->mDrawTime += aMidTime - aStartTime;
+
+		uint64 aPreRedrawTick = SexyTime();
+		mApp->mLastDrawTick = aPreRedrawTick;
+		Redraw();
+		UpdateFTimeAcc();
+		uint64 aPostRedrawTick = SexyTime();
+		mApp->mScreenBltTime = (int)aPostRedrawTick - (int)aPreRedrawTick;
+
+		if (mApp->mLoadingThreadStarted && !mApp->mLoadingThreadCompleted)
+		{
+			int aTotalTime = aPostRedrawTick - aStartTime;
+			mApp->mNextDrawTick += std::max(aTotalTime, 15) + 35;
+			if ((int)aPostRedrawTick - (int)mApp->mNextDrawTick >= 0)
+				mApp->mNextDrawTick = aPostRedrawTick;
+		}
+		else
+			mApp->mNextDrawTick = aPostRedrawTick;
+
+		mApp->mHasPendingDraw = false;
+		mApp->mCustomCursorDirty = false;
+		return true;
+	}
+
+	mApp->mHasPendingDraw = false;
+	mApp->mLastDrawWasEmpty = true;
+	return false;
+}
+
+bool AndroidAppDriver::isOppoFullScreen()
+{
+	int aWidth = 0;
+	int aHeight = 0;
+	Android::Graphics::GetScreenSizeInPixels(this, &aWidth, &aHeight);
+	std::string aPackage = Android::Util::GetPackageName();
+	if (aPackage == "pvz2cthdhwct" || aPackage == "com.popcap.pvz2cthdhwct" || aPackage == "com.popcap.pvz2nHWCM" || aPackage == "com.popcap.pvz2cthdnxm" || aPackage == "com.popcap.pvz2bbg" || aPackage == "com.popcap.pvz2cthdbbg")
+	{
+		int aPlatform = GetNotchPlatformByPackageName(aPackage);
+		return Android::Diag::HasNotchInScreen(aPlatform);
+	}
+	else
+	{
+		std::string aModel;
+		Android::Diag::GetDeviceMODEL(aModel);
+		if (aModel == "PACM00" || aModel == "PACT00" || aModel == "PAAM00" || aModel == "PAAT00" || aModel == "CPH1831" || aModel == "CPH1833")
+			return true;
+		if (aWidth == 2040 && aHeight == 1080)
+			return true;
+		if (aWidth == 2340 && aHeight == 1080)
+			return true;
+		if (aWidth == 2200 && aHeight == 1080)
+			return true;
+	}
+	return false;
+}
+
+void AndroidAppDriver::TouchEnded(const Touch& touch)
+{
+	TouchList::iterator anItr = std::find(mTouches.begin(), mTouches.end(), touch);
+	if (anItr == mTouches.end())
+		return;
+	Touch aTouch = touch;
+	TransformTouch(&aTouch);
+	if (mUseMultitouch || (mHasSingleTouch && mCurSingleTouch == aTouch))
+	{
+		mApp->TouchEnded(aTouch);
+		mHasSingleTouch = false;
+	}
+	TouchList::iterator anItr2 = std::find(mTouches.begin(), mTouches.end(), aTouch);
+	if (anItr2 != mTouches.end())
+		mTouches.erase(anItr2);
+}
+
+bool AndroidAppDriver::InitAppDriver()
+{
+	mApp->mOnlyAllowOneCopyToRun = false;
+	mMiniUpdateExtraFrame = 0;
+	mApp->mProductVersion = Android::Info::SysGetProductVersion();
+	mApp->mChangeDirTo = "";
+	mApp->mNoDefer = false;
+	mApp->mFullScreenPageFlip = true;
+	mApp->mTimeLoaded = SexyTime();
+	mApp->mSEHOccured = false;
+	mApp->mProdName = "Product";
+	mApp->mTitle = L"SexyApp";
+	mApp->mFrameTime = 10;
+	mApp->mPreferredX = -1;
+	mApp->mWidth = 640;
+	mApp->mPendingUpdatesAcc = 0;
+	mApp->mUpdateMultiplier = 1.0;
+	mApp->mHeight = 480;
+	mApp->mUpdateFTimeAcc = 0;
+	mApp->mPreferredY = -1;
+	mApp->mPreferredWidth = -1;
+	mApp->mPreferredHeight = -1;
+	mApp->mShutdown = false;
+	mApp->mExitToTop = false;
+	mApp->mFullscreenBits = 16;
+	mApp->mIsWindowed = true;
+	mApp->mIsPhysWindowed = true;
+	mApp->mFullScreenWindow = false;
+	mApp->mIsScreenSaver = false;
+	mApp->mAllowMonitorPowersave = true;
+	mApp->mWantsDialogCompatibility = false;
+	mApp->mNonDrawCount = 0;
+	mApp->mDrawCount = 0;
+	mApp->mSleepCount = 0;
+	mApp->mUpdateCount = 0;
+	mApp->mUpdateAppState = 0;
+	mApp->mUpdateAppDepth = 0;
+	mApp->mHasPendingDraw = true;
+	mApp->mIsDrawing = false;
+	mApp->mLastDrawWasEmpty = false;
+	mApp->mLastTimeCheck = 0;
+	mApp->mMaxNonDrawCount = 10;
+	mApp->mPaused = false;
+	mApp->mFastForwardToUpdateNum = 0;
+	mApp->mFastForwardToMarker = false;
+	mApp->mFastForwardStep = false;
+	mApp->mInteractiveSoundManager = NULL;
+	mApp->mCursorNum = 0;
+	mApp->mMouseIn = false;
+	mApp->mRunning = false;
+	mApp->mActive = true;
+	mApp->mProcessInTimer = false;
+	mApp->mMinimized = false;
+	mApp->mPhysMinimized = false;
+	mApp->mIsDisabled = false;
+	mApp->mLoaded = false;
+	mApp->mReloadingResources = false;
+	mApp->mYieldMainThread = false;
+	mApp->mLoadingFailed = false;
+	mApp->mLoadingThreadStarted = false;
+	mApp->mAutoStartLoadingThread = true;
+	mApp->mLoadingThreadCompleted = false;
+	mApp->mCursorThreadRunning = false;
+	mApp->mNumLoadingThreadTasks = 0;
+	mApp->mCompletedLoadingThreadTasks = 0;
+	mApp->mReloadPct = 0;
+	mApp->mLastDrawTick = SexyTime();
+	mApp->mNextDrawTick = SexyTime();
+	mApp->mSysCursor = true;
+	mApp->mForceFullscreen = false;
+	mApp->mForceWindowed = false;
+	mApp->mHasFocus = true;
+	mApp->mCustomCursorsEnabled = false;
+	mApp->mCustomCursorDirty = false;
+	mApp->mIsOpeningURL = false;
+	mApp->mInitialized = false;
+	mApp->mLastShutdownWasGraceful = true;
+	mApp->mReadFromRegistry = false;
+	mApp->mCmdLineParsed = false;
+	mApp->mSkipSignatureChecks = false;
+	mApp->mCtrlDown = false;
+	mApp->mAltDown = false;
+	mApp->mAllowAltEnter = true;
+	mApp->mStepMode = 0;
+	mApp->mCleanupSharedImages = false;
+	mApp->mStandardWordWrap = true;
+	mApp->mbAllowExtendedChars = true;
+	mApp->mEnableMaximizeButton = false;
+	mApp->mWriteToSexyCache = true;
+	mApp->mSexyCacheBuffers = false;
+	mApp->mWriteFontCacheDir = true;
+	mApp->mMusicVolume = 0.85;
+	mApp->mSfxVolume = 0.85;
+	mApp->mMuteCount = 0;
+	mApp->mAutoMuteCount = 0;
+	mApp->mDemoMute = false;
+	mApp->mMuteOnLostFocus = true;
+	mApp->mFPSTime = 0;
+	mApp->mFPSStartTick = SexyTime();
+	mApp->mFPSFlipCount = 0;
+	mApp->mFPSCount = 0;
+	mApp->mFPSDirtyCount = 0;
+	mApp->mShowFPS = false;
+	mApp->mShowFPSMode = 0;
+	mApp->mVFPSUpdateTimes = 0;
+	mApp->mVFPSUpdateCount = 0;
+	mApp->mVFPSDrawTimes = 0;
+	mApp->mVFPSDrawCount = 0;
+	mApp->mCurVFPS = 0;
+	mApp->mDrawTime = 0;
+	mApp->mScreenBltTime = 0;
+	mApp->mDebugKeysEnabled = false;
+	mApp->mNoSoundNeeded = false;
+	mApp->mWantFMod = false;
+	mApp->mSyncRefreshRate = 100;
+	mApp->mVSyncUpdates = false;
+	mApp->mNoVSync = true;
+	mApp->mVSyncBroken = false;
+	mApp->mVSyncBrokenCount = 0;
+	mApp->mVSyncBrokenTestStartTick = 0;
+	mApp->mVSyncBrokenTestUpdates = 0;
+	mApp->mWaitForVSync = false;
+	mApp->mSoftVSyncWait = true;
+	mApp->mAutoEnable3D = false;
+	mApp->mTest3D = false;
+	mApp->mNoD3D9 = false;
+	mApp->mMinVidMemory3D = 6;
+	mApp->mRecommendedVidMemory3D = 14;
+	mApp->mRelaxUpdateBacklogCount = 0;
+	mApp->mWidescreenAware = false;
+	mApp->mWidescreenTranslate = true;
+	mApp->mEnableWindowAspect = false;
+	mApp->mWindowAspect.Set(4, 3);
+	mApp->mMinAspect.Set(4, 3);
+	mApp->mMaxAspect.Set(16, 10);
+	mApp->mIsWideWindow = false;
+	mApp->mSharedRTPool = NULL;
+	std::string aLocale = GetLocale();
+	mApp->mResourceManager->mCurLocSet = mApp->mResourceManager->GetLocaleSetForLocaleName(aLocale);
+	Android::Graphics::GetScreenSizeInPixels(this, &mApp->mOrigScreenWidth, &mApp->mOrigScreenHeight);
+	mApp->SetNativeScreenSize(mApp->mOrigScreenWidth, mApp->mOrigScreenHeight);
+	mApp->mIsSizeCursor = false;
+	for (int i = 0; i < NUM_CURSORS; i++)
+		mApp->mCursorImages[i] = NULL;
+	for (int i = 0; i < 256; i++)
+		mApp->mAdd8BitMaxTable[i] = i;
+	for (int i = 256; i < 512; i++)
+		mApp->mAdd8BitMaxTable[i] = 255;
+	mApp->SetString("UPDATE_CHECK_TITLE", L"Update Check");
+	mApp->SetString("UPDATE_CHECK_BODY", L"Checking if there are any updates available for this product ...");
+	mApp->SetString("UP_TO_DATE_TITLE", L"Up to Date");
+	mApp->SetString("UP_TO_DATE_BODY", L"There are no updates available for this product at this time.");
+	mApp->SetString("NEW_VERSION_TITLE", L"New Version");
+	mApp->SetString("NEW_VERSION_BODY", L"There is an update available for this product.  Would you like to visit the web site to download it?");
+	gIs3D = true;
+	mAudioSessionActive = false;
+	mMusicEnabled = true;
+	mConfigInitted = false;
+	return true;
+}
+
+bool AndroidAppDriver::Process(bool allowSleep)
+{
+	if (mApp->mLoadingFailed)
+		mApp->Shutdown();
+
+	bool isVSynched = mApp->mVSyncUpdates && !mApp->mLastDrawWasEmpty && !mApp->mVSyncBroken &&
+		(!mApp->mIsPhysWindowed || (mApp->mWaitForVSync && !mApp->mSoftVSyncWait));
+	double aFrameFTime;
+	double anUpdatesPerUpdateF;
+
+	if (mApp->mVSyncUpdates)
+	{
+		aFrameFTime = (1000.0 / mApp->mSyncRefreshRate) / mApp->mUpdateMultiplier;
+		anUpdatesPerUpdateF = (float)(1000.0 / (mApp->mFrameTime * mApp->mSyncRefreshRate));
+	}
+	else
+	{
+		aFrameFTime = mApp->mFrameTime / mApp->mUpdateMultiplier;
+		anUpdatesPerUpdateF = 1.0;
+	}
+
+	if (!mApp->mPaused && mApp->mUpdateMultiplier > 0)
+	{
+		uint64 aStartTime = SexyTime();
+
+		if (!isVSynched)
+			UpdateFTimeAcc();
+
+		bool didUpdate = false;
+
+		if (mApp->mUpdateAppState == UPDATESTATE_PROCESS_1)
+		{
+			if (++mApp->mNonDrawCount < (int)ceil(mApp->mMaxNonDrawCount * mApp->mUpdateMultiplier) || !mApp->mLoaded)
+			{
+				bool doUpdate = false;
+
+				if (isVSynched)
+					doUpdate = !mApp->mHasPendingDraw || mApp->mUpdateFTimeAcc >= (int)(aFrameFTime * 0.75);
+				else if (mApp->mUpdateFTimeAcc >= aFrameFTime)
+					doUpdate = true;
+
+				if (doUpdate)
+				{
+					if (mApp->mUpdateMultiplier == 1.0)
+					{
+						mApp->mVSyncBrokenTestUpdates++;
+						if (mApp->mVSyncBrokenTestUpdates >= (uint64)((1000 + mApp->mFrameTime - 1) / mApp->mFrameTime))
+						{
+							if (aStartTime - mApp->mVSyncBrokenTestStartTick <= 800)
+							{
+								mApp->mVSyncBrokenCount++;
+								if (mApp->mVSyncBrokenCount >= 3)
+									mApp->mVSyncBroken = true;
+							}
+							else
+								mApp->mVSyncBrokenCount = 0;
+
+							mApp->mVSyncBrokenTestStartTick = aStartTime;
+							mApp->mVSyncBrokenTestUpdates = 0;
+						}
+					}
+
+					bool hadRealUpdate = DoUpdateFrames();
+					if (hadRealUpdate)
+						mApp->mUpdateAppState = UPDATESTATE_PROCESS_2;
+					mApp->mHasPendingDraw = true;
+					didUpdate = true;
+				}
+			}
+		}
+		else if (mApp->mUpdateAppState == UPDATESTATE_PROCESS_2)
+		{
+			mApp->mUpdateAppState = UPDATESTATE_PROCESS_DONE;
+
+			mApp->mPendingUpdatesAcc += anUpdatesPerUpdateF;
+			mApp->mPendingUpdatesAcc -= 1.0;
+			mApp->ProcessSafeDeleteList();
+
+			while (mApp->mPendingUpdatesAcc >= 1.0)
+			{
+				++mApp->mNonDrawCount;
+				bool hadRealUpdate = DoUpdateFrames();
+				if (!hadRealUpdate)
+					break;
+
+				mApp->ProcessSafeDeleteList();
+				mApp->mPendingUpdatesAcc -= 1.0;
+			}
+
+			DoUpdateFramesF((float)anUpdatesPerUpdateF);
+			mApp->ProcessSafeDeleteList();
+
+			if (isVSynched)
+				mApp->mUpdateFTimeAcc = std::max(mApp->mUpdateFTimeAcc - aFrameFTime - 0.2f, 0.0);
+			else
+				mApp->mUpdateFTimeAcc -= aFrameFTime;
+
+			if (mApp->mRelaxUpdateBacklogCount > 0)
+				mApp->mUpdateFTimeAcc = 0;
+
+			didUpdate = true;
+		}
+
+		if (!didUpdate)
+		{
+			mApp->mUpdateAppState = UPDATESTATE_PROCESS_DONE;
+			mApp->mNonDrawCount = 0;
+
+			if (mApp->mHasPendingDraw)
+				DrawDirtyStuff(false);
+			else
+			{
+				int aTimeToNextFrame = (int)(aFrameFTime - mApp->mUpdateFTimeAcc);
+				if (aTimeToNextFrame > 0)
+				{
+					if (!allowSleep)
+						return false;
+
+					++mApp->mSleepCount;
+					SexySleep(aTimeToNextFrame);
+				}
+			}
+		}
+	}
+
+	mApp->ProcessSafeDeleteList();
 	return true;
 }

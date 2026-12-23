@@ -13,6 +13,23 @@ using namespace Sexy;
 
 /////////////// Lifecycle ///////////////
 
+static void Align(uint32& theSize, int theBytes)
+{
+	int mod = theSize % theBytes;
+	if (mod)
+		theSize += theBytes - mod;
+}
+
+SimpleMemPool::SimpleMemPool(uint32 itemSize, uint32 maxItems)
+{
+	mItemSize = itemSize;
+	Align(mItemSize, 16);
+	mItemBuffer = NULL;
+	mMaxItems = maxItems;
+	mOccupied = NULL;
+	mNumItems = 0;
+}
+
 SimpleMemPool::~SimpleMemPool()
 {
 	delete[] mItemBuffer;

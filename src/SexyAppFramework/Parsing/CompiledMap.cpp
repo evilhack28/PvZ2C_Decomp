@@ -53,6 +53,38 @@ uint8* CompiledMap::Find(const wchar_t* theString)
 	return NULL;
 }
 
+void CompiledMap::DebugPrint_rescurive(Node* realNode, const std::vector<char>& i_Buffer, std::vector<char>& o_Buffer)
+{
+	if (realNode == NULL)
+		return;
+
+	std::vector<char> aBuffer(i_Buffer);
+	char_t c = realNode->ch();
+	if (c == 0)
+	{
+		aBuffer.push_back('=');
+		o_Buffer.insert(o_Buffer.end(), aBuffer.begin(), aBuffer.end());
+uint32* aValue = (uint32*)((size_t)realNode + sizeof(Node));
+int a = -1, b = -1, d = -1;
+if (aValue != NULL)
+{
+a = aValue[0];
+b = aValue[1];
+d = aValue[2];
+}
+		std::string aStr = StrFormat("<%d-%d-%d>;\n", a, b, d);
+		o_Buffer.insert(o_Buffer.end(), aStr.begin(), aStr.end());
+	}
+	else
+	{
+		aBuffer.push_back(c);
+		DebugPrint_rescurive(realNode + 1, aBuffer, o_Buffer);
+	}
+
+	if (realNode->alt() != 0)
+		DebugPrint_rescurive(mNodes + realNode->alt(), aBuffer, o_Buffer);
+}
+
 uint8* CompiledMap::FindFast(const char_t* word)
 {
 	Node* node = mNodes;

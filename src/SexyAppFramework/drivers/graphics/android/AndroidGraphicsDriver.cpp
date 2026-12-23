@@ -6,7 +6,7 @@
 //
 
 #include "SexyAppFramework/Common.h"
-#include "SexyAppFramework/drivers/graphics/android/AndroidRenderDeviceES20.h"
+#include <GLES/gl.h>
 #include "SexyAppFramework/SexyAppBase.h"
 #include "SexyAppFramework/ImageLib/ImageLib.h"
 #include "SexyAppFramework/drivers/graphics/android/AndroidGraphicsDriver.h"
@@ -74,23 +74,13 @@ void AndroidGraphicsDriver::ReinitForSurfaceChange(UI_ORIENTATION theOrientation
 
 	if (Android::Graphics::CanSetGLViewScaleFactor(mAppDriver))
 	{
-		float aSW;
-		float aSH;
 		float aScale;
 		if (abs(mScreenWidth - aWidth) > abs(mScreenHeight - aHeight))
-		{
-			aSW = mScreenWidth;
-			aSH = mScreenHeight;
-			aScale = aWidth / aSW;
-		}
+			aScale = (float)aWidth / mScreenWidth;
 		else
-		{
-			aSW = mScreenWidth;
-			aSH = mScreenHeight;
-			aScale = aHeight / aSH;
-		}
-		int aScaledHeight = (int)(aSH * aScale);
-		int aScaledWidth = (int)(aSW * aScale);
+			aScale = (float)aHeight / mScreenHeight;
+		int aScaledWidth = mScreenWidth * aScale;
+		int aScaledHeight = mScreenHeight * aScale;
 		if (aScaledWidth < aWidth || aScaledHeight < aHeight)
 		{
 			if (aWidth - aScaledWidth > aHeight - aScaledHeight)

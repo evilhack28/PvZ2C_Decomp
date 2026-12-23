@@ -171,14 +171,15 @@ void OpenGLIdRegistry::UnregisterIds(RegistryType& validList, RegistryType& inva
 	{
 		RegistryType::iterator it;
 		it = std::find(invalidList.begin(), invalidList.end(), deadIdArray[i]);
-		if (invalidList.end() == it)
+		bool found = it != invalidList.end();
+		if (found)
+			it = invalidList.erase(it);
+		if (!found)
 		{
 			it = std::find(validList.begin(), validList.end(), deadIdArray[i]);
 			if (it != validList.end())
 				it = validList.erase(it);
 		}
-		else
-			it = invalidList.erase(it);
 	}
 }
 

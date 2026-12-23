@@ -27,6 +27,26 @@ struct BlendSrcData
 
 /////////////// Lifecycle ///////////////
 
+PopAnim::PopAnim(int theId, PopAnimListener* theListener)
+{
+	mId = theId;
+	mListener = theListener;
+	mAdditive = false;
+	mColor = Color::White;
+	mAnimRate = 0;
+	mAnimRunning = false;
+	mMainSpriteInst = NULL;
+	mMainAnimDef = NULL;
+	Clear();
+	mPaused = false;
+	mImgScale = 1.0f;
+	mTransDirty = true;
+	mDrawScale = 1.0f;
+	mBlendTicksTotal = 0.0f;
+	mBlendTicksCur = 0.0f;
+	mBlendDelay = 0.0f;
+}
+
 PopAnim::PopAnim(const PopAnim& rhs)
 {
 	*this = rhs;
@@ -130,182 +150,168 @@ bool PopAnim::LoadFile(const std::string& theFileName)
 
 bool PopAnim::Load_LoadPam(const std::string& theFileName)
 {
-	bool aResult = false;
-	if (mMainAnimDef == NULL)
+	if (mMainAnimDef != NULL)
+		return false;
+
+	mMainSpriteInst = new PASpriteInst();
+	mMainSpriteInst->mParent = NULL;
+	mMainSpriteInst->mDef = NULL;
+
+	mMainAnimDef = new PopAnimDef();
+	mMainAnimDef->mLoadedPamFile = theFileName;
+
+	Buffer aBuffer;
+	std::string aFileDir = GetFileDir(theFileName);
+	if (!gSexyAppBase->ReadBufferFromFile(theFileName, &aBuffer, true))
+		return Fail("Unable to load file: " + theFileName);
+	if (aBuffer.ReadInt32() != 0xBAF01954)
+		return Fail("Invalid header");
+
+	mMainAnimDef->mVersion = aBuffer.ReadInt32();
+	if ((unsigned)mMainAnimDef->mVersion >= 7)
+		return Fail("Invalid version");
+
+	mAnimRate = aBuffer.ReadByte();
+	mAnimRect.mX = aBuffer.ReadInt16() / 20;
+	mAnimRect.mY = aBuffer.ReadInt16() / 20;
+	mAnimRect.mWidth = (uint16)aBuffer.ReadInt16() / 20;
+	mAnimRect.mHeight = (uint16)aBuffer.ReadInt16() / 20;
+
+	int aNumImages = aBuffer.ReadInt16();
+	mMainAnimDef->mImageVector.resize(aNumImages);
+	for (int anImageNum = 0; anImageNum < aNumImages; anImageNum++)
 	{
-		mMainSpriteInst = new PASpriteInst();
-		mMainSpriteInst->mParent = NULL;
-		mMainSpriteInst->mDef = NULL;
+		PAImage* aPAImage = &mMainAnimDef->mImageVector[anImageNum];
+		aPAImage->mImage = NULL;
+		aPAImage->mDrawMode = Graphics::DRAWMODE_NORMAL;
 
-		mMainAnimDef = new PopAnimDef();
-		mMainAnimDef->mLoadedPamFile = theFileName;
+		std::string aName = aBuffer.ReadString();
+		std::string aFlags;
 
-		Buffer aBuffer;
-		std::string aPamFileDir = GetFileDir(theFileName);
-		aResult = gSexyAppBase->ReadBufferFromFile(theFileName, &aBuffer, true);
-		if (!aResult)
+		int aLeftPos = aName.find('(');
+		int aRightPos = aName.find(')');
+		if (aLeftPos != -1 && aRightPos != -1 && aLeftPos < aRightPos)
 		{
-			aResult = Fail("Unable to load file: " + theFileName);
-		}
-		else if (aBuffer.ReadInt32() != 0xBAF01954)
-		{
-			aResult = Fail("Invalid header");
+			aFlags = Lower(aName.substr(aLeftPos + 1, aRightPos - aLeftPos - 1));
+			aName = Trim(aName.substr(0, aLeftPos) + aName.substr(aRightPos + 1));
 		}
 		else
 		{
-			mMainAnimDef->mVersion = aBuffer.ReadInt32();
-			if ((unsigned)mMainAnimDef->mVersion >= 7)
+			int aDollarPos = aName.find('$');
+			if (aDollarPos != -1)
 			{
-				aResult = Fail("Invalid version");
-			}
-			else
-			{
-				mAnimRate = aBuffer.ReadByte();
-				mAnimRect.mX = aBuffer.ReadInt16() / 20;
-				mAnimRect.mY = aBuffer.ReadInt16() / 20;
-				mAnimRect.mWidth = (uint16)aBuffer.ReadInt16() / 20;
-				mAnimRect.mHeight = (uint16)aBuffer.ReadInt16() / 20;
-
-				int aNumImages = aBuffer.ReadInt16();
-				mMainAnimDef->mImageVector.resize(aNumImages);
-				for (int anImageNum = 0; anImageNum < aNumImages; anImageNum++)
-				{
-					PAImage* aPAImage = &mMainAnimDef->mImageVector[anImageNum];
-					aPAImage->mImage = NULL;
-					aPAImage->mDrawMode = 0;
-
-					std::string aName = aBuffer.ReadString();
-					std::string aFlags;
-
-					int aParenStart = aName.find('(');
-					int aParenEnd = aName.find(')');
-					if (!(aParenStart == -1 || aParenEnd == -1 || aParenEnd <= aParenStart)) {
-						aFlags = Lower(aName.substr(aParenStart + 1, aParenEnd - aParenStart - 1));
-						aName = Trim(aName.substr(0, aParenStart) + aName.substr(aParenEnd + 1));
-					} else {
-						int aDollarPos = aName.find('$');
-						if (aDollarPos != -1)
-						{
-							aFlags = Lower(aName.substr(0, aDollarPos));
-							aName = Trim(aName.substr(aDollarPos + 1));
-						}
-					}
-
-					aPAImage->mCols = 1;
-					aPAImage->mRows = 1;
-					int aBracketStart = aName.find('[');
-					int aBracketEnd = aName.find(']');
-					if (aBracketStart != -1 && aBracketEnd != -1 && aBracketStart < aBracketEnd)
-					{
-						std::string aGrid = Lower(aName.substr(aBracketStart + 1, aBracketEnd - aBracketStart - 1));
-						aName = Trim(aName.substr(0, aBracketStart) + aName.substr(aBracketEnd + 1));
-						int aCommaPos = aGrid.find(',');
-						if (aCommaPos != -1)
-						{
-							aPAImage->mCols = atoi(aGrid.substr(0, aCommaPos).c_str());
-							aPAImage->mRows = atoi(aGrid.substr(aCommaPos + 1).c_str());
-						}
-					}
-
-					if (aFlags.find("add") != std::string::npos)
-						aPAImage->mDrawMode = 1;
-
-					if (mMainAnimDef->mVersion < 4)
-					{
-						aPAImage->mOrigWidth = -1;
-						aPAImage->mOrigHeight = -1;
-					}
-					else
-					{
-						aPAImage->mOrigWidth = aBuffer.ReadInt16();
-						aPAImage->mOrigHeight = aBuffer.ReadInt16();
-					}
-
-					if (mMainAnimDef->mVersion == 1)
-					{
-						float aRot = aBuffer.ReadInt16() * 0.001f;
-						float aSin = sinf(aRot);
-						float aCos = cosf(aRot);
-						aPAImage->mTransform.mMatrix.m00 = aCos;
-						aPAImage->mTransform.mMatrix.m10 = aSin;
-						aPAImage->mTransform.mMatrix.m11 = aCos;
-						aPAImage->mTransform.mMatrix.m01 = -aSin;
-					}
-					else
-					{
-						aPAImage->mTransform.mMatrix.m00 = (aBuffer.ReadInt32() * 7.6293945e-7f) / mImgScale;
-						aPAImage->mTransform.mMatrix.m01 = (aBuffer.ReadInt32() * 7.6293945e-7f) / mImgScale;
-						aPAImage->mTransform.mMatrix.m10 = (aBuffer.ReadInt32() * 7.6293945e-7f) / mImgScale;
-						aPAImage->mTransform.mMatrix.m11 = (aBuffer.ReadInt32() * 7.6293945e-7f) / mImgScale;
-					}
-					aPAImage->mTransform.mMatrix.m02 = aBuffer.ReadInt16() * 0.05f;
-					aPAImage->mTransform.mMatrix.m12 = aBuffer.ReadInt16() * 0.05f;
-
-					aPAImage->mImageName = aName;
-					if (aPAImage->mImageName.length() == 0) {
-						MixedImagePtr anImage;
-						bool aIsNew = false;
-						gSexyAppBase->mResourceManager->GetImage(anImage, "!whitepixel", NULL, &aIsNew);
-						if (aIsNew)
-						{
-							MemoryImage* aMemImage = ((Image*)anImage)->Cast<MemoryImage>();
-							aMemImage->Create(1, 1);
-							aMemImage->SetImageMode(false, false);
-							*aMemImage->GetBits(0, 0) = 0xFFFFFFFF;
-							aMemImage->CommitBits();
-						}
-						aPAImage->mImage = ((Image*)anImage)->Cast<DeviceImage>();
-					} else {
-						int aPos = 0;
-						while ((int)aName.length() > aPos)
-						{
-							int aCommaPos = aName.find(',', aPos);
-							if (aCommaPos == -1)
-							{
-								Load_GetImage(aPAImage, aPamFileDir, aName.substr(aPos));
-								break;
-							}
-							std::string aOrigName = aName.substr(aPos, aCommaPos - aPos);
-							aPos = aCommaPos + 1;
-							Load_GetImage(aPAImage, aPamFileDir, aOrigName);
-						}
-					}
-
-					if (mMainAnimDef->mError.length() != 0)
-					{
-						aResult = false;
-						goto done;
-					}
-				}
-
-				int aNumSprites = aBuffer.ReadInt16();
-				mMainAnimDef->mSpriteDefVector.resize(aNumSprites);
-				for (int aSpriteNum = 0; aSpriteNum < aNumSprites; aSpriteNum++)
-				{
-					if (!LoadSpriteDef(&aBuffer, &mMainAnimDef->mSpriteDefVector[aSpriteNum]))
-					{
-						aResult = false;
-						goto done;
-					}
-				}
-
-				if (mMainAnimDef->mVersion < 4 || aBuffer.ReadBoolean())
-				{
-					mMainAnimDef->mMainSpriteDef = new PASpriteDef();
-					if (!LoadSpriteDef(&aBuffer, mMainAnimDef->mMainSpriteDef))
-					{
-						aResult = false;
-						goto done;
-					}
-				}
-
-				mMainAnimDef->mLoaded = true;
+				aFlags = Lower(aName.substr(0, aDollarPos));
+				aName = Trim(aName.substr(aDollarPos + 1));
 			}
 		}
+
+		aPAImage->mCols = 1;
+		aPAImage->mRows = 1;
+		int aBracketStart = aName.find('[');
+		int aBracketEnd = aName.find(']');
+		if (aBracketStart != -1 && aBracketEnd != -1 && aBracketStart < aBracketEnd)
+		{
+			std::string aGrid = Lower(aName.substr(aBracketStart + 1, aBracketEnd - aBracketStart - 1));
+			aName = Trim(aName.substr(0, aBracketStart) + aName.substr(aBracketEnd + 1));
+			int aCommaPos = aGrid.find(',');
+			if (aCommaPos != -1)
+			{
+				aPAImage->mCols = atoi(aGrid.substr(0, aCommaPos).c_str());
+				aPAImage->mRows = atoi(aGrid.substr(aCommaPos + 1).c_str());
+			}
+		}
+
+		if (aFlags.find("add") != std::string::npos)
+			aPAImage->mDrawMode = Graphics::DRAWMODE_ADDITIVE;
+
+		if (mMainAnimDef->mVersion < 4)
+		{
+			aPAImage->mOrigWidth = -1;
+			aPAImage->mOrigHeight = -1;
+		}
+		else
+		{
+			aPAImage->mOrigWidth = aBuffer.ReadInt16();
+			aPAImage->mOrigHeight = aBuffer.ReadInt16();
+		}
+
+		if (mMainAnimDef->mVersion == 1)
+		{
+			float aRot = aBuffer.ReadInt16() / 1000.0f;
+			float aSin = sinf(aRot);
+			float aCos = cosf(aRot);
+			aPAImage->mTransform.mMatrix.m00 = aCos;
+			aPAImage->mTransform.mMatrix.m01 = -aSin;
+			aPAImage->mTransform.mMatrix.m10 = aSin;
+			aPAImage->mTransform.mMatrix.m11 = aCos;
+			aPAImage->mTransform.mMatrix.m02 = aBuffer.ReadInt16() / 20.0f;
+			aPAImage->mTransform.mMatrix.m12 = aBuffer.ReadInt16() / 20.0f;
+		}
+		else
+		{
+			aPAImage->mTransform.mMatrix.m00 = aBuffer.ReadInt32() / 1310720.0f / mImgScale;
+			aPAImage->mTransform.mMatrix.m01 = aBuffer.ReadInt32() / 1310720.0f / mImgScale;
+			aPAImage->mTransform.mMatrix.m10 = aBuffer.ReadInt32() / 1310720.0f / mImgScale;
+			aPAImage->mTransform.mMatrix.m11 = aBuffer.ReadInt32() / 1310720.0f / mImgScale;
+			aPAImage->mTransform.mMatrix.m02 = aBuffer.ReadInt16() / 20.0f;
+			aPAImage->mTransform.mMatrix.m12 = aBuffer.ReadInt16() / 20.0f;
+		}
+
+		aPAImage->mImageName = aName;
+		if (aPAImage->mImageName.length() == 0)
+		{
+			bool isNew = false;
+			MixedImagePtr anImage;
+			gSexyAppBase->mResourceManager->GetImage(anImage, "!whitepixel", NULL, &isNew);
+			if (isNew)
+			{
+				MemoryImage* aMemImage = ((Image*)anImage)->Cast<MemoryImage>();
+				aMemImage->Create(1, 1);
+				aMemImage->SetImageMode(false, false);
+				*aMemImage->GetBits() = 0xFFFFFFFF;
+				aMemImage->BitsChanged();
+			}
+			aPAImage->mImage = ((Image*)anImage)->Cast<DeviceImage>();
+		}
+		else
+		{
+			int aCurPos = 0;
+			while (aCurPos < (int)aName.length())
+			{
+				std::string aFileName;
+				int aCommaPos = aName.find(',', aCurPos);
+				if (aCommaPos == -1)
+					aFileName = aName.substr(aCurPos);
+				else
+					aFileName = aName.substr(aCurPos, aCommaPos - aCurPos);
+				Load_GetImage(aPAImage, aFileDir, aFileName);
+				if (aCommaPos == -1)
+					break;
+				aCurPos = aCommaPos + 1;
+			}
+		}
+
+		if (mMainAnimDef->mError.length() != 0)
+			return false;
 	}
 
-done:
-	return aResult;
+	int aNumSprites = aBuffer.ReadInt16();
+	mMainAnimDef->mSpriteDefVector.resize(aNumSprites);
+	for (int aSpriteNum = 0; aSpriteNum < aNumSprites; aSpriteNum++)
+	{
+		if (!LoadSpriteDef(&aBuffer, &mMainAnimDef->mSpriteDefVector[aSpriteNum]))
+			return false;
+	}
+
+	if (mMainAnimDef->mVersion < 4 || aBuffer.ReadBoolean())
+	{
+		mMainAnimDef->mMainSpriteDef = new PASpriteDef();
+		if (!LoadSpriteDef(&aBuffer, mMainAnimDef->mMainSpriteDef))
+			return false;
+	}
+
+	mMainAnimDef->mLoaded = true;
+	return true;
 }
 
 bool PopAnim::LoadSpriteDef(Buffer* theBuffer, PASpriteDef* theSpriteDef)
@@ -711,6 +717,81 @@ bool PopAnim::Play(const std::string& theFrameLabel, bool resetAnim)
 	return Play(mMainSpriteInst->mDef->mWorkAreaStart, resetAnim);
 }
 
+void PopAnim::FrameHit(PASpriteInst* theSpriteInst, PAFrame* theFrame, PAObjectPos* theObjectPos)
+{
+	theSpriteInst->mOnNewFrame = false;
+
+	for (int aCommandNum = 0; aCommandNum < (int)theFrame->mCommandVector.size(); aCommandNum++)
+	{
+		PACommand* aCommand = &theFrame->mCommandVector[aCommandNum];
+		if (aCommand == NULL || (mListener != NULL && mListener->PopAnimCommand(mId, theSpriteInst, aCommand->mCommand, aCommand->mParam)))
+			continue;
+
+		if (Lower(aCommand->mCommand) == "delay")
+		{
+			const std::string& aParam = aCommand->mParam;
+			int aCommaPos = (int)aParam.find(',');
+			if (aCommaPos == -1)
+			{
+				int aDelay = atoi(Trim(aParam).c_str());
+				theSpriteInst->mDelayFrames = (int16)aDelay;
+			}
+			else
+			{
+				int aMin = atoi(Trim(aParam.substr(0, aCommaPos)).c_str());
+				int aMax = atoi(Trim(aParam.substr(aCommaPos + 1)).c_str());
+				if (aMax <= aMin)
+					aMax = aMin + 1;
+				theSpriteInst->mDelayFrames = (int16)(Rand() % (aMax - aMin) + aMin);
+			}
+		}
+		else if (Lower(aCommand->mCommand) == "playsample")
+		{
+			bool isFirst = true;
+			std::string aParams = aCommand->mParam;
+			double aVolume = 1.0;
+			int aPan = 0;
+			double aSteps = 0.0;
+			std::string aSampleName;
+			while (aParams.size() != 0)
+			{
+				std::string aCurParam;
+				int aCommaPos = (int)aParams.find(',');
+				if (aCommaPos == -1)
+					aCurParam = aParams;
+				else
+					aCurParam = aParams.substr(0, aCommaPos);
+
+				if (isFirst)
+				{
+					aSampleName = aCurParam;
+				}
+				else
+				{
+					int aSpacePos;
+					while ((aSpacePos = (int)aCurParam.find(' ')) != -1)
+						aCurParam.erase(aCurParam.begin() + aSpacePos);
+
+					if (strncasecmp(aCurParam.c_str(), "volume=", 7) == 0)
+						StringToDouble(aCurParam.substr(7), &aVolume);
+					else if (strncasecmp(aCurParam.c_str(), "pan=", 4) == 0)
+						StringToInt(aCurParam.substr(4), &aPan);
+					else if (strncasecmp(aCurParam.c_str(), "steps=", 6) == 0)
+						StringToDouble(aCurParam.substr(6), &aSteps);
+				}
+
+				if (aCommaPos == -1)
+					break;
+				isFirst = false;
+				aParams = aParams.substr(aCommaPos + 1);
+			}
+
+			if (mListener != NULL)
+				mListener->PopAnimPlaySample(aSampleName, aPan, aVolume, aSteps);
+		}
+	}
+}
+
 void PopAnim::DoFramesHit(PASpriteInst* theSpriteInst, PAObjectPos* theObjectPos)
 {
 	PAFrame* aCurFrame = &theSpriteInst->mDef->mFrames[(int)theSpriteInst->mFrameNum];
@@ -725,6 +806,68 @@ void PopAnim::DoFramesHit(PASpriteInst* theSpriteInst, PAObjectPos* theObjectPos
 			if (anObjectInst->mSpriteInst != NULL)
 				DoFramesHit(anObjectInst->mSpriteInst, anObjectPos);
 		}
+	}
+}
+
+void PopAnim::IncSpriteInstFrame(PASpriteInst* i_spriteInst, PAObjectPos* i_objectPos, float i_increment)
+{
+	int aLastFrameNum = (int)i_spriteInst->mFrameNum;
+	PAFrame* aLastFrame = &i_spriteInst->mDef->mFrames[aLastFrameNum];
+	if (aLastFrame->mHasStop)
+		return;
+
+	i_spriteInst->mFrameNum += i_increment;
+	if ((int)i_spriteInst->mFrameNum - aLastFrameNum > 1)
+		i_spriteInst->mFrameNum = aLastFrameNum + 1.9f;
+
+	if (i_spriteInst == mMainSpriteInst)
+	{
+		if (!i_spriteInst->mDef->mFrames.back().mHasStop)
+		{
+			if ((int)i_spriteInst->mFrameNum >= i_spriteInst->mDef->mWorkAreaStart + i_spriteInst->mDef->mWorkAreaDuration + 1)
+			{
+				i_spriteInst->mFrameRepeats++;
+				i_spriteInst->mFrameNum -= i_spriteInst->mDef->mWorkAreaDuration + 1;
+			}
+		}
+		else if ((int)i_spriteInst->mFrameNum >= i_spriteInst->mDef->mWorkAreaStart + i_spriteInst->mDef->mWorkAreaDuration)
+		{
+			i_spriteInst->mOnNewFrame = true;
+			i_spriteInst->mFrameNum = i_spriteInst->mDef->mWorkAreaStart + i_spriteInst->mDef->mWorkAreaDuration;
+			if (i_spriteInst->mDef->mWorkAreaDuration != 0)
+			{
+				if (mAnimRunning)
+				{
+					mAnimRunning = false;
+					if (mListener != NULL)
+						mListener->PopAnimStopped(mId);
+				}
+				return;
+			}
+			i_spriteInst->mFrameRepeats++;
+		}
+	}
+	else if ((int)i_spriteInst->mFrameNum >= (int)i_spriteInst->mDef->mFrames.size())
+	{
+		i_spriteInst->mFrameRepeats++;
+		while ((int)i_spriteInst->mFrameNum >= (int)i_spriteInst->mDef->mFrames.size())
+			i_spriteInst->mFrameNum -= (int)i_spriteInst->mDef->mFrames.size();
+	}
+	i_spriteInst->mOnNewFrame = (int)i_spriteInst->mFrameNum != aLastFrameNum;
+	if (i_spriteInst->mOnNewFrame && i_spriteInst->mDelayFrames > 0)
+	{
+		i_spriteInst->mDelayFrames--;
+		i_spriteInst->mOnNewFrame = false;
+		i_spriteInst->mFrameNum = aLastFrameNum;
+		return;
+	}
+
+	for (int i = 0; i < (int)aLastFrame->mFrameObjectPosIndexVector.size(); i++)
+	{
+		int anObjectPosIndex = aLastFrame->mFrameObjectPosIndexVector[i];
+		PAObjectPos* anObjectPos = &i_spriteInst->mDef->mObjectPosVector[anObjectPosIndex];
+		if (anObjectPos->mIsSprite)
+			IncSpriteInstFrame(i_spriteInst->mChildren[anObjectPos->mObjectNum].mSpriteInst, anObjectPos, i_increment);
 	}
 }
 
@@ -808,6 +951,28 @@ void PopAnim::PrepSpriteInstFrame(PASpriteInst* theSpriteInst, PAObjectPos* theO
 				PrepSpriteInstFrame(aChildSpriteInst, anObjectPos);
 				aChildSpriteInst->mLastUpdated = aFrameNum;
 			}
+		}
+	}
+}
+
+void PopAnim::CalcObjectPos(const PASpriteInst* theSpriteInst, const PAObjectPos* objPos, PATransform* theTransform, Color* theColor)
+{
+	*theTransform = objPos->mTransform;
+	*theColor = Color(objPos->mRed, objPos->mGreen, objPos->mBlue, objPos->mAlpha);
+
+	if (mBlendTicksTotal != 0 && mMainSpriteInst == theSpriteInst)
+	{
+		const PAObjectInst* anObjectInst = &theSpriteInst->mChildren[objPos->mObjectNum];
+		if (anObjectInst->mIsBlending)
+		{
+			float aBlendPct = mBlendTicksCur / mBlendTicksTotal;
+			float aSrcPct = 1.0f - aBlendPct;
+			*theTransform = anObjectInst->mBlendSrcTransform.InterpolateTo(*theTransform, aBlendPct);
+			*theColor = Color(
+				(int)(theColor->mRed * aBlendPct + anObjectInst->mBlendSrcColor.mRed * aSrcPct + 0.5f),
+				(int)(theColor->mGreen * aBlendPct + anObjectInst->mBlendSrcColor.mGreen * aSrcPct + 0.5f),
+				(int)(theColor->mBlue * aBlendPct + anObjectInst->mBlendSrcColor.mBlue * aSrcPct + 0.5f),
+				(int)(theColor->mAlpha * aBlendPct + anObjectInst->mBlendSrcColor.mAlpha * aSrcPct + 0.5f));
 		}
 	}
 }
