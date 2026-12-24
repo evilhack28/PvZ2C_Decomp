@@ -981,10 +981,282 @@ bool MemoryImage::BuildTriReps(bool inForceRebuild)
 
 /////////////// TriRepGenerator ///////////////
 
+inline TriRepGenerator::CoverageGrid::CoverageGrid()
+{
+	mGrid = NULL;
+	mGridWidth = 0;
+	mGridHeight = 0;
+}
+
+inline TriRepGenerator::CoverageGrid::~CoverageGrid()
+{
+	if (mGrid)
+		delete[] mGrid;
+}
+
+inline void TriRepGenerator::CoverageGrid::InitFromImage(Sexy::MemoryImage* inImage, Sexy::Rect* inSrcRect, int inGridWidth, int inGridHeight, bool inAdditive, float inMaxFillPct)
+{
+	if (inImage == NULL)
+		return;
+
+	int aImageWidth = inImage->mWidth;
+	int aCelWidth = inSrcRect->mWidth;
+	int aCelHeight = inSrcRect->mHeight;
+	float aWidthStep = (float)inGridWidth / aCelWidth;
+	float aHeightStep = (float)inGridHeight / aCelHeight;
+	int aGridSize = inGridWidth * inGridHeight;
+	uchar* aGrid = new uchar[aGridSize];
+	memset(aGrid, 0, aGridSize);
+	uint* ptr = &inImage->mBits[inSrcRect->mY * aImageWidth + inSrcRect->mX];
+	int aExtraPitch = aImageWidth - aCelWidth;
+	if (inAdditive)
+	{
+		float yAccum = 0.0f;
+		for (int y = 0; y < aCelHeight; y++)
+		{
+			int yBase = (int)yAccum * inGridWidth;
+			int yBaseAbove = (int)(yAccum - aHeightStep) * inGridWidth;
+			int yBaseBelow = (int)(yAccum + aHeightStep) * inGridWidth;
+			float xAccum = 0.0f;
+			for (int x = 0; x < aCelWidth; x++)
+			{
+				uint anAlpha = *ptr >> 24;
+				uint aColor = *ptr & 0xFFFFFF;
+				if (aColor != 0 && anAlpha != 0)
+				{
+					aGrid[yBase + (int)xAccum] = 1;
+					if (x > 0)
+						aGrid[yBase + (int)(xAccum - aWidthStep)] = 1;
+					if (x < aCelWidth - 1)
+						aGrid[yBase + (int)(xAccum + aWidthStep)] = 1;
+					if (y > 0)
+						aGrid[yBaseAbove + (int)xAccum] = 1;
+					if (y < aCelHeight - 1)
+						aGrid[yBaseBelow + (int)xAccum] = 1;
+				}
+				ptr++;
+				xAccum += aWidthStep;
+			}
+			ptr += aExtraPitch;
+			yAccum += aHeightStep;
+		}
+	}
+	else
+	{
+		float yAccum = 0.0f;
+		for (int y = 0; y < aCelHeight; y++)
+		{
+			int yBase = (int)yAccum * inGridWidth;
+			int yBaseAbove = (int)(yAccum - aHeightStep) * inGridWidth;
+			int yBaseBelow = (int)(yAccum + aHeightStep) * inGridWidth;
+			float xAccum = 0.0f;
+			for (int x = 0; x < aCelWidth; x++)
+			{
+				if ((*ptr >> 24) != 0)
+				{
+					aGrid[yBase + (int)xAccum] = 1;
+					if (x > 0)
+						aGrid[yBase + (int)(xAccum - aWidthStep)] = 1;
+					if (x < aCelWidth - 1)
+						aGrid[yBase + (int)(xAccum + aWidthStep)] = 1;
+					if (y > 0)
+						aGrid[yBaseAbove + (int)xAccum] = 1;
+					if (y < aCelHeight - 1)
+						aGrid[yBaseBelow + (int)xAccum] = 1;
+				}
+				ptr++;
+				xAccum += aWidthStep;
+			}
+			ptr += aExtraPitch;
+			yAccum += aHeightStep;
+		}
+	}
+
+	if (inGridHeight > 2)
+	{
+		uchar* aGridPtrAbove = aGrid;
+		uchar* aGridPtr = aGrid + inGridWidth;
+		uchar* aGridPtrBelow = aGrid + inGridWidth * 2;
+		for (int i = 1; i < inGridHeight - 1; i++)
+		{
+			for (int j = 0; j < inGridWidth; j++)
+			{
+				if (!*aGridPtr && *aGridPtrAbove && *aGridPtrBelow)
+					*aGridPtr = 1;
+				aGridPtr++;
+				aGridPtrAbove++;
+				aGridPtrBelow++;
+			}
+		}
+	}
+
+	int aCheckFilledCount = 0;
+	for (int i = 0; i < aGridSize; ++i)
+		aCheckFilledCount += aGrid[i];
+	float aCheckFilledPct = (float)aCheckFilledCount / aGridSize * 100.0f;
+	if (aCheckFilledPct > inMaxFillPct)
+	{
+		delete[] aGrid;
+		return;
+	}
+
+	mGrid = aGrid;
+	mGridWidth = inGridWidth;
+	mGridHeight = inGridHeight;
+}
+
 inline TriRepGenerator::SpanRow::Span::Span()
 {
 	mGroup = -1;
 	mMonotoneOpen = true;
+}
+
+inline TriRepGenerator::PointGroup::BarGroup::Bar::Bar(int inStartX, int inEndX, int inY)
+{
+	mStartX = inStartX;
+	mEndX = inEndX;
+	mY = inY;
+}
+
+inline TriRepGenerator::PointGroup::BarGroup::BarGroup()
+{
+	mLastSpan = NULL;
+}
+
+inline void TriRepGenerator::PointGroup::InitChainHead(Point* inChainHead)
+{
+	inChainHead->mType = Point::PT_ChainHead;
+	inChainHead->mChainNext = inChainHead->mChainPrev = inChainHead;
+	inChainHead->mChainHead = NULL;
+}
+
+inline TriRepGenerator::PointGroup::PointGroup()
+{
+}
+
+inline TriRepGenerator::PointGroup::~PointGroup()
+{
+	int aPointCount = mPoints.size();
+	for (int i = 0; i < aPointCount; i++)
+		delete mPoints[i];
+}
+
+inline void TriRepGenerator::PointGroup::Init()
+{
+	InitChainHead(&mLeftChain);
+	InitChainHead(&mRightChain);
+}
+
+inline void TriRepGenerator::PointGroup::AddChainPoint(PointGroup::Point* inChainHead, int inX, int inY, Point::EPointType inType)
+{
+	PointGroup::Point* p = new PointGroup::Point;
+	p->x = inX;
+	p->y = inY;
+	p->mType = inType;
+	p->mChainNext = inChainHead;
+	p->mChainPrev = inChainHead->mChainPrev;
+	p->mChainNext->mChainPrev = p->mChainPrev->mChainNext = p;
+	p->mChainHead = inChainHead;
+	mPoints.push_back(p);
+}
+
+inline void TriRepGenerator::PointGroup::AddLeftChainPoint(int inX, int inY, Point::EPointType inType)
+{
+	AddChainPoint(&mLeftChain, inX, inY, inType);
+}
+
+inline void TriRepGenerator::PointGroup::AddRightChainPoint(int inX, int inY, Point::EPointType inType)
+{
+	AddChainPoint(&mRightChain, inX, inY, inType);
+}
+
+inline void TriRepGenerator::PointGroup::RemoveRedundantPoints()
+{
+	int aRemovedCount;
+	do
+	{
+		aRemovedCount = 0;
+		PointGroup::Point* aChains[2] = { &mLeftChain, &mRightChain };
+		for (int iChain = 0; iChain < 2; ++iChain)
+		{
+			PointGroup::Point* aChainHead = aChains[iChain];
+			PointGroup::Point* next;
+			for (PointGroup::Point* p = aChainHead->mChainNext; p != aChainHead; p = next)
+			{
+				next = p->mChainNext;
+				if (p->mType == Point::PT_Default && p->mChainPrev->mType != Point::PT_ChainHead && p->mChainNext->mType != Point::PT_ChainHead)
+				{
+					int nextDeltaX = p->mChainNext->x - p->x;
+					int nextDeltaY = p->mChainNext->y - p->y;
+					int prevDeltaX = p->x - p->mChainPrev->x;
+					int prevDeltaY = p->y - p->mChainPrev->y;
+					bool canRemove = false;
+					if (nextDeltaX == 0)
+					{
+						if (prevDeltaX == 0)
+							canRemove = true;
+					}
+					else if (prevDeltaX != 0)
+					{
+						float nextSlope = (float)nextDeltaY / nextDeltaX;
+						float prevSlope = (float)prevDeltaY / prevDeltaX;
+						if (fabsf(nextSlope - prevSlope) < 0.000001f)
+							canRemove = true;
+					}
+					if (canRemove)
+					{
+						p->mChainNext->mChainPrev = p->mChainPrev;
+						p->mChainPrev->mChainNext = p->mChainNext;
+						p->mChainNext = p->mChainPrev = p;
+						p->mType = Point::PT_Removed;
+						++aRemovedCount;
+					}
+				}
+			}
+		}
+		for (int iChain = 0; iChain < 2; ++iChain)
+		{
+			PointGroup::Point* aChainHead = aChains[iChain];
+			PointGroup::Point* next;
+			for (PointGroup::Point* p = aChainHead->mChainNext; p != aChainHead; p = next)
+			{
+				next = p->mChainNext;
+				if (p->mType == Point::PT_Default && next->mType == Point::PT_Default && next->mChainNext->mType == Point::PT_Default)
+				{
+					int firstDeltaX = next->x - p->x;
+					int firstDeltaY = next->y - p->y;
+					int secondDeltaX = next->mChainNext->x - next->x;
+					int secondDeltaY = next->mChainNext->y - next->y;
+					if (iChain == 0)
+					{
+						if (firstDeltaX > 0 && firstDeltaY == firstDeltaX && secondDeltaX == 0 && secondDeltaY <= 4)
+							next->mType = Point::PT_PendingRemove;
+						else if (secondDeltaX < 0 && secondDeltaY == -secondDeltaX && firstDeltaX == 0 && firstDeltaY <= 4)
+							next->mType = Point::PT_PendingRemove;
+					}
+					else
+					{
+						if (firstDeltaX < 0 && firstDeltaY == -firstDeltaX && secondDeltaX == 0 && secondDeltaY <= 4)
+							next->mType = Point::PT_PendingRemove;
+						else if (secondDeltaX > 0 && secondDeltaY == secondDeltaX && firstDeltaX == 0 && firstDeltaY <= 4)
+							next->mType = Point::PT_PendingRemove;
+					}
+				}
+			}
+			for (PointGroup::Point* p = aChainHead->mChainNext; p != aChainHead; p = next)
+			{
+				next = p->mChainNext;
+				if (p->mType == Point::PT_PendingRemove)
+				{
+					p->mChainNext->mChainPrev = p->mChainPrev;
+					p->mChainPrev->mChainNext = p->mChainNext;
+					p->mChainNext = p->mChainPrev = p;
+					p->mType = Point::PT_Removed;
+					++aRemovedCount;
+				}
+			}
+		}
+	} while (aRemovedCount != 0);
 }
 
 inline TriRepGenerator::SpanSet::SpanSet()

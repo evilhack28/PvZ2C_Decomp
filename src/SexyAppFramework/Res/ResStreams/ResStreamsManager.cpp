@@ -10,10 +10,13 @@
 #include "SexyAppFramework/ResStreamsManager.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
 #include "SexyAppFramework/SexyTime.h"
+#include "SexyAppFramework/PrimeText/PrimeText.h"
 
 using namespace Sexy;
 
 bool CheckFileTag(std::string, std::string);
+
+static PrimeTypeface* sDebugTypeface;
 
 static void Align(uint32& theSize, int theBytes)
 {
@@ -198,6 +201,55 @@ bool ResStreamsManager::IsCompositeChildActive(ResStreamCompositeDescriptor::Chi
 	return true;
 }
 
+bool ResStreamsManager::LoadGroup(uint32 theGroupId)
+{
+	if (theGroupId == UNKNOWN_GROUP)
+		return false;
+	if (!CanLoadGroup(theGroupId))
+		return false;
+	if (IS_COMPOSITE_GROUP(theGroupId))
+	{
+		uint32 aCompositeId = GET_COMPOSITE_GROUP(theGroupId);
+		RSBDesc* aRsbDesc = NULL;
+		std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+		for (; anItr != mRsbList.end(); ++anItr)
+		{
+			RSBDesc* aDesc = *anItr;
+			if (aDesc && aCompositeId < aDesc->mBaseIndex + aDesc->mNumGroups)
+			{
+				aRsbDesc = aDesc;
+				break;
+			}
+		}
+		if (!aRsbDesc)
+			return false;
+		ResStreamCompositeDescriptor* aComposite = GetComposite(aCompositeId);
+		for (uint32 i = 0; i < aComposite->children_count; i++)
+		{
+			if (IsCompositeChildActive(aComposite->children[i]))
+			{
+				if (!LoadGroup(aRsbDesc, aComposite->children[i].group_id))
+					return false;
+			}
+		}
+		return true;
+	}
+	RSBDesc* aRsbDesc = NULL;
+	uint32 aLocalId = -1;
+	std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (aDesc && theGroupId < aDesc->mBaseIndex + aDesc->mNumGroups)
+		{
+			aRsbDesc = aDesc;
+			aLocalId = theGroupId - aDesc->mBaseIndex;
+			break;
+		}
+	}
+	return LoadGroup(aRsbDesc, aLocalId);
+}
+
 bool ResStreamsManager::LoadGroup(RSBDesc* pRsbDesc, uint32 theGroupId)
 {
 	if (!pRsbDesc || theGroupId == UNKNOWN_GROUP)
@@ -337,9 +389,145 @@ ResStreamsManager::GroupStatus ResStreamsManager::GetGroupStatus(const std::stri
 	return GetGroupStatus(LookupGroup(theGroupName));
 }
 
+ResStreamsManager::GroupStatus ResStreamsManager::GetGroupStatus(uint32 theGroupId)
+{
+	if (theGroupId == UNKNOWN_GROUP)
+		return NOT_RESIDENT;
+
+	if (IS_COMPOSITE_GROUP(theGroupId))
+	{
+		uint32 aCompositeId = GET_COMPOSITE_GROUP(theGroupId);
+		RSBDesc* aRsbDesc = NULL;
+		std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+		for (; anItr != mRsbList.end(); ++anItr)
+		{
+			RSBDesc* aDesc = *anItr;
+			if (aDesc && aCompositeId < aDesc->mBaseIndex + aDesc->mNumGroups)
+			{
+				aRsbDesc = aDesc;
+				break;
+			}
+		}
+
+		if (!aRsbDesc)
+			return NOT_RESIDENT;
+
+		ResStreamCompositeDescriptor* aComposite = GetComposite(aCompositeId);
+		GroupStatus aStatus = RESIDENT;
+		for (uint32 i = 0; i < aComposite->children_count; i++)
+		{
+			if (IsCompositeChildActive(aComposite->children[i]))
+			{
+				GroupStatus aChildStatus = aRsbDesc->mGroups[aComposite->children[i].group_id].GetStatus();
+				if (aChildStatus < aStatus)
+					aStatus = aChildStatus;
+			}
+		}
+
+		return aStatus;
+	}
+
+	RSBDesc* aRsbDesc = NULL;
+	uint32 aLocalId = -1;
+	std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (aDesc && theGroupId < aDesc->mBaseIndex + aDesc->mNumGroups)
+		{
+			aRsbDesc = aDesc;
+			aLocalId = theGroupId - aDesc->mBaseIndex;
+			break;
+		}
+	}
+
+	if (!aRsbDesc)
+		return NOT_RESIDENT;
+
+	return aRsbDesc->mGroups[aLocalId].GetStatus();
+}
+
 bool ResStreamsManager::CanLoadGroup(const std::string theGroupName)
 {
 	return CanLoadGroup(LookupGroup(theGroupName));
+}
+
+bool ResStreamsManager::GetFileLocation(uint32 theGroupId, const std::string& theFileName, uint32* theIndex, uint32* theSize) const
+{
+	RSBDesc* aRsbDesc = NULL;
+	uint32 aLocalId = 0;
+	std::list<RSBDesc*>::const_iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (aDesc && theGroupId < aDesc->mBaseIndex + aDesc->mNumGroups)
+		{
+			aRsbDesc = aDesc;
+			aLocalId = theGroupId - aDesc->mBaseIndex;
+			break;
+		}
+	}
+
+	if (!aRsbDesc)
+		return false;
+
+	ResStreamFileLocationInfo* aLocation = (ResStreamFileLocationInfo*)aRsbDesc->mGroups[aLocalId].GetFileIndexData(theFileName);
+	if (!aLocation)
+		return false;
+
+	*theIndex = aRsbDesc->mGroups[aLocalId].mFileLocation + aLocation->location + aRsbDesc->mGroups[aLocalId].mDesc->data_resident_location;
+	*theSize = aLocation->size;
+	return true;
+}
+
+bool ResStreamsManager::CanLoadGroup(uint32 theGroupId)
+{
+	if (theGroupId == UNKNOWN_GROUP)
+		return false;
+
+	if (IS_COMPOSITE_GROUP(theGroupId))
+	{
+		uint32 aCompositeId = GET_COMPOSITE_GROUP(theGroupId);
+		RSBDesc* aRsbDesc = NULL;
+		std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+		for (; anItr != mRsbList.end(); ++anItr)
+		{
+			RSBDesc* aDesc = *anItr;
+			if (aDesc && aCompositeId < aDesc->mBaseIndex + aDesc->mNumGroups)
+			{
+				aRsbDesc = aDesc;
+				break;
+			}
+		}
+
+		ResStreamCompositeDescriptor* aComposite = GetComposite(aCompositeId);
+		for (uint32 i = 0; i < aComposite->children_count; i++)
+		{
+			if (IsCompositeChildActive(aComposite->children[i]))
+			{
+				if (!aRsbDesc->mGroups[aComposite->children[i].group_id].CanLoad())
+					return false;
+			}
+		}
+
+		return true;
+	}
+
+	RSBDesc* aRsbDesc = NULL;
+	uint32 aLocalId = 0;
+	std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (aDesc && theGroupId < aDesc->mBaseIndex + aDesc->mNumGroups)
+		{
+			aRsbDesc = aDesc;
+			aLocalId = theGroupId - aDesc->mBaseIndex;
+			break;
+		}
+	}
+
+	return aRsbDesc->mGroups[aLocalId].CanLoad();
 }
 
 void ResStreamsManager::PurgeResidentData(uint32 i_groupId)
@@ -1169,6 +1357,105 @@ uint8* ResStreamsManager::GetLoadedFileData(const std::string& theFileName, uint
 	}
 
 	return NULL;
+}
+
+/////////////// Debug ///////////////
+
+void ResStreamsManager::DebugDraw(Graphics* g, const Rect& aRegion)
+{
+	g->PushState();
+	g->SetColor(Color(0x8f000000));
+	g->FillRect(g->mClipRect);
+	g->Translate(aRegion.mX, aRegion.mY);
+
+	if (!sDebugTypeface)
+		sDebugTypeface = PrimeText::Instance()->TypefaceDefault();
+
+	uint64 aTotalTime = 0;
+	DebugDrawText(g, _S("ResStreamsManager Debug View"), 10, 10, aRegion.mWidth - 10, -1);
+	std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aRsbDesc = *anItr;
+		if (aRsbDesc)
+		{
+			for (uint32 i = 0; i < aRsbDesc->mNumPools; i++)
+			{
+				ResStreamsPool* aPool = &aRsbDesc->mPools[i];
+				if (aPool->mAllocated)
+				{
+					for (uint32 j = 0; j < aPool->mNumInstances; j++)
+					{
+						ResStreamsGroup* aGroup = aPool->mOccupant[j];
+						if (aGroup)
+							aTotalTime += aGroup->mTotalLoadTime;
+					}
+				}
+			}
+		}
+	}
+
+	SexyString aText = StrFormat(_S("Total time (to load these groups): %ls ms"), UCommaSeparate((uint32)aTotalTime).c_str());
+	DebugDrawText(g, aText, -10, 10, aRegion.mWidth, 1);
+	g->SetColor(Color(Color::Black));
+	g->FillRect(0, 18, aRegion.mWidth, 3);
+	g->SetColor(Color(Color::White));
+	g->FillRect(0, 19, aRegion.mWidth, 1);
+
+	int aX = 10;
+	int aY = 48;
+	for (anItr = mRsbList.begin(); anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aRsbDesc = *anItr;
+		if (aRsbDesc)
+		{
+			for (uint32 i = 0; i < aRsbDesc->mNumPools; i++)
+			{
+				if (aRsbDesc->mPools[i].mAllocated)
+				{
+					g->SetColor(Color(Color::White));
+					DebugDrawText(g, StringToSexyString(aRsbDesc->mPools[i].mName), aX, aY - 8, aRegion.mWidth, -1);
+					for (uint32 j = 0; j < aRsbDesc->mPools[i].mNumInstances; j++)
+					{
+						int aBoxY = aY - 2 + j * 40;
+						int aRowY = aBoxY + 2;
+
+						g->SetColor(Color(Color::Black));
+						g->DrawRect(aX - 2, aBoxY, 304, 44);
+						g->SetColor(Color(Color::Black));
+						g->DrawRect(aX, aRowY, 300, 40);
+						g->SetColor(Color(Color::White));
+						g->DrawRect(aX - 1, aBoxY + 1, 302, 42);
+						ResStreamsGroup* aGroup = aRsbDesc->mPools[i].mOccupant[j];
+						if (aGroup)
+						{
+							g->SetColor(Color(0xff008020));
+							g->FillRect(aX, aRowY, 300, 40);
+							if (aGroup->mStatus == RESIDENT)
+								DebugDrawText(g, StrFormat(_S("Load Time: %ls ms"), UCommaSeparate(aGroup->mTotalLoadTime).c_str()), aX + 20, aBoxY + 30, aRegion.mWidth, -1);
+						}
+					}
+
+					aY += aRsbDesc->mPools[i].mNumInstances * 40 + 32;
+					if (i != aRsbDesc->mNumPools - 1 && aY + aRsbDesc->mPools[i + 1].mNumInstances * 40 + 32 > (uint32)aRegion.mHeight)
+					{
+						aX += 332;
+						aY = 48;
+					}
+				}
+			}
+		}
+	}
+
+	g->PopState();
+}
+
+void ResStreamsManager::DebugDrawText(Graphics* g, SexyString text, int x, int y, int width, int justify)
+{
+	EA::Text::HAlignment aAlignment = EA::Text::kHALeft;
+	if (justify == 1)
+		aAlignment = EA::Text::kHARight;
+	sDebugTypeface->DrawString_Line(g, (float)x, (float)y, (float)width, text, aAlignment, Color::Invalid, NULL);
 }
 
 /////////////// Lifecycle ///////////////

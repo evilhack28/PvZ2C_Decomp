@@ -206,7 +206,11 @@ void*                    gpAssertionFailureFunctionContext = NULL;
         return p;
     }
 
-    extern "C" void FFFree(void* p);
+    extern "C" void FFFree(void* p)
+    {
+        gpCoreAllocator->Free((uint32_t*)p - 1);
+    }
+
 
     extern "C" void* FFRealloc(void* p, size_t n)
     {
@@ -311,7 +315,25 @@ EATEXT_API void Shutdown()
             static FontServer* gpFontServer = NULL;
             static FontServer* gpFontServerAllocated = NULL;
 
-            FontServer* GetFontServer(bool bCreateIfNotFound);
+            FontServer* GetFontServer(bool bCreateIfNotFound)
+            {
+                if(!gpFontServer && bCreateIfNotFound)
+                {
+                    if(!gpFontServerAllocated)
+                    {
+                        if(!gpCoreAllocator)
+                            gpCoreAllocator = EA::Allocator::ICoreAllocator::GetDefaultAllocator();
+
+                        gpFontServerAllocated = CORE_NEW(gpCoreAllocator, EATEXT_ALLOC_PREFIX "FontServer", 0) FontServer;
+                    }
+
+                    gpFontServer = gpFontServerAllocated;
+                    gpFontServer->Init();
+                }
+
+                return gpFontServer;
+            }
+
 
             FontServer* SetFontServer(FontServer* pFontServer)
             {

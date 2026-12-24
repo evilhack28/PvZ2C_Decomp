@@ -12,10 +12,8 @@
 #include "IDiagDriver.h"
 #include "Buffer.h"
 
-namespace Sexy
-{
-std::string Hash(const std::string& theString);
-}
+#include "Base64.h"
+#include "Crypt/sha256.h"
 
 using namespace Sexy;
 
@@ -28,6 +26,30 @@ static const std::string kGatsSchemaName = "GATS";
 static const std::string kDefaultCopernicusServer = "http://stats.popcap.com.cn/";
 
 static MetricsManager* sSharedMetricsManager = NULL;
+
+/////////////// Hash ///////////////
+
+namespace Sexy
+{
+
+std::string Hash(const std::string& theString)
+{
+	SHA256Context aContext;
+	uint8 aDigest[SHA256_DIGEST_LENGTH];
+	SHA256Init(&aContext);
+	SHA256Update(&aContext, (const uint8*)"nonisrevenge902!0", sizeof("nonisrevenge902!0"));
+	SHA256Update(&aContext, (const uint8*)theString.data(), theString.length());
+	SHA256Final(&aContext, aDigest);
+
+	Base64 aBase64;
+	uchar* aBuffer = new uchar[aBase64.SizeForEncodeBuffer(SHA256_DIGEST_LENGTH)];
+	size_t aLength = aBase64.Encode(aBuffer, aDigest, SHA256_DIGEST_LENGTH);
+	std::string aResult((char*)aBuffer, aLength);
+	delete[] aBuffer;
+	return aResult;
+}
+
+}
 
 /////////////// Lifecycle ///////////////
 
@@ -606,6 +628,14 @@ void MetricsManager::EnsureNetworkServiceManager()
 
 void MetricsManager::RequestThrottles()
 {
+}
+
+void MetricsManager::EnsureGatsThrottleFreshness()
+{
+	time_t now = time(NULL);
+	IHttpDriver::NetworkStatus status = gSexyAppBase->mHttpDriver->GetNetworkStatus();
+	if (!mRequestThrottleIssued && mMetricsEnabled && status != IHttpDriver::NET_NOT_REACHABLE && now - mGatsTimestamp > 300 && now - mErrorTimestamp > 300)
+		RequestThrottles();
 }
 
 void MetricsManager::ResetOpenURL()

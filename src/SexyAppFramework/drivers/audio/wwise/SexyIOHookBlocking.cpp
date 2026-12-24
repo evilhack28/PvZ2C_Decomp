@@ -52,35 +52,35 @@ AKRESULT SexyIOHookBlocking::Open_Aux(std::string thePathName, AkOpenMode in_eOp
 {
 	AkFileHandle aFile = 0;
 	AKRESULT eResult;
-	if (Sexy::gSexyAppBase->mResStreamsManager != NULL)
+	if (Sexy::gSexyAppBase->mResStreamsManager != NULL && Sexy::gSexyAppBase->mResStreamsManager->IsInitialized("dynamic.rsb"))
 	{
-		if (Sexy::gSexyAppBase->mResStreamsManager->IsInitialized("dynamic.rsb"))
+		uint32 aGroupId = Sexy::gSexyAppBase->mResStreamsManager->GetGroupForFile(thePathName, false, false);
+		if (aGroupId != 0xFFFFFFFF)
 		{
-			uint32 aGroupId = Sexy::gSexyAppBase->mResStreamsManager->GetGroupForFile(thePathName, false, false);
-			if (aGroupId != 0xFFFFFFFF)
+			if (!Sexy::gSexyAppBase->mResStreamsManager->IsGroupLoaded(aGroupId))
 			{
-				if (!Sexy::gSexyAppBase->mResStreamsManager->IsGroupLoaded(aGroupId))
-				{
 				std::string aRSBPath = Sexy::gSexyAppBase->mResStreamsManager->GetRSBPath(aGroupId);
-					const char* aRSBFile = aRSBPath.c_str();
-					if (aFile != 0 || CAkFileHelpers::OpenFile(aRSBFile, in_eOpenMode, false, false, aFile) == AK_Success)
+				const char* aRSBFile = aRSBPath.c_str();
+				eResult = AK_Success;
+				if (aFile == 0)
+					eResult = CAkFileHelpers::OpenFile(aRSBFile, in_eOpenMode, false, false, aFile);
+				if (eResult == AK_Success)
+				{
+					out_fileDesc.hFile = aFile;
+					eResult = AK_Fail;
+					Sexy::gSexyAppBase->mResStreamsManager->LoadGroupFileIndex(aGroupId);
+					uint32 aIndex;
+					uint32 aSize;
+					if (Sexy::gSexyAppBase->mResStreamsManager->GetFileLocation(aGroupId, thePathName, &aIndex, &aSize))
 					{
-						out_fileDesc.hFile = aFile;
-						eResult = AK_Fail;
-						Sexy::gSexyAppBase->mResStreamsManager->LoadGroupFileIndex(aGroupId);
-						uint32 aIndex;
-						uint32 aSize;
-						if (Sexy::gSexyAppBase->mResStreamsManager->GetFileLocation(aGroupId, thePathName, &aIndex, &aSize))
-						{
-							eResult = AK_Success;
-							out_fileDesc.iFileSize = aSize;
-							out_fileDesc.uSector = aIndex + mRSBOffset;
-							out_fileDesc.deviceID = m_deviceID;
-							out_fileDesc.pCustomParam = NULL;
-							out_fileDesc.uCustomParamSize = 0;
-						}
-						goto done;
+						eResult = AK_Success;
+						out_fileDesc.iFileSize = aSize;
+						out_fileDesc.uSector = aIndex + mRSBOffset;
+						out_fileDesc.deviceID = m_deviceID;
+						out_fileDesc.pCustomParam = NULL;
+						out_fileDesc.uCustomParamSize = 0;
 					}
+					goto done;
 				}
 			}
 		}
@@ -88,15 +88,19 @@ AKRESULT SexyIOHookBlocking::Open_Aux(std::string thePathName, AkOpenMode in_eOp
 	{
 		std::string aFullPath = Sexy::gSexyAppBase->mFileDriver->GetLoadDataPath() + thePathName;
 		const char* aFullFile = aFullPath.c_str();
-		eResult = AK_Fail;
-		if (aFile != 0 || (eResult = CAkFileHelpers::OpenFile(aFullFile, in_eOpenMode, false, false, aFile)) == AK_Success)
+		eResult = AK_Success;
+		if (aFile == 0)
+			eResult = CAkFileHelpers::OpenFile(aFullFile, in_eOpenMode, false, false, aFile);
+		if (eResult == AK_Success)
 		{
 			out_fileDesc.hFile = aFile;
-			eResult = AK_Fail;
 			struct stat aStat;
-			if (stat(aFullFile, &aStat) == 0)
+			if (stat(aFullFile, &aStat) != 0)
 			{
-				eResult = AK_Success;
+				eResult = AK_Fail;
+			}
+			else
+			{
 				out_fileDesc.iFileSize = 0;
 				out_fileDesc.uSector = 0;
 				out_fileDesc.deviceID = m_deviceID;

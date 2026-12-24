@@ -9,6 +9,7 @@
 #include "SexyAppFramework/drivers/graphics/android/AndroidRenderDeviceES20.h"
 #include "SexyAppFramework/drivers/graphics/android/AndroidGL20RenderEffect.h"
 #include "SexyAppFramework/drivers/graphics/android/AndroidGL20RenderDevice.h"
+#include "SexyAppFramework/ImageLib/ImageLib.h"
 
 using namespace Sexy;
 using namespace PopFXFormat;
@@ -33,6 +34,19 @@ static void MultiplyMatrix(SexyMatrix4* out, const SexyMatrix4* a, const SexyMat
 	out->m31 = a->m30 * b->m01 + a->m31 * b->m11 + a->m32 * b->m21 + a->m33 * b->m31;
 	out->m32 = a->m30 * b->m02 + a->m31 * b->m12 + a->m32 * b->m22 + a->m33 * b->m32;
 	out->m33 = a->m30 * b->m03 + a->m31 * b->m13 + a->m32 * b->m23 + a->m33 * b->m33;
+}
+
+static bool ImageHasAlpha(ImageLib::Image* theImage)
+{
+	uint32* aBits = theImage->GetBits();
+	int aSize = theImage->mWidth * theImage->mHeight;
+	while (aSize--)
+	{
+		if ((*aBits & 0xFF000000) != 0xFF000000)
+			return true;
+		aBits++;
+	}
+	return false;
 }
 
 static bool CompileShader(GLuint* outShader, GLenum theType, const char* theSource)
@@ -86,6 +100,267 @@ RenderDevice3D* Sexy::CreateGL20RenderDevice(IGraphicsDriver* theDriver)
 {
 	return new AndroidRenderDeviceES20(theDriver);
 }
+
+void Sexy::SetGL20RenderTargetImage(RenderDevice3D* theDevice, Image* theImage)
+{
+	((AndroidRenderDeviceES20*)theDevice)->SetRenderTarget(theImage);
+}
+
+void Sexy::SetGL20BackbufferImages(AndroidAppDriver* theAppDriver, RenderDevice3D* theDevice, Image* theImage, Image* theSwappableImage)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	if (theImage->GetRenderData() == NULL)
+	{
+		AndroidRenderDeviceES20::TextureData* aData = new AndroidRenderDeviceES20::TextureData(aDevice);
+		theImage->SetRenderData(aData);
+		aData->mTexPieceWidth = aData->mWidth = theImage->mWidth;
+		aData->mTexPieceHeight = aData->mHeight = theImage->mHeight;
+		aData->mTexVecHeight = aData->mTexVecWidth = 1;
+		aData->mPixelFormat = PixelFormat_X8R8G8B8;
+		aData->mTextures.resize(1);
+		aData->mMaxTotalV = aData->mMaxTotalU = 1.0f;
+		aData->mImageFlags = theImage->GetImageFlags();
+
+		AndroidRenderDeviceES20::TextureDataPiece& aPiece = aData->mTextures[0];
+		aPiece.mHeight = theImage->mHeight;
+		aPiece.mWidth = theImage->mWidth;
+		aPiece.mTexture = 0;
+
+		aData->mExtraData.mFromRSB = true;
+		aData->mOptimizedLoad = true;
+		aData->mExtraData.mDeleteFBO = false;
+		aData->mExtraData.mFBO = Android::Graphics::GetGLViewSysFBO(theAppDriver);
+	}
+
+	aDevice->mCurOrthoImage = theImage;
+	if (theAppDriver->mApp->mAllowSwapScreenImage && theAppDriver->mApp->FrameNeedsSwapScreenImage())
+	{
+		aDevice->SetBackbufferImage(theSwappableImage);
+		SetGL20RenderTargetImage(theDevice, theSwappableImage);
+	}
+	else
+	{
+		aDevice->SetBackbufferImage(theImage);
+		SetGL20RenderTargetImage(theDevice, theImage);
+	}
+	glClear(GL_COLOR_BUFFER_BIT);
+}
+
+void Sexy::SetGL20RenderTargetFBO(RenderDevice3D* theDevice, uint32 theFBO)
+{
+	((AndroidRenderDeviceES20*)theDevice)->SetRenderTargetFBO(theFBO);
+}
+
+void Sexy::SetGL20FramebufferSize(RenderDevice3D* theDevice, int theWidth, int theHeight)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	aDevice->mWidth = theWidth;
+	aDevice->mHeight = theHeight;
+}
+
+void Sexy::SetGL20RenderModeFlags(RenderDevice3D* theDevice, uint32 theFlags)
+{
+	((AndroidRenderDeviceES20*)theDevice)->mRenderModeFlags = theFlags;
+}
+
+/////////////// Images ///////////////
+
+DeviceImage* Sexy::GetGL20ImageFromResStream(RenderDevice3D* theDevice, const std::string& theFileName, void* theRenderData, ResStreamFileGPULocationInfo* locationInfo)
+{
+	DeviceImage* anImage = new DeviceImage();
+	anImage->mFilePath = theFileName;
+	anImage->mBits = NULL;
+	anImage->mWidth = locationInfo->atlas_width;
+	anImage->mHeight = locationInfo->atlas_height;
+	anImage->mHasAlpha = true;
+	anImage->SetRenderData(theRenderData);
+	return anImage;
+}
+
+DeviceImage* Sexy::GetGL20OptimizedImage(RenderDevice3D* theDevice, ImageLib::Image* aSrcImage, bool commitBits, bool allowTriReps, bool shouldDeleteSrcImage)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	bool nonPow2 = !aDevice->mTextureSizeMustBePow2;
+	bool hasAlpha = ImageHasAlpha(aSrcImage);
+	uint32* aBits = aSrcImage->GetBits();
+	ushort* aDest = (ushort*)aBits;
+	int aSize = aSrcImage->mWidth * aSrcImage->mHeight;
+	if (hasAlpha)
+	{
+		while (aSize-- > 0)
+		{
+			uint32 aPixel = *aBits++;
+			uint32 r = (((aPixel >> 16) & 0xFF) >> 4) << 12;
+			uint32 g = (((aPixel >> 8) & 0xFF) >> 4) << 8;
+			uint32 b = (aPixel & 0xFF) >> 4;
+			b <<= 4;
+			uint32 a = aPixel >> 28;
+			*aDest++ = r | g | b | a;
+		}
+	}
+	else
+	{
+		while (aSize-- > 0)
+		{
+			uint32 aPixel = *aBits++;
+			ushort b = aPixel & 0xFF;
+			ushort g = (aPixel >> 8) & 0xFF;
+			ushort r = (aPixel >> 16) & 0xFF;
+			*aDest++ = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+		}
+	}
+
+	int aTexWidth;
+	int aTexHeight;
+	if (nonPow2)
+	{
+		aTexWidth = aSrcImage->mWidth;
+		aTexHeight = aSrcImage->mHeight;
+	}
+	else
+	{
+		aTexWidth = GetClosestPowerOf2Above(aSrcImage->mWidth);
+		aTexHeight = GetClosestPowerOf2Above(aSrcImage->mHeight);
+		aTexWidth = std::max(16, aTexWidth);
+		aTexHeight = std::max(16, aTexHeight);
+	}
+
+	DeviceImage* anImage = new DeviceImage();
+	anImage->mWidth = aSrcImage->mWidth;
+	anImage->mHeight = aSrcImage->mHeight;
+	anImage->mHasAlpha = hasAlpha;
+	anImage->mBits = NULL;
+
+	AndroidRenderDeviceES20::TextureData* aData = new AndroidRenderDeviceES20::TextureData(aDevice);
+	anImage->SetRenderData(aData);
+	aData->mWidth = aSrcImage->mWidth;
+	aData->mHeight = aSrcImage->mHeight;
+	aData->mTexPieceWidth = aTexWidth;
+	aData->mTexPieceHeight = aTexHeight;
+	aData->mTexVecWidth = 1;
+	aData->mTexVecHeight = 1;
+	aData->mPixelFormat = PixelFormat_A8R8G8B8;
+	aData->mTextures.resize(1);
+	aData->mMaxTotalU = aSrcImage->mWidth / (float)aTexWidth;
+	aData->mMaxTotalV = aSrcImage->mHeight / (float)aTexHeight;
+	aData->mImageFlags = anImage->GetImageFlags();
+	aData->mOptimizedLoad = true;
+
+	AndroidRenderDeviceES20::TextureDataPiece& aPiece = aData->mTextures[0];
+	aPiece.mWidth = aTexWidth;
+	aPiece.mHeight = aTexHeight;
+
+	Android::Graphics::SetGLViewContext((AndroidAppDriver*)gSexyAppBase->mAppDriver);
+	glGetError();
+	GLint anOldTexture;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &anOldTexture);
+	GLint anOldAlignment;
+	glGetIntegerv(GL_UNPACK_ALIGNMENT, &anOldAlignment);
+	glGetError();
+	glGenTextures(1, &aPiece.mTexture.tex);
+	OpenGLIdRegistry::StaticRegisterIds(1, &aPiece.mTexture.tex);
+	glGetError();
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+	glGetError();
+	glBindTexture(GL_TEXTURE_2D, aPiece.mTexture.tex);
+	glGetError();
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	if (nonPow2 || (aSrcImage->mWidth == aTexWidth && aSrcImage->mHeight == aTexHeight))
+	{
+		if (hasAlpha)
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, aSrcImage->mWidth, aSrcImage->mHeight, 0, GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, aSrcImage->GetBits());
+		else
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, aSrcImage->mWidth, aSrcImage->mHeight, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, aSrcImage->GetBits());
+	}
+	else
+	{
+		if (hasAlpha)
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, aTexWidth, aTexHeight, 0, GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, NULL);
+			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, aSrcImage->mWidth, aSrcImage->mHeight, GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, aSrcImage->GetBits());
+		}
+		else
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, aTexWidth, aTexHeight, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
+			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, aSrcImage->mWidth, aSrcImage->mHeight, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, aSrcImage->GetBits());
+		}
+	}
+	glGetError();
+	glBindTexture(GL_TEXTURE_2D, anOldTexture);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, anOldAlignment);
+	if (shouldDeleteSrcImage)
+		delete aSrcImage;
+	return anImage;
+}
+
+DeviceImage* Sexy::GetGL20OptimizedImage(RenderDevice3D* theDevice, const std::string& theFilename, bool commitBits, bool allowTriReps)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	ImageLib::Image* aSrcImage = ImageLib::GetImage(theFilename);
+	if (aSrcImage == NULL)
+	{
+		printf("GetGL20OptimizedImage: Failed to load %s\n", theFilename.c_str());
+		return NULL;
+	}
+
+	if (aSrcImage->mWidth > aDevice->mMaxTextureWidth || aSrcImage->mHeight > aDevice->mMaxTextureHeight)
+	{
+		printf("WARNING: GetGL20OptimizedImage: %s %dx%d  too large for optimized load (max size is %dx%d)\n", theFilename.c_str(), aSrcImage->mWidth, aSrcImage->mHeight, aDevice->mMaxTextureWidth, aDevice->mMaxTextureHeight);
+		delete aSrcImage;
+		return NULL;
+	}
+
+	DeviceImage* anImage = GetGL20OptimizedImage(theDevice, aSrcImage, commitBits, allowTriReps, false);
+	anImage->mFilePath = theFilename;
+	return anImage;
+}
+
+DeviceImage* Sexy::GetGL20ScreenImage(RenderDevice3D* theDevice)
+{
+	return ((AndroidRenderDeviceES20*)theDevice)->mSysImage->AsDeviceImage();
+}
+
+/////////////// Swap screen ///////////////
+
+void Sexy::GL20BltSwapScreen(RenderDevice3D* theDevice, DeviceImage* theSwapImage, int x, int y, int width, int height)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	aDevice->FlushBufferedTriangles();
+	aDevice->PushState();
+	aDevice->mStateMgr->SetDefaultShader();
+	aDevice->SetOrthoMatrix(NULL);
+	aDevice->mStateMgr->CommitState();
+	glDisable(GL_BLEND);
+	aDevice->Blt(theSwapImage, x, y, Rect(0, 0, width, height), Color::White, 0);
+	glEnable(GL_BLEND);
+	aDevice->PopState();
+}
+
+void Sexy::GL20BltSwapScreenStretch(RenderDevice3D* theDevice, DeviceImage* theSwapImage, int x, int y, int width, int height)
+{
+	AndroidRenderDeviceES20* aDevice = (AndroidRenderDeviceES20*)theDevice;
+	aDevice->FlushBufferedTriangles();
+	aDevice->PushState();
+	aDevice->mStateMgr->SetDefaultShader();
+	aDevice->SetOrthoMatrixForSwapScreen(width, height);
+	aDevice->mStateMgr->CommitState();
+	glDisable(GL_BLEND);
+	aDevice->BltStretch(theSwapImage, x, y, Rect(0, 0, width, height), Color::White, 0);
+	if (aDevice->PreDraw())
+	{
+		aDevice->SetupDrawMode(0);
+		aDevice->SetTextureSingle(0, 0);
+		aDevice->FlushBufferedTriangles();
+		aDevice->mStateMgr->CommitState();
+	}
+	glEnable(GL_BLEND);
+	aDevice->PopState();
+}
+
+/////////////// Effect lifecycle ///////////////
 
 AndroidGL20RenderEffect::AndroidGL20RenderEffect(RenderDevice3D* theDevice, RenderEffectDefinition* theDefinition)
 {

@@ -292,3 +292,63 @@ void PrimeTextWidget::SetDontDrawWhenOffscreen(bool i_dontDraw)
 {
 	mDontDrawOffscreen = i_dontDraw;
 }
+
+/////////////// Builders ///////////////
+
+FontText_PotentialText* Sexy::BuildPotentialText_Simple(Font* font, int x, int y, SexyString text, Color color)
+{
+	FontText_PotentialText* aPotentialText = new FontText_PotentialText();
+	aPotentialText->mFont = font;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mText = text;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = FontText_PotentialText::TextRegionSimple;
+	return aPotentialText;
+}
+
+FontText_PotentialText* Sexy::BuildPotentialText_Line(Font* font, float x, float y, float width, SexyString text, EA::Text::HAlignment alignment, Color color)
+{
+	FontText_PotentialText* aPotentialText = new FontText_PotentialText();
+	aPotentialText->mFont = font;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mWidth = width;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignment;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = FontText_PotentialText::TextRegionLine;
+	return aPotentialText;
+}
+
+FontText_PotentialText* Sexy::BuildPotentialText_Paragraph(Font* font, float x, float y, float width, float height, SexyString text, EA::Text::HAlignment alignmentHorizontal, EA::Text::VAlignment alignmentVertical, Color color)
+{
+	FontText_PotentialText* aPotentialText = new FontText_PotentialText();
+	aPotentialText->mFont = font;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mWidth = width;
+	aPotentialText->mHeight = height;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignmentHorizontal;
+	aPotentialText->mVertAlign = alignmentVertical;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = FontText_PotentialText::TextRegionParagraph;
+	return aPotentialText;
+}
+
+FontText_PotentialText* Sexy::BuildPotentialText_Paragraph(Font* font, Rect location, SexyString text, EA::Text::HAlignment alignmentHorizontal, EA::Text::VAlignment alignmentVertical, Color color)
+{
+	FontText_PotentialText* aPotentialText = new FontText_PotentialText();
+	aPotentialText->mFont = font;
+	aPotentialText->mX = location.mX;
+	aPotentialText->mY = location.mY;
+	aPotentialText->mWidth = location.mWidth;
+	aPotentialText->mHeight = location.mHeight;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignmentHorizontal;
+	aPotentialText->mVertAlign = alignmentVertical;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = FontText_PotentialText::TextRegionParagraph;
+	return aPotentialText;
+}

@@ -63,3 +63,63 @@ PrimeGlyphMesh* PrimeText_PotentialText::Prepare()
 		mTypeface->ApplyOptionalParameters(aMesh, &mOptionalParameters, mX, mY, mWidth, mHeight);
 	return aMesh;
 }
+
+/////////////// Builders ///////////////
+
+PrimeText_PotentialText* Sexy::BuildPotentialText_Simple(PrimeTypeface* typeface, int x, int y, SexyString text, Color color)
+{
+	PrimeText_PotentialText* aPotentialText = new PrimeText_PotentialText();
+	aPotentialText->mTypeface = typeface;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mText = text;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = PrimeText_PotentialText::TextRegionSimple;
+	return aPotentialText;
+}
+
+PrimeText_PotentialText* Sexy::BuildPotentialText_Line(PrimeTypeface* typeface, float x, float y, float width, SexyString text, EA::Text::HAlignment alignment, Color color)
+{
+	PrimeText_PotentialText* aPotentialText = new PrimeText_PotentialText();
+	aPotentialText->mTypeface = typeface;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mWidth = width;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignment;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = PrimeText_PotentialText::TextRegionLine;
+	return aPotentialText;
+}
+
+PrimeText_PotentialText* Sexy::BuildPotentialText_Paragraph(PrimeTypeface* typeface, float x, float y, float width, float height, SexyString text, EA::Text::HAlignment alignmentHorizontal, EA::Text::VAlignment alignmentVertical, Color color)
+{
+	PrimeText_PotentialText* aPotentialText = new PrimeText_PotentialText();
+	aPotentialText->mTypeface = typeface;
+	aPotentialText->mX = x;
+	aPotentialText->mY = y;
+	aPotentialText->mWidth = width;
+	aPotentialText->mHeight = height;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignmentHorizontal;
+	aPotentialText->mVertAlign = alignmentVertical;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = PrimeText_PotentialText::TextRegionParagraph;
+	return aPotentialText;
+}
+
+PrimeText_PotentialText* Sexy::BuildPotentialText_Paragraph(PrimeTypeface* typeface, Rect location, SexyString text, EA::Text::HAlignment alignmentHorizontal, EA::Text::VAlignment alignmentVertical, Color color)
+{
+	PrimeText_PotentialText* aPotentialText = new PrimeText_PotentialText();
+	aPotentialText->mTypeface = typeface;
+	aPotentialText->mX = location.mX;
+	aPotentialText->mY = location.mY;
+	aPotentialText->mWidth = location.mWidth;
+	aPotentialText->mHeight = location.mHeight;
+	aPotentialText->mText = text;
+	aPotentialText->mHorizAlign = alignmentHorizontal;
+	aPotentialText->mVertAlign = alignmentVertical;
+	aPotentialText->mColor = color;
+	aPotentialText->mRegion = PrimeText_PotentialText::TextRegionParagraph;
+	return aPotentialText;
+}

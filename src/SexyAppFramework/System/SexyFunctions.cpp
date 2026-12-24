@@ -54,6 +54,68 @@ std::wstring GetFileName(const std::wstring& thePath, bool noExtension)
 }
 
 template<typename StringType, typename ConvFunc>
+static StringType GetFileExt_(const StringType& inPath, bool withPeriod)
+{
+	size_t aDotPos = inPath.rfind(ConvFunc::Char('.'));
+	if (aDotPos == StringType::npos)
+		return ConvFunc::Str("");
+
+	if (!withPeriod)
+		aDotPos++;
+	return inPath.substr(aDotPos);
+}
+
+std::string GetFileExt(std::string& inPath, bool withPeriod)
+{
+	return GetFileExt_<std::string, CharToCharFunc>(inPath, withPeriod);
+}
+
+std::wstring GetFileExt(std::wstring& inPath, bool withPeriod)
+{
+	return GetFileExt_<std::wstring, CharToWCharFunc>(inPath, withPeriod);
+}
+
+const SexyString GetFileExt(const SexyString& theFileName, bool withPeriod)
+{
+	int aDotPos = theFileName.rfind(_S('.'));
+	if (aDotPos == -1)
+		return _S("");
+
+	if (!withPeriod)
+		aDotPos++;
+	return theFileName.substr(aDotPos);
+}
+
+const char* GetFileName(const char* inPath)
+{
+	return GetFileName_(inPath);
+}
+
+const wchar_t* GetFileName(const wchar_t* inPath)
+{
+	return GetFileName_(inPath);
+}
+
+template<typename CharType>
+static const CharType* GetFileNameSafe_(const CharType* inPath)
+{
+	const CharType* aName = GetFileName_(inPath);
+	if (aName == NULL)
+		return GetEmptyString<CharType>();
+	return aName;
+}
+
+const char* GetFileNameSafe(const char* inPath)
+{
+	return GetFileNameSafe_(inPath);
+}
+
+const wchar_t* GetFileNameSafe(const wchar_t* inPath)
+{
+	return GetFileNameSafe_(inPath);
+}
+
+template<typename StringType, typename ConvFunc>
 static StringType GetFileDirString_(const StringType& thePath, bool withSlash)
 {
 	int aLastBackslash = thePath.rfind(ConvFunc::Char('\\'));
@@ -520,6 +582,185 @@ std::wstring Trim(const std::wstring& theString)
 	return theString.substr(aStartPos, anEndPos - aStartPos + 1);
 }
 
+/////////////// String search ///////////////
+
+template<typename CharType>
+static const CharType* StringFindAnyOfWithCase_(const CharType* inStrToTest, const CharType* inCharsToLookFor)
+{
+	for (; *inStrToTest != GetStringTerminator<CharType>(); inStrToTest++)
+	{
+		for (const CharType* aChar = inCharsToLookFor; *aChar != GetStringTerminator<CharType>(); aChar++)
+		{
+			if (*inStrToTest == *aChar)
+				return inStrToTest;
+		}
+	}
+	return NULL;
+}
+
+template<typename CharType>
+static const CharType* StringReverseFindAnyOfWithCase_(const CharType* inStrToTest, const CharType* inCharsToLookFor)
+{
+	const CharType* aStr = inStrToTest + StringLength(inStrToTest) - 1;
+	for (; aStr >= inStrToTest; aStr--)
+	{
+		for (const CharType* aChar = inCharsToLookFor; *aChar != GetStringTerminator<CharType>(); aChar++)
+		{
+			if (*aStr == *aChar)
+				return aStr;
+		}
+	}
+	return NULL;
+}
+
+const char* StringFindAnyOfWithCase(const char* inStrToTest, const char* inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest, inCharsToLookFor);
+}
+
+const char* StringFindAnyOfWithCase(const char* inStrToTest, const std::string& inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest, inCharsToLookFor.c_str());
+}
+
+const std::string StringFindAnyOfWithCase(const std::string& inStrToTest, const std::string& inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest.c_str(), inCharsToLookFor.c_str());
+}
+
+const wchar_t* StringFindAnyOfWithCase(const wchar_t* inStrToTest, const wchar_t* inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest, inCharsToLookFor);
+}
+
+const wchar_t* StringFindAnyOfWithCase(const wchar_t* inStrToTest, const std::wstring& inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest, inCharsToLookFor.c_str());
+}
+
+const std::wstring StringFindAnyOfWithCase(const std::wstring& inStrToTest, const std::wstring& inCharsToLookFor)
+{
+	return StringFindAnyOfWithCase_(inStrToTest.c_str(), inCharsToLookFor.c_str());
+}
+
+const char* StringReverseFindAnyOfWithCase(const char* inStrToTest, const char* inCharsToLookFor)
+{
+	return StringReverseFindAnyOfWithCase_(inStrToTest, inCharsToLookFor);
+}
+
+const wchar_t* StringReverseFindAnyOfWithCase(const wchar_t* inStrToTest, const wchar_t* inCharsToLookFor)
+{
+	return StringReverseFindAnyOfWithCase_(inStrToTest, inCharsToLookFor);
+}
+
+char* StringCopy(char* outDest, size_t inDestSizeChars, const char* inSrc, int32 inNumCharsToCopy)
+{
+	if (inDestSizeChars == 0)
+		return outDest;
+
+	if (inSrc == NULL)
+	{
+		*outDest = 0;
+		return outDest;
+	}
+
+	size_t aNumChars = inNumCharsToCopy == SEXY_STR_DETECT_LEN ? strlen(inSrc) : inNumCharsToCopy;
+	aNumChars = eastl::min_alt(aNumChars, inDestSizeChars - 1);
+	memcpy(outDest, inSrc, aNumChars * sizeof(char));
+	outDest[aNumChars] = 0;
+	return outDest;
+}
+
+wchar_t* StringCopy(wchar_t* outDest, size_t inDestSizeChars, const wchar_t* inSrc, int32 inNumCharsToCopy)
+{
+	if (inDestSizeChars == 0)
+		return outDest;
+
+	if (inSrc == NULL)
+	{
+		*outDest = 0;
+		return outDest;
+	}
+
+	size_t aNumChars = inNumCharsToCopy == SEXY_STR_DETECT_LEN ? wcslen(inSrc) : inNumCharsToCopy;
+	aNumChars = eastl::min_alt(aNumChars, inDestSizeChars - 2);
+	memcpy(outDest, inSrc, aNumChars * sizeof(wchar_t));
+	outDest[aNumChars] = 0;
+	return outDest;
+}
+
+/////////////// Time ///////////////
+
+time_t GetTimegm(struct tm* tm)
+{
+	if (tm == NULL)
+		return -1;
+	return mktime(tm) + GetBJTimeOffset();
+}
+
+time_t GetBJTimeOffset()
+{
+	return 28800;
+}
+
+/////////////// String vectors ///////////////
+
+std::vector<std::string> SplitStringToVector(const std::string& inStr, const char inDelim)
+{
+	std::string aToken;
+	std::stringstream aStream(inStr);
+	std::vector<std::string> aResult;
+	while (std::getline(aStream, aToken, inDelim))
+		aResult.push_back(aToken);
+	return aResult;
+}
+
+std::string JoinStringVector(const std::vector<std::string>& inStrVec, const std::string& inSep)
+{
+	std::stringstream aStream;
+	size_t aSize = inStrVec.size();
+	for (size_t i = 0; i < aSize; i++)
+	{
+		aStream << inStrVec[i];
+		if (i < aSize - 1)
+			aStream << inSep;
+	}
+	return aStream.str();
+}
+
+void TrimStringVector(std::vector<std::string>& ioStrVec)
+{
+	std::vector<std::string>::iterator anItr = ioStrVec.begin();
+	std::vector<std::string>::iterator anEnd = ioStrVec.end();
+	for (; anItr != anEnd; ++anItr)
+	{
+		std::string& aStr = *anItr;
+		aStr = Trim(aStr);
+	}
+}
+
+std::vector<std::string> StringArrayToStringVector(const char* inNullTerminatedStrArray[])
+{
+	std::vector<std::string> aResult;
+	for (; *inNullTerminatedStrArray != NULL; inNullTerminatedStrArray++)
+		aResult.push_back(*inNullTerminatedStrArray);
+	return aResult;
+}
+
+std::vector<std::string> StringVectorIntersection(const std::vector<std::string>& inVecA, const std::vector<std::string>& inVecB)
+{
+	std::vector<std::string> aResult;
+	std::map<std::string, bool> aMap;
+	for (std::vector<std::string>::const_iterator anItr = inVecA.begin(); anItr != inVecA.end(); ++anItr)
+		aMap[*anItr] = true;
+	for (std::vector<std::string>::const_iterator anItr = inVecB.begin(); anItr != inVecB.end(); ++anItr)
+	{
+		if (aMap.find(*anItr) != aMap.end())
+			aResult.push_back(*anItr);
+	}
+	return aResult;
+}
+
 /////////////// Formatting ///////////////
 
 std::string StrFormat(const char* fmt ...)
@@ -560,6 +801,26 @@ SexyString UCommaSeparate(unsigned int theValue)
 	return Locale::UCommaSeparate(theValue);
 }
 
+SexyString CommaSeparate64(int64 theValue)
+{
+	return Locale::CommaSeparate64(theValue);
+}
+
+SexyString UCommaSeparate64(uint64 theValue)
+{
+	return Locale::UCommaSeparate(theValue);
+}
+
+SexyString UTF8StringToSexyString(const std::string& theString)
+{
+	return UTF8StringToWString(theString);
+}
+
+std::string SexyStringToUTF8String(const SexyString& theString)
+{
+	return WStringToUTF8String(theString);
+}
+
 std::wstring UTF8StringToWString(const std::string& theString)
 {
 	std::wstring aString;
@@ -582,6 +843,107 @@ std::wstring UTF8StringToWString(const std::string& theString)
 }
 
 /////////////// Encoding ///////////////
+
+std::string Evaluate(const std::string& theString, const DefinesMap& theDefinesMap)
+{
+	std::string anEvaluatedString = theString;
+
+	for (;;)
+	{
+		int aPercentPos = anEvaluatedString.find('%');
+
+		if (aPercentPos == std::string::npos)
+			break;
+
+		int aSecondPercentPos = anEvaluatedString.find('%', aPercentPos + 1);
+		if (aSecondPercentPos == std::string::npos)
+			break;
+
+		std::string aName = anEvaluatedString.substr(aPercentPos + 1, aSecondPercentPos - aPercentPos - 1);
+
+		std::string aValue;
+		DefinesMap::const_iterator anItr = theDefinesMap.find(aName);
+		if (anItr != theDefinesMap.end())
+			aValue = anItr->second;
+		else
+			aValue = "";
+
+		anEvaluatedString.erase(anEvaluatedString.begin() + aPercentPos, anEvaluatedString.begin() + aSecondPercentPos + 1);
+		anEvaluatedString.insert(anEvaluatedString.begin() + aPercentPos, aValue.begin(), aValue.begin() + aValue.length());
+	}
+
+	return anEvaluatedString;
+}
+
+bool WriteUTF8XMLFile(FILE* fp, const std::wstring& theData, bool includePreamble)
+{
+	uchar aByte = 0xEF;
+	if (fwrite(&aByte, 1, 1, fp) != 1)
+		return false;
+	aByte = 0xBB;
+	if (fwrite(&aByte, 1, 1, fp) != 1)
+		return false;
+	aByte = 0xBF;
+	if (fwrite(&aByte, 1, 1, fp) != 1)
+		return false;
+
+	if (includePreamble)
+	{
+		std::string aPreamble = "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n";
+		if (fwrite(aPreamble.c_str(), 1, aPreamble.length(), fp) != aPreamble.length())
+			return false;
+	}
+
+	for (int i = 0; i < (int)theData.length(); i++)
+	{
+		uint c = theData[i];
+		if (c < 0x80)
+		{
+			uchar b1 = c;
+			if (fwrite(&b1, 1, 1, fp) != 1)
+				return false;
+		}
+		else if (c < 0x800)
+		{
+			uchar b1 = (c >> 6) | 0xC0;
+			uchar b2 = (c & 0x3F) | 0x80;
+			if (fwrite(&b1, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b2, 1, 1, fp) != 1)
+				return false;
+		}
+		else if (c < 0x10000)
+		{
+			uchar b1 = (c >> 12) | 0xE0;
+			uchar b2 = ((c >> 6) & 0x3F) | 0x80;
+			uchar b3 = (c & 0x3F) | 0x80;
+			if (fwrite(&b1, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b2, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b3, 1, 1, fp) != 1)
+				return false;
+		}
+		else if (c < 0x110000)
+		{
+			uchar b1 = (c >> 18) | 0xF0;
+			uchar b2 = ((c >> 12) & 0x3F) | 0x80;
+			uchar b3 = ((c >> 6) & 0x3F) | 0x80;
+			uchar b4 = (c & 0x3F) | 0x80;
+			if (fwrite(&b1, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b2, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b3, 1, 1, fp) != 1)
+				return false;
+			if (fwrite(&b4, 1, 1, fp) != 1)
+				return false;
+		}
+	}
+
+	fflush(fp);
+	return true;
+}
 
 std::string URLEncode(const std::string& theString)
 {
@@ -807,6 +1169,13 @@ std::wstring XMLDecodeString(const std::wstring& theString)
 
 /////////////// Random ///////////////
 
+extern RandEngineType gMTRand;
+
+RandEngineType& GetRandEngine()
+{
+	return gMTRand;
+}
+
 int Rand()
 {
 	return gCommonMTRand.Next();
@@ -976,6 +1345,11 @@ void LaunchThread(SexyThreadProc proc, void* param, SexyThreadPriority pri)
 	sched_param aParam;
 	aParam.sched_priority = (int)(aMin + aPriority * (aMax - aMin));
 	pthread_setschedparam(aThread, SCHED_OTHER, &aParam);
+}
+
+SexyThreadId GetCurrentRunningThread()
+{
+	return pthread_self();
 }
 
 } // namespace Sexy

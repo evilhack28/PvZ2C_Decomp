@@ -155,6 +155,18 @@ int FaceData::AddRef()
     return ++mRefCount;
 }
 
+int FaceData::Release()
+{
+    int32_t rc = mRefCount.Decrement();
+    if(rc)
+        return rc;
+
+    this->~FaceData();
+    mpCoreAllocator->Free(this);
+
+    return 0;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // OutlineFont
 ///////////////////////////////////////////////////////////////////////////////
@@ -179,6 +191,39 @@ OutlineFont& OutlineFont::operator=(const OutlineFont&)
 OutlineFont::~OutlineFont()
 {
     OutlineFont::Close(); // Call OutlineFont::Close instead of just Close because Close may be a virtual function, and this is a destructor and vtables don't work in destructors.
+}
+
+static int ReadFileDataFunc(void* id, uint8* dest_ram, uint32 offset, int32 numBytes)
+{
+    IO::IStream* const pStream = (IO::IStream*)id;
+
+    if(!pStream->SetPosition(offset))
+        return -1;
+
+    return ((int32)pStream->Read(dest_ram, numBytes) == numBytes) ? 0 : -1;
+}
+
+FaceData* OutlineFont::CreateFaceData(Allocator::ICoreAllocator* pAllocator, IO::IStream* pStream,
+                                                 const void* pSourceData, uint32_t nSourceSize, int nFaceIndex)
+{
+    FaceData* pFaceData = (FaceData*)pAllocator->Alloc(sizeof(FaceData), EATEXT_ALLOC_PREFIX "FaceData", 0);
+
+    if(pFaceData)
+    {
+        new(pFaceData) FaceData(pAllocator);
+        pFaceData->AddRef();
+
+        int nFFError = 0;
+
+        pFaceData->mpFFMemObject = tsi_NewCustomSizeMemhandler(&nFFError, 16);
+
+        if(pStream)
+            pFaceData->mpFFInputStream = New_NonRamInputStream(pFaceData->mpFFMemObject, pStream, ReadFileDataFunc, pStream->GetSize(), &nFFError);
+        else
+            pFaceData->mpFFInputStream = New_InputStream3(pFaceData->mpFFMemObject, (uint8*)pSourceData, nSourceSize, &nFFError);
+    }
+
+    return pFaceData;
 }
 
 bool OutlineFont::Open(const void* pSourceData, uint32_t nSourceSize, int nFaceIndex)
@@ -547,6 +592,158 @@ void OutlineFont::SetSmoothing(Smooth smooth)
 
     #if EATEXT_EFFECTS_ENABLED
     #endif
+
+void OutlineFont::SetEffect(uint32_t effect, float fParamX, float fParamY, Color BaseColor, Color EffectColor, Color HighlightColor)
+{
+    mFontDescription.mEffect          = effect;
+    mFontDescription.mfEffectX        = fParamX;
+    mFontDescription.mfEffectY        = fParamY;
+    mFontDescription.mEffectBaseColor = BaseColor;
+    mFontDescription.mEffectColor     = EffectColor;
+    mFontDescription.mHighLightColor  = HighlightColor;
+
+    #if EATEXT_EFFECTS_ENABLED
+        if(effect)
+        {
+            if(!mpEffectsProcessor)
+            {
+                mpEffectsProcessor = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "EffectsProcessor", 0) EffectsProcessor(mpCoreAllocator);
+                EA_ASSERT(mpEffectsProcessor);
+                mbFontMetricsCalculated = false;
+            }
+        }
+    #endif
+}
+
+void OutlineFont::InitEffectsProcessor()
+{
+    #if EATEXT_EFFECTS_ENABLED
+        EA_ASSERT(mpEffectsProcessor);
+
+        mbEffectsInitialized = true;
+
+        // Possibly create an effects processor.
+        if(!mpEffectsProcessor)
+        {
+            mpEffectsProcessor = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "EffectsProcessor", 0) EffectsProcessor(mpCoreAllocator);
+            EA_ASSERT(mpEffectsProcessor);
+            mbFontMetricsCalculated = false;
+        }
+
+        const EIWord* pInstructionList = NULL;
+        uint32_t      instructionCount = 0;
+        bool          bResult = false;
+        EffectsState  es;
+
+        // Provide emulation support for the deprecated enumerated effects types. 
+        // It is expected that the new EATextEffects be used instead, as it is more flexible and powerful.
+        switch(mFontDescription.mEffect)
+        {
+            case kEffectOutline:
+            {
+                es.SetGlyphColor(mFontDescription.mEffectColor);
+                es.SetGlyphBrush(kBSRound, 1 + ((int32_t)mFontDescription.mfEffectX * 2), .5, 1.f);
+                es.DrawGlyphSmearOutline();
+                es.Merge();
+                es.Clear();
+                es.SetGlyphColor(mFontDescription.mEffectBaseColor);
+                es.DrawGlyph();
+                es.Merge();
+                es.SetGlyphHSpace(1, 0);
+                pInstructionList = es.mInstructionList;
+                instructionCount = es.mInstructionListSize;
+                bResult = true;
+                break;
+            }
+
+            case kEffectShadow:
+            {
+                es.SetGlyphColor(mFontDescription.mEffectColor);
+                es.SetGlyphOffset((int32_t)mFontDescription.mfEffectX, (int32_t)mFontDescription.mfEffectY);
+                es.DrawGlyph();
+                es.ApplyBoxBlur(2, 1.1f, 2);
+                es.Merge();
+                es.Clear();
+                es.SetGlyphColor(mFontDescription.mEffectBaseColor);
+                es.SetGlyphOffset(0, 0);
+                es.DrawGlyph();
+                es.Merge();
+                es.SetGlyphHSpace(1, 0);
+                pInstructionList = es.mInstructionList;
+                instructionCount = es.mInstructionListSize;
+                bResult = true;
+                break;
+            }
+
+            case kEffectRaised:
+            case kEffectDepressed:
+                // The previous versiosn of these were so lame that nobody used them.
+                // So we just ignore them here.
+                break;
+
+            default:
+                // Effects are identified by id and are registered with the FontServer.
+                // Here we retrieve the effect definition from the FontServer and give 
+                // it to the EffectProcessor.
+                FontServer* const pFontServer = EA::Text::GetFontServer(false);
+                EA_ASSERT(pFontServer); // If this fails then most likely you forgot to call SetFontServer with your FontServer.
+
+                bResult = pFontServer->GetEffect(mFontDescription.mEffect, pInstructionList, instructionCount);
+                EA_ASSERT(bResult); // If this fails then most likely you forgot to add the effect to the FontServer or you forgot to call SetFontServer with your FontServer.
+                break;
+        }
+
+
+        if(bResult)
+        {
+            EffectsState* const pEffectsState = mpEffectsProcessor->GetEffectsState();
+            pEffectsState->AppendInstructionList(pInstructionList, instructionCount);
+        }
+    #endif
+}
+
+bool OutlineFont::Open(IO::IStream* pStream, int nFaceIndex)
+{
+    bool bReturnValue;
+
+    if(mbOpened)
+        bReturnValue = true;
+    else
+    {
+        bReturnValue = false;
+
+        if(pStream && pStream->GetAccessFlags())
+        {
+            if(!mpFaceData)
+                mpFaceData = CreateFaceData(mpCoreAllocator, pStream, NULL, 0, nFaceIndex);
+
+            if(mpFaceData)
+            {
+                mpFaceData->mMutex.Lock();
+                bReturnValue = OpenInternal(nFaceIndex);
+
+                if(bReturnValue)
+                {
+                    mpStream = pStream;
+                    mpStream->AddRef();
+                }
+
+                if(bReturnValue && mbOTFEnabled)
+                    mOTF.Load(mpStream);
+
+                if(mpFaceData)
+                    mpFaceData->mMutex.Unlock();
+            }
+        }
+
+        if(!bReturnValue)
+            Close();
+
+        mbOpened = bReturnValue;
+    }
+
+    return bReturnValue;
+}
 
 void OutlineFont::ResetEffectBitmaps()
 {
@@ -1043,6 +1240,126 @@ bool OutlineFont::GetGlyphMetrics(GlyphId glyphId, GlyphMetrics& glyphMetrics)
     }
 
     return bReturnValue;
+}
+
+bool OutlineFont::OpenInternal(int nFaceIndex)
+{
+    if(!mpFFMemObject)
+        mpFFMemObject = tsi_NewCustomSizeMemhandler(&mnFFError, 96);
+
+    if(!mpFFFont)
+    {
+        const int16 fontType = FF_FontTypeFromStream(mpFaceData->mpFFInputStream, &mnFFError);
+
+        if(fontType != -1)
+            mpFFFont = FF_New_sfntClass(mpFFMemObject, fontType, nFaceIndex, mpFaceData->mpFFInputStream, NULL, NULL, &mnFFError);
+    }
+
+    sfntClass* const pFont = mpFFFont;
+
+    if(!pFont)
+        return false;
+
+    mpFFFont->head->lowestRecPPEM = 0;
+    mpFFT2K = NewT2K(mpFFMemObject, mpFFFont, &mnFFError);
+
+    if(!mpFFT2K)
+        return false;
+
+    Char fullName[256];
+
+    mpFFT2K->font->preferedPlatformID         = 3;
+    mpFFT2K->font->preferedPlatformSpecificID = 1;
+    T2K_SetNameString(mpFFT2K, 0x0409, 4, &mnFFError);
+
+    if(!mpFFT2K->nameString16 && !mpFFT2K->nameString8)
+    {
+        mpFFT2K->font->preferedPlatformSpecificID = 0;
+        T2K_SetNameString(mpFFT2K, 0x0409, 4, &mnFFError);
+    }
+
+    if((mnFFError != 0) || (!mpFFT2K->nameString16 && !mpFFT2K->nameString8))
+        return false;
+
+    if(mpFFT2K->nameString16)
+        Strlcpy(fullName, (const Char*)mpFFT2K->nameString16, 256);
+    else
+        Strlcpy(fullName, (const char8_t*)mpFFT2K->nameString8, 256);
+
+    // mFontDescription.mFamily
+    T2K_SetNameString(mpFFT2K, 0x0409, 1, &mnFFError);
+
+    if(mpFFT2K->nameString16)
+        Strlcpy(mFontDescription.mFamily, (const Char*)mpFFT2K->nameString16, kFamilyNameCapacity);
+    else if(mpFFT2K->nameString8)
+        Strlcpy(mFontDescription.mFamily, (const char8_t*)mpFFT2K->nameString8, kFamilyNameCapacity);
+    else
+        Strlcpy(mFontDescription.mFamily, fullName, kFamilyNameCapacity);
+
+    // mFontDescription.mfSize
+    mFontDescription.mfSize = 0.f;  // Don't set this here. User sets it separately.
+
+    bool bItalic = false;
+    bool bBold   = false;
+
+    if(mpFFT2K->font && mpFFT2K->font->head && mpFFT2K->font->head->macStyle)
+    {
+        bBold   = (mpFFT2K->font->head->macStyle & 1) != 0;
+        bItalic = (mpFFT2K->font->head->macStyle & 2) != 0;
+    }
+
+    // mFontDescription.mStyle
+    if(bItalic || Stristr(fullName, EA_CHAR16("italic")))
+        mFontDescription.mStyle = kStyleItalic;
+    else if(Stristr(fullName, EA_CHAR16("oblique")))
+        mFontDescription.mStyle = kStyleOblique;
+    else
+        mFontDescription.mStyle = kStyleNormal;
+
+    // mFontDescription.mWeight
+    if(bBold || Stristr(fullName, EA_CHAR16("bold")))
+        mFontDescription.mfWeight = kWeightBold;
+    else
+        mFontDescription.mfWeight = kWeightNormal;
+
+    // mFontDescription.mfStretch
+    mFontDescription.mfStretch = 1.f;
+
+    // mFontDescription.mPitch
+    mFontDescription.mPitch = mpFFT2K->isFixedPitch ? kPitchFixed : kPitchVariable;
+
+    // mFontDescription.mVariant
+    mFontDescription.mVariant = Stristr(fullName, EA_CHAR16("smallcaps")) ? kVariantSmallCaps : kVariantNormal;
+
+    // mFontDescription.mSmooth
+    mFontDescription.mSmooth = kSmoothNone;
+
+    // Set up mbFontHasUsefulHinting
+    mbFontHasUsefulHinting = true;
+
+    FF_SetBitRange255(mpFFT2K, true);
+
+    // Set up mSupportedChars.
+    for(eastl_size_t ch = 0; ch < 65536; ch++)
+    {
+        int nFFError;
+
+        if(FF_GlyphExists(mpFFT2K, (uint32)ch, 0, &nFFError))
+            mSupportedChars.set(ch, true);
+    }
+
+    // Set up mSupportedScriptSet.
+    SetupSupportedScriptSet();
+
+    // Set the replacement glyph for the font.
+    mReplacementGlyphId = (GlyphId)T2K_GetGlyphIndex(mpFFT2K, EA_TEXT_REPLACEMENT_CHAR, &mnFFError);
+
+    // Add a kGlyphIdZeroWidth glyph.
+    GlyphMetrics gmZeroWidth;
+    memset(&gmZeroWidth, 0, sizeof(gmZeroWidth));
+    mGlyphMetricsMap.insert(GlyphMetricsMap::value_type(kGlyphIdZeroWidth, gmZeroWidth));
+
+    return true;
 }
 
 void OutlineFont::DoneGlyphBitmap(const GlyphBitmap* pGlyphBitmap)

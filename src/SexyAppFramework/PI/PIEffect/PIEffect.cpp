@@ -16,6 +16,7 @@
 #include "Endian.h"
 #include "DeviceImage.h"
 #include "ImageLib/ImageLib.h"
+#include "Crypt/md5.h"
 
 /////////////// Lifecycle ///////////////
 
@@ -201,6 +202,8 @@ bool PIEffect::HasTimelineExpired()
 }
 
 /////////////// Logic ///////////////
+
+static int sParticleDefCount;
 
 static void* GetData(PIEffect* theEffect, void* thePtr, int theSize)
 {
@@ -2762,4 +2765,208 @@ RT_CLASS_IMPLEMENT(PIEffect);
 void PIEffect::StaticClassInit()
 {
 	StaticGetClass()->SetInfoClass(InfoClass::StaticGetClass());
+}
+
+void PIEffect::ReadEmitterType(PIEmitter* theEmitter)
+{
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	theEmitter->mName = ReadString();
+	theEmitter->mKeepInOrder = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	theEmitter->mOldestInFront = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+	int aParticleCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+	for (int aParticleIdx = 0; aParticleIdx < aParticleCount; aParticleIdx++)
+	{
+		sParticleDefCount++;
+		PIParticleDef aParticle;
+		ExpectCmd("CEmParticleType");
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mIntense = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mDrawMode = aParticle.mIntense;
+		aParticle.mSingleParticle = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mPreserveColor = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		if (aParticle.mPreserveColor && !mGlobalAllowPreserveColor)
+			aParticle.mPreserveColor = false;
+		aParticle.mAttachToEmitter = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mAttachVal = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+		aParticle.mFlipHorz = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mFlipVert = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mAnimStartOnRandomFrame = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mRepeatColor = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mRepeatAlpha = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mLinkTransparencyToColor = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mName = ReadString();
+		aParticle.mAngleAlignToMotion = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mAngleRandomAlign = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mAngleKeepAlignedToMotion = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mAngleValue = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mAngleAlignOffset = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mAnimSpeed = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mRandomGradientColor = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mTextureIdx = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		int aColorCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		for (int aColorIdx = 0; aColorIdx < aColorCount; aColorIdx++)
+		{
+			ExpectCmd("CColorPoint");
+			uchar aRed = *(uchar*)GetData(this, &mBufTemp, 1);
+			uchar aGreen = *(uchar*)GetData(this, &mBufTemp, 1);
+			uchar aBlue = *(uchar*)GetData(this, &mBufTemp, 1);
+			ulong aColor = 0xFF000000 | ((ulong)aRed << 16) | ((ulong)aGreen << 8) | aBlue;
+			float aPct = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			PIInterpolatorPoint aPoint;
+			aPoint.mValue = aColor;
+			aPoint.mTime = aPct;
+			aParticle.mColor.mInterpolatorPointVector.push_back(aPoint);
+		}
+		int anAlphaCount = EndianShort(*(short*)GetData(this, &mBufTemp, 2));
+		for (int anAlphaIdx = 0; anAlphaIdx < anAlphaCount; anAlphaIdx++)
+		{
+			ExpectCmd("CAlphaPoint");
+			uchar anAlpha = *(uchar*)GetData(this, &mBufTemp, 1);
+			float aPct = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+			PIInterpolatorPoint aPoint;
+			aPoint.mValue = anAlpha;
+			aPoint.mTime = aPct;
+			aParticle.mAlpha.mInterpolatorPointVector.push_back(aPoint);
+		}
+		for (int aValIdx = 0; aValIdx < PIParticleDef::VALUE_EMISSION_ANGLE; aValIdx++)
+			ReadValue(&aParticle.mValues[aValIdx]);
+		aParticle.mRefPointOfs.mX = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+		aParticle.mRefPointOfs.mY = EndianFloat(*(float*)GetData(this, &mBufTemp, 4));
+		if (!mIsPPF)
+		{
+			Image* anImage = (Image*)mDef->mTextureVector[aParticle.mTextureIdx]->mImageVector[0];
+			aParticle.mRefPointOfs.mX /= anImage->mWidth;
+			aParticle.mRefPointOfs.mY /= anImage->mHeight;
+		}
+		aParticle.mTextureChunkVector = mDef->mTextureVector[aParticle.mTextureIdx]->mTextureChunkVector;
+		for (int aChunkIdx = 0; aChunkIdx < (int)aParticle.mTextureChunkVector.size(); aChunkIdx++)
+		{
+			PITextureChunk* aChunk = &aParticle.mTextureChunkVector[aChunkIdx];
+			float aScale = aChunk->mScaleRef;
+			aChunk->mRefOfsX = -aParticle.mRefPointOfs.mX * aScale;
+			aChunk->mRefOfsY = -aParticle.mRefPointOfs.mY * aScale;
+			if (aParticle.mFlipHorz)
+				aChunk->mScaleXFactor = -aChunk->mScaleXFactor;
+			if (aParticle.mFlipVert)
+				aChunk->mScaleYFactor = -aChunk->mScaleYFactor;
+		}
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mLockAspect = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		ReadValue(&aParticle.mValues[PIParticleDef::VALUE_SIZE_Y]);
+		ReadValue(&aParticle.mValues[PIParticleDef::VALUE_SIZE_Y_VARIATION]);
+		ReadValue(&aParticle.mValues[PIParticleDef::VALUE_SIZE_Y_OVER_LIFE]);
+		aParticle.mAngleRange = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mAngleOffset = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mGetColorFromLayer = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mUpdateColorFromLayer = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mUseEmitterAngleAndRange = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		ReadValue(&aParticle.mValues[PIParticleDef::VALUE_EMISSION_ANGLE]);
+		ReadValue(&aParticle.mValues[PIParticleDef::VALUE_EMISSION_RANGE]);
+		EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		PIValue aValue;
+		ReadValue(&aValue);
+		aParticle.mUseKeyColorsOnly = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mUpdateTransparencyFromLayer = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mUseNextColorKey = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+		aParticle.mNumberOfEachColor = EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+		aParticle.mGetTransparencyFromLayer = mIsPPF ? *(char*)GetData(this, &mBufTemp, 1) != 0 : *(int*)GetData(this, &mBufTemp, 4) != 0;
+
+		PILifeValueTable aLifeValueTable;
+		for (int aLifeValueIdx = 0; aLifeValueIdx < PILifeValueTable::NUM_LIFEVALUES; aLifeValueIdx++)
+		{
+			std::vector<PIValuePoint> aValuePointVector;
+			PIValue* aLifeValue = NULL;
+			PIInterpolator* anInterpolator = NULL;
+			switch (aLifeValueIdx)
+			{
+			case PILifeValueTable::LIFEVALUE_SIZE_X: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_SIZE_X_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_SIZE_Y: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_SIZE_Y_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_VELOCITY: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_VELOCITY_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_WEIGHT: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_WEIGHT_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_SPIN: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_SPIN_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_MOTION_RAND: aLifeValue = &aParticle.mValues[PIParticleDef::VALUE_MOTION_RAND_OVER_LIFE]; break;
+			case PILifeValueTable::LIFEVALUE_COLOR: anInterpolator = &aParticle.mColor; break;
+			case PILifeValueTable::LIFEVALUE_ALPHA: anInterpolator = &aParticle.mAlpha; break;
+			}
+			for (int aSampleIdx = 0; aSampleIdx <= LIFEVALUE_SAMPLE_SIZE; aSampleIdx++)
+			{
+				float aPct = aSampleIdx / (float)LIFEVALUE_SAMPLE_SIZE;
+				if (aLifeValueIdx == PILifeValueTable::LIFEVALUE_COLOR)
+					aPct *= aParticle.mRepeatColor + 1;
+				else if (aLifeValueIdx == PILifeValueTable::LIFEVALUE_ALPHA)
+					aPct *= aParticle.mRepeatAlpha + 1;
+				if (aPct > 1.0001f)
+					aPct -= (int)aPct;
+				float aVal = 0;
+				int aColor = 0;
+				if (aLifeValue != NULL)
+					aVal = aLifeValue->GetValueAt(aPct);
+				else
+					aColor = anInterpolator->GetValueAt(aPct);
+				PILifeValueSample* aSample = &aLifeValueTable.mLifeValuesSampleTable[aSampleIdx];
+				switch (aLifeValueIdx)
+				{
+				case PILifeValueTable::LIFEVALUE_SIZE_X: aSample->mSizeX = aVal; break;
+				case PILifeValueTable::LIFEVALUE_SIZE_Y: aSample->mSizeY = aVal; break;
+				case PILifeValueTable::LIFEVALUE_VELOCITY: aSample->mVelocity = aVal; break;
+				case PILifeValueTable::LIFEVALUE_WEIGHT: aSample->mWeight = aVal - 1.0f; break;
+				case PILifeValueTable::LIFEVALUE_SPIN: aSample->mSpin = aVal - 1.0f; break;
+				case PILifeValueTable::LIFEVALUE_MOTION_RAND: aSample->mMotionRand = aVal; break;
+				case PILifeValueTable::LIFEVALUE_COLOR: aSample->mColor = aColor & 0xFFFFFF; break;
+				case PILifeValueTable::LIFEVALUE_ALPHA: aSample->mColor |= aColor << 24; break;
+				}
+			}
+			if (aValuePointVector.size() == 1)
+			{
+				PIValuePoint aPoint;
+				aPoint.mTime = 1.0f;
+				aPoint.mValue = aValuePointVector.front().mValue;
+				aValuePointVector.push_back(aPoint);
+			}
+		}
+		MD5Context aContext;
+		uchar aDigest[16];
+		MD5Init(&aContext);
+		MD5Update(&aContext, (uchar*)&aLifeValueTable, sizeof(PILifeValueTable));
+		MD5Final(aDigest, &aContext);
+		std::string aKey(aDigest, aDigest + 16);
+		PILifeValueTableMap::iterator anItr = PIParticleDef::mPILifeValueTableMap.find(aKey);
+		if (anItr == PIParticleDef::mPILifeValueTableMap.end())
+		{
+			std::pair<PILifeValueTableMap::iterator, bool> aResult = PIParticleDef::mPILifeValueTableMap.insert(PILifeValueTableMap::value_type(aKey, aLifeValueTable));
+			aParticle.mLifeValueTable = &aResult.first->second;
+		}
+		else
+			aParticle.mLifeValueTable = &anItr->second;
+		aParticle.mCalcParticleTransformWantsBaseRotTrans = aParticle.mAttachToEmitter || aParticle.mSingleParticle;
+
+		if (theEmitter->mOldestInFront)
+			theEmitter->mParticleDefVector.insert(theEmitter->mParticleDefVector.begin(), aParticle);
+		else
+			theEmitter->mParticleDefVector.push_back(aParticle);
+	}
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	for (int aValIdx = 0; aValIdx < PIEmitter::NUM_VALUES; aValIdx++)
+		ReadValue(&theEmitter->mValues[aValIdx]);
+	theEmitter->mIsSuperEmitter = theEmitter->mValues[0].mValuePointVector.size() != 0;
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
+	EndianInt(*(int*)GetData(this, &mBufTemp, 4));
 }

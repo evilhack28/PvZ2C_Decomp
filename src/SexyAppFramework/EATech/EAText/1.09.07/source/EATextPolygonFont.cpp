@@ -478,6 +478,26 @@ bool PolygonFont::Open(const void* pSourceData, uint32_t nSourceSize)
     return Open(&memoryStream);
 }
 
+bool PolygonFont::Close()
+{
+    EA::Thread::AutoFutex autoMutex(mMutex);
+
+    if(!mbUserGlyphInfo) // If we allocated the info (and the user didn't)...
+    {
+        Allocator::ICoreAllocator* const pAllocator = mPolygonGlyphMap.get_allocator().get_allocator();
+
+        for(PolygonGlyphMap::iterator it = mPolygonGlyphMap.begin(); it != mPolygonGlyphMap.end(); ++it)
+        {
+            PolygonGlyphPtr& polygonGlyphPtr = it->second;
+
+            polygonGlyphPtr.mpPolygonGlyph->~PolygonGlyph();
+            pAllocator->Free(polygonGlyphPtr.mpPolygonGlyph, sizeof(PolygonGlyphPtr));
+        }
+    }
+
+    return true;
+}
+
 Font::BitmapFormat PolygonFont::GetBitmapFormat() const
 {
     return kBFNone;

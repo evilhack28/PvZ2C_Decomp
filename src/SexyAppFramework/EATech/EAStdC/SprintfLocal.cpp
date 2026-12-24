@@ -10,6 +10,7 @@
 #include <EAStdC/internal/Config.h>
 #include <EAStdC/internal/SprintfCore.h>
 #include <EAStdC/EAString.h>
+#include <eathread/eathread_storage.h>
 #include <string.h>
 
 
@@ -125,6 +126,112 @@ int FILEWriter32(const char32_t* EA_RESTRICT pData, size_t nCount, void* EA_REST
     if(nResult == nCount)
         return (int)(unsigned)nResult;
     return -1;
+}
+
+
+/////////////// Platform log ///////////////
+
+struct WriteInfo8
+{
+    char8_t mBuffer[512];
+    size_t  mPosition;
+
+    WriteInfo8() { mBuffer[0] = 0; mPosition = 0; }
+};
+
+struct WriteInfo8Key
+{
+    EAThreadLocalStorageData mTLSData;
+    int                      mbInitialized;
+};
+
+static WriteInfo8Key sWriteInfo8Key;
+
+
+// Per-thread line buffer for PlatformLogWriter; the key is made on first use.
+static WriteInfo8* GetWriteInfo8(bool bCreate)
+{
+    if(!sWriteInfo8Key.mbInitialized)
+    {
+        sWriteInfo8Key.mTLSData.mResult = pthread_key_create(&sWriteInfo8Key.mTLSData.mKey, NULL);
+        sWriteInfo8Key.mbInitialized = 1;
+        __sync_synchronize();
+    }
+
+    if(sWriteInfo8Key.mTLSData.mResult != 0)
+        return NULL;
+
+    WriteInfo8* pWriteInfo = (WriteInfo8*)pthread_getspecific(sWriteInfo8Key.mTLSData.mKey);
+
+    if(!pWriteInfo && bCreate)
+    {
+        pWriteInfo = new WriteInfo8;
+        pthread_setspecific(sWriteInfo8Key.mTLSData.mKey, pWriteInfo);
+    }
+
+    return pWriteInfo;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// PlatformLogWriter
+//
+int PlatformLogWriter(const char8_t* EA_RESTRICT pData, size_t nCount, void* EA_RESTRICT /*pContext8*/, WriteFunctionState /*wfs*/)
+{
+    const size_t kBufferSizeActual = 512 - 1; // -1 because we need to save space for a terminating 0 char.
+    WriteInfo8* const pWriteInfo = GetWriteInfo8(true);
+
+    if(!pWriteInfo)
+    {
+        char8_t buffer[512];
+        const size_t n = (nCount < kBufferSizeActual) ? nCount : kBufferSizeActual;
+
+        memcpy(buffer, pData, n);
+        buffer[n] = 0;
+
+        return (int)nCount;
+    }
+
+    for(size_t i = 0; i < nCount; i++)
+    {
+        pWriteInfo->mBuffer[pWriteInfo->mPosition] = pData[i];
+
+        if((pData[i] == '\n') || (pWriteInfo->mPosition == kBufferSizeActual)) // If the user is requesting a newline or if we have exhausted the most we can write in a single line...
+        {
+            if(pWriteInfo->mPosition == kBufferSizeActual)
+                pWriteInfo->mPosition++;
+
+            if(pWriteInfo->mPosition < 512)
+            {
+                pWriteInfo->mBuffer[pWriteInfo->mPosition] = 0;
+                pWriteInfo->mPosition  = 0;
+                pWriteInfo->mBuffer[0] = 0;
+            }
+        }
+        else
+            pWriteInfo->mPosition++;
+    }
+
+    return (int)nCount;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// EASprintfInit
+//
+void EASprintfInit()
+{
+    GetWriteInfo8(false);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// EASprintfShutdown
+//
+void EASprintfShutdown()
+{
+    if(sWriteInfo8Key.mbInitialized && (sWriteInfo8Key.mTLSData.mResult == 0))
+        pthread_key_delete(sWriteInfo8Key.mTLSData.mKey);
 }
 
 /////////////// Format parsing ///////////////

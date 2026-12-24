@@ -382,6 +382,251 @@ void BmpFont::DoneGlyphBitmap(const GlyphBitmap* pGlyphBitmap)
     #endif
 }
 
+bool BmpFont::ReadBmpFontInfo(IO::IStream* pStream)
+{
+    IO::size_type  size;
+    eastl_size_t   pos;
+    const uint32_t kBufferSize = 512;
+
+    eastl::fixed_string<char8_t,  kBufferSize + 1, true> sBuffer8(kBufferSize, 0);
+
+    const IO::size_type streamPositionSaved = (IO::size_type)pStream->GetPosition();
+
+    // Long lines wrap to the next line, so we shouldn't run out of space during the read.
+    while((size = EA::IO::ReadLine(pStream, &sBuffer8[0], kBufferSize)) < EA::IO::kSizeTypeDone)    
+    {
+        sBuffer8.resize((eastl_size_t)size);
+        pos = sBuffer8.find(':');
+
+        if(pos < sBuffer8.length())
+        {
+            // Move past any whitespace after the ':' char.
+            sBuffer8[pos] = 0;
+            pos = sBuffer8.find_first_not_of(" \t", pos + 1);
+            const char8_t* pData8 = sBuffer8.c_str() + (pos < sBuffer8.length() ? pos : sBuffer8.length());
+            
+            if(Stricmp(sBuffer8.c_str(), "Family") == 0)
+                Strlcpy(mFontDescription.mFamily, pData8, kFamilyNameCapacity); // It's not a critical problem if there wasn't enough capacity for the full string.
+            else if(Stricmp(sBuffer8.c_str(), "Size") == 0)
+                mFontDescription.mfSize = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Style") == 0)
+            {
+                if(Stristr(pData8, "italic"))
+                    mFontDescription.mStyle = kStyleItalic;
+                else if(Stristr(pData8, "oblique"))
+                    mFontDescription.mStyle = kStyleOblique;
+                else
+                    mFontDescription.mStyle = kStyleNormal;
+            }
+            else if(Stricmp(sBuffer8.c_str(), "Weight") == 0)
+                mFontDescription.mfWeight = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Stretch") == 0)
+                mFontDescription.mfStretch = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Smooth") == 0)
+            {
+                if(Stristr(pData8, "Yes"))
+                    mFontDescription.mSmooth = kSmoothEnabled;
+                else
+                    mFontDescription.mSmooth = kSmoothNone;
+            }
+            else if(Stricmp(sBuffer8.c_str(), "Variant") == 0)
+            {
+                if(Stristr(pData8, "SmallCaps"))
+                    mFontDescription.mVariant = kVariantSmallCaps;
+                else
+                    mFontDescription.mVariant = kVariantNormal;
+            }
+            else if(Stricmp(sBuffer8.c_str(), "FixedPitch") == 0)
+            {
+                if(Stristr(pData8, "Yes") == 0)
+                {
+                    mFontMetrics.mPitch     = kPitchFixed; 
+                    mFontDescription.mPitch = kPitchFixed;
+                }
+                else
+                {
+                    mFontMetrics.mPitch     = kPitchVariable; 
+                    mFontDescription.mPitch = kPitchVariable;
+                }
+            }
+            else if(Stricmp(sBuffer8.c_str(), "HAdvanceXMax") == 0)
+                mFontMetrics.mfHAdvanceXMax = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "VAdvanceYMax") == 0)
+                mFontMetrics.mfVAdvanceYMax = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Ascent") == 0)
+                mFontMetrics.mfAscent = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Descent") == 0)
+                mFontMetrics.mfDescent = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Leading") == 0)
+                mFontMetrics.mfLeading = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "Baseline") == 0)
+                mFontMetrics.mfBaseline = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "LineHeight") == 0)
+                mFontMetrics.mfLineHeight = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "XHeight") == 0)
+                mFontMetrics.mfXHeight = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "CapsHeight") == 0)
+                mFontMetrics.mfCapsHeight = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "UnderlinePosition") == 0)
+                mFontMetrics.mfUnderlinePosition = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "UnderlineThickness") == 0) // bmpFont files previously misspelled this as "UnderlingThickness".
+                mFontMetrics.mfUnderlineThickness = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "LinethroughPosition") == 0)
+                mFontMetrics.mfLinethroughPosition = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "LinethroughThickness") == 0)
+                mFontMetrics.mfLinethroughThickness = (float)Atof(pData8);
+            else if(Stricmp(sBuffer8.c_str(), "GlyphMetricsMap") == 0)
+            {
+                bool    bShouldReadAnotherLine;
+                //int32_t nEntryCount = AtoI328(pData8);
+
+                while(*pData8 != ' ')
+                    pData8++;
+
+                do{ // Read each line
+                    bShouldReadAnotherLine = false;
+
+                    do{ // Read the entries within each line.
+                        unsigned        glyphId;
+                        BmpGlyphMetrics bgm;
+                        int             textureIndex, positionX, positionY; // Use temp variables because bgm uses bitfields.
+                        const int       nFieldCount = EA::StdC::Sscanf(pData8, "%u %d %d %d %f %f %f %f %f", 
+                                                                        &glyphId, &textureIndex, &positionX, 
+                                                                        &positionY, &bgm.mfSizeX, &bgm.mfSizeY, 
+                                                                        &bgm.mfHBearingX, &bgm.mfHBearingY, &bgm.mfHAdvanceX);
+                        (void)nFieldCount;
+                        EA_ASSERT(nFieldCount == 9);
+                        bgm.mnTextureIndex = textureIndex;
+                        bgm.mnPositionX    = positionX; 
+                        bgm.mnPositionY    = positionY;
+                        mBmpGlyphMetricsMap.insert(BmpGlyphMetricsMap::value_type((GlyphId)glyphId, bgm));
+
+                        pData8 = Strchr(pData8, ',');
+                    } while(pData8++ && (pData8 < (sBuffer8.data() + sBuffer8.length())));
+
+                    // To read multi-line glyph metric map.
+                    if(sBuffer8[(eastl_size_t)size - 1] == ',')
+                    {
+                        bShouldReadAnotherLine = true;
+
+                        sBuffer8.resize(kBufferSize);
+                        size = EA::IO::ReadLine(pStream, &sBuffer8[0], kBufferSize);
+                        sBuffer8.resize((eastl_size_t)size);
+                        pData8 = sBuffer8.c_str();
+                    }
+                } while(bShouldReadAnotherLine);
+            }
+            else if(Stricmp(sBuffer8.c_str(), "KerningMap") == 0)
+            {
+                bool    bShouldReadAnotherLine;
+                //int32_t nEntryCount = AtoI328(pData8);
+
+                while(*pData8 != ' ')
+                    pData8++;
+
+                do{ // Read each line
+                    bShouldReadAnotherLine = false;
+
+                    do{ // Read the entries within each line.
+                        unsigned glyphId1, glyphId2;
+                        Kerning  kerning;
+
+                        const int nFieldCount = EA::StdC::Sscanf(pData8, "%u %u %f", &glyphId1, &glyphId2, &kerning.mfKernX);
+                        (void)nFieldCount;
+                        EA_ASSERT(nFieldCount == 3);
+                        mKerningMap.insert(KerningMap::value_type(GlyphIdPair((GlyphId)glyphId1, (GlyphId)glyphId2), kerning));
+
+                        pData8 = Strchr(pData8, ',');
+                    } while(pData8++ && (pData8 < (sBuffer8.data() + sBuffer8.length())));
+
+                    // To read multi-line glyph metric map.
+                    if(sBuffer8[(eastl_size_t)size - 1] == ',')
+                    {
+                        bShouldReadAnotherLine = true;
+
+                        sBuffer8.resize(kBufferSize);
+                        size = EA::IO::ReadLine(pStream, &sBuffer8[0], kBufferSize);
+                        sBuffer8.resize((eastl_size_t)size);
+                        pData8 = sBuffer8.c_str();
+                    }
+                } while(bShouldReadAnotherLine);
+            }
+            else if(Stricmp(sBuffer8.c_str(), "CharMapSet") == 0)
+            {
+                bool    bShouldReadAnotherLine;
+                //int32_t nEntryCount = AtoI328(pData8);
+
+                while(*pData8 != ' ')
+                    pData8++;
+
+                do{ // Read each line
+                    bShouldReadAnotherLine = false;
+
+                    do{ // Read the entries within each line.
+                        unsigned character;
+                        unsigned glyphId; 
+
+                        const int nFieldCount = EA::StdC::Sscanf(pData8, "%u %u", &character, &glyphId);
+                        (void)nFieldCount;
+                        EA_ASSERT(nFieldCount == 2);
+                        mCharGlyphMap.insert(CharGlyphMap::value_type((Char)character, (GlyphId)glyphId));
+
+                        pData8 = Strchr(pData8, ',');
+                    } while(pData8++ && (pData8 < (sBuffer8.data() + sBuffer8.length())));
+
+                    // To read multi-line glyph metric map.
+                    if(sBuffer8[(eastl_size_t)size - 1] == ',')
+                    {
+                        bShouldReadAnotherLine = true;
+
+                        sBuffer8.resize(kBufferSize);
+                        size = EA::IO::ReadLine(pStream, &sBuffer8[0], kBufferSize);
+                        sBuffer8.resize((eastl_size_t)size);
+                        pData8 = sBuffer8.c_str();
+                    }
+                } while(bShouldReadAnotherLine);
+            }
+            else if(Stristr(sBuffer8.c_str(), "Texture") == sBuffer8.c_str())
+            {
+                // We will have a line like this: 
+                //     Texture0: 19387 256 256 EATextDemo 0.png
+                // whereby pData8 points to this part:
+                //     19387 256 256 EATextDemo 0.png
+
+                BmpTextureInfo* const pBmpTextureInfo = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "BmpTextureInfo", 0) BmpTextureInfo;
+                pBmpTextureInfo->AddRef(); // AddRef for the mTextureInfoArray container.
+                pBmpTextureInfo->mpCoreAllocator = mpCoreAllocator;
+
+                EA::StdC::Sscanf(pData8, "%u %u %u", (unsigned*)&pBmpTextureInfo->mnTextureFileSize,
+                                                     (unsigned*)&pBmpTextureInfo->mnSize, 
+                                                     (unsigned*)&pBmpTextureInfo->mnSize);
+
+                pBmpTextureInfo->mfSizeInverse = 1.f / pBmpTextureInfo->mnSize;
+
+                // Note that it is feasible that the file name isn't a disk file name  
+                // but instead is a resource descriptor or 'bigfile' path.
+                const char8_t* pTextureFileName = Strchr(pData8, ' ');
+                pTextureFileName = Strchr(++pTextureFileName, ' ');
+                pTextureFileName = Strchr(++pTextureFileName, ' ');
+
+                // At this point we have a file (or resource) name. In the case of a file name, 
+                // we may have just the file name alone and not the directory it is in.
+                // We need to convert from 8 bit to 16 bit as we assign.
+                while(*++pTextureFileName)
+                    pBmpTextureInfo->mTextureFilePath += (uint8_t)*pTextureFileName;
+
+                mTextureInfoArray.push_back(pBmpTextureInfo);
+            }
+        }
+
+        sBuffer8.resize(kBufferSize);
+    }
+
+    pStream->SetPosition((EA::IO::off_type)streamPositionSaved);
+
+    return true;
+}
+
 bool BmpFont::ReadBmpTexture(IO::IStream* pStream, uint32_t textureIndex)
 {
     EA::Thread::AutoFutex autoMutex(mMutex);

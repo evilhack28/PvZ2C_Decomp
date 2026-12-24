@@ -3036,6 +3036,116 @@ index_t Typesetter::LayoutLine(const Char* pText, index_t nTextSize, float x, fl
 ///////////////////////////////////////////////////////////////////////////////
 // GetParagraphSize
 //
+index_t Typesetter::LayoutParagraph(const Char* pText, index_t nTextSize, 
+                                    float fRectLeft, float fRectTop, float fRectRight, float fRectBottom, 
+                                    const TextStyle* pTextStyle, LineLayout& lineLayout, int componentFlags)
+{
+    // To do: Provide an option for the user to specify that the layout is done to a pixel grid.
+    // To consider: Provide an option that causes all lines to be the same height. 
+    // Currently the lines can be variable, as with an HTML display. To do this would require
+    // laying out all lines and finding the tallest line and using that height for all lines.
+
+    float       fLineHeightSum        = 0;       // Sum of text line heights.
+    bool        bFitPixelGrid         = true;
+    const float fRectWidth            = fRectRight - fRectLeft;
+    const float fPenX                 = fRectLeft; // This works OK for RTL text as it will be shifted to the right side of the rect appropriately.
+    LineLayout  lineLayoutTemp(lineLayout.mpCoreAllocator);
+    LineLayout& lineLayoutWorking     = (&lineLayout == &mLineLayout) ? lineLayoutTemp : lineLayout;
+    bool        bCellTopPositionSaved = mLayoutSettings.mbCellTopPosition;
+
+    mLayoutSettings.mbCellTopPosition = true; // For paragraph layouts, we always want to use cell top positioning so our vertical alignment within the bounds works.
+    mLineLayout.Clear(); // The Reset call will actually do this same clear, but due to the order of execution, a bogus assertion failure might fire unless we pre-emptively clear the LineLayout here.
+    Reset();
+    SetLayoutSpace(fRectWidth, fPenX, 0); // Initially set the pen to [fPenX, 0]. We'll adjust the final position of glyphs if needed later.
+    SetDefaultTextStyle(pTextStyle);
+    AddTextRun(pText, nTextSize);
+
+    // If the user has alignment set to justify, we make sure the paragraph is seen
+    // as such by the Typesetter by making sure it has a trailing '\n'. This is 
+    // necessary because by convention that last line of a justified paragraph is
+    // not justified. But Typesetter can't know what the last line of a paragraph 
+    // is without the user's help.
+    if((pTextStyle->mHAlignment == kHAJustify) && (nTextSize && (pText[nTextSize - 1] != '\n'))) // Actually, the line could end with kCharPSEP, kCharNEL, or kCharLSEP as well as '\n'.
+        AddParagraphBreak();
+
+    const float fRectHeight = fRectBottom - fRectTop;
+    LineState lineState = GetLineState();
+
+    while(lineState != Typesetter::kLineStateComplete)
+    {
+        // To do: Figure out how to decide that this is the last line and implement it.
+        //        Strictly speaking, the only way to be 100% sure in the presence of 
+        //        variable height lines is to layout the last line twice: once to recognize 
+        //        that it really is the last line, and once with ellipsizing enabled.
+        // if((pTextStyle->mTextOverflow == kTOEllipsis) && (this is the last line))
+        //    EllipsizeLine(true);
+
+        FinalizeLine(); // This will take care of alignment or justification.
+
+        const float fLineHeight = (float)ceilf(mLineLayout.mLineMetrics.mfBaseline - mLineLayout.mLineMetrics.mfDescent);
+
+        if(bFitPixelGrid)
+        {
+            // We have the case where the baseline and descent values may be fractional even  
+            // though the line height (baseline - descent) may be integral.
+            mLineLayout.mLineMetrics.mfBaseline = (float)floorf(mLineLayout.mLineMetrics.mfBaseline + 0.5f); // Round it.
+            mLineLayout.mLineMetrics.mfDescent  = mLineLayout.mLineMetrics.mfBaseline - fLineHeight;
+        }
+
+        // We add the line's height to the sum. At the end we'll possibly offset the 
+        // entire layed out paragraph based on this value and the paragraph vertical alignment.
+        fLineHeightSum += fLineHeight;
+        SetLayoutSpace(fRectWidth, fPenX, fLineHeightSum * mLayoutSettings.mfYScale); // Move the pen Y position vertically by the height of the line.
+
+        lineLayoutWorking.Append(mLineLayout, componentFlags);
+        lineLayoutWorking.mLineCount++;
+        NextLine(false);
+        lineState = GetLineState();
+
+        if(fRectHeight > 0)
+            continue;
+
+        break;
+    }
+
+    // At this point we know the line count and the sum height of all lines.
+    // Also, all lines are layed out relative to an initial y position of 0.
+    // So we want to revise the glyph positions to account for final line height
+    // and alignment values.
+
+    float fYOffset = fRectTop; // Move layout position from top of cell to baseline.
+
+    switch(pTextStyle->mVAlignment)
+    {
+        case kVACenter:
+        {
+            fYOffset += floorf(((fRectHeight - fLineHeightSum) * 0.5f) * mLayoutSettings.mfYScale);
+            break;
+        }
+
+        case kVABottom:
+            fYOffset += floorf((fRectHeight - fLineHeightSum) * mLayoutSettings.mfYScale);
+            break;
+
+        case kVATop:
+        case kVAInherit:
+        default:
+            break;
+    }
+
+    lineLayoutWorking.Offset(0, fYOffset);
+
+    if(&lineLayout == &mLineLayout)
+    {
+        mLineLayout.Clear();
+        lineLayoutTemp.Append(mLineLayout);
+    }
+
+    mLayoutSettings.mbCellTopPosition = bCellTopPositionSaved; // Restore the saved value.
+
+    return lineLayout.mGlyphArray.size();
+}
+
 EA::Text::Point Typesetter::GetParagraphSize(const Char* pText, index_t nTextSize, 
                                              const TextStyle* pTextStyle, float fLayoutWidth)
 {

@@ -516,6 +516,46 @@ uint32 BaseResStreamsDriver::GetFileDataSizeForTexture(ResStreamTextureDescripto
 	return GetGPUDataSizeForTexture(theTextureDesc);
 }
 
+uint32 BaseResStreamsDriver::GetGPUTileSizeForTexture(ResStreamTextureDescriptor* theTextureDesc) const
+{
+	if (theTextureDesc == NULL)
+		return 4096;
+
+	switch (theTextureDesc->format)
+	{
+	case RSB_TEXTURE_FORMAT_A4R4G4B4_TILED:
+	case RSB_TEXTURE_FORMAT_R5G6B5_TILED:
+	case RSB_TEXTURE_FORMAT_R5G5B5A1_TILED:
+		return 2048;
+	case RSB_TEXTURE_FORMAT_A4R4G4B4:
+	case RSB_TEXTURE_FORMAT_R5G6B5:
+	case RSB_TEXTURE_FORMAT_R5G5B5A1:
+		return 4;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_4BIT:
+		return theTextureDesc->pitch * 4 / 8;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_2BIT:
+		return theTextureDesc->pitch * 4 / 16;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1:
+		return theTextureDesc->pitch * 3 / 6;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT1_RGB:
+		return theTextureDesc->pitch * 3 / 6;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT3_RGBA:
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT5_RGBA:
+		return theTextureDesc->pitch * 4 / 4;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ATITC_RGB:
+		return theTextureDesc->pitch * 3 / 4;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ATITC_RGBA:
+		return theTextureDesc->pitch * 4 / 4;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_ALPHA_SPLIT:
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_COMPRESS_ALPHA_SPLIT:
+		return 1;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_4BIT_ALPHA_SPLIT:
+		return theTextureDesc->width / 2;
+	}
+
+	return theTextureDesc->pitch / theTextureDesc->width;
+}
+
 /////////////// Buffers (free lookup) ///////////////
 
 IResStreamsDriver::TaskResource* BaseResStreamsDriver::GetFreeReadBuffer()
@@ -579,4 +619,73 @@ bool BaseResStreamsDriver::InitWithApp(SexyAppBase* theAppBase)
 	mDiskResource = new BaseDiskResource();
 	mGPUResource = new BaseGPUResource();
 	return true;
+}
+
+/////////////// Formats ///////////////
+
+SexyString Sexy::GetRsbTextureFormatName(int rsbFormat)
+{
+	switch (rsbFormat)
+	{
+	case RSB_TEXTURE_FORMAT_A8R8G8B8:
+	case RSB_TEXTURE_FORMAT_A8R8G8B8_TILED:
+		return _S("A8R8G8B8");
+	case RSB_TEXTURE_FORMAT_A4R4G4B4:
+	case RSB_TEXTURE_FORMAT_A4R4G4B4_TILED:
+		return _S("A4R4G4B4");
+	case RSB_TEXTURE_FORMAT_R5G6B5:
+	case RSB_TEXTURE_FORMAT_R5G6B5_TILED:
+		return _S("R5G6B5");
+	case RSB_TEXTURE_FORMAT_R5G5B5A1:
+	case RSB_TEXTURE_FORMAT_R5G5B5A1_TILED:
+		return _S("R5G5B5A1");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_4BIT:
+		return _S("PVR 4BIT");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_2BIT:
+		return _S("PVR 2BIT");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1:
+		return _S("ETC1");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC2_RGB:
+		return _S("ETC2 RGB");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC2_RGBA:
+		return _S("ETC2 RGBA");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT1_RGB:
+		return _S("DXT1 RGB");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT3_RGBA:
+		return _S("DXT3 RGBA");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_DXT5_RGBA:
+		return _S("DXT5 RGBA");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ATITC_RGB:
+		return _S("ATITC RGB");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ATITC_RGBA:
+		return _S("ATITC RGBA");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_ALPHA_SPLIT:
+		return _S("ETC1 ALPHA SPLIT");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_4BIT_ALPHA_SPLIT:
+		return _S("PVR 4BIT ALPHA SPLIT");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_RGBA_ALPHA_SPLIT:
+		return _S("A8R8G8B8 + A8");
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_COMPRESS_ALPHA_SPLIT:
+		return _S("ETC1 ALPHA_COMPRESS SPLIT");
+	default:
+		return _S("UNKNOWN FORMAT");
+	}
+}
+
+void Sexy::GetAttachedTextureSize(ResStreamTextureDescriptor& theTextureDesc, int& height, int& width, int& bytes)
+{
+	height = theTextureDesc.height;
+	width = theTextureDesc.width;
+	bytes = 0;
+	switch (theTextureDesc.format)
+	{
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_ALPHA_SPLIT:
+		bytes = theTextureDesc.alphaTextureSize;
+		break;
+	case RSB_TEXTURE_FORMAT_COMPRESSED_PVR_4BIT_ALPHA_SPLIT:
+	case RSB_TEXTURE_FORMAT_COMPRESSED_RGBA_ALPHA_SPLIT:
+	case RSB_TEXTURE_FORMAT_COMPRESSED_ETC1_COMPRESS_ALPHA_SPLIT:
+		bytes = height * width;
+		break;
+	}
 }

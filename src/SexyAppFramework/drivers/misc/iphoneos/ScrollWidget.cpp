@@ -29,6 +29,34 @@ Sexy::FPoint PointAddScaled(const Sexy::FPoint &augend, const Sexy::FPoint &adde
 	return result;
 }
 
+void DrawHorizontalStretchableImage(Sexy::Graphics *g, Sexy::Image *image, const Sexy::Rect &destRect)
+{
+	int width = image->GetWidth();
+	int height = image->GetHeight();
+	Sexy::Rect leftSrc(0, 0, (width - 1) / 2, height);
+	Sexy::Rect midSrc(leftSrc.mWidth, 0, 1, height);
+	Sexy::Rect rightSrc(midSrc.mX + midSrc.mWidth, 0, width - leftSrc.mWidth - midSrc.mWidth, height);
+	int y = destRect.mY + (destRect.mHeight - height) / 2;
+	Sexy::Rect midDest(destRect.mX + leftSrc.mWidth, y, destRect.mWidth - leftSrc.mWidth - rightSrc.mWidth, height);
+	g->DrawImage(image, destRect.mX, y, leftSrc);
+	g->DrawImage(image, midDest, midSrc);
+	g->DrawImage(image, destRect.mX + destRect.mWidth - rightSrc.mWidth, y, rightSrc);
+}
+
+void DrawVerticalStretchableImage(Sexy::Graphics *g, Sexy::Image *image, const Sexy::Rect &destRect)
+{
+	int width = image->GetWidth();
+	int height = image->GetHeight();
+	Sexy::Rect topSrc(0, 0, width, (height - 1) / 2);
+	Sexy::Rect midSrc(0, topSrc.mHeight, width, 1);
+	Sexy::Rect bottomSrc(0, midSrc.mY + midSrc.mHeight, width, height - topSrc.mHeight - midSrc.mHeight);
+	int x = destRect.mX + (destRect.mWidth - width) / 2;
+	Sexy::Rect midDest(x, destRect.mY + topSrc.mHeight, width, destRect.mHeight - topSrc.mHeight - bottomSrc.mHeight);
+	g->DrawImage(image, x, destRect.mY, topSrc);
+	g->DrawImage(image, midDest, midSrc);
+	g->DrawImage(image, x, destRect.mY + destRect.mHeight - bottomSrc.mHeight, bottomSrc);
+}
+
 namespace Sexy
 {
 
@@ -473,6 +501,112 @@ void ScrollWidget::Draw(Graphics *g)
 	{
 		g->SetColor(GetColor(COLOR_BACKGROUND));
 		g->FillRect(0, 0, mWidth, mHeight);
+	}
+}
+
+void ScrollWidget::DrawProxyWidget(Graphics *g, ProxyWidget *proxyWidget)
+{
+	Color color(255, 255, 255, (int)(255.0f * mIndicatorsOpacity));
+	if (mIndicatorsBackgroundImage && color.mAlpha)
+	{
+		int width = mIndicatorsImage->GetWidth();
+		int height = mIndicatorsImage->GetHeight();
+		Insets& insets = mIndicatorsInsets;
+		g->SetColor(color);
+		g->SetColorizeImages(true);
+		if (mScrollPractical & SCROLL_HORIZONTAL)
+		{
+			int num2 = mWidth - insets.mLeft - insets.mRight - ((mScrollMode & SCROLL_VERTICAL) ? width : 0);
+			int num3 = (int)(float)num2;
+			int num4 = num2 - num3;
+			float num5 = std::min(0, mWidth - mClient->mWidth - mScrollInsets.mRight);
+			float num6 = mScrollInsets.mLeft;
+			float num7 = 1.0f - (mScrollOffset.mX - num5) / (num6 - num5);
+			int num8 = (int)(num4 * num7);
+			int num9 = num8 + num3;
+			num8 = std::min(std::max(0, num8), num2 - width);
+			num9 = std::min(std::max(width, num9), num2);
+			Rect destRect;
+			destRect.mX = insets.mLeft + num8;
+			destRect.mY = mHeight - insets.mBottom - height;
+			destRect.mWidth = num9 - num8;
+			destRect.mHeight = height;
+			DrawHorizontalStretchableImage(g, mIndicatorsBackgroundImage, destRect);
+		}
+		if (mScrollPractical & SCROLL_VERTICAL)
+		{
+			int num2 = mHeight - insets.mTop - insets.mBottom - ((mScrollMode & SCROLL_HORIZONTAL) ? height : 0);
+			int num3 = (int)(float)num2;
+			int num4 = num2 - num3;
+			float num5 = std::min(0, mHeight - mClient->mHeight - mScrollInsets.mBottom);
+			float num6 = mScrollInsets.mTop;
+			float num7 = 1.0f - (mScrollOffset.mY - num5) / (num6 - num5);
+			int num8 = (int)(num4 * num7);
+			int num9 = num8 + num3;
+			num8 = std::min(std::max(0, num8), num2 - height);
+			num9 = std::min(std::max(height, num9), num2);
+			Rect destRect;
+			destRect.mX = mWidth - insets.mRight - width;
+			destRect.mY = insets.mTop + num8;
+			destRect.mWidth = width;
+			destRect.mHeight = num9 - num8;
+			DrawVerticalStretchableImage(g, mIndicatorsBackgroundImage, destRect);
+		}
+	}
+	if (mIndicatorsImage && color.mAlpha)
+	{
+		int width = mIndicatorsImage->GetWidth();
+		int height = mIndicatorsImage->GetHeight();
+		Insets& insets = mIndicatorsInsets;
+		g->SetColor(color);
+		g->SetColorizeImages(true);
+		if (mScrollPractical & SCROLL_HORIZONTAL)
+		{
+			float num = (float)mWidth / (float)mClient->Width();
+			int num2 = mWidth - insets.mLeft - insets.mRight - ((mScrollMode & SCROLL_VERTICAL) ? width : 0);
+			int num3 = (int)((float)num2 * num);
+			int num4 = num2 - num3;
+			float num5 = std::min(0, mWidth - mClient->mWidth - mScrollInsets.mRight);
+			float num6 = mScrollInsets.mLeft;
+			float num7 = 1.0f - (mScrollOffset.mX - num5) / (num6 - num5);
+			int num8 = (int)(num4 * num7);
+			int num9 = num8 + num3;
+			num8 = std::min(std::max(0, num8), num2 - width);
+			num9 = std::min(std::max(width, num9), num2);
+			Rect destRect;
+			destRect.mX = insets.mLeft + num8;
+			destRect.mY = mHeight - insets.mBottom - height;
+			destRect.mWidth = num9 - num8;
+			destRect.mHeight = height;
+			DrawHorizontalStretchableImage(g, mIndicatorsImage, destRect);
+		}
+		if (mScrollPractical & SCROLL_VERTICAL)
+		{
+			float num = (float)mHeight / (float)mClient->Height();
+			int num2 = mHeight - insets.mTop - insets.mBottom - ((mScrollMode & SCROLL_HORIZONTAL) ? height : 0);
+			int num3 = (int)((float)num2 * num);
+			int num4 = num2 - num3;
+			float num5 = std::min(0, mHeight - mClient->mHeight - mScrollInsets.mBottom);
+			float num6 = mScrollInsets.mTop;
+			float num7 = 1.0f - (mScrollOffset.mY - num5) / (num6 - num5);
+			int num8 = (int)(num4 * num7);
+			int num9 = num8 + num3;
+			num8 = std::min(std::max(0, num8), num2 - height);
+			num9 = std::min(std::max(height, num9), num2);
+			Rect destRect;
+			destRect.mX = mWidth - insets.mRight - width;
+			destRect.mY = insets.mTop + num8;
+			destRect.mWidth = width;
+			destRect.mHeight = num9 - num8;
+			DrawVerticalStretchableImage(g, mIndicatorsImage, destRect);
+		}
+	}
+	if (mDrawOverlays)
+	{
+		g->SetColorizeImages(false);
+		Overlays::iterator it;
+		for (it = mOverlays.begin(); it != mOverlays.end(); ++it)
+			g->DrawImage(it->image, it->offset.mX, it->offset.mY);
 	}
 }
 

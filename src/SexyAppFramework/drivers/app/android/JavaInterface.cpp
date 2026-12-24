@@ -8,8 +8,12 @@
 #include "SexyAppFramework/Common.h"
 
 #include "SexyAppFramework/SexyAppBase.h"
+#include "SexyAppFramework/IMEDispatcher.h"
 #include "drivers/app/android/JavaInterface.h"
 #include "drivers/app/android/AndroidAppDriver.h"
+
+#include <android/keycodes.h>
+#include <android/log.h>
 
 JavaVM* g_JavaVM;
 
@@ -18,7 +22,7 @@ static Sexy::AndroidAppDriver* volatile gAndroidAppDriver;
 
 namespace Android
 {
-	struct Globals
+	struct JVMDataCache
 	{
 		JavaVM* mJVM;
 		void* pad;
@@ -45,7 +49,28 @@ namespace Android
 		jmethodID mWriteInteger;
 		jmethodID mWriteBoolean;
 		jmethodID mEraseKey;
-		char pad2[0xb0];
+		jmethodID mGetCurrentUIOrientation;
+		jmethodID mIsSupportedUIOrientation;
+		jmethodID mIsKeyboardShowing;
+		jmethodID mShowKeyboard;
+		jmethodID mHideKeyboard;
+		jmethodID mGetCachesDir;
+		jmethodID mExitToHome;
+		jmethodID mExitApp;
+		jmethodID mCopyToClipBoard;
+		jmethodID mVibrate;
+		jmethodID mVibrateWithPattern;
+		jmethodID mCancelVibrate;
+		jmethodID mProcessTouchEvents;
+		jmethodID mProcessGesturePinchEvents;
+		jmethodID mProcessKeyEvents;
+		jmethodID mProcessEvents;
+		jmethodID mDidRecieveFocus;
+		jmethodID mDip2Pixels;
+		jmethodID mShowAlertDialog;
+		jmethodID mStartShowProgressbar;
+		jmethodID mFinishShowProgressBar;
+		jmethodID mShowExitGame;
 		jmethodID mGetResourceFolder;
 		jmethodID mGetUserDataFolder;
 		jmethodID mGetCacheDataFolder;
@@ -65,7 +90,10 @@ namespace Android
 		jmethodID mGetGLViewScaleFactor;
 		jmethodID mSetGLViewScaleFactor;
 		jmethodID mCanSetGLViewScaleFactor;
-		char pad3[0x20];
+		jmethodID mSysGetProductVersion;
+		jmethodID mSysGetProductVersionString;
+		jmethodID mSysGetUserCurrencySymbol;
+		jmethodID mSysGetPackageName;
 		jmethodID mPrimaryMACAddress;
 		jmethodID mOSVersion;
 		jmethodID mHardwareModel;
@@ -84,8 +112,21 @@ namespace Android
 		jmethodID mNotchHeight;
 		jmethodID mSwitchOpen;
 		jmethodID mSysOpenURL;
+
+		void SetGameObject(JNIEnv* env, jobject obj) { mGame = env->NewGlobalRef(obj); }
+		void SetGLViewObject(JNIEnv* env, jobject obj) { mGLView = env->NewGlobalRef(obj); }
+		void SetHttpObject(JNIEnv* env, jobject obj) { mHttp = env->NewGlobalRef(obj); }
+		void SetPackageManagerObject(JNIEnv* env, jobject obj) { mPackageManager = env->NewGlobalRef(obj); }
+		void ClearObjects(JNIEnv* env)
+		{
+			mGame = NULL;
+			mGLView = NULL;
+			mHttp = NULL;
+			mFacebook = NULL;
+			mPackageManager = NULL;
+		}
 	};
-	Globals* sGlobals __attribute__((visibility("hidden")));
+	JVMDataCache* sGlobals __attribute__((visibility("hidden")));
 
 	namespace Util
 	{
@@ -333,11 +374,141 @@ bool Android::Util::Register(JNIEnv* env, jclass cls)
 	return result;
 }
 
+/////////////// Android::Game ///////////////
+
+int main(int argc, char** argv);
+
+namespace Android
+{
+	namespace Game
+	{
+		void Native_applicationWillFinishLaunching(JNIEnv* env, jobject thisObj, jstring InStartUrl)
+		{
+			std::string startUrl;
+			const char* url = Util::StringFromJString(env, startUrl, InStartUrl) ? startUrl.c_str() : NULL;
+			char* argv[] = { (char*)"Game", (char*)url, NULL };
+			int argc = 1;
+			if (url)
+				argc = 2;
+			main(argc, argv);
+		}
+
+		void Native_applicationDidFinishLaunching(JNIEnv* env, jobject thisObj)
+		{
+		}
+
+		void Native_applicationWillBecomeForeground(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationWillBecomeForeground();
+			Sexy::gSexyAppBase->mLostFocusOnly = false;
+		}
+
+		void Native_applicationDidBecomeActive(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationDidBecomeActive();
+		}
+
+		void Native_applicationWillResignActive(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationWillResignActive();
+			gAndroidAppDriver->DeactivateAudioSession();
+		}
+
+		void Native_applicationDidEnterBackground(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationDidEnterBackground();
+		}
+
+		void Native_applicationWillTerminate(JNIEnv* env, jobject thisObj)
+		{
+			gAndroidAppDriver->mApp->Shutdown();
+		}
+
+		void Native_applicationGainFocus(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationGainFocus();
+			Sexy::gSexyAppBase->mLostFocusOnly = false;
+		}
+
+		void Native_applicationLoseFocus(JNIEnv* env, jobject thisObj)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyApplicationLoseFocus();
+			Sexy::gSexyAppBase->mLostFocusOnly = true;
+		}
+
+		void Native_onOrientationChanged(JNIEnv* env, jobject thisObj, jint InOldOrientation, jint InNewOrientation, jint InNewWidth, jint InNewHeight)
+		{
+			Sexy::AndroidAppDriver::StaticNotifyOrientationChanged((Sexy::UI_ORIENTATION)InOldOrientation, (Sexy::UI_ORIENTATION)InNewOrientation, InNewWidth, InNewHeight);
+		}
+
+		void Native_setStartUrl(JNIEnv* env, jobject thisObj, jstring InStartUrl)
+		{
+			std::string startUrl;
+			Util::StringFromJString(env, startUrl, InStartUrl);
+			Sexy::AndroidAppDriver::StaticApplicationOpenURL(startUrl);
+		}
+
+		jstring Native_getEditText(JNIEnv* env, jobject thisObj)
+		{
+			return env->NewStringUTF(Sexy::IMEDispatcher::GetInstancePtr()->GetText().c_str());
+		}
+
+		void Native_setEditText(JNIEnv* env, jobject thisObj, jstring InText)
+		{
+			std::string text;
+			Util::StringFromJString(env, text, InText);
+			Sexy::IMEDispatcher::GetInstancePtr()->SetText(text);
+		}
+
+		bool RegisterCallbacks(JNIEnv* InEnv, jclass InGameClass)
+		{
+			JNINativeMethod methods[] =
+			{
+				{ (char*)"Native_applicationWillFinishLaunching", (char*)"(Ljava/lang/String;)V", (void*)Native_applicationWillFinishLaunching },
+				{ (char*)"Native_applicationDidFinishLaunching", (char*)"()V", (void*)Native_applicationDidFinishLaunching },
+				{ (char*)"Native_applicationWillBecomeForeground", (char*)"()V", (void*)Native_applicationWillBecomeForeground },
+				{ (char*)"Native_applicationDidBecomeActive", (char*)"()V", (void*)Native_applicationDidBecomeActive },
+				{ (char*)"Native_applicationWillResignActive", (char*)"()V", (void*)Native_applicationWillResignActive },
+				{ (char*)"Native_applicationDidEnterBackground", (char*)"()V", (void*)Native_applicationDidEnterBackground },
+				{ (char*)"Native_applicationWillTerminate", (char*)"()V", (void*)Native_applicationWillTerminate },
+				{ (char*)"Native_applicationGainFocus", (char*)"()V", (void*)Native_applicationGainFocus },
+				{ (char*)"Native_applicationLoseFocus", (char*)"()V", (void*)Native_applicationLoseFocus },
+				{ (char*)"Native_onOrientationChanged", (char*)"(IIII)V", (void*)Native_onOrientationChanged },
+				{ (char*)"Native_setStartUrl", (char*)"(Ljava/lang/String;)V", (void*)Native_setStartUrl },
+				{ (char*)"Native_getEditText", (char*)"()Ljava/lang/String;", (void*)Native_getEditText },
+				{ (char*)"Native_setEditText", (char*)"(Ljava/lang/String;)V", (void*)Native_setEditText },
+			};
+
+			return InEnv->RegisterNatives(InGameClass, methods, LENGTH(methods)) == 0;
+		}
+	}
+}
+
+bool Android::Game::Register(JNIEnv* InEnv, jclass InGameClass)
+{
+	return true;
+}
+
+bool Android::Game::GameMonitorEnter()
+{
+	return Util::Util_MonitorEnter(Util::GetGameObject(Util::GetJNIEnv()));
+}
+
+bool Android::Game::GameMonitorExit()
+{
+	return Util::Util_MonitorExit(Util::GetGameObject(Util::GetJNIEnv()));
+}
+
+void Android::Game::SetAppDriverPointer(Sexy::AndroidAppDriver* InAppDriverPtr)
+{
+	gAndroidAppDriver = InAppDriverPtr;
+}
+
 /////////////// Android::DEBUG ///////////////
 
 bool Android::DEBUG::Register(JNIEnv* InEnv, jclass InGameClass)
 {
-	Globals* aGlobals = sGlobals;
+	JVMDataCache* aGlobals = sGlobals;
 	aGlobals->mPauseInJava = InEnv->GetMethodID(InGameClass, "DEBUG_PauseInJava", "(Ljava/lang/String;I)V");
 	return aGlobals->mPauseInJava != NULL;
 }
@@ -555,6 +726,471 @@ void Android::Config::ConfigEraseKey(std::wstring const& theKeyName)
 		jobject gameObject = Android::Util::GetGameObject(env);
 		env->CallVoidMethod(gameObject, sGlobals->mEraseKey, key);
 		env->DeleteLocalRef(key);
+	}
+}
+
+/////////////// Android::Info ///////////////
+
+bool Android::Info::Register(JNIEnv* InEnv, jclass InGameClass)
+{
+	bool result = true;
+	result = result && (sGlobals->mSysGetProductVersion = InEnv->GetMethodID(InGameClass, "Info_SysGetProductVersion", "()Ljava/lang/String;")) != NULL;
+	result = result && (sGlobals->mSysGetProductVersionString = InEnv->GetMethodID(InGameClass, "Info_SysGetProductVersionString", "()Ljava/lang/String;")) != NULL;
+	result = result && (sGlobals->mSysGetUserCurrencySymbol = InEnv->GetMethodID(InGameClass, "Info_SysGetUserCurrencySymbol", "()Ljava/lang/String;")) != NULL;
+	result = result && (sGlobals->mSysGetPackageName = InEnv->GetMethodID(InGameClass, "Info_SysGetPackageName", "()Ljava/lang/String;")) != NULL;
+	return result;
+}
+
+std::string Android::Info::SysGetProductVersion()
+{
+	std::string result = "";
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring str = (jstring)env->CallObjectMethod(Util::GetGameObject(env), sGlobals->mSysGetProductVersionString);
+		if (str)
+		{
+			if (!Util::StringFromJString(env, result, str))
+				result = "";
+			env->DeleteLocalRef(str);
+		}
+	}
+	return result;
+}
+
+int Android::Info::SysGetProductVersionCode()
+{
+	std::string result = "-1";
+	JNIEnv* env = Util::GetJNIEnv();
+	if (!env)
+		return -1;
+	jstring str = (jstring)env->CallObjectMethod(Util::GetGameObject(env), sGlobals->mSysGetProductVersion);
+	if (str)
+	{
+		if (!Util::StringFromJString(env, result, str))
+			result = "-1";
+		env->DeleteLocalRef(str);
+	}
+	return atoi(result.c_str());
+}
+
+std::string Android::Info::SysGetPackageName()
+{
+	std::string result = "";
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring str = (jstring)env->CallObjectMethod(Util::GetGameObject(env), sGlobals->mSysGetPackageName);
+		if (str)
+		{
+			if (!Util::StringFromJString(env, result, str))
+				result = "";
+			env->DeleteLocalRef(str);
+		}
+	}
+	return result;
+}
+
+std::string Android::Info::SysGetUserCurrencySymbol()
+{
+	std::string result = "";
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring str = (jstring)env->CallObjectMethod(Util::GetGameObject(env), sGlobals->mSysGetUserCurrencySymbol);
+		if (str)
+		{
+			if (!Util::StringFromJString(env, result, str))
+				result = "";
+			env->DeleteLocalRef(str);
+		}
+	}
+	return result;
+}
+
+std::string Android::Info::SysGetCPUInfo()
+{
+	return "";
+}
+
+/////////////// Android::Device ///////////////
+
+static uint32 gStartupUIOrientation = -1;
+
+bool Android::Device::Register(JNIEnv* InEnv, jclass InGameClass)
+{
+	bool result = true;
+	result = result && (sGlobals->mGetCurrentUIOrientation = InEnv->GetMethodID(InGameClass, "Device_GetCurrentUIOrientation", "()I")) != NULL;
+	result = result && (sGlobals->mIsSupportedUIOrientation = InEnv->GetMethodID(InGameClass, "Device_IsSupportedUIOrientation", "(I)Z")) != NULL;
+	result = result && (sGlobals->mIsKeyboardShowing = InEnv->GetMethodID(InGameClass, "Device_IsKeyboardShowing", "(Z)Z")) != NULL;
+	result = result && (sGlobals->mShowKeyboard = InEnv->GetMethodID(InGameClass, "Device_ShowKeyboard", "()Z")) != NULL;
+	result = result && (sGlobals->mHideKeyboard = InEnv->GetMethodID(InGameClass, "Device_HideKeyboard", "()Z")) != NULL;
+	result = result && (sGlobals->mGetCachesDir = InEnv->GetMethodID(InGameClass, "Device_GetCachesDir", "()Ljava/lang/String;")) != NULL;
+	result = result && (sGlobals->mExitToHome = InEnv->GetMethodID(InGameClass, "Device_ExitToHome", "()V")) != NULL;
+	result = result && (sGlobals->mExitApp = InEnv->GetMethodID(InGameClass, "Device_ExitApp", "()V")) != NULL;
+	result = result && (sGlobals->mCopyToClipBoard = InEnv->GetMethodID(InGameClass, "Device_CopyToClipBoard", "(Ljava/lang/String;)V")) != NULL;
+	result = result && (sGlobals->mVibrate = InEnv->GetMethodID(InGameClass, "Device_Vibrate", "(J)V")) != NULL;
+	result = result && (sGlobals->mVibrateWithPattern = InEnv->GetMethodID(InGameClass, "Device_VibrateWithPattern", "([JI)V")) != NULL;
+	result = result && (sGlobals->mCancelVibrate = InEnv->GetMethodID(InGameClass, "Device_CancelVibrate", "()V")) != NULL;
+	return result;
+}
+
+uint32 Android::Device::GetCurrentUIOrientation()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		return env->CallIntMethod(Util::GetGameObject(env), sGlobals->mGetCurrentUIOrientation);
+	return 0;
+}
+
+uint32 Android::Device::GetStartupUIOrientation()
+{
+	if (gStartupUIOrientation == -1)
+		gStartupUIOrientation = GetCurrentUIOrientation();
+	return gStartupUIOrientation;
+}
+
+bool Android::Device::IsSupportedUIOrientation(uint32 InOrientation)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		return env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mIsSupportedUIOrientation, InOrientation) != 0;
+	return false;
+}
+
+std::string Android::Device::GetCachesDir()
+{
+	std::string result;
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring str = (jstring)env->CallObjectMethod(Util::GetGameObject(env), sGlobals->mGetCachesDir);
+		if (str)
+		{
+			if (!Util::StringFromJString(env, result, str))
+				result = "";
+			env->DeleteLocalRef(str);
+		}
+		return result;
+	}
+	return "";
+}
+
+void Android::Device::ExitToHome()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mExitToHome);
+}
+
+void Android::Device::ExitApp()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mExitApp);
+}
+
+void Android::Device::CopyToClipBoard(const std::string& content)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring str = env->NewStringUTF(content.c_str());
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mCopyToClipBoard, str);
+	}
+}
+
+bool Android::Device::IsKeyboardShowing(bool bIncludeHardKeyboard)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		return env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mIsKeyboardShowing, bIncludeHardKeyboard) != 0;
+	return false;
+}
+
+void Android::Device::ShowKeyboard()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mShowKeyboard);
+}
+
+void Android::Device::HideKeyboard()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mHideKeyboard);
+}
+
+void Android::Device::Vibrate(long long milliseconds)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mVibrate, milliseconds);
+}
+
+void Android::Device::VibrateWithPattern(long long pattern[], int isRepeat)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jlongArray array = env->NewLongArray(8);
+		env->SetLongArrayRegion(array, 0, 8, pattern);
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mVibrateWithPattern, array, isRepeat);
+		env->DeleteLocalRef(array);
+	}
+}
+
+void Android::Device::CancelVibrate()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mCancelVibrate);
+}
+
+void Android::Device::SetFPS(bool i_highFPS)
+{
+}
+
+bool Android::Device::IsHighFPS()
+{
+	return false;
+}
+
+/////////////// Android::UI ///////////////
+
+bool Android::UI::Register(JNIEnv* InEnv, jclass InGameClass)
+{
+	bool result = true;
+	result = result && (sGlobals->mProcessTouchEvents = InEnv->GetMethodID(InGameClass, "UI_ProcessTouchEvents", "(Ljava/nio/ByteBuffer;)Z")) != NULL;
+	result = result && (sGlobals->mProcessGesturePinchEvents = InEnv->GetMethodID(InGameClass, "UI_ProcessGesturePinchEvents", "(Ljava/nio/ByteBuffer;)Z")) != NULL;
+	result = result && (sGlobals->mProcessKeyEvents = InEnv->GetMethodID(InGameClass, "UI_ProcessKeyEvents", "(Ljava/nio/ByteBuffer;)Z")) != NULL;
+	result = result && (sGlobals->mDidRecieveFocus = InEnv->GetMethodID(InGameClass, "UI_DidRecieveFocus", "()V")) != NULL;
+	result = result && (sGlobals->mDip2Pixels = InEnv->GetMethodID(InGameClass, "UI_Dip2Pixels", "(I)I")) != NULL;
+	result = result && (sGlobals->mShowAlertDialog = InEnv->GetMethodID(InGameClass, "UI_ShowAlertDialog", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V")) != NULL;
+	result = result && (sGlobals->mProcessEvents = InEnv->GetMethodID(InGameClass, "UI_ProcessEvents", "(Ljava/nio/ByteBuffer;)Z")) != NULL;
+	result = result && (sGlobals->mStartShowProgressbar = InEnv->GetMethodID(InGameClass, "UI_StartShowProgressbar", "()V")) != NULL;
+	result = result && (sGlobals->mFinishShowProgressBar = InEnv->GetMethodID(InGameClass, "UI_FinishShowProgressBar", "()V")) != NULL;
+	result = result && (sGlobals->mShowExitGame = InEnv->GetMethodID(InGameClass, "UI_ShowExitGame", "()V")) != NULL;
+	return result;
+}
+
+void HandleTouchEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	Sexy::Touch touch;
+	Android::Util::UI_DeserializeTouchEvent(cursor, touch);
+	Sexy::OutputDebugStrF("Touch Event - Phase:%d", touch.phase);
+	switch (touch.phase)
+	{
+	case Sexy::TOUCH_BEGAN:
+		pDriver->TouchBegan(touch);
+		break;
+	case Sexy::TOUCH_MOVED:
+		pDriver->TouchMoved(touch);
+		break;
+	case Sexy::TOUCH_ENDED:
+		pDriver->TouchEnded(touch);
+		break;
+	case Sexy::TOUCH_CANCELED:
+		pDriver->TouchesCanceled();
+		break;
+	}
+}
+
+static Sexy::KeyCode CharToKeyCode(int theChar)
+{
+	switch (theChar)
+	{
+	case AKEYCODE_BACK:
+		if (Android::Device::IsKeyboardShowing())
+			Android::Device::HideKeyboard();
+		return Sexy::KEYCODE_GOBACK;
+	case AKEYCODE_ENTER:
+		return Sexy::KEYCODE_RETURN;
+	case AKEYCODE_DEL:
+		return Sexy::KEYCODE_BACK;
+	case AKEYCODE_MENU:
+		return Sexy::KEYCODE_MENU;
+	}
+	return Sexy::KEYCODE_UNKNOWN;
+}
+
+void HandleKeyEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	AndroidKeyEvent key;
+	Android::Util::UI_DeserializeKeyEvent(cursor, key);
+	Sexy::OutputDebugStrF("Key Code:%d Unicode value:%d Event:%d repeat %d", key.mA, key.mC, key.mF);
+	if (key.mC == 0)
+	{
+		Sexy::KeyCode aKeyCode = CharToKeyCode(key.mA);
+		Sexy::OutputDebugStrF("CharToKeyCode translated %d to %d\n", key.mA, aKeyCode);
+		pDriver->KeyDown(aKeyCode, key.mB);
+	}
+}
+
+void HandleLongpressEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	Sexy::Point pt;
+	Android::Util::UI_DeserializeLongPressEvent(cursor, pt);
+	pDriver->OnGestureLongPress(pt);
+}
+
+void HandlePinchEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	Sexy::Point pt;
+	float a, b;
+	Android::Util::UI_DeserializePinchEvent(cursor, pt, a, b);
+	pDriver->OnGesturePinch(pt, a, b);
+}
+
+void HandleFlickEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	Sexy::Point pt;
+	double vx, vy;
+	Android::Util::UI_DeserializeFlickEvent(cursor, pt, vx, vy);
+	Sexy::GestureFlickDirection aDirection;
+	if (abs((int)vx) > abs((int)vy))
+		aDirection = vx > 0 ? Sexy::GESTURE_FLICK_DIRECTION_RIGHT : Sexy::GESTURE_FLICK_DIRECTION_LEFT;
+	else
+		aDirection = vy > 0 ? Sexy::GESTURE_FLICK_DIRECTION_DOWN : Sexy::GESTURE_FLICK_DIRECTION_UP;
+	pDriver->OnGestureFlick(aDirection, pt);
+}
+
+void HandleBackButtonEvent(Sexy::AndroidAppDriver* pDriver, unsigned char*& cursor)
+{
+	Android::Util::UI_DeserializeBackButtonEvent(cursor);
+	pDriver->OnBackButtonPressed();
+}
+
+static void (*const gEventHandlers[])(Sexy::AndroidAppDriver*, unsigned char*&) =
+{
+	HandleTouchEvent,
+	HandleKeyEvent,
+	HandleLongpressEvent,
+	HandlePinchEvent,
+	HandleFlickEvent,
+	HandleBackButtonEvent,
+};
+
+void Android::UI::ProcessTouchEvents(Sexy::AndroidAppDriver* pDriver)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		unsigned char aBuffer[1024];
+		jobject aByteBuffer = env->NewDirectByteBuffer(aBuffer, sizeof(aBuffer));
+		bool hasMore;
+		do
+		{
+			hasMore = env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mProcessTouchEvents, aByteBuffer);
+			int aCount = *(int*)aBuffer;
+			unsigned char* cursor = aBuffer + 0x10;
+			for (int i = 0; i < aCount; i++)
+			{
+				Sexy::Touch touch;
+				if (Util::UI_DeserializeTouchEvent(cursor, touch))
+				{
+					switch (touch.phase)
+					{
+					case Sexy::TOUCH_BEGAN:
+						pDriver->TouchBegan(touch);
+						break;
+					case Sexy::TOUCH_MOVED:
+						pDriver->TouchMoved(touch);
+						break;
+					case Sexy::TOUCH_STATIONARY:
+						break;
+					case Sexy::TOUCH_ENDED:
+						pDriver->TouchEnded(touch);
+						break;
+					case Sexy::TOUCH_CANCELED:
+						pDriver->TouchesCanceled();
+						break;
+					}
+				}
+			}
+		} while (hasMore);
+		env->DeleteLocalRef(aByteBuffer);
+	}
+}
+
+void Android::UI::ProcessEvents(Sexy::AndroidAppDriver* pDriver)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		unsigned char aBuffer[1024];
+		jobject aByteBuffer = env->NewDirectByteBuffer(aBuffer, sizeof(aBuffer));
+		bool hasMore;
+		do
+		{
+			hasMore = env->CallBooleanMethod(Util::GetGameObject(env), sGlobals->mProcessEvents, aByteBuffer);
+			int aCount = *(int*)aBuffer;
+			unsigned char* cursor = aBuffer + 0x10;
+			for (int i = 0; i < aCount; i++)
+				gEventHandlers[*(int*)cursor](pDriver, cursor);
+		} while (hasMore);
+		env->DeleteLocalRef(aByteBuffer);
+	}
+}
+
+void Android::UI::DidRecieveFocus()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mDidRecieveFocus);
+}
+
+int Android::UI::Dip2Pixels(int dip)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+		return env->CallIntMethod(Util::GetGameObject(env), sGlobals->mDip2Pixels, dip);
+	return 0;
+}
+
+void Android::UI::ShowAlertDialog(const std::string i_title, const std::string i_msg, const std::string i_ok, bool bExitApp)
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		jstring title = env->NewStringUTF(i_title.c_str());
+		jstring msg = env->NewStringUTF(i_msg.c_str());
+		jstring ok = env->NewStringUTF(i_ok.c_str());
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mShowAlertDialog, title, msg, ok, bExitApp);
+		env->DeleteLocalRef(title);
+		env->DeleteLocalRef(msg);
+		env->DeleteLocalRef(ok);
+	}
+}
+
+void Android::UI::StartShowProgressBar()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		__android_log_print(ANDROID_LOG_INFO, "ZXCpro", "StartShowProgressBar()");
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mStartShowProgressbar);
+	}
+}
+
+void Android::UI::FinishShowProgressBar()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		__android_log_print(ANDROID_LOG_INFO, "ZXCpro", "FinishShowProgressBar()");
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mFinishShowProgressBar);
+	}
+}
+
+void Android::UI::ShowExitGame()
+{
+	JNIEnv* env = Util::GetJNIEnv();
+	if (env)
+	{
+		__android_log_print(ANDROID_LOG_INFO, "ZXCpro", "ShowExitGame()");
+		env->CallVoidMethod(Util::GetGameObject(env), sGlobals->mShowExitGame);
 	}
 }
 
@@ -1150,7 +1786,7 @@ bool Android::Diag::IsMobileCardType(MobileCardType i_type)
 
 bool Android::Web::Register(JNIEnv* InEnv, jclass InGameClass)
 {
-	Globals* aGlobals = sGlobals;
+	JVMDataCache* aGlobals = sGlobals;
 	aGlobals->mSysOpenURL = InEnv->GetMethodID(InGameClass, "Web_SysOpenURL", "(Ljava/lang/String;)Z");
 	return aGlobals->mSysOpenURL != NULL;
 }
@@ -1174,4 +1810,63 @@ bool Android::Web::SysOpenURL(const std::string& theURL)
 int Android::Http::Register(JNIEnv* InEnv, jclass InHttpClass)
 {
 	return 1;
+}
+
+/////////////// Android::Native ///////////////
+
+namespace Android
+{
+	namespace Native
+	{
+		bool Native_GameAppInitialize(JNIEnv* env, jobject InGameObj, jobject InGLViewObj, jobject InHttpObj, jobject InPackageManagerObj)
+		{
+			sGlobals->SetGameObject(env, InGameObj);
+			sGlobals->SetGLViewObject(env, InGLViewObj);
+			sGlobals->SetHttpObject(env, InHttpObj);
+			sGlobals->SetPackageManagerObject(env, InPackageManagerObj);
+			jclass aGameClass = env->GetObjectClass(InGameObj);
+			jclass aGLViewClass = env->GetObjectClass(InGLViewObj);
+			jclass aHttpClass = env->GetObjectClass(InHttpObj);
+			bool result = true;
+			result = result && Game::RegisterCallbacks(env, aGameClass);
+			result = result && Util::Register(env, aGameClass);
+			result = result && DEBUG::Register(env, aGameClass);
+			result = result && Config::Register(env, aGameClass);
+			result = result && Info::Register(env, aGameClass);
+			result = result && Device::Register(env, aGameClass);
+			result = result && UI::Register(env, aGameClass);
+			result = result && Resources::Register(env, aGameClass);
+			result = result && Graphics::RegisterCallbacks(env, aGLViewClass);
+			result = result && Graphics::Register(env, aGLViewClass);
+			result = result && Diag::Register(env, aGameClass);
+			result = result && Web::Register(env, aGameClass);
+			result = result && Http::Register(env, aHttpClass);
+			return result;
+		}
+
+		void Native_GameAppTeardown(JNIEnv* env, jobject thisObj)
+		{
+			if (sGlobals)
+				sGlobals->ClearObjects(env);
+		}
+	}
+}
+
+/////////////// System info ///////////////
+
+std::string Sexy::GetLocale()
+{
+	return "zh-Hans";
+}
+
+std::string Sexy::GetCountryCodeString()
+{
+	return "US";
+}
+
+std::string Sexy::SysGetOSVersionString()
+{
+	std::string aVersion;
+	Android::Diag::GetOSVersion(aVersion);
+	return aVersion;
 }

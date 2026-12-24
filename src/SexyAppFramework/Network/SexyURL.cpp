@@ -181,6 +181,41 @@ std::string SexyURL::ValueForKey(const char* key, KeyedValues& keyedValues) cons
 	return mAbsoluteString.substr(0, 0);
 }
 
+// returns 0xff for a character that is not a letter digit, the game adds no 10
+static unsigned char HexDigitValue(unsigned char c)
+{
+	if (c >= 'a' && c <= 'f')
+		return c - 'a';
+	if (c >= 'A' && c <= 'F')
+		return c - 'A';
+	return 0xff;
+}
+
+std::string SexyURL::DecodedPart(Range part) const
+{
+	std::string result;
+	result.reserve(part.length());
+	const unsigned char* p = (const unsigned char*)mAbsoluteString.data() + part.begin;
+	const unsigned char* end = p + part.length();
+	const unsigned char* last = end - 2;
+	while (p < end)
+	{
+		const unsigned char* next = p + 1;
+		unsigned char c = *p;
+		bool escaped = c == '%';
+		if (next < last && escaped && isxdigit(p[1]) && isxdigit(p[2]))
+		{
+			c = (HexDigitValue(p[1]) << 4) | HexDigitValue(p[2]);
+			next = p + 3;
+		}
+		else if (c == '+')
+			c = ' ';
+		result.append(1, c);
+		p = next;
+	}
+	return result;
+}
+
 std::string SexyURL::QueryValueForKey(const char* key) const
 {
 	if (mQueryValues.empty() && !mQuery.empty())

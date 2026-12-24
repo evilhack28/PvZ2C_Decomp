@@ -894,6 +894,19 @@ uintptr_t GlyphCache_Memory::CreateTexture(TextureInfo* pTextureInfo)
     return (uintptr_t)pMemory;
 }
 
+bool GlyphCache_Memory::DestroyTexture(TextureInfo* pTextureInfo)
+{
+    if(pTextureInfo->mTexture)
+    {
+        const uint32_t bytesPerPixel = (((mTextureFormat == kTextureFormatARGB) || (mTextureFormat == kTextureFormatRGBA) || (mTextureFormat == kTextureFormatABGR)) ? 4 : 1);
+        const uint32_t nTextureArea  = (pTextureInfo->mnSize * pTextureInfo->mnSize) * bytesPerPixel;
+
+        mpCoreAllocator->Free((void*)pTextureInfo->mTexture, nTextureArea);
+    }
+
+    return true;
+}
+
 bool GlyphCache_Memory::BeginUpdate(TextureInfo* /*pTextureInfo*/)
 {
     // pTextureInfo->mpData and pTextureInfo->mnStride should be set already, as they never change.
@@ -937,6 +950,77 @@ int GlyphCache::Shutdown()
 		result = 0;
 
 	return result;
+}
+
+TextureInfo* GlyphCache::AddTextureInfo(TextureInfo* pTextureInfo, bool bInitialized, bool bIgnoreSizeLimits)
+{
+		EA::Thread::AutoFutex autoMutex(mMutex);
+
+	// If already present then just return OK.
+	if(eastl::find(mTextureInfoArray.begin(), mTextureInfoArray.end(), pTextureInfo) != mTextureInfoArray.end())
+		return pTextureInfo;
+
+	if(bIgnoreSizeLimits || (mTextureInfoArray.size() < mnTextureInfoCountMax))
+	{
+		if(pTextureInfo)
+			pTextureInfo->AddRef(); // AddRef for this function.
+		else
+		{
+			pTextureInfo = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "TextureInfo", 0) TextureInfo;
+			pTextureInfo->AddRef(); // AddRef for this function.
+			pTextureInfo->mpCoreAllocator = mpCoreAllocator; 
+			bInitialized = false;
+		}
+
+		if(!pTextureInfo->mTexture) // If the user didn't supply the actual texture...
+		{
+			if(pTextureInfo->mnSize == 0)
+				pTextureInfo->mnSize = mnTextureSizeDefault;
+			else if(pTextureInfo->mnSize < kTextureMinSize)
+				pTextureInfo->mnSize = kTextureMinSize;
+
+			if(pTextureInfo->mFormat == kTextureFormatNone)
+				pTextureInfo->mFormat = mnTextureFormatDefault;
+
+			pTextureInfo->mTexture = CreateTexture(pTextureInfo);
+		}
+
+		if(pTextureInfo->mTexture) // If we now have a texture to use...
+		{
+			EA_ASSERT(pTextureInfo->mnSize > 0); // If this fails then the user passed in invalid information.
+
+			pTextureInfo->mfSizeInverse = (float)(1.f / pTextureInfo->mnSize);
+
+			if(!bInitialized)
+			{
+				pTextureInfo->mnGeneration    = 1;
+				pTextureInfo->mnColumnCount   = (uint8_t)mnColumnCountDefault;
+				pTextureInfo->mbWritable      = true;
+				pTextureInfo->mnOpenAreaX     = 0;
+				pTextureInfo->mnOpenAreaY     = 0;
+				pTextureInfo->mnOpenAreaLineH = 0;
+
+				for(uint32_t j = 0; j < mnColumnCountDefault; j++)
+				{
+					pTextureInfo->mnColumnWidths[j]  = (uint8_t)(mnColumnWidthsDefault[j] * mOptionColumnWidthScale);
+					pTextureInfo->mnColumnHeights[j] = 0;
+					pTextureInfo->mnOpenAreaX        = pTextureInfo->mnOpenAreaX + pTextureInfo->mnColumnWidths[j];
+				}
+
+				// To consider: Do this clear in debug builds only.
+				ClearTextureInternal(pTextureInfo);
+			}
+
+			// We transfer the AddRef for this function to mTextureInfoArray.
+			mTextureInfoArray.push_back(pTextureInfo);
+
+			return pTextureInfo;
+		}
+
+		pTextureInfo->Release(); // Matches the AddRef for this function.
+	}
+
+	return NULL;
 }
 
 bool GlyphCache::ClearTexture(TextureInfo* pTextureInfo)

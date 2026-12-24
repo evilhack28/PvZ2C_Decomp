@@ -85,6 +85,43 @@ bool Bitmap32::Init(int w, int h)
     return SetSize(w, h);
 }
 
+void Bitmap32::Shutdown()
+{
+    if(mpData && mpCoreAllocator)
+        mpCoreAllocator->Free(mpData);
+
+    mpCoreAllocator = NULL;
+    mpData          = NULL;
+    mnWidth         = 0;
+    mnHeight        = 0;
+    mnStride        = 0;
+    mnCapacity      = 0;
+}
+
+bool Bitmap32::SetSize(int w, int h)
+{
+    EA_ASSERT((w >= 0) && (h >= 0));
+
+    if((w * h) > mnCapacity) // If we need to reallocate...
+    {
+        if(mpCoreAllocator)
+        {
+            if(mpData)
+                mpCoreAllocator->Free(mpData);
+
+            mnCapacity  = w * h;
+            mpData      = (Pixel*)mpCoreAllocator->Alloc(mnCapacity * sizeof(Pixel), EATEXT_ALLOC_PREFIX "Bitmap8", 0);
+            EA_ASSERT(mpData != NULL);
+        }
+    }
+
+    mnWidth  = w;
+    mnHeight = h;
+    mnStride = w * sizeof(Pixel);
+
+    return (mpData != NULL);
+}
+
 void Bitmap32::Acquire(Pixel* pData, int w, int h, int stride)
 {
     mpData          = pData;
@@ -254,6 +291,43 @@ bool Bitmap8::Init(int w, int h)
 {
     Shutdown();
     return SetSize(w, h);
+}
+
+void Bitmap8::Shutdown()
+{
+    if(mpData && mpCoreAllocator)
+        mpCoreAllocator->Free(mpData);
+
+    mpCoreAllocator = NULL;
+    mpData          = NULL;
+    mnWidth         = 0;
+    mnHeight        = 0;
+    mnStride        = 0;
+    mnCapacity      = 0;
+}
+
+bool Bitmap8::SetSize(int w, int h)
+{
+    EA_ASSERT((w >= 0) && (h >= 0));
+
+    if((w * h) > mnCapacity) // If we need to reallocate...
+    {
+        if(mpCoreAllocator)
+        {
+            if(mpData)
+                mpCoreAllocator->Free(mpData);
+
+            mnCapacity  = w * h;
+            mpData      = (Pixel*)mpCoreAllocator->Alloc(mnCapacity * sizeof(Pixel), EATEXT_ALLOC_PREFIX "Bitmap8", 0);
+            EA_ASSERT(mpData != NULL);
+        }
+    }
+
+    mnWidth  = w;
+    mnHeight = h;
+    mnStride = w * sizeof(Pixel);
+
+    return (mpData != NULL);
 }
 
 void Bitmap8::Acquire(Pixel* pData, int w, int h, int stride)

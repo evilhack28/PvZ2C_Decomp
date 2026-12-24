@@ -741,3 +741,55 @@ void NetworkServiceRequest::CancelImmediate()
 	Release();
 	SetCancelState(CancelState_Canceled);
 }
+
+/////////////// Helpers ///////////////
+
+namespace Sexy
+{
+
+const char* ToString(NetworkServiceRequest::CancelState inState)
+{
+	switch (inState)
+	{
+	case NetworkServiceRequest::CancelState_NotCanceled:
+		return "NotCanceled";
+	case NetworkServiceRequest::CancelState_CancelRequested:
+		return "CancelRequested";
+	case NetworkServiceRequest::CancelState_CancelPending:
+		return "CancelPending";
+	case NetworkServiceRequest::CancelState_Canceled:
+		return "Canceled";
+	default:
+		return "unknown";
+	}
+}
+
+}
+
+void Sexy::AppendPathComponent(std::string& url, const char* path)
+{
+	if (url[url.length() - 1] == '/')
+	{
+		if (*path == '/')
+		{
+			url.append(path + 1);
+			return;
+		}
+	}
+	else if (*path != '/')
+	{
+		url.append(1, '/');
+	}
+	url.append(path);
+}
+
+bool Sexy::IsPartialFile(const std::string& filename)
+{
+	return filename.find("partial") != std::string::npos;
+}
+
+bool Sexy::IsOlderThan(const uint64 timeCutoff, const std::string& filePath)
+{
+	time_t aFileTime = gSexyAppBase->mFileDriver->GetFileBirthTime(filePath);
+	return time(NULL) - aFileTime > timeCutoff;
+}

@@ -8,8 +8,16 @@
 #include "SexyAppFramework/Common.h"
 
 #include "ImageFont.h"
+#include "SexyAppFramework/SexyAppBase.h"
+#include "SexyAppFramework/ResourceManager.h"
+#include "SexyAppFramework/MemoryImage.h"
 
 using namespace Sexy;
+
+namespace Sexy
+{
+	extern uint32 FONT_PALETTES[8][256];
+}
 
 /////////////// Lifecycle ///////////////
 
@@ -51,4 +59,38 @@ void ActiveFontLayer::PopColor()
 {
     if (!mColorStack.empty())
         mColorStack.pop_back();
+}
+
+/////////////// Alpha correction ///////////////
+
+ImagePtr ActiveFontLayer::GenerateAlphaCorrectedImage(int thePalette)
+{
+	ResourceManager::GetImageOptions anOptions;
+	anOptions.mVariant = StrFormat("AltFontImage%d", thePalette);
+	gSexyAppBase->mResourceManager->GetImage(mScaledImages[thePalette], "!" + mScaledImages[7]->mFilePath, &anOptions);
+
+	MemoryImage* anImage = mScaledImages[thePalette]->Cast<MemoryImage>();
+	MemoryImage* aSrcImage = mScaledImages[7]->Cast<MemoryImage>();
+	if (anImage == NULL || aSrcImage == NULL)
+		return RtId();
+
+	anImage->Create(aSrcImage->mWidth, aSrcImage->mHeight);
+	anImage->SetImageMode(true, true);
+
+	int aSize = aSrcImage->mWidth * aSrcImage->mHeight;
+	anImage->mColorTable = new uint32[256];
+	anImage->mColorIndices = new uchar[aSize];
+	if (aSrcImage->mColorTable != NULL)
+	{
+		memcpy(anImage->mColorIndices, aSrcImage->mColorIndices, aSize);
+	}
+	else
+	{
+		uint32* aBits = aSrcImage->GetBits();
+		for (int i = 0; i < aSize; i++)
+			anImage->mColorIndices[i] = aBits[i] >> 24;
+	}
+	memcpy(anImage->mColorTable, FONT_PALETTES[thePalette], sizeof(FONT_PALETTES[thePalette]));
+
+	return mScaledImages[thePalette];
 }

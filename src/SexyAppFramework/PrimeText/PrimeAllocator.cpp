@@ -10,11 +10,7 @@
 
 using namespace Sexy;
 
-/////////////// Lifecycle ///////////////
-
-PrimeAllocator::PrimeAllocator()
-{
-}
+PrimeAllocator* gPrimeAllocator = NULL;
 
 /////////////// Allocation ///////////////
 
@@ -32,4 +28,18 @@ void PrimeAllocator::Free(void* ptr, size_t /*size*/)
 {
 	if (ptr)
 		delete[] static_cast<char*>(ptr);
+}
+
+/////////////// Default allocator ///////////////
+
+EA::Allocator::ICoreAllocator* Sexy::GetPrimeAllocator()
+{
+	if (gPrimeAllocator == NULL)
+		gPrimeAllocator = new PrimeAllocator();
+	return gPrimeAllocator;
+}
+
+EA::Allocator::ICoreAllocator* EA::Allocator::ICoreAllocator::GetDefaultAllocator()
+{
+	return GetPrimeAllocator();
 }

@@ -172,6 +172,78 @@ int Strlcpy(char16_t* pDest, const char32_t* pSource, size_t nDestCapacity, size
 	return (int)destCount;
 }
 
+EASTDC_API size_t Strlen(const char8_t* pString)
+{
+	// Instead of casting between types, we just create a union.
+	union PointerUnion
+	{
+		const char8_t* mp8;
+		const uint64_t* mpW;
+		uintptr_t mU;
+	} pu;
+
+	// Leading unaligned bytes
+	for (pu.mp8 = pString; pu.mU & (sizeof(uint64_t) - 1); pu.mp8++)
+	{
+		if (*pu.mp8 == 0)
+			return (size_t)(pu.mp8 - pString);
+	}
+
+	// Quit if there are any zero char8_ts.
+	const uint64_t kOneBytes = ((uint64_t)-1 / 0xff); // 0x0101010101010101
+	const uint64_t kHighBytes = (kOneBytes * 0x80); // 0x8080808080808080
+	uint64_t u;
+
+	do
+	{
+		u = *pu.mpW++;
+	} while (!((u - kOneBytes) & ~u & kHighBytes));
+
+	pu.mpW--;
+
+	// Trailing unaligned bytes
+	while (*pu.mp8)
+		++pu.mp8;
+
+	return (size_t)(pu.mp8 - pString);
+}
+
+EASTDC_API size_t Strlen(const char16_t* pString)
+{
+	// Instead of casting between types, we just create a union.
+	union PointerUnion
+	{
+		const char16_t* mp16;
+		const uint64_t* mpW;
+		uintptr_t mU;
+	} pu;
+
+	// Leading unaligned bytes
+	for (pu.mp16 = pString; pu.mU & (sizeof(uint64_t) - 1); pu.mp16++)
+	{
+		if (*pu.mp16 == 0)
+			return (size_t)(pu.mp16 - pString);
+	}
+
+	// Quit if there are any zero char16_ts.
+	const uint64_t kOneBytes = ((uint64_t)-1 / 0xffff); // 0x0001000100010001
+	const uint64_t kHighBytes = (kOneBytes * 0x8000); // 0x8000800080008000
+	uint64_t u;
+
+	do
+	{
+		u = *pu.mpW++;
+	} while (!((u - kOneBytes) & ~u & kHighBytes));
+
+	pu.mpW--;
+
+	// Trailing unaligned bytes
+	while (*pu.mp16)
+		++pu.mp16;
+
+	return (size_t)(pu.mp16 - pString);
+}
+
 EASTDC_API size_t Strlen(const char32_t* pString)
 {
 	size_t nLength = (size_t)-1;

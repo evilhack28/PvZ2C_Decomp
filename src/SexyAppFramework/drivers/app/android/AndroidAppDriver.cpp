@@ -18,6 +18,7 @@
 #include "SexyAppFramework/ResourceManager.h"
 #include "SexyAppFramework/MTRand.h"
 #include "SexyAppFramework/SexyCache.h"
+#include "SexyAppFramework/SysFont.h"
 #include "SexyAppFramework/PakLib/PakInterface.h"
 #include "SexyAppFramework/drivers/graphics/opengl/OpenGLIdRegistry.h"
 
@@ -1754,4 +1755,41 @@ bool AndroidAppDriver::Process(bool allowSleep)
 
 	mApp->ProcessSafeDeleteList();
 	return true;
+}
+
+/////////////// Run ///////////////
+
+SysFont* Sexy::GetSystemFont()
+{
+	static SysFont* aSystemFont = NULL;
+	if (aSystemFont == NULL)
+		aSystemFont = new SysFont(gSexyAppBase, "Arial", 12);
+	return aSystemFont;
+}
+
+namespace Sexy
+{
+
+void SexyAppRun(SexyAppBase* theApp)
+{
+	OutputDebugStrF("AndroidAppDriver SexyAppRun : SexyAppFramework Version");
+	AndroidAppDriver* aDriver = (AndroidAppDriver*)theApp->mAppDriver;
+	aDriver->InitPreAppLaunch();
+	aDriver->LaunchApp();
+}
+
+void SexyAppRunWithInitializedAppObject(SexyAppBase* theApp)
+{
+	OutputDebugStrF("AndroidAppDriver SexyAppRun : SexyAppFramework Version");
+	((AndroidAppDriver*)theApp->mAppDriver)->LaunchApp();
+}
+
+}
+
+void* Sexy::_android_loading_thread_start_routine(void* arg)
+{
+	AndroidAppDriver* aDriver = (AndroidAppDriver*)arg;
+	aDriver->mApp->LoadingThreadProc();
+	aDriver->mApp->mLoadingThreadCompleted = true;
+	pthread_exit(NULL);
 }

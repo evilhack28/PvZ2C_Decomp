@@ -11,393 +11,66 @@
 #include "SexyAppFramework/IGraphicsDriver.h"
 #include "SexyAppFramework/NativeDisplay.h"
 
-namespace Sexy
+using namespace Sexy;
+
+/////////////// Texel helpers ///////////////
+
+static int FixedFloor(int x)
 {
+	if (x>0)
+		return x&0xFFFF0000;
+	else
+		return (x&0xFFFF0000)-0x10000;
+}
 
 /////////////// Software triangles ///////////////
 
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB0_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB0_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB1_BLEND0(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB1_BLEND1(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA0_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_8888_TEX0_TALPHA1_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA0_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0888_TEX0_TALPHA1_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA0_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0565_TEX0_TALPHA1_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA0_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB0_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB0_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB1_BLEND0_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-void DrawTriangle_0555_TEX0_TALPHA1_MOD0_GLOB1_BLEND1_ADDITIVE(SWHelper::SWVertex* pVerts, void* pFrameBuffer, const unsigned int bytepitch, const SWHelper::SWTextureInfo* textureInfo, SWHelper::SWDiffuse& globalDiffuse)
-{
-	int* aMaxTableRB = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mRedAddTable;
-	int* aMaxTableG = gSexyAppBase->mGraphicsDriver->GetNativeDisplayInfo()->mGreenAddTable;
-}
-
-} // namespace Sexy
+// TRI0: pixel format, TRI1..TRI5: texture, texture alpha, vertex color, global color, linear blend, TRI6: additive
+
+#define TRI0 0
+#define TRI6 0
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 0
+#define TRI6 1
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 1
+#define TRI6 0
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 1
+#define TRI6 1
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 2
+#define TRI6 0
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 2
+#define TRI6 1
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 3
+#define TRI6 0
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6
+
+#define TRI0 3
+#define TRI6 1
+#include "SWTri_DrawTriangleInc1.inc"
+#undef TRI0
+#undef TRI6

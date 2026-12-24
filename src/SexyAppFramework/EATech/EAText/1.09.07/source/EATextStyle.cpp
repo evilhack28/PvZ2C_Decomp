@@ -1012,6 +1012,63 @@ namespace Text
 		}
 	}
 
+	uint32_t StyleManager::AddStyle(uint32_t nStyleId, const TextStyle& ts)
+	{
+			EA::Thread::AutoFutex autoMutex(mMutex);
+
+		StyleMap::iterator itEnd(mStyleMap.end());
+		StyleMap::iterator it(itEnd);
+		TextStyleEx * pTS = NULL;  // Style with same value
+
+		// If nStyleId is kStyleIdUnknown, then we don't even try to search mStyleMap for it; we know it is not present.
+		if(nStyleId != kStyleIdUnknown)
+			it = mStyleMap.find(nStyleId);
+
+		// If the style ID doesn't already exist, or if we are changing the value of the style
+		if (it == itEnd || !(*it->second == ts))
+		{
+			// Search for a style entry that matches the input ts.
+			// Without resorting to adding data structures, we have no choice but to linearly search mStyleMap.
+			for(StyleMap::iterator i2 = mStyleMap.begin(); i2 != itEnd; ++i2)
+			{
+				TextStyleEx* const pTSTemp = (*i2).second;
+
+				if(*pTSTemp == ts) // If this style matches the user's style...
+				{
+					pTS = pTSTemp;
+					if(nStyleId == kStyleIdUnknown)
+						nStyleId = (*i2).first;
+					break;
+				}
+			}
+		}
+
+		// If no matching style was found, then create a new one.
+		if (pTS == NULL)
+			pTS = CORE_NEW(mpCoreAllocator, EATEXT_ALLOC_PREFIX "TextStyle", 0) TextStyleEx(ts);
+
+		if (it == itEnd)   // If there was no matching style ID
+		{
+			if(nStyleId == kStyleIdUnknown)
+				nStyleId = GetUniqueStyleId();
+
+			++pTS->mnRefCount;
+
+			const StyleMap::value_type value(nStyleId, pTS);
+			mStyleMap.insert(value);
+		}
+		else
+		{
+			TextStyleEx* const pTSTemp = it->second;
+			++pTS->mnRefCount;
+			it->second = pTS;
+			if(--pTSTemp->mnRefCount == 0)
+				CORE_DELETE(mpCoreAllocator, pTSTemp);
+		}
+
+		return nStyleId;
+	}
+
 	uint32_t StyleManager::GetUniqueStyleId()
 	{
 		// This is an imperfect system for preventing conflicts, 

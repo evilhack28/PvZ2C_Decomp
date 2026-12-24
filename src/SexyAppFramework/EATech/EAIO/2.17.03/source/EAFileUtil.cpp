@@ -1002,6 +1002,30 @@ EAIO_API File::ResolveAliasResult File::ResolveAlias(const char32_t* pPathSource
 	return result;
 }
 
+EAIO_API File::ResolveAliasResult File::ResolveAlias(const char* pPathSource, char* pPathDestination,
+													 uint32_t nDestCapacity)
+{
+	using namespace EA::IO::Path;
+
+	// This function currently doesn't have a pathway for non-UTF8 char strings.
+	// As it currently stands, that doesn't matter much because the implementation
+	// currently is implemented only for Windows, with which we require all file 
+	// paths to be Unicode.
+
+	// We do back and forth conversions, but Windows applications (which would be using this 
+	// function the most) are often going to be using 16 bit strings for UI and file systems anyway.
+
+	PathString16 pathSource16;
+	ConvertPath(pathSource16, pPathSource);
+
+	char16_t pDirectory16[kMaxDirectoryLength];
+	const File::ResolveAliasResult result = File::ResolveAlias(&pathSource16[0], pDirectory16, kMaxDirectoryLength);
+
+	EA::StdC::Strlcpy(pPathDestination, pDirectory16, nDestCapacity);
+
+	return result;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // File::ResolveAlias
 //
@@ -2567,6 +2591,34 @@ static const char16_t* kReservedNamesWin32[] =
 	kLPT7, kLPT8, kLPT9,
 };
 
+static bool GetNextPathComponent(const EA::IO::Path::PathString16& sInputPath, EA::IO::Path::PathString16& sCurrentComponent, eastl_size_t& nCurrentPosition)
+{
+	const eastl_size_t nInputPathLength = sInputPath.length();
+
+	if(nCurrentPosition < nInputPathLength)
+	{
+		eastl_size_t i;
+
+		for(i = nCurrentPosition; i < nInputPathLength; i++)
+		{
+			if(IsFilePathSeparator(sInputPath[i]))
+			{
+				sCurrentComponent.assign(sInputPath, nCurrentPosition, i - nCurrentPosition);
+				nCurrentPosition = i+1;
+				return true;
+			}
+		}
+
+		sCurrentComponent.assign(sInputPath, nCurrentPosition, i-nCurrentPosition);
+		nCurrentPosition = i;
+		return true;
+   }
+
+   return false;
+}
+
+
+
 bool IsFileNameCharValid(char32_t c, FileSystem fileSystemType)
 {
 	switch (fileSystemType)
@@ -2606,7 +2658,60 @@ bool IsFileNameStringValid(const char32_t* pName, FileSystem fileSystemType)
 
 bool IsFileNameStringValid(const char* pName, FileSystem fileSystemType);
 
-bool IsFileNameStringValid(const char16_t* pName, FileSystem fileSystemType);
+bool IsFileNameStringValid(const char16_t* pName, FileSystem fileSystemType)
+{
+	using namespace EA::IO::Path;
+
+	PathString16 sName(pName);
+
+	if(sName.length() < (eastl_size_t)kMaxFileNameLength) // Problem: This value is tied to the compilation target and not the fileSystemType.
+	{
+		//Check for bad characters. This is an OK technique even for multi-byte locales.
+		for(eastl_size_t i(0), iEnd(sName.length()); i < iEnd; i++)
+		{
+			const char16_t c = sName[i];  //We don't have to worry about multi-byte text because we use UTF8 which is not hostile to what we do here.
+
+			if(!IsFileNameCharValid(c, fileSystemType))
+				return false;
+		}
+
+		// Do reserved word tests
+		if((fileSystemType == kFileSystemWindows) ||
+			(fileSystemType == kFileSystemFAT)     ||
+			(fileSystemType == kFileSystemFAT32)   ||
+			(fileSystemType == kFileSystemNTFS))
+		{
+			PathString16 sCurrentComponentLowerCaseMinusExtension(sName);
+			sCurrentComponentLowerCaseMinusExtension.make_lower();
+
+			// Remove anything past a dot because that's insignificant to Windows when testing reserved words.
+			const eastl_size_t nDotPosition(sCurrentComponentLowerCaseMinusExtension.find('.'));
+			if(nDotPosition != PathString16::npos)
+				sCurrentComponentLowerCaseMinusExtension.erase(nDotPosition);
+
+			// Also trim off any spaces at the end because those are insignificant to Windows when testing reserved words.
+			sCurrentComponentLowerCaseMinusExtension.rtrim();
+
+			for(eastl_size_t i(0); i < (sizeof(kReservedNamesWin32) / sizeof(kReservedNamesWin32[0])); i++)
+			{
+				if(sCurrentComponentLowerCaseMinusExtension == kReservedNamesWin32[i])
+					return false;
+			}
+		}
+
+		// Components that consist of just '.' and/or ' ' chars are illegal.
+		// The Win32 documentation doesn't specifically state that these combinations
+		// are illegal, but in practice they are. Thus, "...", "   ", and ". ." are
+		// all invalid.
+		const char16_t pDotSpace[] = { '.', ' ', 0 };
+		if(sName.find_first_not_of(pDotSpace) == PathString16::npos)
+			return false;
+
+		return true;
+	}
+
+	return false;
+}
 
 bool IsDirectoryNameStringValid(const char* pName, FileSystem fileSystemType);
 
@@ -2644,7 +2749,185 @@ bool IsFilePathStringValid(const char32_t* pPath, FileSystem fileSystemType)
 
 bool IsFilePathStringValid(const char* pPath, FileSystem fileSystemType);
 
-bool IsFilePathStringValid(const char16_t* pPath, FileSystem fileSystemType);
+bool IsFilePathStringValid(const char16_t* pPath, FileSystem fileSystemType)
+{
+	using namespace EA::IO::Path;
+
+	bool                bReturnValue = false;
+	PathString16  sPath(pPath);
+	const char16_t      pReservedCharactersWin32[] = { '<', '>', ':', '\"', '|', '*', '?', 0 }; // We don't include '/' and '\' because we deal with them separately.
+
+	// Do path length tests
+	if(sPath.length() < 1)                  // We treat a path of "/" as valid, as it is a valid directory path.
+		return false;
+
+	if(sPath.length() > (eastl_size_t)kMaxPathLength)     // Strictly speaking, some Unix systems allow more than this many characters.
+		return false;
+
+
+	// Break up the path into separate components.
+	// We'll analyze them below.
+	PathString16 sDrive, sDirectory, sFileName, sExtension;
+
+	Split(sPath.c_str(), &sDrive, &sDirectory, &sFileName, &sExtension);
+
+	// Do validation per file system
+	if((fileSystemType == kFileSystemWindows) ||
+	   (fileSystemType == kFileSystemFAT)     ||
+	   (fileSystemType == kFileSystemFAT32)   ||
+	   (fileSystemType == kFileSystemNTFS))
+	{
+		// Set the return value to true until proven false for the rest of this section.
+		eastl_size_t nPosition = 0;
+		bReturnValue = true;
+
+		//Go through each directory and the file name in the path and see if
+		//it has any of the above reserved names. Note that directory names
+		//can't be "com1.txt" any more than file names can't be "com1.txt".
+		const char16_t kBackSlashBackSlash[] = { '\\', '\\', 0 };
+
+		if(sPath.find(kBackSlashBackSlash) == 0) // If it is a UNC path... (\\<server>\<volume>\<dir path>). '/' is not accepted as part of the UNC path prefix.
+		{
+			const eastl_size_t nPosition2 = 1;
+			const eastl_size_t nPosition3 = sPath.find('\\', 2);
+			const eastl_size_t nPosition4 = sPath.find('\\', nPosition3 + 1); // We know from earlier that there are at least 4 '\' chars.
+
+			if((nPosition3 > (nPosition2 + 1)) && (nPosition4 > (nPosition3 + 1)))
+			{
+				const PathString16 sServer(sPath, nPosition2 + 1, nPosition3 - nPosition2);
+				const PathString16 sVolume(sPath, nPosition3 + 1, nPosition4 - nPosition3);
+
+				// We're a little conservative with the server and volume name checks here.
+				// Their limitations don't appear to be well documented, so we err on acceptance.
+				if(sServer.find_first_of(pReservedCharactersWin32) != PathString16::npos)
+					bReturnValue = false;
+				else if(sVolume.find_first_of(pReservedCharactersWin32) != PathString16::npos)
+					bReturnValue = false;
+				else
+				{
+					PathString16 sServerLowerCaseMinusExtension(sServer);
+					PathString16 sVolumeLowerCaseMinusExtension(sVolume);
+
+					sServerLowerCaseMinusExtension.make_lower();
+					const eastl_size_t nServerDotPosition(sServerLowerCaseMinusExtension.find('.'));
+					if(nServerDotPosition != PathString16::npos)
+						sServerLowerCaseMinusExtension.erase(nServerDotPosition);
+
+					sVolumeLowerCaseMinusExtension.make_lower();
+					const eastl_size_t nVolumeDotPosition(sVolumeLowerCaseMinusExtension.find('.'));
+					if(nVolumeDotPosition != PathString16::npos)
+						sVolumeLowerCaseMinusExtension.erase(nVolumeDotPosition);
+
+					for(size_t i(0); i < sizeof(kReservedNamesWin32) / sizeof(kReservedNamesWin32[0]); i++)
+					{
+						if(sServerLowerCaseMinusExtension == kReservedNamesWin32[i])
+						{
+							bReturnValue = false;
+							break;
+						}
+
+						if(sVolumeLowerCaseMinusExtension == kReservedNamesWin32[i])
+						{
+							bReturnValue = false;
+							break;
+						}
+					}
+					nPosition = nPosition4 + 1;
+				}
+			}
+			else
+				bReturnValue = false;
+		}
+		else
+		{
+			if((sPath.length() >= 3) &&     // Similar to iswalpha(sPath[0])
+			   ((sPath[0] >= 'a' && sPath[0] <= 'z') || (sPath[0] >= 'A' && sPath[0] <= 'Z')) && // If is a Windows drive letter...
+			   (sPath[1] == ':') &&
+			   (sPath[2] == '\\'))       // '/' (as opposed to '\') is allowed as directory separators but not after "C:". That's Microsoft for ya.
+			{
+				nPosition = 3;
+			}
+			else
+				bReturnValue = false;
+		}
+
+		if(bReturnValue) // If the code directly above found everything OK so far...
+		{
+			PathString16 sCurrentComponent;
+
+			while(bReturnValue && GetNextPathComponent(sPath, sCurrentComponent, nPosition))
+			{
+				if(bReturnValue)
+				{
+					if(sCurrentComponent.empty() || (sCurrentComponent.length() > (eastl_size_t)kMaxFileNameLength))
+					{
+						bReturnValue = false;
+						break;
+					}
+				}
+
+				// Do reserved word tests
+				if(bReturnValue)
+				{
+					PathString16 sCurrentComponentLowerCaseMinusExtension(sCurrentComponent);
+
+					sCurrentComponentLowerCaseMinusExtension.make_lower();
+					const eastl_size_t nDotPosition(sCurrentComponentLowerCaseMinusExtension.find('.'));
+
+					if(nDotPosition != PathString16::npos)
+						sCurrentComponentLowerCaseMinusExtension.erase(nDotPosition);
+
+					for(size_t i(0); i < sizeof(kReservedNamesWin32) / sizeof(kReservedNamesWin32[0]); i++)
+					{
+						if(sCurrentComponentLowerCaseMinusExtension == kReservedNamesWin32[i])
+						{
+							bReturnValue = false;
+							break;
+						}
+					}
+
+					if(bReturnValue)
+					{
+						// Components that consist of just '.' and/or ' ' chars are illegal.
+						// The Win32 documentation doesn't specifically state that these combinations
+						// are illegal, but in practice they are. Thus, "...", "    ", and ". ." are
+						// all invalid.
+						const char16_t pDotSpace[] = { '.', ' ', 0 };
+						if(sCurrentComponent.find_first_not_of(pDotSpace) == PathString16::npos)
+							bReturnValue = false;
+					}
+				}
+
+				// Do reserved character tests
+				if(bReturnValue)
+				{
+					// Windows documentation says that chars 0-31 are invalid, but curiously, if you
+					// type such characters into the Windows 2000 file browser for a name, it accepts them.
+					// Don't be fooled. It actually isn't accepting them, but is instead converting them
+					// to alternative Unicode equivalents for the same glyphs before accepting them.
+
+					for(char16_t c(0); c <= 31; c++)
+					{
+						if(sCurrentComponent.find(c) != PathString16::npos)
+							bReturnValue = false;
+					}
+
+					if(bReturnValue)
+					{
+						if(sCurrentComponent.find_first_of(pReservedCharactersWin32) != PathString16::npos)
+							bReturnValue = false;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		return true; // Play it safe and return true. If we were using this function to implement in a security-conscious way, we might instead choose to return false.
+	}
+
+   return bReturnValue;
+}
 
 #if EA_WCHAR_UNIQUE
 

@@ -62,6 +62,19 @@ int WeChatPurchaseAdapter::GetMonthRechargeMax()
 	return 9999999;
 }
 
+/////////////// Helpers ///////////////
+
+std::string& Sexy::easytolower(std::string& theString)
+{
+	int aLen = theString.length();
+	for (int i = 0; i < aLen; i++)
+	{
+		if (theString[i] <= 'Z' && theString[i] >= 'A')
+			theString[i] = theString[i] + ' ';
+	}
+	return theString;
+}
+
 /////////////// Java setters ///////////////
 
 void WeChatPurchaseAdapter::SetPf(const std::string& pf)
