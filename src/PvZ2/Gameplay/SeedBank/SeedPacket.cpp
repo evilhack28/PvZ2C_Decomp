@@ -21,3 +21,8 @@ const std::string& SeedPacket::GetContentsTypeName() const
 {
 	return m_contentsTypeName;
 }
+
+void SeedPacket::SetToReady()
+{
+	setState(WS_Ready);
+}

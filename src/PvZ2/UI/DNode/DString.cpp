@@ -717,6 +717,146 @@ DString& DString::operator+=(const long long s)
 	return *this;
 }
 
+DString operator+(const DString& pch1, const DString& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const char* pch1, const DString& str2)
+{
+    DString ret(pch1);
+    ret += str2.c_str();
+    return ret;
+}
+
+DString operator+(char ch1, const DString& str2)
+{
+    DString ret(ch1);
+    ret += str2.c_str();
+    return ret;
+}
+
+DString operator+(const DString& pch1, const char* str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const DString& ch1, char str2)
+{
+    DString ret(ch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const char* pch1, DString&& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(char ch1, DString&& str2)
+{
+    DString ret(ch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& pch1, const char* str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& ch1, char str2)
+{
+    DString ret(ch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& pch1, DString&& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const DString& pch1, DString&& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& pch1, const DString& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const DString& pch1, const std::string& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const std::string& pch1, const DString& str2)
+{
+    DString ret(pch1.c_str());
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& pch1, const std::string& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const std::string& pch1, DString&& str2)
+{
+    DString ret(pch1.c_str());
+    ret += str2;
+    return ret;
+}
+
+DString operator+(DString&& pch1, std::string&& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(std::string&& pch1, DString&& str2)
+{
+    DString ret(pch1.c_str());
+    ret += str2;
+    return ret;
+}
+
+DString operator+(const DString& pch1, std::string&& str2)
+{
+    DString ret(pch1);
+    ret += str2;
+    return ret;
+}
+
+DString operator+(std::string&& pch1, const DString& str2)
+{
+    DString ret(pch1.c_str());
+    ret += str2;
+    return ret;
+}
+
 DString& DString::operator-=(const char* src)
 {
 	replace(src, "");

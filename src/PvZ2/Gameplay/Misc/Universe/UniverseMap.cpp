@@ -83,3 +83,37 @@ UniverseMapState UniverseMap::getState() const
 /////////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(UniverseMap);
+
+void UniverseMap::setStateHelper(const StateDefinition<UniverseMapState>& i_newStateDefinition)
+{
+	if (m_stateMachine.SetState(i_newStateDefinition))
+	{
+		m_stateEnterTime = PVZ_T();
+	}
+}
+
+void UniverseMap::updateState_Loading()
+{
+	if (checkLoadComplete())
+	{
+		CompleteLoad();
+	}
+}
+
+bool UniverseMap::NeedPlayTargetWorldUnlockAnim(const std::string& i_projectile)
+{
+	for (size_t i = 0; i < m_currentWorldAnims.size(); i++)
+	{
+		if (m_currentWorldAnims[i] == i_projectile)
+			return true;
+	}
+	return false;
+}
+
+void UniverseMap::addToLoadingResourcesGroupList(const std::string& i_groupName)
+{
+	if (std::find(m_loadingResourcesList.begin(), m_loadingResourcesList.end(), i_groupName) == m_loadingResourcesList.end())
+	{
+		m_loadingResourcesList.push_back(i_groupName);
+	}
+}

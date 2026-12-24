@@ -75,6 +75,79 @@ int UnicomChannelPurchaseAdapter::GetMonthRechargeMax()
 
 /////////////// Purchase ///////////////
 
+ProductInfo UnicomChannelPurchaseAdapter::GetProductInfo(const std::string& productId)
+{
+	ProductInfo info = IPurchaseAdapter::GetProductInfo(productId);
+	PlatformType platform = gLawnApp->GetPlatform();
+	if ((platform > PLATFORM_THIRD_CHANNEL_START && platform < PLATFORM_THIRD_CHANNEL_END) || platform == PLATFORM_CHINA_UNICOM || platform == PLATFORM_CHINA_TELECOM)
+	{
+		if (productId == "com.popcap.ios.chs.PVZ2.diamonds3" || productId == "com.popcap.ios.chs.PVZ2.diamonds.newer.present")
+			info.productCode = "001";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds4")
+			info.productCode = "002";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds5")
+			info.productCode = "003";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds6")
+			info.productCode = "004";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds.gemreturn")
+			info.productCode = "005";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_1")
+			info.productCode = "006";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_2")
+			info.productCode = "007";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_3" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_4" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_5" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_6")
+			info.productCode = "021";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_7" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_8")
+			info.productCode = "022";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_9" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_10" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_11" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_12" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_13" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_14" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_15" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_16" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_17" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_18")
+			info.productCode = "023";
+		else if (productId == "com.popcap.chs.PVZ2.buy.mower")
+			info.productCode = "019";
+		else if (productId == "com.popcap.chs.PVZ2.buy.present")
+			info.productCode = "020";
+		else if (productId == "com.popcap.chs.PVZ2.buy.1000coins")
+			info.productCode = "023";
+		else if (productId == "com.popcap.chs.PVZ2.buy.2000coins")
+			info.productCode = "021";
+		else if (productId == "com.popcap.chs.PVZ2.buy.3000coins")
+			info.productCode = "022";
+	}
+	else if ((platform >= PLATFORM_91_HD && platform <= PLATFORM_THIRD_CHANNEL_HD_END) || platform == PLATFORM_CHINA_UNICOM_HD || platform == PLATFORM_CHINA_TELECOM_HD)
+	{
+		if (productId == "com.popcap.ios.chs.PVZ2.diamonds3" || productId == "com.popcap.ios.chs.PVZ2.diamonds.newer.present")
+			info.productCode = "001";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds4")
+			info.productCode = "002";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds5")
+			info.productCode = "003";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds6")
+			info.productCode = "004";
+		else if (productId == "com.popcap.ios.chs.PVZ2.diamonds.gemreturn")
+			info.productCode = "005";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_1")
+			info.productCode = "006";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_2")
+			info.productCode = "007";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_3" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_4" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_5" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_6")
+			info.productCode = "023";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_7" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_8")
+			info.productCode = "021";
+		else if (productId == "com.popcap.ios.chs.PVZ2.money.planttrial_9" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_10" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_11" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_12" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_13" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_14" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_15" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_16" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_17" || productId == "com.popcap.ios.chs.PVZ2.money.planttrial_18")
+			info.productCode = "022";
+		else if (productId == "com.popcap.chs.PVZ2.buy.mower")
+			info.productCode = "019";
+		else if (productId == "com.popcap.chs.PVZ2.buy.present")
+			info.productCode = "020";
+		else if (productId == "com.popcap.chs.PVZ2.buy.1000coins")
+			info.productCode = "023";
+		else if (productId == "com.popcap.chs.PVZ2.buy.2000coins")
+			info.productCode = "021";
+		else if (productId == "com.popcap.chs.PVZ2.buy.3000coins")
+			info.productCode = "022";
+	}
+	return info;
+}
+
 void UnicomChannelPurchaseAdapter::RequestPay(const std::string& productId, const std::string& orderNumber)
 {
 	IPurchaseAdapter::RequestPay(productId, orderNumber);

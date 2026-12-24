@@ -23,7 +23,7 @@ LMMessageRouter* gLuaMessageRouter;
 
 /////////////// Lua stack helpers ///////////////
 
-static void PushBool(bool i_value)
+static void PushBool(long i_value)
 {
 	tolua_pushboolean(gLuaEngine->m_luaState, i_value);
 }
@@ -550,6 +550,18 @@ void LMMessageRouter::OnBrainDie(GridItemBrain* i_gridItemBrain)
 	}
 }
 
+void LMMessageRouter::OnGameLoad(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GameLoad];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnGameLost()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GameLost];
@@ -584,6 +596,18 @@ void LMMessageRouter::OnMowerDie(LawnMower* i_lawnMower)
 	}
 }
 
+void LMMessageRouter::OnMsgError(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::MsgError];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnSnakeAdd()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::SnakeAdd];
@@ -595,6 +619,18 @@ void LMMessageRouter::OnSnakeAdd()
 	}
 }
 
+void LMMessageRouter::OnSunSpent(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunSpent];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushInt(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnWishItem(std::string const& i_name)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::WishItem];
@@ -603,6 +639,43 @@ void LMMessageRouter::OnWishItem(std::string const& i_name)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushString(i_name);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnBuyItemOK(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BuyItemOK];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnChargePay(std::string const& i_name, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ChargePay];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnDLCRecord(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DLCRecord];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -699,6 +772,32 @@ void LMMessageRouter::OnPlantFire()
 	}
 }
 
+void LMMessageRouter::OnSunBanked(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunBanked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnWaveEnded(int i_value, WaveType::WaveType i_waveType, bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::WaveEnded];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushUserType(i_waveType);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnClearBoard()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::ClearBoard];
@@ -707,6 +806,18 @@ void LMMessageRouter::OnClearBoard()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnDecompress(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::Decompress];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -737,7 +848,6 @@ void LMMessageRouter::OnGamePaused()
 
 void LMMessageRouter::OnGateUnLock(MapEventItem const* i_mapEventItem, std::string const& i_name, int i_value)
 {
-	double value = i_value;
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GateUnLock];
 	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
 	{
@@ -745,7 +855,7 @@ void LMMessageRouter::OnGateUnLock(MapEventItem const* i_mapEventItem, std::stri
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_mapEventItem, "MapEventItem");
 		PushString(i_name);
-		PushNumber(value);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 3);
 	}
 }
@@ -763,7 +873,6 @@ void LMMessageRouter::OnLevelEnded()
 
 void LMMessageRouter::OnLineUnlock(MapEventItem const* i_mapEventItem, std::string& i_name, int i_value)
 {
-	double value = i_value;
 	std::vector<int>& handlers = m_handlers[(void*)&Message::LineUnlock];
 	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
 	{
@@ -771,7 +880,7 @@ void LMMessageRouter::OnLineUnlock(MapEventItem const* i_mapEventItem, std::stri
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_mapEventItem, "MapEventItem");
 		PushString(i_name);
-		PushNumber(value);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 3);
 	}
 }
@@ -784,6 +893,19 @@ void LMMessageRouter::OnMissTarget()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnPatchEvent(std::string const& i_name, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PatchEvent];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushInt(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -820,6 +942,43 @@ void LMMessageRouter::OnPlantTouch(Sexy::Point const& i_point)
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_point, "Point");
 		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSunBankMax(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunBankMax];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSunChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSunClicked(CollectableSun* i_collectableSun, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunClicked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_collectableSun, "CollectableSun");
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -883,6 +1042,19 @@ void LMMessageRouter::OnCursorAdded(BaseCursor* i_baseCursor)
 	}
 }
 
+void LMMessageRouter::OnGetFreeGems(std::string const& i_name, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GetFreeGems];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnGoldCanOpen(TreasurePool const* i_treasurePool, std::vector<TreasureReward const*, std::allocator<TreasureReward const*> >& i_treasureReward)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GoldCanOpen];
@@ -919,6 +1091,19 @@ void LMMessageRouter::OnOakArrowAdd()
 	}
 }
 
+void LMMessageRouter::OnPlantDiedBy(Plant* i_plant, bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantDiedBy];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plant, "Plant");
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnReviveClose()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::ReviveClose];
@@ -938,6 +1123,32 @@ void LMMessageRouter::OnTideChanged(TideModule const* i_tideModule)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_tideModule, "TideModule");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnWaveStarted(int i_value, WaveType::WaveType i_waveType, bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::WaveStarted];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushUserType(i_waveType);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
+void LMMessageRouter::OnWavesNotify(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::WavesNotify];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -988,6 +1199,18 @@ void LMMessageRouter::OnBombUnlocked()
 	}
 }
 
+void LMMessageRouter::OnBossPowerWin(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BossPowerWin];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnGameUnpaused()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GameUnpaused];
@@ -999,9 +1222,35 @@ void LMMessageRouter::OnGameUnpaused()
 	}
 }
 
+void LMMessageRouter::OnItemExChange(Sexy::RtWeakPtr<MagentoProductProps> const& i_magentoProductProps, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ItemExChange];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_magentoProductProps);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
+void LMMessageRouter::OnItemPurchase(Sexy::RtWeakPtr<MagentoProductProps> const& i_magentoProductProps, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ItemPurchase];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_magentoProductProps);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnMissionStart(std::string const& i_name, std::string const& i_name2, int i_value)
 {
-	double value = i_value;
 	std::vector<int>& handlers = m_handlers[(void*)&Message::MissionStart];
 	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
 	{
@@ -1009,7 +1258,7 @@ void LMMessageRouter::OnMissionStart(std::string const& i_name, std::string cons
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushString(i_name);
 		PushString(i_name2);
-		PushNumber(value);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 3);
 	}
 }
@@ -1074,6 +1323,19 @@ void LMMessageRouter::OnPlantFoodEnd(Plant* i_plant)
 	}
 }
 
+void LMMessageRouter::OnPlantLevelUp(std::string const& i_name, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)(void (*)(std::string const&, int))&Message::PlantLevelUp];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnPlantPlanted(Plant* i_plant)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantPlanted];
@@ -1094,6 +1356,18 @@ void LMMessageRouter::OnPlayerLogout()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnToturiIgnore(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ToturiIgnore];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1121,6 +1395,18 @@ void LMMessageRouter::OnBombTriggered(Bomb* i_bomb)
 	}
 }
 
+void LMMessageRouter::OnBuyItemCancel(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BuyItemCancel];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnCardPlayClose()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::CardPlayClose];
@@ -1129,6 +1415,18 @@ void LMMessageRouter::OnCardPlayClose()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnColMissWalrus(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ColMissWalrus];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1154,6 +1452,19 @@ void LMMessageRouter::OnEliminateOnce()
 	}
 }
 
+void LMMessageRouter::OnEventPurchase(EventMetrics* i_eventMetrics, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::EventPurchase];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_eventMetrics, "EventMetrics");
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnGameplayEnded()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GameplayEnded];
@@ -1162,6 +1473,18 @@ void LMMessageRouter::OnGameplayEnded()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnHurrikaleWind(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::HurrikaleWind];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1187,6 +1510,20 @@ void LMMessageRouter::OnMissionFinish()
 	}
 }
 
+void LMMessageRouter::OnMissionGemUse(std::string const& i_name, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::MissionGemUse];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnMissionUnlock(std::string const& i_name)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::MissionUnlock];
@@ -1207,6 +1544,18 @@ void LMMessageRouter::OnMowerLaunched(LawnMower* i_lawnMower)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_lawnMower, "LawnMower");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnOakArrowTouch(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::OakArrowTouch];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -1237,6 +1586,20 @@ void LMMessageRouter::OnPlantAbsorbed(Sexy::Point const& i_point, float i_value)
 	}
 }
 
+void LMMessageRouter::OnPlantAttacked(Plant* i_plant, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantAttacked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plant, "Plant");
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnPlantIcecubed(Plant* i_plant)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantIcecubed];
@@ -1261,6 +1624,19 @@ void LMMessageRouter::OnPlantShoveled(Plant* i_plant)
 	}
 }
 
+void LMMessageRouter::OnPlantTrialBuy(int i_value, std::string const& i_name)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantTrialBuy];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushString(i_name);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnPlantUnlocked(std::string const& i_name)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantUnlocked];
@@ -1270,6 +1646,19 @@ void LMMessageRouter::OnPlantUnlocked(std::string const& i_name)
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushString(i_name);
 		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnPlantUpgraded(Plant* i_plant, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantUpgraded];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plant, "Plant");
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -1317,6 +1706,18 @@ void LMMessageRouter::OnReviveSucceed()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnRowMissWalrus(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::RowMissWalrus];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1481,6 +1882,18 @@ void LMMessageRouter::OnFireGourdIsHit(PlantFireGourd* i_plantFireGourd)
 	}
 }
 
+void LMMessageRouter::OnGemCurrencyAdd(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemCurrencyAdd];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnGemFakeSpawned(CollectableGemFake* i_collectableGemFake)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GemFakeSpawned];
@@ -1493,6 +1906,18 @@ void LMMessageRouter::OnGemFakeSpawned(CollectableGemFake* i_collectableGemFake)
 	}
 }
 
+void LMMessageRouter::OnGetGachaReward(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GetGachaReward];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnHolonutWillDie()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::HolonutWillDie];
@@ -1501,6 +1926,19 @@ void LMMessageRouter::OnHolonutWillDie()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnHugeWaveComing(bool i_flag, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::HugeWaveComing];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -1527,6 +1965,20 @@ void LMMessageRouter::OnMissileDropped(CarrotMissile* i_carrotMissile)
 	}
 }
 
+void LMMessageRouter::OnMissionGemsUse(Sexy::RtWeakPtr<MagentoProductProps> const& i_magentoProductProps, bool i_flag, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::MissionGemsUse];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_magentoProductProps);
+		PushBool(i_flag);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnMowerTriggered(LawnMower* i_lawnMower)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::MowerTriggered];
@@ -1539,6 +1991,19 @@ void LMMessageRouter::OnMowerTriggered(LawnMower* i_lawnMower)
 	}
 }
 
+void LMMessageRouter::OnOakArrowHitted(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::OakArrowHitted];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnPlantFoodStart()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantFoodStart];
@@ -1547,6 +2012,18 @@ void LMMessageRouter::OnPlantFoodStart()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnPlayerStarFlow(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlayerStarFlow];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1570,6 +2047,18 @@ void LMMessageRouter::OnProfileCreated(Sexy::RtWeakPtr<PlayerInfo> const& i_play
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_playerInfo);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSpawnDodoRider(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SpawnDodoRider];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -1606,6 +2095,19 @@ void LMMessageRouter::OnZombieDropLoot(Zombie* i_zombie)
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_zombie, "Zombie");
 		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnAvatarPiecesAdd(Sexy::RtWeakPtr<MagentoProductProps> const& i_magentoProductProps, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::AvatarPiecesAdd];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_magentoProductProps);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -1713,6 +2215,18 @@ void LMMessageRouter::OnDangerRoomReady()
 	}
 }
 
+void LMMessageRouter::OnDodoriderKilled(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DodoriderKilled];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnDownloaderError()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::DownloaderError];
@@ -1746,6 +2260,31 @@ void LMMessageRouter::OnForceReloadData()
 	}
 }
 
+void LMMessageRouter::OnGemCompensation(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemCompensation];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnGetRechargeGems(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GetRechargeGems];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnGetUpdateReward()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GetUpdateReward];
@@ -1754,6 +2293,19 @@ void LMMessageRouter::OnGetUpdateReward()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnNewWaveStarting(int i_value, WaveDefinition const* i_waveDefinition)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::NewWaveStarting];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushUserType(i_waveDefinition, "WaveDefinition");
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -1896,6 +2448,20 @@ void LMMessageRouter::OnCheckUpdateClick()
 	}
 }
 
+void LMMessageRouter::OnDangerRoomFinish(std::vector<PlantInfo, std::allocator<PlantInfo> >& i_plantInfo, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DangerRoomFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plantInfo);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnDodoRiderLanding()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::DodoRiderLanding];
@@ -1904,6 +2470,31 @@ void LMMessageRouter::OnDodoRiderLanding()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnEliminateBlocked(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::EliminateBlocked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnExchangeComplete(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ExchangeComplete];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -1955,6 +2546,19 @@ void LMMessageRouter::OnMowerInitialized(LawnMower* i_lawnMower)
 	}
 }
 
+void LMMessageRouter::OnPlantCostChanged(Plant* i_plant, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantCostChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plant, "Plant");
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnPlantDamageTaken(Plant* i_plant, DamageInfo& i_damageInfo)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantDamageTaken];
@@ -2000,6 +2604,32 @@ void LMMessageRouter::OnPlantfoodSpawned(CollectablePlantfood* i_collectablePlan
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_collectablePlantfood, "CollectablePlantfood");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnPowerupActivated(BasePowerup* i_basePowerup, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PowerupActivated];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_basePowerup, "BasePowerup");
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
+void LMMessageRouter::OnRedPackPurchased(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::RedPackPurchased];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -2061,6 +2691,18 @@ void LMMessageRouter::OntakeFreezingWind()
 	}
 }
 
+void LMMessageRouter::OnBossSetPhaseCount(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BossSetPhaseCount];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnBuyItemPaySuccess()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::BuyItemPaySuccess];
@@ -2091,6 +2733,30 @@ void LMMessageRouter::OnCartInstanceEvent(MagentoProductProps* i_magentoProductP
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_magentoProductProps, "MagentoProductProps");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnFlagWaveTriggered(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::FlagWaveTriggered];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnGemCurrencyBanked(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemCurrencyBanked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -2126,6 +2792,32 @@ void LMMessageRouter::OnNPCSpawnFakeCoins()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnNotifyWhenChanged(PlantFramework* i_plantFramework, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::NotifyWhenChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_plantFramework, "PlantFramework");
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnPlantUnLockByStar(int i_value, std::string const& i_name)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantUnLockByStar];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushString(i_name);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 
@@ -2210,6 +2902,19 @@ void LMMessageRouter::OnSunSpawnedFromSky(CollectableSun* i_collectableSun)
 	}
 }
 
+void LMMessageRouter::OnToggleOverrideSet(std::string const& i_name, bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ToggleOverrideSet];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnUniverseMapOpened()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::UniverseMapOpened];
@@ -2246,6 +2951,18 @@ void LMMessageRouter::OnBoardRegionResized(BoardRegion* i_boardRegion)
 	}
 }
 
+void LMMessageRouter::OnChooseUpdateResult(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ChooseUpdateResult];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnCollectableExpired(Collectable* i_collectable)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::CollectableExpired];
@@ -2270,6 +2987,30 @@ void LMMessageRouter::OnConveyorRemoveSeed(ConveyorRemoveSeedInstruction const& 
 	}
 }
 
+void LMMessageRouter::OnDangerRoomAwardGet(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DangerRoomAwardGet];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushInt(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnDisplayLevelSelect(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DisplayLevelSelect];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnGargantuarDefeated(ZombieGargantuar* i_zombieGargantuar)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GargantuarDefeated];
@@ -2278,6 +3019,18 @@ void LMMessageRouter::OnGargantuarDefeated(ZombieGargantuar* i_zombieGargantuar)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_zombieGargantuar, "ZombieGargantuar");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnGemCurrencyChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemCurrencyChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -2335,6 +3088,20 @@ void LMMessageRouter::OnPauseButtonPressed()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnPlantfoodPurchased(std::string const& i_name, int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantfoodPurchased];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 3);
 	}
 }
 
@@ -2428,6 +3195,18 @@ void LMMessageRouter::OnServerTimeReceived()
 	}
 }
 
+void LMMessageRouter::OnSetNextWaveVisible(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SetNextWaveVisible];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnStartButtonPressed()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::StartButtonPressed];
@@ -2486,6 +3265,31 @@ void LMMessageRouter::OnZombieCloseToHouse(Zombie* i_zombie)
 	}
 }
 
+void LMMessageRouter::OnBossSetCurrentPhase(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BossSetCurrentPhase];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnCoinCurrencyChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::CoinCurrencyChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnCoinCurrencySpawned(CollectableCoin* i_collectableCoin)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::CoinCurrencySpawned];
@@ -2506,6 +3310,31 @@ void LMMessageRouter::OnConveyorPickingSeed()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnDangerRoomWaveStart(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DangerRoomWaveStart];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnDisplaySelectButton(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DisplaySelectButton];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -2533,6 +3362,18 @@ void LMMessageRouter::OnGravestoneDestroyed(GridItemGravestone* i_gridItemGraves
 	}
 }
 
+void LMMessageRouter::OnLeafCurrencyChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::LeafCurrencyChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnNPCFinishedEntering(CrazyNPC* i_crazyNPC)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::NPCFinishedEntering];
@@ -2542,6 +3383,20 @@ void LMMessageRouter::OnNPCFinishedEntering(CrazyNPC* i_crazyNPC)
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_crazyNPC, "CrazyNPC");
 		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnNoticeZombieWarning(int i_value, int i_value2, std::string const& i_name)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::NoticeZombieWarning];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		PushString(i_name);
+		gLuaEngine->ExecuteByHandler(*it, 3);
 	}
 }
 
@@ -2557,6 +3412,19 @@ void LMMessageRouter::OnPlantSmashedToDeath(Plant* i_plant)
 	}
 }
 
+void LMMessageRouter::OnPlantUnlockFragment(Sexy::RtWeakPtr<MagentoProductProps> const& i_magentoProductProps, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantUnlockFragment];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushUserType(i_magentoProductProps);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnPlantUpgradeSpawned(CollectablePlantUpgrade* i_collectablePlantUpgrade)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantUpgradeSpawned];
@@ -2565,6 +3433,18 @@ void LMMessageRouter::OnPlantUpgradeSpawned(CollectablePlantUpgrade* i_collectab
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_collectablePlantUpgrade, "CollectablePlantUpgrade");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnStarCurrencyChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::StarCurrencyChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -2591,6 +3471,18 @@ void LMMessageRouter::OnStreetLampApplyFood()
 	}
 }
 
+void LMMessageRouter::OnSunProducedByShovel(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunProducedByShovel];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnTreasureYetiRemoved()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::TreasureYetiRemoved];
@@ -2613,6 +3505,18 @@ void LMMessageRouter::OnTreasureYetiSpawned()
 	}
 }
 
+void LMMessageRouter::OnTutorialFunnelEvent(unsigned long i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::TutorialFunnelEvent];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnWorldMapWorldLoaded()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::WorldMapWorldLoaded];
@@ -2632,6 +3536,18 @@ void LMMessageRouter::OnAppEnteredBackground()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnBeachWaveChangeColor(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::BeachWaveChangeColor];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -2670,6 +3586,19 @@ void LMMessageRouter::OnDangerRoomLevelEnded(DangerRoomInfo const& i_dangerRoomI
 	}
 }
 
+void LMMessageRouter::OnDangerRoomWaveFinish(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DangerRoomWaveFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnFetchVersionComplete()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::FetchVersionComplete];
@@ -2689,6 +3618,18 @@ void LMMessageRouter::OnGetCoinsFromPlantBag()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnInstallUpdateVersion(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::InstallUpdateVersion];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -2804,6 +3745,18 @@ void LMMessageRouter::OnDodoRiderDiedForIntro()
 	}
 }
 
+void LMMessageRouter::OnDownloadUpdateVersion(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DownloadUpdateVersion];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnGachaTutorialFinished()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::GachaTutorialFinished];
@@ -2812,6 +3765,18 @@ void LMMessageRouter::OnGachaTutorialFinished()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnGemCurrencyFakeBanked(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemCurrencyFakeBanked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -2870,6 +3835,18 @@ void LMMessageRouter::OnPlantfoodButtonPrimed()
 	}
 }
 
+void LMMessageRouter::OnPlantfoodCountChanged(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::PlantfoodCountChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushInt(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnRefreshAvatarCardData()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::RefreshAvatarCardData];
@@ -2900,6 +3877,18 @@ void LMMessageRouter::OnSeedPacketTypeChanged(SeedPacket* i_seedPacket)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_seedPacket, "SeedPacket");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSnakeHandleTouchState(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SnakeHandleTouchState];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -2951,6 +3940,18 @@ void LMMessageRouter::OnCheckValidChooseDialog()
 	}
 }
 
+void LMMessageRouter::OnCoinCurrencyFakeBanked(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::CoinCurrencyFakeBanked];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnDodoriderJumpIntoRiver()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::DodoriderJumpIntoRiver];
@@ -2981,6 +3982,18 @@ void LMMessageRouter::OnGameObjectSerializedIn(GameObject* i_gameObject)
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_gameObject, "GameObject");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnGemsPurchasedFromStore(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GemsPurchasedFromStore];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -3079,6 +4092,18 @@ void LMMessageRouter::OnBlockGravestoneSpawning(Sexy::Point const& i_point, bool
 	}
 }
 
+void LMMessageRouter::OnCoinsPurchasedFromStore(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::CoinsPurchasedFromStore];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnCollectableTryToCollect(Collectable* i_collectable)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::CollectableTryToCollect];
@@ -3091,6 +4116,45 @@ void LMMessageRouter::OnCollectableTryToCollect(Collectable* i_collectable)
 	}
 }
 
+void LMMessageRouter::OnDangerRoomCardPurchased(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::DangerRoomCardPurchased];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushInt(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnEliminateColorDisappear(int i_value, int i_value2)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::EliminateColorDisappear];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
+void LMMessageRouter::OnEliminateFenceDestroyed(int i_value, int i_value2, int i_value3)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::EliminateFenceDestroyed];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		PushNumber(i_value3);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
 void LMMessageRouter::OnFireSingleHandedRockets()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::FireSingleHandedRockets];
@@ -3099,6 +4163,32 @@ void LMMessageRouter::OnFireSingleHandedRockets()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnGetDangerRoomLootReward(int i_value, int i_value2, std::vector<PlantInfo, std::allocator<PlantInfo> >& i_plantInfo)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GetDangerRoomLootReward];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushNumber(i_value2);
+		PushUserType(i_plantInfo);
+		gLuaEngine->ExecuteByHandler(*it, 3);
+	}
+}
+
+void LMMessageRouter::OnLoginiCloudServerFinish(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::LoginiCloudServerFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -3205,6 +4295,18 @@ void LMMessageRouter::OnAcornProjectileDestoryed(AcornProjectile* i_acornProject
 	}
 }
 
+void LMMessageRouter::OnEliminateShieldDestroyed(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::EliminateShieldDestroyed];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnFirstTreasureYetiSpawned()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::FirstTreasureYetiSpawned];
@@ -3252,6 +4354,18 @@ void LMMessageRouter::OnPlantfoodGrabbedWhenFull(CollectablePlantfood* i_collect
 	}
 }
 
+void LMMessageRouter::OnRefreshOtherLevelButtons(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::RefreshOtherLevelButtons];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnRefreshSkillButtonRender()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::RefreshSkillButtonRender];
@@ -3260,6 +4374,18 @@ void LMMessageRouter::OnRefreshSkillButtonRender()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnRiverCrossingHandleTouch(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::RiverCrossingHandleTouch];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -3295,6 +4421,18 @@ void LMMessageRouter::OnStarLevelChallengeCancel()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnSyncProfileSummaryFinish(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SyncProfileSummaryFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -3366,6 +4504,18 @@ void LMMessageRouter::OnPlantGrowthAndDecayPaused()
 	}
 }
 
+void LMMessageRouter::OnProgressMeterSetFlagCount(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ProgressMeterSetFlagCount];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnReadyForFlameExtinguished()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::ReadyForFlameExtinguished];
@@ -3374,6 +4524,18 @@ void LMMessageRouter::OnReadyForFlameExtinguished()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnSyncProfileToServerFinish(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SyncProfileToServerFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -3473,6 +4635,18 @@ void LMMessageRouter::OnPlantGrowthAndDecayResumed()
 	}
 }
 
+void LMMessageRouter::OnProfileSummarySelectResult(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ProfileSummarySelectResult];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnProgressMeterSetPercentage(unsigned char i_value)
 {
 	double value = i_value;
@@ -3506,6 +4680,18 @@ void LMMessageRouter::OnTreasureYetiTutorialFailed()
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		gLuaEngine->ExecuteByHandler(*it, 0);
+	}
+}
+
+void LMMessageRouter::OnZombieIceAgeChiefSpwanWind(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::ZombieIceAgeChiefSpwanWind];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
 
@@ -3562,6 +4748,18 @@ void LMMessageRouter::OnStarvingChomperEatDodorider(StarvingChomper* i_starvingC
 		int top = toluafix_gettop(gLuaEngine->m_luaState);
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushUserType(i_starvingChomper, "StarvingChomper");
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSyncProfileFromServerFinish(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SyncProfileFromServerFinish];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
 		gLuaEngine->ExecuteByHandler(*it, 1);
 	}
 }
@@ -3694,6 +4892,18 @@ void LMMessageRouter::OnVaseBreakerEndlessWaveComplete()
 	}
 }
 
+void LMMessageRouter::OnGameCenterAuthenticationChanged(bool i_flag)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::GameCenterAuthenticationChanged];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushBool(i_flag);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
 void LMMessageRouter::OnViewBoardOrZombiesButtonPressed()
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::ViewBoardOrZombiesButtonPressed];
@@ -3754,6 +4964,31 @@ void LMMessageRouter::OnProgressMeterSetCurrentDisplayPercentage(unsigned char i
 	}
 }
 
+void LMMessageRouter::OnFake(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::Fake];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnGift(std::string const& i_name, int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::Gift];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushString(i_name);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 2);
+	}
+}
+
 void LMMessageRouter::OnOpenUI(std::string const& i_name)
 {
 	std::vector<int>& handlers = m_handlers[(void*)&Message::OpenUI];
@@ -3763,6 +4998,31 @@ void LMMessageRouter::OnOpenUI(std::string const& i_name)
 		StackClean clean(gLuaEngine->m_luaState, top);
 		PushString(i_name);
 		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnSunAdd(int i_value)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::SunAdd];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		gLuaEngine->ExecuteByHandler(*it, 1);
+	}
+}
+
+void LMMessageRouter::OnCoinUse(int i_value, std::string const& i_name)
+{
+	std::vector<int>& handlers = m_handlers[(void*)&Message::CoinUse];
+	for (std::vector<int>::iterator it = handlers.begin(); it != handlers.end(); ++it)
+	{
+		int top = toluafix_gettop(gLuaEngine->m_luaState);
+		StackClean clean(gLuaEngine->m_luaState, top);
+		PushNumber(i_value);
+		PushString(i_name);
+		gLuaEngine->ExecuteByHandler(*it, 2);
 	}
 }
 

@@ -1277,6 +1277,310 @@ void FF_Write_ffhmClass( OutputStream *out, int32 numGlyphs, uint16 *aw, uint16 
 /*
  * Creates a GlyphClass object for the glyph corresponding to index.
  */
+GlyphClass *ff_New_GlyphClassT2KS( sfntClass *font, GlyphClass *glyph, int32 index, uint16 *aWidth, uint16 *aHeight, void *model, int depth )
+{
+	register int32 i, iOut, j;
+	tsiMemObject *mem = font->mem;
+	register short *oox = NULL, *ooy = NULL;
+	register uint8 *onCurve;
+	register int pointCount = 0;
+	register short xmin, ymax;
+	uint16 arr[4], num0011, numXX11, numXXXX, numCTRS;
+	short stmp;
+	register InputStream *in;
+	uint32 glyphLength;
+#ifdef SOME_DAY_BITLEVEL
+	void *entropycoder;
+		OrionModelClass *orion = (OrionModelClass *)model;
+		int32			switchPos, numSwitches;
+		unsigned char  *switchData = NULL;
+#endif
+	
+	
+	UNUSED(model);
+	
+	
+ 	
+ 	in = GetGlyphStream( font, index, &glyphLength );
+ 	if ( glyphLength == 0 ) {
+		if ( glyph == NULL ) {
+			glyph = New_EmptyGlyph( mem, 0, 0, 0, 0 );
+			oox = glyph->oox; ooy = glyph->ooy;
+			pointCount = 0;
+		}
+ 	} else {
+	 	assert( in != NULL );
+		ff_Read4Numbers( in, arr );
+		
+		num0011 = arr[0];
+		numXX11 = arr[1];
+		numXXXX = arr[2];
+		numCTRS = arr[3];
+		
+		if ( depth > 0 && (num0011!=0 || numXX11 != 0 || numXXXX != 0 ) ) {
+			/* printf("index = %d\n", index ); */
+			assert( false );
+			num0011 = numXX11 = numXXXX = 0;
+		}
+
+		/* xOffset == yOffset == 0, xScale == yScale == ONE16Dot16 */
+		for ( i = 0; i < num0011; i++ ) {
+			uint16 aWidth, aHeight;
+			int32 radIndex;
+			
+			radIndex =  (int32)ReadLowUnsignedNumber( in, NULL );
+			glyph = ff_New_GlyphClassT2KS( font, glyph, radIndex, &aWidth, &aHeight, model, depth+1 );
+		}
+		/* xOffset == *, yOffset == *, xScale == yScale == ONE16Dot16 */
+		for ( i = 0; i < numXX11; i++ ) {
+			uint16 aWidth, aHeight;
+			int16 dx, dy;
+			int onCurve, countA, countB;
+			int32 radIndex;;
+			
+			onCurve = ReadDeltaXYValue( in, &dx, &dy );
+			assert( onCurve == 0  || onCurve == 1 );
+			dx = (int16)((dx + dx) + onCurve);
+		
+			countA = glyph == NULL ? 0 : glyph->pointCount;
+			radIndex =  (int32)ReadLowUnsignedNumber( in, NULL );
+			glyph = ff_New_GlyphClassT2KS( font, glyph, radIndex, &aWidth, &aHeight, model, depth+1 );
+			assert( glyph != NULL );
+			countB = glyph->pointCount;
+			oox = glyph->oox; ooy = glyph->ooy;
+			for ( j = countA; j < countB; j++ ) {
+				oox[j] = (short)(oox[j] + dx);
+				ooy[j] = (short)(ooy[j] + dy);
+			}
+		}
+		/* xOffset == *, yOffset == *, xScale == *, yScale == * */
+		for ( i = 0; i < numXXXX; i++ ) {
+			uint16 aWidth, aHeight;
+			int16 dxO, dyO, dxS, dyS, xScale4Dot12, yScale4Dot12;
+			int onCurve, countA, countB;
+			int32 radIndex;
+			F16Dot16 xMul, yMul;
+			
+			onCurve = ReadDeltaXYValue( in, &dxO, &dyO );
+			assert( onCurve == 0  || onCurve == 1 );
+			dxO = (int16)((dxO + dxO) + onCurve);
+
+			onCurve = ReadDeltaXYValue( in, &dxS, &dyS );
+			assert( onCurve == 0  || onCurve == 1 );
+			dxS = (int16)((dxS + dxS) + onCurve);
+			xMul = util_FixDiv(256 + dxS, 256); xScale4Dot12 = (int16)((xMul + (1 << 3)) >> 4);
+			yMul = util_FixDiv(256 + dyS, 256); yScale4Dot12 = (int16)((yMul + (1 << 3)) >> 4);
+		
+			countA = glyph == NULL ? 0 : glyph->pointCount;
+			radIndex =  (int32)ReadLowUnsignedNumber( in, NULL );
+			glyph = ff_New_GlyphClassT2KS( font, glyph, radIndex, &aWidth, &aHeight, model, depth+1 );
+			assert( glyph != NULL );
+			countB = glyph->pointCount;
+			oox = glyph->oox; ooy = glyph->ooy;
+			for ( j = countA; j < countB; j++ ) {
+				oox[j] = (int16)((((int32)oox[j] * xScale4Dot12  + (1 << 11) ) >> 12) + dxO);
+				ooy[j] = (int16)((((int32)ooy[j] * yScale4Dot12  + (1 << 11) ) >> 12) + dyO);
+			}
+		}
+
+		if ( glyph == NULL ) {
+			glyph = New_EmptyGlyph( mem, 0, 0, 0, 0 );
+		}
+		 oox = glyph->oox; ooy = glyph->ooy;
+		
+		AllocateContourSpaceIfNeeded( glyph, glyph->contourCount + numCTRS );
+		
+#	ifdef SOME_DAY_BITLEVEL
+		entropycoder = NULL;
+		if ( orion != NULL ) {
+			entropycoder = orion->ep;
+		}
+#	endif	
+
+		stmp = glyph->pointCount;
+		for ( i = 0; i < numCTRS; ) {
+			uint16 arr[2];
+			ff_Read2Numbers( in, arr );
+		
+		    glyph->sp[glyph->contourCount]	= stmp;
+		    glyph->ep[glyph->contourCount]	= (short)(arr[0] + stmp);
+		 	stmp = (short)(glyph->ep[glyph->contourCount] + 1);
+		 	glyph->contourCount++; i++;
+		 	if ( i >= numCTRS ) break; /*****/
+		    glyph->sp[glyph->contourCount]	= stmp;
+		    glyph->ep[glyph->contourCount]	= (short)(arr[1] + stmp);
+		 	stmp = (short)(glyph->ep[glyph->contourCount] + 1);
+		 	glyph->contourCount++; i++;
+		 	
+		}
+		assert( glyph->contourCount <= glyph->contourCountMax );
+		pointCount = stmp - glyph->pointCount;
+		
+		iOut = glyph->pointCount;
+		if (pointCount > 0  ) {
+			short x, y;
+			
+			AllocatePointSpaceIfNeeded( glyph, glyph->pointCount+pointCount );
+			oox = glyph->oox; ooy = glyph->ooy; onCurve = glyph->onCurve;
+			assert( iOut+pointCount  <= glyph->pointCountMax );
+			glyph->hintLength = 0;
+			
+	#ifdef SOME_DAY_BITLEVEL
+			if ( orion != NULL ) {
+				numSwitches = (pointCount+7)/8;;
+				switchData = (unsigned char *) tsi_AllocMem( mem, numSwitches * sizeof( unsigned char ) );
+				for ( switchPos = 0; switchPos < numSwitches; switchPos++ ) {
+					switchData[ switchPos ] = SCODER_ReadSymbol( orion->control, in ); /* Initialize */
+				}
+				orion->OrionState = ORION_STATE_0 % orion->num_eb1; /* Initialize */;
+			}
+			switchPos = 0;
+
+	#endif
+			
+
+			x = y = 0;
+			xmin = 0x7fff;
+			ymax = -0x7fff;
+			for ( i = 0; i < pointCount; i++ ) {
+				short dx, dy;
+	#ifdef SOME_DAY_BITLEVEL
+				if ( orion != NULL ) {
+					if ( switchData[ switchPos>>3 ] & (1 << (switchPos&7)) ) {
+						unsigned char index;
+						int i256 = orion->OrionState << 8;
+						/* copy */
+						index		= SCODER_ReadSymbol( orion->copy[ orion->OrionState ], in );
+						/* printf("%d, %d\n",orion->OrionState, index ); */
+						i256       += index;
+						dx 			= orion->dx[i256];
+						dy 			= orion->dy[i256];
+						onCurve[iOut]	= (unsigned char)orion->onCurve[i256];
+						/* printf("C dx = %d, dy = %d, onCurve = %d\n", dx, dy, (int)onCurve[i] ); */
+					} else {
+						/* literal */
+						/* REVERSE dy & dx for CJK for smaller size */
+						onCurve[iOut] = (unsigned char)ReadOrionDeltaXYValue( in, orion, &dy, &dx);
+						/* printf("L dx = %d, dy = %d, onCurve = %d\n", dx, dy, (int)onCurve[i] ); */
+					}
+					switchPos++;
+					Set_OrionState( orion, dx, dy, (char)onCurve[i] );
+				} else {
+					/* REVERSE dy & dx for CJK for smaller size */
+					onCurve[iOut] = (unsigned char)ReadDeltaXYValue( in, &dy, &dx );
+				}
+
+	#else
+				/* REVERSE dy & dx for CJK for smaller size */
+				onCurve[iOut] = (unsigned char)ReadDeltaXYValue( in, &dy, &dx );
+	#endif
+				x = (short)(x + dx);
+				y = (short)(y + dy);
+				if ( x < xmin ) xmin = x;
+				if ( y > ymax ) ymax = y;
+				oox[iOut] = x;
+				ooy[iOut] = y;
+				iOut++;
+			}
+			glyph->xmin = xmin;
+			glyph->ymax = ymax;
+	#ifdef SOME_DAY_BITLEVEL
+			tsi_DeAllocMem( mem, switchData );
+	#endif		
+			assert( xmin >= -200 );
+			assert( ymax <= 500);
+		}
+		pointCount = iOut;
+	}
+
+	assert( oox != NULL );
+	assert( pointCount <= glyph->pointCountMax );
+	if ( depth == 0 ) {
+		glyph->xmin <<= 3;
+		glyph->ymax <<= 3;
+	}
+	{
+		uint16 aw, ah, upem = GetUPEM( font );
+		int16 lsb, tsb;
+
+		aw = ah = upem;
+		
+		assert( font->GetAWFuncPtr1 != NULL );
+		aw = font->GetAWFuncPtr1( font->GetAWParam1, (uint16)index );
+#ifdef OLD
+		if ( font->ffhm != NULL ) {
+			aw = FF_GetAW_ffhmClass( font->ffhm, (uint16)index );
+		}
+#endif
+		lsb = glyph->xmin;
+		tsb = (short)(upem - glyph->ymax);
+		ooy[pointCount + 0] = 0;
+		oox[pointCount + 0] = (short)(glyph->xmin - lsb);
+		
+		ooy[pointCount + 1] = 0;
+		oox[pointCount + 1] = (short)(oox[pointCount + 0] + aw);
+		
+	#if SbPtCount >= 4
+		{
+			int32 xMid = (oox[pointCount + 0] + oox[pointCount + 1]) >> 1;
+			ooy[pointCount + 2] = (short)(glyph->ymax + tsb);
+			oox[pointCount + 2] = (short)xMid;
+			
+			ooy[pointCount + 3] = (short)(ooy[pointCount + 2] - ah);
+			oox[pointCount + 3] = (short)xMid;
+		}
+	#else
+	tsb;ah;
+	#endif
+		*aWidth = aw;
+		*aHeight = ah;
+	}
+	if ( depth == 0 ) {
+		for ( i = 0; i <= pointCount; i++ ) {
+			oox[i] <<= 3;
+			ooy[i] <<= 3;
+		}
+	}
+	glyph->pointCount = (short)pointCount;
+	
+	Delete_InputStream( in, NULL );
+	
+	if ( depth == 0 ) {
+		int radius;
+		int joinType = MITER_JOIN;  /* MITER_JOIN, ROUND_JOIN, BEVEL_JOIN */
+		int capType  = SQUARE_CAP;	/* BUTT_CAP, ROUND_CAP, SQUARE_CAP, SQUARE_50PERCENT_CAP */
+
+		assert( font->ffst != NULL );
+		radius = font->ffst->minRadius + util_FixMul( font->currentCoordinate[0], font->ffst->maxRadius - font->ffst->minRadius );
+		/* Integralize the stroke diameter for monochrome output. */
+		if ( font->greyScaleLevel == 0 && font->yScale > 0 ) {
+			/* Compute the stroke diameter. */
+			int32 diameter = util_FixMul( radius+radius, font->yScale );
+			/* Integralize it to en even number of pixels. */
+			diameter += 32; diameter >>= 6; diameter <<= 6;
+			/* Force the stroke diameter to be at least one pixel wide. */
+			if ( diameter < 64 ) diameter = 64;
+			/* Compute the radius in the original domain. */
+			radius = util_FixDiv( diameter/2, font->yScale );
+			/* If the radius is too small due to rounding, then increase it. */
+			while ( util_FixMul( radius+radius, font->yScale ) < diameter ) {
+				radius++;
+			}
+		}
+		YShiftGlyph( glyph, radius ); /* Maintain baseline alignment */
+        if ( font->useNativeHints )  ApplyHintsToStrokeGlyph( glyph, font->xScale, font->yScale, radius, font->greyScaleLevel == 0 );
+		if ( font->strokeGlyph ) {
+			glyph = ff_glyph_StrokeGlyph( glyph, radius, joinType, capType, true);
+		}
+		if ( font->maxp->maxPoints < glyph->pointCount ) {
+			font->maxp->maxPoints = (uint16)glyph->pointCount;
+		}
+		if ( font->maxp->maxContours < glyph->contourCount ) {
+			font->maxp->maxContours = (uint16)glyph->contourCount;
+		}
+	}
+	return glyph; /*****/
+}
 
 
 /***** ***** ***** ***** ***** ***** ***** ***** ***** ***** ***** *****/

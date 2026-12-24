@@ -59,6 +59,92 @@ bool ResourceGroup::LoadFileIndex()
 	return true;
 }
 
+bool ResourceGroup::Load()
+{
+	if (mIsLoaded)
+		return false;
+
+	ResStreamsManager* streamsManager = mManager->mApp->mResStreamsManager;
+	if (streamsManager && streamsManager->IsInitialized("dynamic.rsb"))
+	{
+		if (!streamsManager->ForceLoadGroup(WStringToString(mGroupName.GetString()), "ResourceGroup::Load"))
+		{
+			mManager->Fail("<ResourceGroup::Load() Failed!> ");
+			return false;
+		}
+	}
+
+	mManager->ClearError();
+	std::vector<ResourceGroup*> groups;
+	unsigned int totalCount;
+	if (mIsComposite)
+	{
+		totalCount = 0;
+		int subCount = mSubGroups.size();
+		for (int i = 0; i < subCount; i++)
+		{
+			ResourceGroup* subGroup = mSubGroups[i];
+			if (subGroup->mGroupName && (subGroup->mArtRes == 0 || subGroup->mArtRes == mManager->mCurArtRes) && (subGroup->mLocSet == 0 || subGroup->mLocSet == mManager->mCurLocSet))
+			{
+				groups.push_back(subGroup);
+				totalCount += subGroup->mResInfoVector.size();
+			}
+		}
+	}
+	else
+	{
+		groups.push_back(this);
+		totalCount = mResInfoVector.size();
+	}
+
+	unsigned int groupCount = groups.size();
+	unsigned int loadedCount = 0;
+	for (unsigned int g = 0; g < groupCount; g++)
+	{
+		if (mManager->HadError())
+			break;
+
+		ResourceGroup* group = groups[g];
+		unsigned int count = group->mResInfoVector.size();
+		for (int pass = 0; pass < 4; pass++)
+		{
+			if (mManager->HadError())
+				break;
+
+			for (unsigned int i = 0; i < count; i++)
+			{
+				if (mManager->HadError())
+					break;
+
+				ResourceInfo* info = group->mResInfoVector[i];
+				bool isImage = info->IsA<ResourceInfoTypes::ImageRes>();
+				bool isRef = strncmp(info->mPath, "!ref:", 5) == 0;
+				int kind = isImage ? 0 : 2;
+				if (isRef)
+					kind++;
+				if (pass == kind)
+				{
+					if (!info->mFromProgram)
+						info->DoLoad();
+					group->mLoadPercent = 100.0f * (i + 1) / count;
+					if (mIsComposite)
+						mLoadPercent = 100.0f * (loadedCount + 1) / totalCount;
+					loadedCount++;
+				}
+			}
+		}
+	}
+
+	if (mManager->HadError())
+		return false;
+
+	for (unsigned int g = 0; g < groupCount; g++)
+		groups[g]->mIsLoaded = true;
+	if (mIsComposite)
+		mIsLoaded = true;
+	return true;
+}
+
 bool ResourceGroup::UnloadFileIndex()
 {
 	if (!mIsFileIndexLoaded)

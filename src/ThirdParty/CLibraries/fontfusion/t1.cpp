@@ -2405,6 +2405,212 @@ static uint8 *tsi_T1Findtag( uint8 *p, const uint8 *param, int start, int limit 
 	return result; /*****/
 }
 
+kernSubTable0Data *New_T1kernSubTable0Data(T1Class *tp, tsiMemObject *mem, uint8 *aData, int32 dataLen )
+{
+	int num_pairs = 0;
+	uint8 *start, *current;
+	int numx;
+	int8 first_name[64];
+	int8 second_name[64];
+	int jj, jjj, limit, found;
+	uint16 count = 0;
+	uint16 bCode = 0;
+	uint16 first_code = 0;
+	uint16 second_code = 0;
+	uint16 tableIdx;
+	uint16 dontcare;
+	uint16 aCode = 0;
+
+	kernSubTable0Data *t = (kernSubTable0Data *) tsi_AllocMem( mem, sizeof( kernSubTable0Data ) );
+
+	start = aData;
+	t->mem	= mem;
+	t->nPairs = 0;
+	t->pairs = NULL;
+	current = tsi_T1Findtag( start, (const uint8 *)"StartKernPairs", 0, dataLen);
+	if (current != NULL)
+	{
+		num_pairs	= ATOI( current );
+		start = current;
+
+		t->nPairs			= (uint16)num_pairs;
+		t->searchRange		= (uint16)0;
+		t->entrySelector	= (uint16)0;
+		t->rangeShift		= (uint16)0;
+		t->pairs			= (kernPair0Struct*) tsi_AllocMem( mem, t->nPairs * sizeof(kernPair0Struct) );
+
+		for (count = 0; count < num_pairs; count++)
+		{
+			if ( start + 80 > aData + dataLen ) {
+				limit = aData + dataLen - start;
+				if ( limit <= 10 ) break;
+			} else {
+				limit = 80;
+			}
+			found = false;
+			jj = 0;
+			current = tsi_T1Findtag( start, (const uint8 *)"KP ", 0, limit - 2);
+			if (current != NULL)
+			{
+				found = true;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					first_name[jjj] = (int8)(*current++);
+				}
+				first_name[jjj] = 0;
+				tsi_PSNameToAppleCode( (uint8 *)first_name, &aCode, &dontcare, &tableIdx );
+				first_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					second_name[jjj] = (int8)(*current++);
+				}
+				second_name[jjj] = 0;
+				tsi_PSNameToAppleCode( (uint8 *)second_name, &aCode, &dontcare, &tableIdx );
+				second_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				numx = ATOI(current);
+				for ( ; *current != ' ' && count < limit; current++ ) count++;
+				t->pairs[count].leftRightIndex	= (uint32)((first_code << 16) | (second_code));
+				t->pairs[count].value 			= (int16)numx;
+				start = current;
+				if ( start + 80 > aData + dataLen ) {
+					limit = aData + dataLen - start;
+					if ( limit <= 10 ) break;
+				} else {
+					limit = 80;
+				}
+			}
+
+			jj = 0;
+			current = tsi_T1Findtag( start, (const uint8 *)"KPH", 0, limit - 3);
+			if (current != NULL)
+			{
+				found = true;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( ; *current == '<' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != '>' && jjj < 63; jjj++ ) {
+					first_name[jjj] = (int8)(*current++);
+				}
+				first_name[jjj] = 0;
+				if ( first_name[0] <= '9' && first_name[0] >= '0' )
+					aCode = (uint16)(first_name[0] - '0');
+				else if ( first_name[0] <= 'F' && first_name[0] >= 'A' )
+					aCode = (uint16)(10 + second_name[0] - 'A');
+				else if ( first_name[0] <= 'f' && first_name[0] >= 'a' )
+					aCode = (uint16)(10 + second_name[0] - 'a');
+				if ( first_name[1] <= '9' && first_name[1] >= '0' )
+					bCode = (uint16)(first_name[1] - '0');
+				else if ( first_name[1] <= 'F' && first_name[1] >= 'A' )
+					bCode = (uint16)(10 + first_name[1] - 'A');
+				else if ( first_name[1] <= 'f' && first_name[1] >= 'a' )
+					bCode = (uint16)(10 + first_name[1] - 'a');
+				aCode = (uint16)((aCode << 4) | (bCode & 0x0F));
+				first_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == '>' && jj < limit; current++ ) jj++;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( ; *current == '<' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != '>' && jjj < 63; jjj++ ) {
+					second_name[jjj] = (int8)(*current++);
+				}
+				second_name[jjj] = 0;
+				if ( second_name[0] <= '9' && second_name[0] >= '0' )
+					aCode = (uint16)(second_name[0] - '0');
+				else if ( second_name[0] <= 'F' && second_name[0] >= 'A' )
+					aCode = (uint16)(10 + second_name[0] - 'A');
+				else if ( second_name[0] <= 'f' && second_name[0] >= 'a' )
+					aCode = (uint16)(10 + second_name[0] - 'a');
+				if ( second_name[1] <= '9' && second_name[1] >= '0' )
+					bCode = (uint16)(second_name[1] - '0');
+				else if ( second_name[1] <= 'F' && second_name[1] >= 'A' )
+					bCode = (uint16)(10 + second_name[1] - 'A');
+				else if ( second_name[1] <= 'f' && second_name[1] >= 'a' )
+					bCode = (uint16)(10 + second_name[1] - 'a');
+				aCode = (uint16)((aCode << 4) | (bCode & 0x0F));
+				second_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == '>' && jj < limit; current++ ) jj++;
+				for ( ; *current == ' ' && count < limit; current++ ) count++;
+				numx = ATOI(current);
+				for ( ; *current != ' ' && count < limit; current++ ) count++;
+				t->pairs[count].leftRightIndex	= (uint32)((first_code << 16) | (second_code));
+				t->pairs[count].value 			= (int16)numx;
+				start = current;
+				if ( start + 80 > aData + dataLen ) {
+					limit = aData + dataLen - start;
+					if ( limit <= 10 ) break;
+				} else {
+					limit = 80;
+				}
+			}
+
+			jj = 0;
+			current = tsi_T1Findtag( start, (const uint8 *)"KPX", 0, limit - 3);
+			if (current != NULL)
+			{
+				found = true;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					first_name[jjj] = (int8)(*current++);
+				}
+				first_name[jjj] = 0;
+				tsi_PSNameToAppleCode( (uint8 *)first_name, &aCode, &dontcare, &tableIdx );
+				first_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					second_name[jjj] = (int8)(*current++);
+				}
+				second_name[jjj] = 0;
+				tsi_PSNameToAppleCode( (uint8 *)second_name, &aCode, &dontcare, &tableIdx );
+				second_code = tsi_T1GetGlyphIndexFromAdobeCode( tp, aCode );
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				numx = ATOI(current);
+				t->pairs[count].leftRightIndex	= (uint32)((first_code << 16) | (second_code));
+				t->pairs[count].value 			= (int16)numx;
+				start = current;
+				if ( start + 80 > aData + dataLen ) {
+					limit = aData + dataLen - start;
+					if ( limit <= 10 ) break;
+				} else {
+					limit = 80;
+				}
+			}
+
+			jj = 0;
+			current = tsi_T1Findtag( start, (const uint8 *)"KPY", 0, limit - 3);
+			if (current != NULL)
+			{
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					first_name[jjj] = (int8)(*current++);
+				}
+				first_name[jjj] = 0;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				for ( jjj = 0; *current != ' ' && jjj < 63; jjj++ ) {
+					second_name[jjj] = (int8)(*current++);
+				}
+				second_name[jjj] = 0;
+				for ( ; *current == ' ' && jj < limit; current++ ) jj++;
+				t->pairs[count].leftRightIndex	= (uint32)((first_code << 16) | (second_code));
+				t->pairs[count].value 			= 0;
+				start = current;
+				if ( start + 80 > aData + dataLen ) {
+					limit = aData + dataLen - start;
+					if ( limit <= 10 ) break;
+				} else {
+					limit = 80;
+				}
+			}
+			else if ( !found ) break;
+		}
+	}
+		if (count != 0)
+		{
+			t->nPairs = count;
+			ff_KernShellSort(t->pairs, count);
+		}
+
+	return t; /*****/
+}
+
 kernSubTable *New_T1kernSubTable(T1Class *tp, tsiMemObject *mem, uint8 *in , 
 										 int32 extraItemSize)
 {

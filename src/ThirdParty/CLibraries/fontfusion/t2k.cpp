@@ -1070,6 +1070,44 @@ int FF_PSNameToCharCode(T2K *t, int8 *PSName, int *errCode)
 	}
 }
 
+uint8 *FF_GetTTTablePointer(T2K *t, int32 tag, uint8 **ppTbl, size_t *bufSize, int *errCode)
+{
+	InputStream *in;
+	uint8 *pInBuf, *pOutBuf = NULL;
+
+	/* first, return NULL for all types except TrueType: */
+	*errCode = 0;
+	*ppTbl = NULL;
+	*bufSize = 0;
+	if (t->font->T1 != NULL) {
+		return pOutBuf;
+	} else if (t->font->T2 != NULL) {
+	} else if (t->font->PFR != NULL) {
+	} else if ((*errCode = setjmp(t->mem->env)) == 0) {
+		/* try */
+		in = GetStreamForTable(t->font, tag);
+		if (in == NULL) {
+			pOutBuf = NULL;
+		} else {
+			int n = in->maxPos - in->posZero;
+
+			pOutBuf = (uint8 *)tsi_AllocMem(t->mem, n);
+			tsi_Assert(t->mem, pOutBuf != NULL, T2K_ERR_MEM_MALLOC_FAILED);
+			*ppTbl = pOutBuf;
+			*bufSize = n;
+			pInBuf = GetEntireStreamIntoMemory(in);
+			memcpy(pOutBuf, pInBuf, n);
+			Delete_InputStream(in, errCode);
+		}
+	} else {
+		/* catch */
+		tsi_EmergencyShutDown(t->mem);
+		pOutBuf = NULL;
+	}
+
+	return pOutBuf;
+}
+
 /*
  * Forces the unloading of the current TrueType cmap and loads the cmap
  * currently selected by Set_PlatformID( scaler, ID ), and Set_PlatformSpecificID( scaler, ID ).

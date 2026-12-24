@@ -50,3 +50,40 @@ bool Creature::ShouldDrawShadow() const
 {
 	return RealObject::ShouldDrawShadow();
 }
+
+void Creature::EndCondition(CreatureConditions i_condition)
+{
+	m_conditionTracker.EndCondition(this, i_condition);
+}
+
+void Creature::reenterState()
+{
+	m_stateMachine.ReenterState();
+	m_elapsedTimeInState = 0.0;
+}
+
+void Creature::initializeAnimRig()
+{
+	initializeAnimRigForType(m_type);
+}
+
+Sexy::Point Creature::GetGridExtents() const
+{
+	return GetProps()->GridExtents;
+}
+
+float Creature::GetFacingMultiplier() const
+{
+	return m_facing == ZFACING_Left ? 1.0f : -1.0f;
+}
+
+float Creature::GetLastDistanceWalked() const
+{
+	float track = m_animRig->GetGroundTrackTranslation();
+	return GetFacingMultiplier() * track;
+}
+
+bool Creature::isInState(uint32 i_state) const
+{
+	return getState() == i_state;
+}

@@ -499,7 +499,6 @@ LOCAL_PROTO fnt_instrDef* fnt_FindIDef(GSP_DECL1 uint8 opCode);
 LOCAL_PROTO void fnt_DeltaEngine(GSP_DECL1 FntMoveFunc doIt,
 					 int16 base,
 					 int16 shift);
-LOCAL_PROTO void fnt_DefaultJumpTable(FntFunc *function);
 
 /* Actual instructions for the jump table */
 LOCAL_PROTO void fnt_SVTCA_0(GSP_DECL0);
@@ -4361,191 +4360,62 @@ FUNCTION LOCAL_PROTO void fnt_DELTAC3(GSP_DECL0)
  *	Rebuild the jump table		<4>
  */
 
-FUNCTION LOCAL_PROTO void fnt_DefaultJumpTable(register FntFunc *function)
+static const FntFunc fnt_DefaultJumpTable[MAXBYTE_INSTRUCTIONS] =
 {
-	register LoopCount i;
+	fnt_SVTCA_0, fnt_SVTCA_1, fnt_SPVTCA, fnt_SPVTCA, fnt_SFVTCA, fnt_SFVTCA, fnt_SPVTL, fnt_SPVTL,
+	fnt_SFVTL, fnt_SFVTL, fnt_WPV, fnt_WFV, fnt_RPV, fnt_RFV, fnt_SFVTPV, fnt_ISECT,
+	fnt_SetLocalGraphicState, fnt_SetLocalGraphicState, fnt_SetLocalGraphicState, fnt_SetElementPtr, fnt_SetElementPtr, fnt_SetElementPtr, fnt_SetElementPtr, fnt_SetLocalGraphicState,
+	fnt_SetRoundState, fnt_SetRoundState, fnt_LMD, fnt_ELSE, fnt_JMPR, fnt_LWTCI, fnt_LSWCI, fnt_LSW,
+	fnt_DUP, fnt_SetLocalGraphicState, fnt_CLEAR, fnt_SWAP, fnt_DEPTH, fnt_CINDEX, fnt_MINDEX, fnt_ALIGNPTS,
+	fnt_RAW, fnt_UTP, fnt_LOOPCALL, fnt_CALL, fnt_FDEF, fnt_IllegalInstruction, fnt_MDAP, fnt_MDAP,
+	fnt_IUP, fnt_IUP, fnt_SHP, fnt_SHP, fnt_SHC, fnt_SHC, fnt_SHE, fnt_SHE,
+	fnt_SHPIX, fnt_IP, fnt_MSIRP, fnt_MSIRP, fnt_ALIGNRP, fnt_SetRoundState, fnt_MIAP, fnt_MIAP,
+	fnt_NPUSHB, fnt_NPUSHW, fnt_WS, fnt_RS, fnt_WCVT, fnt_RCVT, fnt_RC, fnt_RC,
+	fnt_WC, fnt_MD, fnt_MD, fnt_MPPEM, fnt_MPS, fnt_FLIPON, fnt_FLIPOFF, fnt_DEBUG,
+	fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_UnaryOperand, fnt_UnaryOperand,
+	fnt_IF, fnt_EIF, fnt_BinaryOperand, fnt_BinaryOperand, fnt_UnaryOperand, fnt_DELTAP1, fnt_SDB, fnt_SDS,
+	fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_BinaryOperand, fnt_UnaryOperand, fnt_UnaryOperand, fnt_UnaryOperand, fnt_UnaryOperand,
+	fnt_ROUND, fnt_ROUND, fnt_ROUND, fnt_ROUND, fnt_NROUND, fnt_NROUND, fnt_NROUND, fnt_NROUND,
+	fnt_WCVTFOD, fnt_DELTAP2, fnt_DELTAP3, fnt_DELTAC1, fnt_DELTAC2, fnt_DELTAC3, fnt_SROUND, fnt_S45ROUND,
+	fnt_JROT, fnt_JROF, fnt_SetRoundState, fnt_IllegalInstruction, fnt_SetRoundState, fnt_SetRoundState, fnt_SANGW, fnt_AA,
+	fnt_FLIPPT, fnt_FLIPRGON, fnt_FLIPRGOFF, fnt_IDefPatch, fnt_IDefPatch, fnt_SCANCTRL, fnt_SDPVTL, fnt_SDPVTL,
+	fnt_GETINFO, fnt_IDEF, fnt_ROTATE, fnt_BinaryOperand, fnt_BinaryOperand, fnt_SCANTYPE, fnt_INSTCTRL, fnt_IDefPatch,
+	fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch,
+	fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch,
+	fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch,
+	fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch, fnt_IDefPatch,
+	fnt_PUSHB, fnt_PUSHB, fnt_PUSHB, fnt_PUSHB, fnt_PUSHB, fnt_PUSHB, fnt_PUSHB, fnt_PUSHB,
+	fnt_PUSHW, fnt_PUSHW, fnt_PUSHW, fnt_PUSHW, fnt_PUSHW, fnt_PUSHW, fnt_PUSHW, fnt_PUSHW,
+	fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP,
+	fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP,
+	fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP,
+	fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP, fnt_MDRP,
+	fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP,
+	fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP,
+	fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP,
+	fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP, fnt_MIRP,
+};
 
-	/***** 0x00 - 0x0f *****/
-	*function++ = fnt_SVTCA_0;
-	*function++ = fnt_SVTCA_1;
-	*function++ = fnt_SPVTCA;
-	*function++ = fnt_SPVTCA;
-	*function++ = fnt_SFVTCA;
-	*function++ = fnt_SFVTCA;
-	*function++ = fnt_SPVTL;
-	*function++ = fnt_SPVTL;
-	*function++ = fnt_SFVTL;
-	*function++ = fnt_SFVTL;
-	*function++ = fnt_WPV;
-	*function++ = fnt_WFV;
-	*function++ = fnt_RPV;
-	*function++ = fnt_RFV;
-	*function++ = fnt_SFVTPV;
-	*function++ = fnt_ISECT;
+static const fnt_FractPoint fnt_AnglePoint[MAXANGLES] =
+{
+	{ 0, 1073741824 }, { -759250125, 759250125 }, { -480191942, 960383883 }, { -339546978, 1018640935 },
+	{ -595604800, 893407201 }, { -260420644, 1041682578 }, { -644245094, 858993459 }, { -210578097, 1052890483 },
+	{ -398777702, 996944256 }, { -552435611, 920726018 }, { -176522068, 1059132411 }, { -670761200, 838451500 },
+	{ -151850025, 1062950175 }, { -294979565, 1032428477 }, { -422967626, 986924461 }, { -687392765, 824871318 },
+	{ -532725129, 932268975 }, { -133181282, 1065450257 }, { -377015925, 1005375799 }, { -624099758, 873739662 },
+};
 
-	/***** 0x10 - 0x1f *****/
-	*function++ = fnt_SetLocalGraphicState;		/* fnt_SRP0; */
-	*function++ = fnt_SetLocalGraphicState;		/* fnt_SRP1; */
-	*function++ = fnt_SetLocalGraphicState;		/* fnt_SRP2; */
-	*function++ = fnt_SetElementPtr;		/* fnt_SCE0; */
-	*function++ = fnt_SetElementPtr;		/* fnt_SCE1; */
-	*function++ = fnt_SetElementPtr;		/* fnt_SCE2; */
-	*function++ = fnt_SetElementPtr;		/* fnt_SCES; */
-	*function++ = fnt_SetLocalGraphicState;		/* fnt_LLOOP; */
-	*function++ = fnt_SetRoundState;		/* fnt_RTG; */
-	*function++ = fnt_SetRoundState;		/* fnt_RTHG; */
-	*function++ = fnt_LMD;				/* fnt_LMD; */
-	*function++ = fnt_ELSE;				/* used to be fnt_RLSB */
-	*function++ = fnt_JMPR;				/* used to be fnt_WLSB */
-	*function++ = fnt_LWTCI;
-	*function++ = fnt_LSWCI;
-	*function++ = fnt_LSW;
+static const int16 fnt_AngleDistance[MAXANGLES] =
+{
+	64, 91, 143, 202, 231, 264, 320, 326, 345, 373,
+	389, 410, 453, 466, 487, 500, 516, 516, 547, 551,
+};
 
-	/***** 0x20 - 0x2f *****/
-	*function++ = fnt_DUP;
-	*function++ = fnt_SetLocalGraphicState;		/* fnt_POP; */
-	*function++ = fnt_CLEAR;
-	*function++ = fnt_SWAP;
-	*function++ = fnt_DEPTH;
-	*function++ = fnt_CINDEX;
-	*function++ = fnt_MINDEX;
-	*function++ = fnt_ALIGNPTS;
-	*function++ = fnt_RAW;
-	*function++ = fnt_UTP;
-	*function++ = fnt_LOOPCALL;
-	*function++ = fnt_CALL;
-	*function++ = fnt_FDEF;
-	*function++ = fnt_IllegalInstruction; 		/* fnt_ENDF; used for FDEF and IDEF */
-	*function++ = fnt_MDAP;
-	*function++ = fnt_MDAP;
-
-
-	/***** 0x30 - 0x3f *****/
-	*function++ = fnt_IUP;
-	*function++ = fnt_IUP;
-	*function++ = fnt_SHP;
-	*function++ = fnt_SHP;
-	*function++ = fnt_SHC;
-	*function++ = fnt_SHC;
-	*function++ = fnt_SHE;
-	*function++ = fnt_SHE;
-	*function++ = fnt_SHPIX;
-	*function++ = fnt_IP;
-	*function++ = fnt_MSIRP;
-	*function++ = fnt_MSIRP;
-	*function++ = fnt_ALIGNRP;
-	*function++ = fnt_SetRoundState;	/* fnt_RTDG; */
-	*function++ = fnt_MIAP;
-	*function++ = fnt_MIAP;
-
-	/***** 0x40 - 0x4f *****/
-	*function++ = fnt_NPUSHB;
-	*function++ = fnt_NPUSHW;
-	*function++ = fnt_WS;
-	*function++ = fnt_RS;
-	*function++ = fnt_WCVT;
-	*function++ = fnt_RCVT;
-	*function++ = fnt_RC;
-	*function++ = fnt_RC;
-	*function++ = fnt_WC;
-	*function++ = fnt_MD;
-	*function++ = fnt_MD;
-	*function++ = fnt_MPPEM;
-	*function++ = fnt_MPS;
-	*function++ = fnt_FLIPON;
-	*function++ = fnt_FLIPOFF;
-	*function++ = fnt_DEBUG;
-
-	/***** 0x50 - 0x5f *****/
-	*function++ = fnt_BinaryOperand;	/* fnt_LT; */
-	*function++ = fnt_BinaryOperand;	/* fnt_LTEQ; */
-	*function++ = fnt_BinaryOperand;	/* fnt_GT; */
-	*function++ = fnt_BinaryOperand;	/* fnt_GTEQ; */
-	*function++ = fnt_BinaryOperand;	/* fnt_EQ; */
-	*function++ = fnt_BinaryOperand;	/* fnt_NEQ; */
-	*function++ = fnt_UnaryOperand;		/* fnt_ODD; */
-	*function++ = fnt_UnaryOperand;		/* fnt_EVEN; */
-	*function++ = fnt_IF;
-	*function++ = fnt_EIF;		/* should this guy be an illegal instruction??? */
-	*function++ = fnt_BinaryOperand;	/* fnt_AND; */
-	*function++ = fnt_BinaryOperand;	/* fnt_OR; */
-	*function++ = fnt_UnaryOperand;		/* fnt_NOT; */
-	*function++ = fnt_DELTAP1;
-	*function++ = fnt_SDB;
-	*function++ = fnt_SDS;
-
-	/***** 0x60 - 0x6f *****/
-	*function++ = fnt_BinaryOperand;	/* fnt_ADD; */
-	*function++ = fnt_BinaryOperand;	/* fnt_SUB; */
-	*function++ = fnt_BinaryOperand;	/* fnt_DIV;  */
-	*function++ = fnt_BinaryOperand;	/* fnt_MUL; */
-	*function++ = fnt_UnaryOperand;		/* fnt_ABS; */
-	*function++ = fnt_UnaryOperand;		/* fnt_NEG; */
-	*function++ = fnt_UnaryOperand;		/* fnt_FLOOR; */
-	*function++ = fnt_UnaryOperand;		/* fnt_CEILING */
-	*function++ = fnt_ROUND;
-	*function++ = fnt_ROUND;
-	*function++ = fnt_ROUND;
-	*function++ = fnt_ROUND;
-	*function++ = fnt_NROUND;
-	*function++ = fnt_NROUND;
-	*function++ = fnt_NROUND;
-	*function++ = fnt_NROUND;
-
-	/***** 0x70 - 0x7f *****/
-	*function++ = fnt_WCVTFOD;
-	*function++ = fnt_DELTAP2;
-	*function++ = fnt_DELTAP3;
-	*function++ = fnt_DELTAC1;
-	*function++ = fnt_DELTAC2;
-	*function++ = fnt_DELTAC3;
-	*function++ = fnt_SROUND;
-	*function++ = fnt_S45ROUND;
-	*function++ = fnt_JROT;
-	*function++ = fnt_JROF;
-	*function++ = fnt_SetRoundState;	/* fnt_ROFF; */
-	*function++ = fnt_IllegalInstruction;/* 0x7b reserved for data compression */
-	*function++ = fnt_SetRoundState;	/* fnt_RUTG; */
-	*function++ = fnt_SetRoundState;	/* fnt_RDTG; */
-	*function++ = fnt_SANGW;
-	*function++ = fnt_AA;
-
-	/***** 0x80 - 0x8d *****/
-	*function++ = fnt_FLIPPT;
-	*function++ = fnt_FLIPRGON;
-	*function++ = fnt_FLIPRGOFF;
-	*function++ = fnt_IDefPatch;		/* fnt_RMVT, this space for rent */
-	*function++ = fnt_IDefPatch;		/* fnt_WMVT, this space for rent */
-	*function++ = fnt_SCANCTRL;
-	*function++ = fnt_SDPVTL;
-	*function++ = fnt_SDPVTL;
-	*function++ = fnt_GETINFO;			/* <7> */
-	*function++ = fnt_IDEF;
-	*function++ = fnt_ROTATE;
-	*function++ = fnt_BinaryOperand;	/* fnt_MAX; */
-	*function++ = fnt_BinaryOperand;	/* fnt_MIN; */
-	*function++ = fnt_SCANTYPE;			/* <7> */
-	*function++ = fnt_INSTCTRL;			/* <13> */
-
-	/***** 0x8f - 0xaf *****/
-	for ( i = 32; i >= 0; --i )
-		*function++ = fnt_IDefPatch;		/* potentially fnt_IllegalInstruction  <4> */
-
-	/***** 0xb0 - 0xb7 *****/
-	for ( i = 7; i >= 0; --i )
-		*function++ = fnt_PUSHB;
-
-	/***** 0xb8 - 0xbf *****/
-	for ( i = 7; i >= 0; --i )
-		*function++ = fnt_PUSHW;
-
-	/***** 0xc0 - 0xdf *****/
-	for ( i = 31; i >= 0; --i )
-		*function++ = fnt_MDRP;
-
-	/***** 0xe0 - 0xff *****/
-	for ( i = 31; i >= 0; --i )
-		*function++ = fnt_MIRP;
+FUNCTION void fnt_Init(fnt_GlobalGraphicStateType *globalGS)
+{
+	globalGS->function = (FntFunc*)fnt_DefaultJumpTable;
+	globalGS->anglePoint = (fnt_FractPoint*)fnt_AnglePoint;
+	globalGS->angleDistance = (int16*)fnt_AngleDistance;
 }
 
 

@@ -7,6 +7,8 @@
 
 #include "PVZVersion.h"
 #include "ReflectionBuilder.h"
+#include "PVZDB.h"
+#include "drivers/app/android/JavaInterface.h"
 #include <sstream>
 
 /////////////// Lifecycle ///////////////
@@ -156,6 +158,23 @@ TotalRewardData& PVZVersion::GetUpdateReward(bool i_firstReward)
 }
 
 /////////////// Logic ///////////////
+
+PVZVersion Version::LoadedRSB()
+{
+	PVZVersion result;
+	if (PVZDB::GetInstance().GetObjectIteratorForTable(PVZDB::TABLE_VERSION))
+	{
+		result = *Sexy::RtWeakPtr<PVZVersion>(*PVZDB::GetInstance().GetObjectIteratorForTable(PVZDB::TABLE_VERSION));
+	}
+	return result;
+}
+
+PVZVersion Version::App()
+{
+	PVZVersion result;
+	result.FromString(Android::Info::SysGetProductVersion());
+	return result;
+}
 
 bool PVZVersion::operator==(const PVZVersion& i_rhs) const
 {

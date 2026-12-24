@@ -114,7 +114,7 @@ void Graphics::PopColorMult()
 	CalcFinalColor();
 }
 
-const Color& Graphics::GetFinalColor()
+inline const Color& Graphics::GetFinalColor()
 {
 	if (mPushedColorVector.size() > 0)
 		return mFinalColor;
@@ -737,6 +737,34 @@ bool Graphics::DrawLineClipHelper(double* theStartX, double* theStartY, double* 
 	*theEndY = aEndY;
 
 	return true;
+}
+
+void Graphics::DrawLine(float theStartX, float theStartY, float theEndX, float theEndY)
+{
+	double aStartX = theStartX + mTransX;
+	double aStartY = theStartY + mTransY;
+	double aEndX = theEndX + mTransX;
+	double aEndY = theEndY + mTransY;
+
+	if (!DrawLineClipHelper(&aStartX, &aStartY, &aEndX, &aEndY))
+		return;
+
+	SetAsCurrentContext();
+	mRenderDevice->DrawLine(aStartX, aStartY, aEndX, aEndY, GetFinalColor(), mDrawMode);
+}
+
+void Graphics::DrawLineAA(float theStartX, float theStartY, float theEndX, float theEndY)
+{
+	double aStartX = theStartX + mTransX;
+	double aStartY = theStartY + mTransY;
+	double aEndX = theEndX + mTransX;
+	double aEndY = theEndY + mTransY;
+
+	if (!DrawLineClipHelper(&aStartX, &aStartY, &aEndX, &aEndY))
+		return;
+
+	SetAsCurrentContext();
+	mRenderDevice->DrawLine(aStartX, aStartY, aEndX, aEndY, GetFinalColor(), mDrawMode, true);
 }
 
 /////////////// text ///////////////

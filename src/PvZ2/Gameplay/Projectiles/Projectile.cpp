@@ -8,6 +8,7 @@
 #include "SexyAppFramework/Common.h"
 
 #include "Projectile.h"
+#include "ReflectionBuilder.h"
 
 /////////////// Accessors ///////////////
 
@@ -59,4 +60,36 @@ bool Projectile::IsHeadShot() const
 bool Projectile::IsSkipAdditionalAngularVelocity()
 {
 	return GetProps()->SkipAdditionalAngularVelocity;
+}
+
+RT_CLASS_IMPLEMENT(Projectile);
+
+void Projectile::onEffectAttached(AttachedEffect& i_arg0, bool i_arg1)
+{
+}
+
+AttachedEffect* Projectile::GetAttachedEffect(const std::string& i_entityName)
+{
+	if (m_attachedEffects.Contains(i_entityName))
+		return static_cast<AttachedEffect*>(&m_attachedEffects.FindOrCreate(i_entityName));
+	return NULL;
+}
+
+void Projectile::DetachAttachedEffect(const char* i_entityName)
+{
+	AttachedEffect* effect = GetAttachedEffect(i_entityName);
+	if (effect->IsValid())
+		effect->Detach();
+}
+
+void Projectile::RemoveAttachedEffect(const char* i_entityName)
+{
+	m_attachedEffects.Remove(i_entityName);
+}
+
+AttachedBoardEntityNode* Projectile::GetAttachedBoardEntity(const std::string i_entityName)
+{
+	if (m_attachedBoardEntities.Contains(i_entityName))
+		return (AttachedBoardEntityNode*)&m_attachedBoardEntities.FindOrCreate(i_entityName);
+	return NULL;
 }

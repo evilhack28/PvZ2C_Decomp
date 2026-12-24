@@ -44,3 +44,23 @@ void ZombossBattleModuleProperties::StaticClassInit()
 void ZombossBattleModule::showProgressMeter() const
 {
 }
+
+void ZombossBattleModule::spawnInitialZomboss()
+{
+	m_spawnZombossAtTime = PVZ_T();
+}
+
+void ZombossBattleModule::playZombossIntroMusic()
+{
+	SendZombossMusicEvent("Set_Switch_Zomboss_Intro_Dialogue");
+}
+
+void ZombossBattleModule::playZombossOutroMusic()
+{
+	SendZombossMusicEvent("Set_Switch_Zomboss_Outro_Dialogue");
+}
+
+void ZombossBattleModule::playZombossFailureMusic()
+{
+	SendZombossMusicEvent("Set_Switch_Zomboss_Lose");
+}

@@ -189,7 +189,7 @@ LIBRARY_FLAGS = {
 
     # libgcc
     'src/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector',
-                                          '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-I', f'{HEADERS}/ThirdParty/GCC/libgcc-4.9'],
+                                          '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-fno-data-sections', '-I', f'{HEADERS}/ThirdParty/GCC/libgcc-4.9'],
     'src/ThirdParty/CLibraries/libgcc/unwind-dw2.cpp': ['-fexceptions', '-fsection-anchors'],
     'src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
 

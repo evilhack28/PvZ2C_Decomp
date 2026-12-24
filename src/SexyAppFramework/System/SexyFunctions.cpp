@@ -408,6 +408,35 @@ std::string WStringToUTF8String(const std::wstring& theString)
 	return aTemp;
 }
 
+std::string WStringToString(const std::wstring& theString, bool* isValid)
+{
+	std::string aString;
+	if (isValid)
+	{
+		*isValid = true;
+		aString.reserve(theString.length());
+		for (int i = 0; i < (int)theString.length(); i++)
+		{
+			wchar_t c = theString[i];
+			if (*isValid)
+				*isValid = c <= 0xFF;
+			aString += (char)c;
+		}
+	}
+	else
+	{
+		aString.reserve(theString.length());
+		size_t i = 0;
+		while ((int)i < (int)theString.length())
+		{
+			wchar_t c = theString[i];
+			i++;
+			aString += (char)c;
+		}
+	}
+	return aString;
+}
+
 std::wstring SexyStringToWString(const SexyString& theString)
 {
 	return theString;
@@ -762,6 +791,55 @@ std::vector<std::string> StringVectorIntersection(const std::vector<std::string>
 }
 
 /////////////// Formatting ///////////////
+
+std::string vformat(const char* fmt, va_list argPtr)
+{
+	const int bufSize = 161;
+	char stackBuffer[bufSize];
+	int attemptedSize = bufSize - 1;
+
+	va_list argPtr2;
+	va_copy(argPtr2, argPtr);
+	int numChars = vsnprintf(stackBuffer, attemptedSize, fmt, argPtr2);
+	if (numChars >= 0 && numChars < attemptedSize)
+	{
+		stackBuffer[numChars] = '\0';
+		return stackBuffer;
+	}
+
+	attemptedSize = numChars + 1;
+	std::vector<char> heapBuffer(attemptedSize);
+	va_copy(argPtr2, argPtr);
+	vsnprintf(&heapBuffer[0], attemptedSize, fmt, argPtr2);
+	return &heapBuffer[0];
+}
+
+std::wstring vformat(const wchar_t* fmt, va_list argPtr)
+{
+	const int bufSize = 161;
+	wchar_t stackBuffer[bufSize];
+	int attemptedSize = bufSize - 1;
+
+	va_list argPtr2;
+	va_copy(argPtr2, argPtr);
+	int numChars = vswprintf(stackBuffer, attemptedSize, fmt, argPtr2);
+	if (numChars >= 0 && numChars <= attemptedSize)
+	{
+		stackBuffer[numChars] = L'\0';
+		return stackBuffer;
+	}
+
+	std::vector<wchar_t> heapBuffer;
+	attemptedSize = 512;
+	do
+	{
+		attemptedSize *= 2;
+		heapBuffer.resize(attemptedSize);
+		va_copy(argPtr2, argPtr);
+		numChars = vswprintf(&heapBuffer[0], attemptedSize, fmt, argPtr2);
+	} while (numChars < 0);
+	return &heapBuffer[0];
+}
 
 std::string StrFormat(const char* fmt ...)
 {

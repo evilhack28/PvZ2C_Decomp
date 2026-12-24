@@ -34,3 +34,8 @@ std::vector<S2C_DangerRoomPlantNum> GetLevelPlantsAdd()
 }
 
 }
+
+void PVZ2UnchartedModeUtils::GoToPVZ2UnchartedModeMainMenu()
+{
+	gGameStateMgr->ShowWorldMap(GAMETRANSITION_QuickSpiral, GAMETRANSITION_QuickSpiral);
+}

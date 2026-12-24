@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-24T01:59:51+00:00",
+  "generated": "2026-12-24T17:22:43+00:00",
   "measures": {
-    "total_functions": 147834,
-    "matched_functions": 54288,
-    "matched_functions_percent": 36.72,
-    "total_code": 23218720,
-    "matched_code": 6152864,
-    "matched_code_percent": 26.5,
-    "fuzzy_match_percent": 27.12,
-    "started_units": 3473,
-    "total_units": 7905,
-    "started_code": 14030188,
-    "started_matched_code": 6152864,
-    "started_percent": 43.85,
+    "total_functions": 147851,
+    "matched_functions": 54662,
+    "matched_functions_percent": 36.97,
+    "total_code": 23219836,
+    "matched_code": 6242000,
+    "matched_code_percent": 26.88,
+    "fuzzy_match_percent": 27.5,
+    "started_units": 3474,
+    "total_units": 7900,
+    "started_code": 14096732,
+    "started_matched_code": 6242000,
+    "started_percent": 44.28,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -3812,11 +3812,11 @@
     },
     {
       "name": "src/PvZ2/Core/Factories/AdProviderFactory.cpp",
-      "total_code": 388,
-      "matched_code": 388,
+      "total_code": 396,
+      "matched_code": 396,
       "matched_code_percent": 100.0,
-      "total_functions": 7,
-      "matched_functions": 7,
+      "total_functions": 9,
+      "matched_functions": 9,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -3858,6 +3858,18 @@
         },
         {
           "name": "AdProviderFactory::~AdProviderFactory",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "AdProviderNullImpl::Initialize",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "AdProviderNullImpl::doShowAdvertisements",
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -5882,11 +5894,11 @@
     },
     {
       "name": "src/PvZ2/Core/Factories/DataPersistorFactory.cpp",
-      "total_code": 552,
-      "matched_code": 552,
+      "total_code": 572,
+      "matched_code": 572,
       "matched_code_percent": 100.0,
-      "total_functions": 11,
-      "matched_functions": 11,
+      "total_functions": 12,
+      "matched_functions": 12,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -5935,6 +5947,12 @@
         {
           "name": "DataPersistorFactory::GetPersistor",
           "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN8TimeLine6UpdateEfENKUlRK13TimeLineEventS2_E_clES2_S2_",
+          "size": 20,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -6098,17 +6116,119 @@
     },
     {
       "name": "src/PvZ2/Core/Factories/PopAnimEffectFactory.cpp",
-      "total_code": 256,
-      "matched_code": 256,
+      "total_code": 584,
+      "matched_code": 584,
       "matched_code_percent": 100.0,
-      "total_functions": 1,
-      "matched_functions": 1,
+      "total_functions": 18,
+      "matched_functions": 18,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PopAnimEffectFactory::CreateEffect",
           "size": 256,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZaNR10PlantFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZaNR15RealObjectFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZaNR16BoardEntityFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR10PlantFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR15RealObjectFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR16BoardEntityFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan10ModuleInfoS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan10PlantFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan12ServiceFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan15RealObjectFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan16BoardEntityFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco10PlantFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco15RealObjectFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco16BoardEntityFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor10PlantFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor15RealObjectFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor16BoardEntityFlagsS_",
+          "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -6368,11 +6488,11 @@
     },
     {
       "name": "src/PvZ2/Core/Factories/WorldMapEditorFactory.cpp",
-      "total_code": 368,
-      "matched_code": 368,
+      "total_code": 472,
+      "matched_code": 472,
       "matched_code_percent": 100.0,
-      "total_functions": 8,
-      "matched_functions": 8,
+      "total_functions": 13,
+      "matched_functions": 13,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -6385,6 +6505,18 @@
         {
           "name": "WorldMapEditorFactory::WorldMapEditorFactory",
           "size": 128,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZaNR14MapEditorFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR14MapEditorFlagsS_",
+          "size": 40,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -6420,6 +6552,24 @@
         },
         {
           "name": "WorldMapEditorFactory::GetEditor",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan14MapEditorFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco14MapEditorFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor14MapEditorFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -15338,13 +15488,13 @@
     },
     {
       "name": "src/PvZ2/Core/Lawn/LawnApp.cpp",
-      "total_code": 142188,
-      "matched_code": 121164,
-      "matched_code_percent": 85.21,
-      "total_functions": 839,
-      "matched_functions": 801,
-      "matched_functions_percent": 95.47,
-      "fuzzy_match_percent": 88.25,
+      "total_code": 142396,
+      "matched_code": 121372,
+      "matched_code_percent": 85.24,
+      "total_functions": 849,
+      "matched_functions": 811,
+      "matched_functions_percent": 95.52,
+      "fuzzy_match_percent": 88.27,
       "functions": [
         {
           "name": "LawnApp::GetAppNameForiCloud",
@@ -18635,6 +18785,30 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR10ModuleInfoS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZaNR12ServiceFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR10ModuleInfoS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR12ServiceFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FakeHttpDriver::~FakeHttpDriver",
           "size": 36,
           "matched": true,
@@ -20129,6 +20303,42 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_Zco10ModuleInfo",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco12ServiceFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor10ModuleInfoS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor10PopingTypeS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor12ServiceFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor13DebugPathTypeS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FakeHttpDriver::AddNetworkStatusListener",
           "size": 4,
           "matched": true,
@@ -20384,12 +20594,12 @@
     },
     {
       "name": "src/PvZ2/Core/Lawn/LawnMower.cpp",
-      "total_code": 9384,
-      "matched_code": 7940,
-      "matched_code_percent": 84.61,
-      "total_functions": 51,
-      "matched_functions": 49,
-      "matched_functions_percent": 96.08,
+      "total_code": 9392,
+      "matched_code": 7948,
+      "matched_code_percent": 84.63,
+      "total_functions": 52,
+      "matched_functions": 50,
+      "matched_functions_percent": 96.15,
       "fuzzy_match_percent": 97.19,
       "functions": [
         {
@@ -20676,6 +20886,12 @@
         },
         {
           "name": "LawnMowerProperties::IsAbstract",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor18CollisionTypeFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -58969,11 +59185,11 @@
     },
     {
       "name": "src/PvZ2/Data/DamageInfo.cpp",
-      "total_code": 3372,
-      "matched_code": 3372,
+      "total_code": 3380,
+      "matched_code": 3380,
       "matched_code_percent": 100.0,
-      "total_functions": 37,
-      "matched_functions": 37,
+      "total_functions": 38,
+      "matched_functions": 38,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -59184,6 +59400,12 @@
         {
           "name": "ResilienceDamageInfo::ResilienceDamageInfo",
           "size": 12,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan15DamageTypeFlagsS_",
+          "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -80496,13 +80718,13 @@
     },
     {
       "name": "src/PvZ2/Data/Player/PlayerInfo.cpp",
-      "total_code": 224004,
-      "matched_code": 52388,
-      "matched_code_percent": 23.39,
-      "total_functions": 1429,
-      "matched_functions": 892,
-      "matched_functions_percent": 62.42,
-      "fuzzy_match_percent": 24.1,
+      "total_code": 224108,
+      "matched_code": 52492,
+      "matched_code_percent": 23.42,
+      "total_functions": 1434,
+      "matched_functions": 897,
+      "matched_functions_percent": 62.55,
+      "fuzzy_match_percent": 24.13,
       "functions": [
         {
           "name": "PlayerInfo::unlockPurchasedItem",
@@ -86133,6 +86355,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR18CheatingCheckFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR18CheatingCheckFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "EventTimesRecord::EventTimesRecord",
           "size": 36,
           "matched": false,
@@ -88858,6 +89092,24 @@
         },
         {
           "name": "WorldCompletionData::~WorldCompletionData",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan18CheatingCheckFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco18CheatingCheckFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor18CheatingCheckFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -171054,11 +171306,11 @@
     },
     {
       "name": "src/PvZ2/Debug/Cheat/Cheats.cpp",
-      "total_code": 4244,
-      "matched_code": 4244,
+      "total_code": 4252,
+      "matched_code": 4252,
       "matched_code_percent": 100.0,
-      "total_functions": 75,
-      "matched_functions": 75,
+      "total_functions": 76,
+      "matched_functions": 76,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -171483,6 +171735,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_Zan12CheatContextS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Cheat::GetClass",
           "size": 4,
           "matched": true,
@@ -171612,11 +171870,11 @@
     },
     {
       "name": "src/PvZ2/Debug/DebugLog.cpp",
-      "total_code": 992,
-      "matched_code": 992,
+      "total_code": 1096,
+      "matched_code": 1096,
       "matched_code_percent": 100.0,
-      "total_functions": 9,
-      "matched_functions": 9,
+      "total_functions": 14,
+      "matched_functions": 14,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -171663,8 +171921,38 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR13DebugLogFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR13DebugLogFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "DebugLog::~DebugLog",
           "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan13DebugLogFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco13DebugLogFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor13DebugLogFlagsS_",
+          "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -204168,13 +204456,13 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Board/Entity/BoardEntity.cpp",
-      "total_code": 8872,
-      "matched_code": 8716,
-      "matched_code_percent": 98.24,
-      "total_functions": 66,
-      "matched_functions": 65,
-      "matched_functions_percent": 98.48,
-      "fuzzy_match_percent": 99.86,
+      "total_code": 8920,
+      "matched_code": 8764,
+      "matched_code_percent": 98.25,
+      "total_functions": 68,
+      "matched_functions": 67,
+      "matched_functions_percent": 98.53,
+      "fuzzy_match_percent": 99.87,
       "functions": [
         {
           "name": "BoardEntity::StaticClassInit",
@@ -204363,6 +204651,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZoRR15DamageTypeFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "BoardEntity::~BoardEntity",
           "size": 36,
           "matched": true,
@@ -204502,6 +204796,12 @@
         },
         {
           "name": "BoardEntity::TryApplyDamageToEntity",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor15DamageTypeFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -208776,11 +209076,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Challenges/BronzeDeadWinCon.cpp",
-      "total_code": 1540,
-      "matched_code": 1540,
+      "total_code": 1548,
+      "matched_code": 1548,
       "matched_code_percent": 100.0,
-      "total_functions": 23,
-      "matched_functions": 23,
+      "total_functions": 24,
+      "matched_functions": 24,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -208900,6 +209200,12 @@
         },
         {
           "name": "BronzeDeadWinConProperties::IsAbstract",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor19BoardEntityTypeFlagS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -258431,12 +258737,12 @@
     },
     {
       "name": "src/PvZ2/Gameplay/GridItems/GridItem.cpp",
-      "total_code": 10716,
-      "matched_code": 9408,
-      "matched_code_percent": 87.79,
-      "total_functions": 82,
-      "matched_functions": 79,
-      "matched_functions_percent": 96.34,
+      "total_code": 10724,
+      "matched_code": 9416,
+      "matched_code_percent": 87.8,
+      "total_functions": 83,
+      "matched_functions": 80,
+      "matched_functions_percent": 96.39,
       "fuzzy_match_percent": 94.72,
       "functions": [
         {
@@ -258897,6 +259203,12 @@
         },
         {
           "name": "GridItemType::IsAbstract",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan16GridItemTestFlagS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -297905,12 +298217,12 @@
     },
     {
       "name": "src/PvZ2/Gameplay/IntroOutro/PowerupCukeTutorialIntro.cpp",
-      "total_code": 11704,
-      "matched_code": 11220,
-      "matched_code_percent": 95.86,
-      "total_functions": 68,
-      "matched_functions": 66,
-      "matched_functions_percent": 97.06,
+      "total_code": 11808,
+      "matched_code": 11324,
+      "matched_code_percent": 95.9,
+      "total_functions": 73,
+      "matched_functions": 71,
+      "matched_functions_percent": 97.26,
       "fuzzy_match_percent": 99.7,
       "functions": [
         {
@@ -298172,6 +298484,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR13UIWidgetFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR13UIWidgetFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "PowerupCukeTutorialIntro::~PowerupCukeTutorialIntro",
           "size": 36,
           "matched": true,
@@ -298221,6 +298545,24 @@
         },
         {
           "name": "PowerupCukeTutorialIntro::updateState_SpawnZombies",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan13UIWidgetFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco13UIWidgetFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor13UIWidgetFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -315701,11 +316043,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/Armor.cpp",
-      "total_code": 2972,
-      "matched_code": 2972,
+      "total_code": 3028,
+      "matched_code": 3028,
       "matched_code_percent": 100.0,
-      "total_functions": 24,
-      "matched_functions": 24,
+      "total_functions": 27,
+      "matched_functions": 27,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -315806,6 +316148,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR15DamageTypeFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Armor::DestroyArmor",
           "size": 36,
           "matched": true,
@@ -315831,6 +316179,18 @@
         },
         {
           "name": "Armor::IsAbstract",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan14ArmorTypeFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco15DamageTypeFlags",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -319505,12 +319865,12 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/CannonLaser.cpp",
-      "total_code": 3860,
-      "matched_code": 3780,
-      "matched_code_percent": 97.93,
-      "total_functions": 21,
-      "matched_functions": 20,
-      "matched_functions_percent": 95.24,
+      "total_code": 3900,
+      "matched_code": 3820,
+      "matched_code_percent": 97.95,
+      "total_functions": 22,
+      "matched_functions": 21,
+      "matched_functions_percent": 95.45,
       "fuzzy_match_percent": 99.79,
       "functions": [
         {
@@ -319606,6 +319966,12 @@
         {
           "name": "CannonLaser::StaticNew",
           "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR19BoardEntityTypeFlagS_",
+          "size": 40,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -327971,12 +328337,12 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/EntityFinder.cpp",
-      "total_code": 11300,
-      "matched_code": 10512,
+      "total_code": 11308,
+      "matched_code": 10520,
       "matched_code_percent": 93.03,
-      "total_functions": 99,
-      "matched_functions": 96,
-      "matched_functions_percent": 96.97,
+      "total_functions": 100,
+      "matched_functions": 97,
+      "matched_functions_percent": 97.0,
       "fuzzy_match_percent": 99.29,
       "functions": [
         {
@@ -328467,6 +328833,12 @@
         },
         {
           "name": "EntitySearch_MatchesClass::EntitySearch_MatchesClass",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan19BoardEntityTypeFlagS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -347752,14 +348124,20 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/ObjectTypeDescriptor.cpp",
-      "total_code": 888,
-      "matched_code": 888,
+      "total_code": 1140,
+      "matched_code": 1140,
       "matched_code_percent": 100.0,
-      "total_functions": 15,
-      "matched_functions": 15,
+      "total_functions": 16,
+      "matched_functions": 16,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "_ZZN20ObjectTypeDescriptor15StaticClassInitEvEN32Local_Build_ObjectTypeDescriptor8CallbackEPN10Reflection23IRefManualSymbolBuilderEPNS1_6RClassE",
+          "size": 252,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "ObjectTypeDescriptor::StaticClassInit",
           "size": 180,
@@ -352036,11 +352414,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/PVZ/PVZVersion.cpp",
-      "total_code": 7688,
-      "matched_code": 7688,
+      "total_code": 8036,
+      "matched_code": 8036,
       "matched_code_percent": 100.0,
-      "total_functions": 51,
-      "matched_functions": 51,
+      "total_functions": 53,
+      "matched_functions": 53,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -352059,6 +352437,12 @@
         {
           "name": "PVZVersion::PVZVersion",
           "size": 272,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Version::LoadedRSB",
+          "size": 232,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -352118,6 +352502,12 @@
         },
         {
           "name": "PVZVersion::~PVZVersion",
+          "size": 116,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Version::App",
           "size": 116,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -357622,11 +358012,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Misc/RealObject.cpp",
-      "total_code": 3308,
-      "matched_code": 3308,
+      "total_code": 3412,
+      "matched_code": 3412,
       "matched_code_percent": 100.0,
-      "total_functions": 47,
-      "matched_functions": 47,
+      "total_functions": 52,
+      "matched_functions": 52,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -357787,6 +358177,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR9TeamFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR9TeamFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "RealObject::~RealObject",
           "size": 36,
           "matched": true,
@@ -357878,6 +358280,24 @@
         },
         {
           "name": "RealObject::ShouldClipWithWater",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan9TeamFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco9TeamFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor9TeamFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -414855,11 +415275,11 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Plants/MeleePlantTargeter.cpp",
-      "total_code": 1732,
-      "matched_code": 1732,
+      "total_code": 1740,
+      "matched_code": 1740,
       "matched_code_percent": 100.0,
-      "total_functions": 16,
-      "matched_functions": 16,
+      "total_functions": 17,
+      "matched_functions": 17,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -414925,6 +415345,12 @@
         },
         {
           "name": "MeleePlantTargeter::getPlantsFramework",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor14ZombieTestFlagS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -415911,12 +416337,12 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Plants/Plant.cpp",
-      "total_code": 87848,
-      "matched_code": 26464,
-      "matched_code_percent": 30.12,
-      "total_functions": 326,
-      "matched_functions": 258,
-      "matched_functions_percent": 79.14,
+      "total_code": 87856,
+      "matched_code": 26472,
+      "matched_code_percent": 30.13,
+      "total_functions": 327,
+      "matched_functions": 259,
+      "matched_functions_percent": 79.2,
       "fuzzy_match_percent": 38.22,
       "functions": [
         {
@@ -417811,6 +418237,12 @@
         },
         {
           "name": "PlantType::IsVine",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan18CollisionTypeFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -445449,13 +445881,13 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Plants/PlantFramework.cpp",
-      "total_code": 14648,
-      "matched_code": 9280,
-      "matched_code_percent": 63.35,
-      "total_functions": 181,
-      "matched_functions": 173,
-      "matched_functions_percent": 95.58,
-      "fuzzy_match_percent": 91.34,
+      "total_code": 14704,
+      "matched_code": 9336,
+      "matched_code_percent": 63.49,
+      "total_functions": 184,
+      "matched_functions": 176,
+      "matched_functions_percent": 95.65,
+      "fuzzy_match_percent": 91.38,
       "functions": [
         {
           "name": "PlantFramework::GetPlantAttackRect",
@@ -445848,6 +446280,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZoRR14ZombieTestFlagS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "PlantFramework::TakeDamage",
           "size": 36,
           "matched": true,
@@ -446215,6 +446653,18 @@
         },
         {
           "name": "PlantFramework::onReceiveHelp",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan11ZombieFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan21FindTargetFilterFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -537387,13 +537837,13 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Projectiles/Projectile.cpp",
-      "total_code": 14784,
-      "matched_code": 232,
-      "matched_code_percent": 1.57,
-      "total_functions": 101,
-      "matched_functions": 12,
-      "matched_functions_percent": 11.88,
-      "fuzzy_match_percent": 1.57,
+      "total_code": 14888,
+      "matched_code": 336,
+      "matched_code_percent": 2.26,
+      "total_functions": 106,
+      "matched_functions": 17,
+      "matched_functions_percent": 16.04,
+      "fuzzy_match_percent": 2.26,
       "functions": [
         {
           "name": "Projectile::onDraw",
@@ -537732,6 +538182,18 @@
           "fuzzy_match_percent": 0.0
         },
         {
+          "name": "_ZaNR22ProjectilePropertyFlagS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR22ProjectilePropertyFlagS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Projectile::~Projectile",
           "size": 36,
           "matched": false,
@@ -537934,6 +538396,24 @@
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "_Zan22ProjectilePropertyFlagS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco22ProjectilePropertyFlag",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor22ProjectilePropertyFlagS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetClass",
@@ -546351,13 +546831,13 @@
     },
     {
       "name": "src/PvZ2/Gameplay/SeedBank/SeedChooser.cpp",
-      "total_code": 49916,
-      "matched_code": 21072,
-      "matched_code_percent": 42.21,
-      "total_functions": 109,
-      "matched_functions": 88,
-      "matched_functions_percent": 80.73,
-      "fuzzy_match_percent": 44.84,
+      "total_code": 50020,
+      "matched_code": 21176,
+      "matched_code_percent": 42.34,
+      "total_functions": 114,
+      "matched_functions": 93,
+      "matched_functions_percent": 81.58,
+      "fuzzy_match_percent": 44.95,
       "functions": [
         {
           "name": "SeedChooser::setSeedPreview",
@@ -546882,6 +547362,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR15SeedPacketFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR15SeedPacketFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "SeedChooser::~SeedChooser",
           "size": 36,
           "matched": true,
@@ -546949,6 +547441,24 @@
         },
         {
           "name": "SeedChooser::isFavoritesFeatureToggleEnabled",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zan15SeedPacketFlagsS_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco15SeedPacketFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor15SeedPacketFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -634023,13 +634533,13 @@
     },
     {
       "name": "src/PvZ2/Gameplay/Zombies/Zombie.cpp",
-      "total_code": 157156,
-      "matched_code": 26716,
-      "matched_code_percent": 17.0,
-      "total_functions": 686,
-      "matched_functions": 489,
-      "matched_functions_percent": 71.28,
-      "fuzzy_match_percent": 18.76,
+      "total_code": 157252,
+      "matched_code": 26812,
+      "matched_code_percent": 17.05,
+      "total_functions": 690,
+      "matched_functions": 493,
+      "matched_functions_percent": 71.45,
+      "fuzzy_match_percent": 18.81,
       "functions": [
         {
           "name": "Zombie::NotifyApplyCondition",
@@ -636414,6 +636924,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZaNR11ZombieFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZoRR11ZombieFlagsS_",
+          "size": 40,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Zombie::AddStuckTime",
           "size": 36,
           "matched": true,
@@ -637813,6 +638335,18 @@
         },
         {
           "name": "ZombieConditionsStruct::~ZombieConditionsStruct",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zco11ZombieFlags",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_Zor11ZombieFlagsS_",
           "size": 8,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -783531,13 +784065,13 @@
     },
     {
       "name": "src/PvZ2/UI/DNode/DString.cpp",
-      "total_code": 11940,
-      "matched_code": 6536,
-      "matched_code_percent": 54.74,
-      "total_functions": 137,
-      "matched_functions": 112,
-      "matched_functions_percent": 81.75,
-      "fuzzy_match_percent": 54.74,
+      "total_code": 13236,
+      "matched_code": 7832,
+      "matched_code_percent": 59.17,
+      "total_functions": 157,
+      "matched_functions": 132,
+      "matched_functions_percent": 84.08,
+      "fuzzy_match_percent": 59.17,
       "functions": [
         {
           "name": "DString::setWithTime",
@@ -783858,6 +784392,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZplPKcRK7DString",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplcRK7DString",
+          "size": 72,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "DString",
           "size": 64,
           "matched": true,
@@ -783901,6 +784447,114 @@
         },
         {
           "name": "DStringBlock::release",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringOSs",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringPKc",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringRKS_",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringRKSs",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringS0_",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplO7DStringc",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplOSsO7DString",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplOSsRK7DString",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplPKcO7DString",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringOS_",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringOSs",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringPKc",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringRKSs",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringS1_",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRK7DStringc",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRKSsO7DString",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplRKSsRK7DString",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZplcO7DString",
           "size": 64,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -784923,13 +785577,13 @@
     },
     {
       "name": "src/PvZ2/UI/DNode/DTransformNode.cpp",
-      "total_code": 10696,
-      "matched_code": 392,
-      "matched_code_percent": 3.66,
-      "total_functions": 111,
-      "matched_functions": 31,
-      "matched_functions_percent": 27.93,
-      "fuzzy_match_percent": 3.66,
+      "total_code": 11812,
+      "matched_code": 9800,
+      "matched_code_percent": 82.97,
+      "total_functions": 128,
+      "matched_functions": 121,
+      "matched_functions_percent": 94.53,
+      "fuzzy_match_percent": 82.97,
       "functions": [
         {
           "name": "DTransformNode::getChildRecursionByName",
@@ -784940,20 +785594,20 @@
         {
           "name": "DTransformNode::visit",
           "size": 688,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getNodeTransform",
           "size": 360,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setRenderEffect",
           "size": 352,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::operator=",
@@ -784964,38 +785618,38 @@
         {
           "name": "DTransformNode::addChild",
           "size": 284,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::DTransformNode",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::DTransformNode",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildrenByTag",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildrenByName",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::removeAllChildren",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildByName",
@@ -785006,20 +785660,20 @@
         {
           "name": "DTransformNode::getNodeToParentTransform",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::~DTransformNode",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::~DTransformNode",
           "size": 232,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::___setCascadeColor",
@@ -785036,98 +785690,110 @@
         {
           "name": "DTransformNode::_setCascadeColor",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::addChild",
           "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::_setCascadeOpacity",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setAnchorPoint",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::cleanup",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::convertToNodeSpace",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::convertToWorldSpace",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::convertTouchToNodeSpace",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildByTag",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::_detachChild",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::removeChild",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::removeChildByTag",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setColor",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setColor",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::addChild",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::Concat2",
+          "size": 132,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::SetMatrix",
+          "size": 132,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::visit",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::___setCascadeOpacity",
@@ -785138,122 +785804,176 @@
         {
           "name": "DTransformNode::setCascadeColorEnabled",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getAlign",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setRotationPoint",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::DMatrix",
+          "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::DMatrix",
+          "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setRGB",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setAnchorPoint",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setCascadeOpacityEnabled",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setRotationPoint",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::DMatrix",
+          "size": 88,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::DMatrix",
+          "size": 88,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setZOrder",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::sortAllChildren",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setAlpha",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix",
+          "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getAlign",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::DColor",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::DColor",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setName",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::Scale2",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DMatrix::Translate2",
+          "size": 52,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getWorldToNodeTransform",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setContentSize",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setContextRect",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getContentSize",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getNodeToWorldTransform",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getRotationPoint",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::removeFromParent",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::resetRotationPoint",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setPosition",
@@ -785270,38 +785990,68 @@
         {
           "name": "DTransformNode::scaleToSize",
           "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::operator=",
+          "size": 36,
           "matched": false,
           "fuzzy_match_percent": 0.0
+        },
+        {
+          "name": "DColor::setColor",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isActionRunning",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::scaleToHeight",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::scaleToWidth",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::~DTransformNode",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::setRGB",
+          "size": 32,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::ignoreAnchorPointForPosition",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::setColor",
+          "size": 28,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::setAlpha",
+          "size": 24,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setPosition",
@@ -785348,20 +786098,26 @@
         {
           "name": "DTransformNode::getActionNumber",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::runAction",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::stopAllActions",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "DColor::getColor",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::addComponent",
@@ -785384,20 +786140,20 @@
         {
           "name": "DTransformNode::getChildren",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildren",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getChildrenCount",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getComponent",
@@ -785420,8 +786176,8 @@
         {
           "name": "DTransformNode::getParent",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getPosition",
@@ -785474,8 +786230,8 @@
         {
           "name": "DTransformNode::getTag",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::getTouchDispatcher",
@@ -785486,32 +786242,32 @@
         {
           "name": "DTransformNode::getZOrder",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isCascadeColorEnabled",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isCascadeOpacityEnabled",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isIgnoreAnchorPointForPosition",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isNoCast",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::isVisible",
@@ -785540,14 +786296,14 @@
         {
           "name": "DTransformNode::setNoCast",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setParent",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setRenderEffect",
@@ -785558,8 +786314,8 @@
         {
           "name": "DTransformNode::setTag",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setTouchDispatcher",
@@ -785576,26 +786332,26 @@
         {
           "name": "DTransformNode::stopAction",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::draw",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::onActive",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTransformNode::setResource",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -911824,18 +912580,18 @@
     {
       "name": "src/SexyAppFramework/Adapter/ChinaMobileMMChannelPurchaseAdapter.cpp",
       "total_code": 4852,
-      "matched_code": 1784,
-      "matched_code_percent": 36.77,
+      "matched_code": 4852,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 15,
-      "matched_functions_percent": 93.75,
-      "fuzzy_match_percent": 36.77,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::ChinaMobileMMChannelPurchaseAdapter::GetProductInfo",
           "size": 3068,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ChinaMobileMMChannelPurchaseAdapter::Initialize",
@@ -913006,18 +913762,18 @@
     {
       "name": "src/SexyAppFramework/Adapter/UnicomChannelPurchaseAdapter.cpp",
       "total_code": 3588,
-      "matched_code": 1928,
-      "matched_code_percent": 53.73,
+      "matched_code": 3588,
+      "matched_code_percent": 100.0,
       "total_functions": 17,
-      "matched_functions": 16,
-      "matched_functions_percent": 94.12,
-      "fuzzy_match_percent": 53.73,
+      "matched_functions": 17,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::UnicomChannelPurchaseAdapter::GetProductInfo",
           "size": 1660,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::UnicomChannelPurchaseAdapter::RequestPay",
@@ -927824,17 +928580,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/EATech/PPMalloc/1.20.03/include/PPMalloc/internal/mutex.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/EATech/Path/Path.cpp",
       "total_code": 6968,
       "matched_code": 6968,
@@ -930097,41 +930842,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/EATech/coreallocator/1.03.11/include/coreallocator/icoreallocator.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
-      "name": "src/SexyAppFramework/EATech/coreallocator/1.03.11/include/coreallocator/version.cpp",
-      "total_code": 348,
-      "matched_code": 348,
-      "matched_code_percent": 100.0,
-      "total_functions": 2,
-      "matched_functions": 2,
-      "matched_functions_percent": 100.0,
-      "fuzzy_match_percent": 100.0,
-      "functions": [
-        {
-          "name": "Version::LoadedRSB",
-          "size": 232,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Version::App",
-          "size": 116,
-          "matched": true,
-          "fuzzy_match_percent": 100.0
-        }
-      ]
-    },
-    {
       "name": "src/SexyAppFramework/EATech/coreallocator/StackAllocator.cpp",
       "total_code": 1948,
       "matched_code": 1948,
@@ -930847,11 +931557,11 @@
     },
     {
       "name": "src/SexyAppFramework/Feast/FeastPrsMain.cpp",
-      "total_code": 9640,
-      "matched_code": 9640,
+      "total_code": 10332,
+      "matched_code": 10332,
       "matched_code_percent": 100.0,
-      "total_functions": 55,
-      "matched_functions": 55,
+      "total_functions": 65,
+      "matched_functions": 65,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -930916,6 +931626,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_t8CopyFromERKS8_b",
+          "size": 188,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FEAST::CPrsParser::~CPrsParser",
           "size": 180,
           "matched": true,
@@ -930929,6 +931645,18 @@
         },
         {
           "name": "FEAST::CPrsParseState",
+          "size": 160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC1EmPiPS5_PNS_18CPrsParseStateProdES1_mm",
+          "size": 160,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC2EmPiPS5_PNS_18CPrsParseStateProdES1_mm",
           "size": 160,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -931012,6 +931740,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tD1Ev",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tD2Ev",
+          "size": 60,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FEAST::CPrsParseState::ProdSortCompare",
           "size": 56,
           "matched": true,
@@ -931032,6 +931772,12 @@
         {
           "name": "FEAST::CPrsParser::PrsDestroy",
           "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_taSERKS8_",
+          "size": 40,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -931174,6 +931920,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC1ERKS8_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC2ERKS8_",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "FEAST::CPrsParser",
           "size": 4,
           "matched": true,
@@ -931181,6 +931939,18 @@
         },
         {
           "name": "FEAST::CPrsParser",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tdlEPv",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tnwEm",
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -932828,12 +933598,12 @@
     {
       "name": "src/SexyAppFramework/Graphics/Graphics.cpp",
       "total_code": 25584,
-      "matched_code": 24336,
-      "matched_code_percent": 95.12,
+      "matched_code": 24840,
+      "matched_code_percent": 97.09,
       "total_functions": 100,
-      "matched_functions": 97,
-      "matched_functions_percent": 97.0,
-      "fuzzy_match_percent": 95.12,
+      "matched_functions": 99,
+      "matched_functions_percent": 99.0,
+      "fuzzy_match_percent": 97.09,
       "functions": [
         {
           "name": "Sexy::Graphics::DrawImageBox",
@@ -932970,14 +933740,14 @@
         {
           "name": "Sexy::Graphics::DrawLine",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Graphics::DrawLineAA",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Graphics::FillRect",
@@ -934069,13 +934839,13 @@
     },
     {
       "name": "src/SexyAppFramework/Graphics/MemoryImage.cpp",
-      "total_code": 54872,
-      "matched_code": 52844,
-      "matched_code_percent": 96.3,
-      "total_functions": 120,
-      "matched_functions": 119,
+      "total_code": 54936,
+      "matched_code": 52908,
+      "matched_code_percent": 96.31,
+      "total_functions": 121,
+      "matched_functions": 120,
       "matched_functions_percent": 99.17,
-      "fuzzy_match_percent": 96.3,
+      "fuzzy_match_percent": 96.31,
       "functions": [
         {
           "name": "Sexy::MemoryImage::BltRotated",
@@ -934458,6 +935228,12 @@
         {
           "name": "Sexy::MemoryImage::ReInit",
           "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN15TriRepGenerator7SpanSet22TriangulatePointGroupsERSt6vectorINS_10PointGroupESaIS2_EERS1_IN4Sexy11MemoryImage6TriRep3TriESaIS9_EEEN5Local12PointCompareEPKvSF_",
+          "size": 64,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -941436,17 +942212,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/PI/PIValue/PIValue.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/PI/PIValue/PIValue2D.cpp",
       "total_code": 872,
       "matched_code": 872,
@@ -946699,18 +947464,18 @@
     {
       "name": "src/SexyAppFramework/Res/Resource/ResourceGroup.cpp",
       "total_code": 5852,
-      "matched_code": 4600,
-      "matched_code_percent": 78.61,
+      "matched_code": 5852,
+      "matched_code_percent": 100.0,
       "total_functions": 21,
-      "matched_functions": 20,
-      "matched_functions_percent": 95.24,
-      "fuzzy_match_percent": 78.61,
+      "matched_functions": 21,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::ResourceGroup::Load",
           "size": 1252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResourceGroup::GetResources",
@@ -947400,13 +948165,13 @@
     },
     {
       "name": "src/SexyAppFramework/Rt/Reflection.cpp",
-      "total_code": 46524,
-      "matched_code": 35080,
-      "matched_code_percent": 75.4,
-      "total_functions": 323,
-      "matched_functions": 317,
-      "matched_functions_percent": 98.14,
-      "fuzzy_match_percent": 96.37,
+      "total_code": 58284,
+      "matched_code": 46840,
+      "matched_code_percent": 80.37,
+      "total_functions": 337,
+      "matched_functions": 331,
+      "matched_functions_percent": 98.22,
+      "fuzzy_match_percent": 97.1,
       "functions": [
         {
           "name": "Reflection::CRefSymbolDb::WriteRtonRepresentation",
@@ -947415,10 +948180,34 @@
           "fuzzy_match_percent": 83.57
         },
         {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Color8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 2436,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Reflection::RClass::InstanceRtonSync",
           "size": 2096,
           "matched": false,
           "fuzzy_match_percent": 95.99
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN16Local_Build_Rect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 1896,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_DRect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 1360,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_FRect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 1360,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Reflection::CRefManualSymbolBuilder::BuildClass",
@@ -947431,6 +948220,12 @@
           "size": 1188,
           "matched": false,
           "fuzzy_match_percent": 89.9
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Point8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 1120,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Reflection::CRefManualSymbolBuilder::InitCommonTypes",
@@ -947471,6 +948266,24 @@
         {
           "name": "Reflection::RReferenceType::InstanceToString",
           "size": 840,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 840,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN18Local_Build_DPoint8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 808,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN18Local_Build_FPoint8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 808,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -947553,6 +948366,12 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN23Local_Build_SexyVector38CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
+          "size": 448,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Reflection::RFunctionType::TypeEquals",
           "size": 444,
           "matched": true,
@@ -947620,6 +948439,12 @@
         },
         {
           "name": "Reflection::CRefManualTypeBuilder::GetMapInnerTemplateTypeName",
+          "size": 340,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN23Local_Build_SexyVector28CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
           "size": 340,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -947782,6 +948607,18 @@
         },
         {
           "name": "Reflection::REvent::Invoke",
+          "size": 152,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassEEN22Local_CmdProperty_Data10CommandGetEPN4Sexy9CurvedValEPNS7_15RtSerialCommandE",
+          "size": 152,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassEEN22Local_CmdProperty_Data10CommandSetEPN4Sexy9CurvedValEPNS7_15RtSerialCommandE",
           "size": 152,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -948526,6 +949363,12 @@
         },
         {
           "name": "Reflection::RUnknownNamedType::~RUnknownNamedType",
+          "size": 36,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN24LocalCurvedValProperties11GetCurveStrEPN4Sexy9CurvedValE",
           "size": 36,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -949342,6 +950185,12 @@
         },
         {
           "name": "Reflection::RUnknownNamedType::GetTypeCategory",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN24LocalCurvedValProperties11SetCurveStrEPN4Sexy9CurvedValERKSs",
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
@@ -950748,17 +951597,41 @@
     },
     {
       "name": "src/SexyAppFramework/Rt/RtSerial/RtSerial.cpp",
-      "total_code": 3012,
-      "matched_code": 3012,
+      "total_code": 8964,
+      "matched_code": 8964,
       "matched_code_percent": 100.0,
-      "total_functions": 16,
-      "matched_functions": 16,
+      "total_functions": 23,
+      "matched_functions": 23,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
         {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local11ExecuteNodeEPS1_S4_",
+          "size": 2812,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::RtSerial::JsonParser::InitGrammar",
           "size": 1260,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local17ProcessJsonStringERSsRKSs",
+          "size": 944,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local18ProcessJsonStringWERSbIwSt11char_traitsIwESaIwEERKSs",
+          "size": 884,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local16IsJsonStringWideERKSs",
+          "size": 572,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -950775,8 +951648,26 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local15ExecuteListNodeEPS1_S4_",
+          "size": 320,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::RtSerial::JsonToRton",
           "size": 244,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local13UnicodeToUTF8Ei",
+          "size": 224,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "_ZZN4Sexy8RtSerial10JsonParser11InitGrammarEPN5FEAST10IPrsParserEEN5Local21BlockCommentInterceptEPNS2_9ILexLexerEPNS2_9SLexTokenEPci",
+          "size": 196,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -953435,17 +954326,6 @@
       ]
     },
     {
-      "name": "src/SexyAppFramework/StructuredData/Value.cpp",
-      "total_code": 0,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 0,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
-      "functions": []
-    },
-    {
       "name": "src/SexyAppFramework/System/Debug.cpp",
       "total_code": 2616,
       "matched_code": 2616,
@@ -954102,12 +954982,12 @@
     {
       "name": "src/SexyAppFramework/System/SexyFunctions.cpp",
       "total_code": 14700,
-      "matched_code": 12652,
-      "matched_code_percent": 86.07,
+      "matched_code": 13636,
+      "matched_code_percent": 92.76,
       "total_functions": 120,
-      "matched_functions": 105,
-      "matched_functions_percent": 87.5,
-      "fuzzy_match_percent": 86.07,
+      "matched_functions": 108,
+      "matched_functions_percent": 90.0,
+      "fuzzy_match_percent": 92.76,
       "functions": [
         {
           "name": "Sexy::WriteUTF8XMLFile",
@@ -954166,8 +955046,8 @@
         {
           "name": "Sexy::vformat",
           "size": 368,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringVectorIntersection",
@@ -954184,8 +955064,8 @@
         {
           "name": "Sexy::vformat",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::WStringToUTF8String",
@@ -954214,8 +955094,8 @@
         {
           "name": "Sexy::WStringToString",
           "size": 268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::AddTrailingSlash",
@@ -965483,35 +966363,17 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/RuntimeSymbols.cpp",
-      "total_code": 43288,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
-      "total_functions": 36,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "total_code": 26544,
+      "matched_code": 4288,
+      "matched_code_percent": 16.15,
+      "total_functions": 29,
+      "matched_functions": 15,
+      "matched_functions_percent": 51.72,
+      "fuzzy_match_percent": 16.15,
       "functions": [
-        {
-          "name": "SetupGlobalHints",
-          "size": 5624,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "ff_New_GlyphClassT2KS",
-          "size": 4268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
         {
           "name": "T2K_TV_Effects",
           "size": 3584,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "New_T1kernSubTable0Data",
-          "size": 3324,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -965524,12 +966386,6 @@
         {
           "name": "T2K_WriteToExtVerLCDPixels",
           "size": 2032,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "GetFontWideSbitMetrics",
-          "size": 1896,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -965572,8 +966428,8 @@
         {
           "name": "Java_com_tencent_msdk_api_WGPlatformObserverForSO_OnLoginNotify",
           "size": 1372,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "FF_New_sfntClass",
@@ -965588,20 +966444,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "ScaleBits",
-          "size": 1008,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "T2K_RenderGlyph",
           "size": 624,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "FindGlyph_blocClass",
-          "size": 584,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -965620,92 +966464,86 @@
         {
           "name": "main",
           "size": 368,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Java_com_tencent_msdk_api_WGPlatformObserverForSO_OnWakeupNotify",
           "size": 364,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JVMDataCache::JVMDataCache",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JVMDataCache::JVMDataCache",
           "size": 356,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Java_com_tencent_msdk_api_WGPlatformObserverForSO_OnShareNotify",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JNI_OnLoad",
           "size": 304,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CrashlyticsSetString",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JNI_OnUnload",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CrashlyticsSetBool",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CrashlyticsSetInt",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CrashlyticsSetFloat",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "CrashlyticsLog",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "fnt_Init",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JVMDataCache::~JVMDataCache",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "JVMDataCache::~JVMDataCache",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -965873,14 +966711,20 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/fft1hint.cpp",
-      "total_code": 1220,
-      "matched_code": 1220,
+      "total_code": 6844,
+      "matched_code": 6844,
       "matched_code_percent": 100.0,
-      "total_functions": 4,
-      "matched_functions": 4,
+      "total_functions": 5,
+      "matched_functions": 5,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "SetupGlobalHints",
+          "size": 5624,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "New_FFT1HintClass",
           "size": 672,
@@ -966011,11 +966855,11 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/fnt.cpp",
-      "total_code": 620,
-      "matched_code": 620,
+      "total_code": 660,
+      "matched_code": 660,
       "matched_code_percent": 100.0,
-      "total_functions": 9,
-      "matched_functions": 9,
+      "total_functions": 10,
+      "matched_functions": 10,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -966058,6 +966902,12 @@
         {
           "name": "fnt_RoundDownToGrid",
           "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "fnt_Init",
+          "size": 40,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -966299,14 +967149,20 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t1.cpp",
-      "total_code": 4824,
-      "matched_code": 4824,
+      "total_code": 8148,
+      "matched_code": 8148,
       "matched_code_percent": 100.0,
-      "total_functions": 24,
-      "matched_functions": 24,
+      "total_functions": 25,
+      "matched_functions": 25,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "New_T1kernSubTable0Data",
+          "size": 3324,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "GetT1NameProperty",
           "size": 828,
@@ -966456,12 +967312,12 @@
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2k.cpp",
       "total_code": 4876,
-      "matched_code": 4604,
-      "matched_code_percent": 94.42,
+      "matched_code": 4876,
+      "matched_code_percent": 100.0,
       "total_functions": 24,
-      "matched_functions": 23,
-      "matched_functions_percent": 95.83,
-      "fuzzy_match_percent": 94.42,
+      "matched_functions": 24,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "FF_ModifyColorTable",
@@ -966490,8 +967346,8 @@
         {
           "name": "FF_GetTTTablePointer",
           "size": 272,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "FF_GlyphExists",
@@ -966629,17 +967485,35 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2ksbit.cpp",
-      "total_code": 1516,
-      "matched_code": 1516,
+      "total_code": 5004,
+      "matched_code": 5004,
       "matched_code_percent": 100.0,
-      "total_functions": 3,
-      "matched_functions": 3,
+      "total_functions": 6,
+      "matched_functions": 6,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
         {
+          "name": "GetFontWideSbitMetrics",
+          "size": 1896,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "New_ebscClass",
           "size": 1376,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "ScaleBits",
+          "size": 1008,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "FindGlyph_blocClass",
+          "size": 584,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -966689,14 +967563,20 @@
     },
     {
       "name": "src/ThirdParty/CLibraries/fontfusion/t2kstrk1.cpp",
-      "total_code": 3136,
-      "matched_code": 3136,
+      "total_code": 7404,
+      "matched_code": 7404,
       "matched_code_percent": 100.0,
-      "total_functions": 8,
-      "matched_functions": 8,
+      "total_functions": 9,
+      "matched_functions": 9,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
+        {
+          "name": "ff_New_GlyphClassT2KS",
+          "size": 4268,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
         {
           "name": "ff_Read4Numbers",
           "size": 976,
@@ -968547,36 +969427,36 @@
     {
       "name": "src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp",
       "total_code": 1056,
-      "matched_code": 172,
-      "matched_code_percent": 16.29,
+      "matched_code": 1056,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 6,
-      "matched_functions_percent": 60.0,
-      "fuzzy_match_percent": 67.73,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "_Unwind_Find_FDE",
           "size": 400,
-          "matched": false,
-          "fuzzy_match_percent": 72.82
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "__deregister_frame_info_bases",
           "size": 240,
-          "matched": false,
-          "fuzzy_match_percent": 43.33
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "__register_frame_info_bases",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 57.58
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "__register_frame_info_table_bases",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 64.29
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "__register_frame",
@@ -969615,18 +970495,18 @@
     {
       "name": "src/ThirdParty/CLibraries/lua/loadlib.cpp",
       "total_code": 472,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 472,
+      "matched_code_percent": 100.0,
       "total_functions": 1,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 1,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "luaopen_package",
           "size": 472,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -973312,13 +974192,13 @@
     },
     {
       "name": "src/ThirdParty/Lua/LMMessageRouter.cpp",
-      "total_code": 145628,
-      "matched_code": 117568,
-      "matched_code_percent": 80.73,
-      "total_functions": 784,
-      "matched_functions": 674,
-      "matched_functions_percent": 85.97,
-      "fuzzy_match_percent": 80.73,
+      "total_code": 145140,
+      "matched_code": 145012,
+      "matched_code_percent": 99.91,
+      "total_functions": 776,
+      "matched_functions": 775,
+      "matched_functions_percent": 99.87,
+      "fuzzy_match_percent": 99.91,
       "functions": [
         {
           "name": "Lua::LMMessageRouter::Init",
@@ -973347,20 +974227,20 @@
         {
           "name": "Lua::LMMessageRouter::OnPlantAttacked",
           "size": 312,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPowerupActivated",
           "size": 312,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnEliminateFenceDestroyed",
           "size": 308,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBlockGravestoneSpawning",
@@ -973389,68 +974269,68 @@
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomFinish",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGetDangerRoomLootReward",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnItemExChange",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnMissionGemUse",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnNoticeZombieWarning",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantfoodPurchased",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnWaveEnded",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnWaveStarted",
           "size": 300,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnMissionGemsUse",
           "size": 296,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantDiedBy",
           "size": 296,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnEventPurchase",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGameCharge",
@@ -973479,14 +974359,14 @@
         {
           "name": "Lua::LMMessageRouter::OnNewWaveStarting",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnNotifyWhenChanged",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantAbsorbed",
@@ -973497,8 +974377,8 @@
         {
           "name": "Lua::LMMessageRouter::OnPlantCostChanged",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantDamageTaken",
@@ -973509,14 +974389,14 @@
         {
           "name": "Lua::LMMessageRouter::OnPlantUpgraded",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunClicked",
           "size": 292,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnZombieDamageTaken",
@@ -973527,122 +974407,122 @@
         {
           "name": "Lua::LMMessageRouter::OnHugeWaveComing",
           "size": 284,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnAvatarPiecesAdd",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBossSetCurrentPhase",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnChargePay",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnCoinUse",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomWaveFinish",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomWaveStart",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnEliminateBlocked",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnEliminateColorDisappear",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGetFreeGems",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGetRechargeGems",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGift",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnItemPurchase",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnOakArrowHitted",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPatchEvent",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantLevelUp",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantTrialBuy",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantUnLockByStar",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantUnlockFragment",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnToggleOverrideSet",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnAcornProjectileDestoryed",
@@ -974247,38 +975127,38 @@
         {
           "name": "Lua::LMMessageRouter::OnBeachWaveChangeColor",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBossPowerWin",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDodoriderKilled",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnExchangeComplete",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGameCenterAuthenticationChanged",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnLoginiCloudServerFinish",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnProgressMeterSetCurrentDisplayPercentage",
@@ -974295,38 +975175,38 @@
         {
           "name": "Lua::LMMessageRouter::OnSetNextWaveVisible",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSpawnDodoRider",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunBankMax",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSyncProfileFromServerFinish",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSyncProfileSummaryFinish",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSyncProfileToServerFinish",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBossSetAbsoluteFillPercentage",
@@ -974337,8 +975217,8 @@
         {
           "name": "Lua::LMMessageRouter::OnBossSetPhaseCount",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBossSetPhasePercentage",
@@ -974349,14 +975229,14 @@
         {
           "name": "Lua::LMMessageRouter::OnBuyItemCancel",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBuyItemOK",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnBuyTimeMetrics",
@@ -974367,8 +975247,8 @@
         {
           "name": "Lua::LMMessageRouter::OnChooseUpdateResult",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnCloseCurrentGemProductNotice",
@@ -974379,26 +975259,26 @@
         {
           "name": "Lua::LMMessageRouter::OnCoinCurrencyChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnCoinCurrencyFakeBanked",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnCoinsPurchasedFromStore",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnColMissWalrus",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnConveyorAddSeed",
@@ -974415,20 +975295,20 @@
         {
           "name": "Lua::LMMessageRouter::OnDLCRecord",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomAwardGet",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomCardPurchased",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDangerRoomLevelEnded",
@@ -974439,20 +975319,20 @@
         {
           "name": "Lua::LMMessageRouter::OnDecompress",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDisplayLevelSelect",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDisplaySelectButton",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDodoRiderGoWithFloatingIce",
@@ -974463,8 +975343,8 @@
         {
           "name": "Lua::LMMessageRouter::OnDownloadUpdateVersion",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnDownloaderCompleted",
@@ -974475,80 +975355,80 @@
         {
           "name": "Lua::LMMessageRouter::OnEliminateShieldDestroyed",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnFake",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnFlagWaveTriggered",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGameLoad",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemCompensation",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemCurrencyAdd",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemCurrencyBanked",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemCurrencyChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemCurrencyFakeBanked",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGemsPurchasedFromStore",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnGetGachaReward",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnHurrikaleWind",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnInstallUpdateVersion",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnItemCoinPurchase",
@@ -974559,8 +975439,8 @@
         {
           "name": "Lua::LMMessageRouter::OnLeafCurrencyChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnLuaNotifyGeneral",
@@ -974577,14 +975457,14 @@
         {
           "name": "Lua::LMMessageRouter::OnMsgError",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnOakArrowTouch",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnOakHeadShoot",
@@ -974607,8 +975487,8 @@
         {
           "name": "Lua::LMMessageRouter::OnPlantfoodCountChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPlantfoodUsed",
@@ -974619,8 +975499,8 @@
         {
           "name": "Lua::LMMessageRouter::OnPlayerStarFlow",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnPowerupEquipped",
@@ -974643,44 +975523,44 @@
         {
           "name": "Lua::LMMessageRouter::OnProfileSummarySelectResult",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnProgressMeterSetFlagCount",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnRedPackPurchased",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnRefreshOtherLevelButtons",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnRiverCrossingHandleTouch",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnRowMissWalrus",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSnakeHandleTouchState",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSpeedChangeButtonPressed",
@@ -974697,38 +975577,38 @@
         {
           "name": "Lua::LMMessageRouter::OnStarCurrencyChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunAdd",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunBanked",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunChanged",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunProducedByShovel",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnSunSpent",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnTakePlantWeapon",
@@ -974739,20 +975619,20 @@
         {
           "name": "Lua::LMMessageRouter::OnToturiIgnore",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnTutorialFunnelEvent",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnWavesNotify",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnWishItem",
@@ -974763,8 +975643,8 @@
         {
           "name": "Lua::LMMessageRouter::OnZombieIceAgeChiefSpwanWind",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Lua::LMMessageRouter::OnzombossMechTakeDamage",
@@ -975959,54 +976839,6 @@
           "size": 108,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::~DownloadInfo",
-          "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::~DownloadInfo",
-          "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Lua::DownloadInfo::DownloadInfo",
-          "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Lua::LMMessageRouter::LMMessageRouter",
@@ -978028,11 +978860,11 @@
     },
     {
       "name": "src/ThirdParty/Lua/LuaDownloader.cpp",
-      "total_code": 1188,
-      "matched_code": 1188,
+      "total_code": 1492,
+      "matched_code": 1492,
       "matched_code_percent": 100.0,
-      "total_functions": 18,
-      "matched_functions": 18,
+      "total_functions": 22,
+      "matched_functions": 22,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -978051,6 +978883,30 @@
         {
           "name": "Lua::LuaDownloader::Start",
           "size": 112,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 76,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -978268,13 +979124,13 @@
     },
     {
       "name": "src/ThirdParty/Lua/LuaUpdater.cpp",
-      "total_code": 3304,
-      "matched_code": 3176,
-      "matched_code_percent": 96.13,
-      "total_functions": 29,
-      "matched_functions": 28,
-      "matched_functions_percent": 96.55,
-      "fuzzy_match_percent": 96.13,
+      "total_code": 3488,
+      "matched_code": 3360,
+      "matched_code_percent": 96.33,
+      "total_functions": 33,
+      "matched_functions": 32,
+      "matched_functions_percent": 96.97,
+      "fuzzy_match_percent": 96.33,
       "functions": [
         {
           "name": "Lua::LuaUpdater::DownloadUpdater",
@@ -978357,6 +979213,30 @@
         {
           "name": "Lua::LuaUpdater::CheckUpdater",
           "size": 64,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::~DownloadInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::~DownloadInfo",
+          "size": 48,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 44,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Lua::DownloadInfo::DownloadInfo",
+          "size": 44,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -978454,165 +979334,15 @@
     },
     {
       "name": "src/ThirdParty/Unclassified.cpp",
-      "total_code": 23084,
+      "total_code": 1416,
       "matched_code": 0,
       "matched_code_percent": 0.0,
-      "total_functions": 205,
+      "total_functions": 66,
       "matched_functions": 0,
       "matched_functions_percent": 0.0,
       "fuzzy_match_percent": 0.0,
       "functions": [
         {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local11ExecuteNodeEPS1_S4_",
-          "size": 2812,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Color8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 2436,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN16Local_Build_Rect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 1896,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_DRect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 1360,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_FRect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 1360,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Point8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 1120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local17ProcessJsonStringERSsRKSs",
-          "size": 944,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local18ProcessJsonStringWERSbIwSt11char_traitsIwESaIwEERKSs",
-          "size": 884,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 840,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN18Local_Build_DPoint8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 808,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN18Local_Build_FPoint8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 808,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local16IsJsonStringWideERKSs",
-          "size": 572,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN23Local_Build_SexyVector38CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 448,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN23Local_Build_SexyVector28CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
-          "size": 340,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local15ExecuteListNodeEPS1_S4_",
-          "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN20ObjectTypeDescriptor15StaticClassInitEvEN32Local_Build_ObjectTypeDescriptor8CallbackEPN10Reflection23IRefManualSymbolBuilderEPNS1_6RClassE",
-          "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11ExecuteTreeEPN5FEAST8IPrsNodeEEN5Local13UnicodeToUTF8Ei",
-          "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN4Sexy8RtSerial10JsonParser11InitGrammarEPN5FEAST10IPrsParserEEN5Local21BlockCommentInterceptEPNS2_9ILexLexerEPNS2_9SLexTokenEPci",
-          "size": 196,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_t8CopyFromERKS8_b",
-          "size": 188,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC1EmPiPS5_PNS_18CPrsParseStateProdES1_mm",
-          "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC2EmPiPS5_PNS_18CPrsParseStateProdES1_mm",
-          "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassEEN22Local_CmdProperty_Data10CommandGetEPN4Sexy9CurvedValEPNS7_15RtSerialCommandE",
-          "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN21Local_Build_CurvedVal8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassEEN22Local_CmdProperty_Data10CommandSetEPN4Sexy9CurvedValEPNS7_15RtSerialCommandE",
-          "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplPKcRK7DString",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplcRK7DString",
-          "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "AdProviderNullImpl::AdProviderNullImpl",
           "size": 64,
           "matched": false,
@@ -978621,150 +979351,6 @@
         {
           "name": "AdProviderNullImpl::AdProviderNullImpl",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN15TriRepGenerator7SpanSet22TriangulatePointGroupsERSt6vectorINS_10PointGroupESaIS2_EERS1_IN4Sexy11MemoryImage6TriRep3TriESaIS9_EEEN5Local12PointCompareEPKvSF_",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringOSs",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringPKc",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringRKS_",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringRKSs",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringS0_",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplO7DStringc",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplOSsO7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplOSsRK7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplPKcO7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringOS_",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringOSs",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringPKc",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringRKSs",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringS1_",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRK7DStringc",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRKSsO7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplRKSsRK7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZplcO7DString",
-          "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tD1Ev",
-          "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tD2Ev",
-          "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_taSERKS8_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR10ModuleInfoS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR10PlantFlagsS_",
-          "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -978781,67 +979367,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZaNR11ZombieFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR12ServiceFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZaNR13CreatureFlagsS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZaNR13DebugLogFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR13UIWidgetFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR14MapEditorFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZaNR14ZombieTestFlagS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR15DamageTypeFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR15RealObjectFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR15SeedPacketFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR16BoardEntityFlagsS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -978859,43 +979391,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZaNR18CheatingCheckFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZaNR22ProjectilePropertyFlagS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZaNR23ZombieParticleAttributeS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZaNR9TeamFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZaNR9VaseFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR10ModuleInfoS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR10PlantFlagsS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -978919,73 +979421,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZoRR11ZombieFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR12ServiceFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZoRR13CreatureFlagsS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZoRR13DebugLogFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR13UIWidgetFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZoRR14ArmorTypeFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR14MapEditorFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR14ZombieTestFlagS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR15DamageTypeFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR15RealObjectFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR15SeedPacketFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR16BoardEntityFlagsS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979003,25 +979445,7 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZoRR18CheatingCheckFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZoRR18CollisionTypeFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR19BoardEntityTypeFlagS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZoRR22ProjectilePropertyFlagS_",
           "size": 40,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979039,12 +979463,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZoRR9TeamFlagsS_",
-          "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_ZoRR9VaseFlagsS_",
           "size": 40,
           "matched": false,
@@ -979052,12 +979470,6 @@
         },
         {
           "name": "AdProviderNullImpl::~AdProviderNullImpl",
-          "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN24LocalCurvedValProperties11GetCurveStrEPN4Sexy9CurvedValE",
           "size": 36,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979095,12 +979507,6 @@
         {
           "name": "_ZTch0_h16_N14DTransformNode8setColorEiiii",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN8TimeLine6UpdateEfENKUlRK13TimeLineEventS2_E_clES2_S2_",
-          "size": 20,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
@@ -979159,30 +979565,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC1ERKS8_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tC2ERKS8_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan10ModuleInfoS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan10PlantFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zan10PopingTypeS_",
           "size": 8,
           "matched": false,
@@ -979201,49 +979583,7 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zan11ZombieFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan12CheatContextS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan12ServiceFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zan13CreatureFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan13DebugLogFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan13UIWidgetFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan14ArmorTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan14MapEditorFlagsS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979255,73 +979595,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zan15DamageTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan15RealObjectFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan15SeedPacketFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan16BoardEntityFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zan16CollectableFlagsS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zan16GridItemTestFlagS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zan16RandomSeedSourceS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan18CheatingCheckFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan18CollisionTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan19BoardEntityTypeFlagS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan21FindTargetFilterFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zan22ProjectilePropertyFlagS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979339,25 +979619,7 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zan9TeamFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zan9VaseFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco10ModuleInfo",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco10PlantFlags",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979375,67 +979637,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zco11ZombieFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco12ServiceFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zco13CreatureFlags",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zco13DebugLogFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco13UIWidgetFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco14MapEditorFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zco14ZombieTestFlag",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco15DamageTypeFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco15RealObjectFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco15SeedPacketFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco16BoardEntityFlags",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979453,49 +979661,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zco18CheatingCheckFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zco22ProjectilePropertyFlag",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zco23ZombieParticleAttribute",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zco9TeamFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zco9VaseFlags",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor10ModuleInfoS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor10PlantFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor10PopingTypeS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979513,79 +979685,13 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zor11ZombieFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor12ServiceFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zor13CreatureFlagsS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zor13DebugLogFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor13DebugPathTypeS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor13UIWidgetFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zor14ArmorTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor14MapEditorFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor14ZombieTestFlagS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor15DamageTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor15RealObjectFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor15SeedPacketFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor16BoardEntityFlagsS_",
           "size": 8,
           "matched": false,
           "fuzzy_match_percent": 0.0
@@ -979609,30 +979715,6 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zor18CheatingCheckFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor18CollisionTypeFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor19BoardEntityTypeFlagS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_Zor22ProjectilePropertyFlagS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zor23ZombieParticleAttributeS_",
           "size": 8,
           "matched": false,
@@ -979645,44 +979727,8 @@
           "fuzzy_match_percent": 0.0
         },
         {
-          "name": "_Zor9TeamFlagsS_",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "_Zor9VaseFlagsS_",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "AdProviderNullImpl::Initialize",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "AdProviderNullImpl::doShowAdvertisements",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN24LocalCurvedValProperties11SetCurveStrEPN4Sexy9CurvedValERKSs",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tdlEPv",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "_ZZN5FEAST10CPrsParser5ParseEPcmS1_PmS2_RNS_9TDatArrayIPNS_11CPrsCSTNodeEEEEN15parsePosition_tnwEm",
-          "size": 4,
           "matched": false,
           "fuzzy_match_percent": 0.0
         },
