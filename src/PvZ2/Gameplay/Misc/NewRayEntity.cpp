@@ -33,7 +33,3 @@ void NewRayEntity::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RayEntityData, m_data);
 	REFLECTION_CLASSBUILDER_END(NewRayEntity);
 }
-
-void NewRayEntity::onInitialized()
-{
-}

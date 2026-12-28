@@ -50,8 +50,3 @@ bool PlantMandrake::CanApplyPlantfood()
 {
 	return true;
 }
-
-bool PlantMandrake::HasShadow()
-{
-	return false;
-}

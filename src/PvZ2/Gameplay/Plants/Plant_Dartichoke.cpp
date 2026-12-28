@@ -39,8 +39,3 @@ bool PlantDartichoke::CanApplyPlantfood()
 {
 	return true;
 }
-
-BoardEntityTypeFlag PlantDartichoke::GetTargetEntityTypesForWeapon(PlantWeapon i_plantWeapon)
-{
-	return ENTITYTYPE_ZOMBIE;
-}

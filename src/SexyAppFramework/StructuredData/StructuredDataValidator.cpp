@@ -200,6 +200,73 @@ int StructuredDataValidator::ValidateType(const Value* instance, const Value* sc
 	return VALID_SIMPLE_TYPE;
 }
 
+bool StructuredDataValidator::ValidateObject(const Value* instance, const Value* schema, std::string& instancePath, std::string& schemaPath)
+{
+	bool aValid = true;
+	const Value* aProperties = schema->ValueForName("properties");
+	const Value* anAdditionalProperties = schema->ValueForName("additionalProperties");
+	uint32 aCount = instance->ChildCount();
+	const Value* aChild = instance->FirstChild();
+	for (size_t i = 0; i++ < aCount; aChild = aChild->Next())
+	{
+		std::string aChildInstancePath = instancePath + "." + aChild->Name();
+		std::string aChildSchemaPath = schemaPath;
+		const Value* aChildSchema = NULL;
+		if (aProperties)
+			aChildSchema = aProperties->ValueForName(aChild->Name());
+		if (aChildSchema)
+			aChildSchemaPath += StrFormat(".properties.%s", aChildSchema->Name());
+		else if (anAdditionalProperties)
+		{
+			if (anAdditionalProperties->IsObject())
+			{
+				aChildSchema = anAdditionalProperties;
+				aChildSchemaPath += ".additionalProperties";
+			}
+		}
+		else
+		{
+			aChildSchema = sDefaultSchema.Root();
+			aChildSchemaPath += ".(additionalProperties)";
+		}
+		if (aChildSchema)
+		{
+			if (!Validate(aChild, aChildSchema, aChildInstancePath, aChildSchemaPath))
+				aValid = false;
+		}
+		else
+		{
+			if (mErrors)
+				AppendValidationError(instancePath, schemaPath, StrFormat("additional property \"%s\" found, but not allowed", aChild->Name()));
+			aValid = false;
+		}
+	}
+	if (!aProperties)
+		return aValid;
+
+	uint32 aPropertyCount = aProperties->ChildCount();
+	const Value* aProperty = aProperties->FirstChild();
+	for (int i = 0; i < aPropertyCount; i++, aProperty = aProperty->Next())
+	{
+		const Value* aRequired = aProperty->ValueForName("required");
+		if (aRequired)
+		{
+			if (aRequired->GetBoolean())
+			{
+				if (!instance->ValueForName(aProperty->Name()))
+				{
+					if (mErrors)
+					{
+						AppendValidationError(instancePath, schemaPath, StrFormat("required property \"%s\" is missing.", aProperty->Name()));
+						aValid = false;
+					}
+				}
+			}
+		}
+	}
+	return aValid;
+}
+
 bool StructuredDataValidator::ValidateArray(const Value* instance, const Value* schema, std::string& instancePath, std::string& schemaPath)
 {
 	bool aValid = true;

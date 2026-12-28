@@ -171,6 +171,41 @@ namespace eastl
     }
 
 
+    /// GetRehashRequired
+    /// Finds the smallest prime p such that alpha p > nElementCount + nElementAdd.
+    /// If p > nBucketCount, return pair<bool, uint32_t>(true, p); otherwise return
+    /// pair<bool, uint32_t>(false, 0). In principle this isn't very different from GetBucketCount.
+    /// This function has a side effect of updating mnNextResize.
+    ///
+    eastl::pair<bool, uint32_t>
+    prime_rehash_policy::GetRehashRequired(uint32_t nBucketCount, uint32_t nElementCount, uint32_t nElementAdd) const
+    {
+        if((nElementCount + nElementAdd) > mnNextResize) // It is significant that we specify > next resize and not >= next resize.
+        {
+            if(nBucketCount == 1) // We force rehashing to occur if the bucket count is < 2.
+                nBucketCount = 0;
+
+            float fMinBucketCount = (nElementCount + nElementAdd) / mfMaxLoadFactor;
+
+            if(fMinBucketCount > (float)nBucketCount)
+            {
+                fMinBucketCount       = eastl::max_alt(fMinBucketCount, mfGrowthFactor * nBucketCount);
+                const uint32_t nPrime = *eastl::lower_bound(gPrimeNumberArray, gPrimeNumberArray + kPrimeCount, (uint32_t)fMinBucketCount);
+                mnNextResize          = (uint32_t)ceil(nPrime * mfMaxLoadFactor);
+
+                return eastl::pair<bool, uint32_t>(true, nPrime);
+            }
+            else
+            {
+                mnNextResize = (uint32_t)ceil(nBucketCount * mfMaxLoadFactor);
+                return eastl::pair<bool, uint32_t>(false, (uint32_t)0);
+            }
+        }
+
+        return eastl::pair<bool, uint32_t>(false, (uint32_t)0);
+    }
+
+
 } // namespace eastl
 
 

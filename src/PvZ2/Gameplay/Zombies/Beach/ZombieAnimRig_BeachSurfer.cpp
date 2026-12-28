@@ -32,8 +32,3 @@ void ZombieAnimRig_BeachSurfer::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasSurfboard);
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_BeachSurfer);
 }
-
-const bool ZombieAnimRig_BeachSurfer::getDieShouldBlend()
-{
-	return false;
-}

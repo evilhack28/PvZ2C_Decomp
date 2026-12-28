@@ -25,11 +25,6 @@ const std::string& DComponent::getName() const
 	return m_name;
 }
 
-void DComponent::setName(const std::string& name)
-{
-	m_name = name;
-}
-
 void DComponent::setOwner(DTransformNode* owner)
 {
 	m_pOwner = owner;

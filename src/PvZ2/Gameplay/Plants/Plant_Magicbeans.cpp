@@ -34,10 +34,6 @@ void PlantMagicbeans::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantMagicbeans);
 }
 
-void PlantMagicbeans::onSetDuplicate(bool i_duplicate)
-{
-}
-
 float PlantMagicbeans::GetShadowScaling()
 {
 	return 1.0f;

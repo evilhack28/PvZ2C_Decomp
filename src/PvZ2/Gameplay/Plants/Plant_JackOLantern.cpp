@@ -32,11 +32,6 @@ void PlantJackOLantern::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantJackOLantern);
 }
 
-bool PlantJackOLantern::CanApplyPlantfood()
-{
-	return true;
-}
-
 #include "Plant_JackOLantern.h"
 void PlantJackOLantern::UpdateUnconditionally()
 {

@@ -33,11 +33,6 @@ void ZombieAnimRig_Bull::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_Bull);
 }
 
-const bool ZombieAnimRig_Bull::getDieShouldBlend()
-{
-	return false;
-}
-
 void ZombieAnimRig_Bull::SetRunning(bool i_running)
 {
 	m_running = i_running;

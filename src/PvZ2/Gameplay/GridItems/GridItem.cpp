@@ -48,14 +48,6 @@ void GridItem::onDestroy()
 	m_attachedEffects.Clear();
 }
 
-void GridItem::onGridItemPostInitialize()
-{
-}
-
-void GridItem::onTakeDamage(const DamageInfo& i_damage)
-{
-}
-
 AttachedEffectManager& GridItem::GetAttachedEffectManager()
 {
 	return m_attachedEffects;
@@ -433,11 +425,6 @@ bool GridItem::MatchesAny(const GridItemTestFlag i_flags, const BoardEntity* i_e
 	if (TestFlag(GT_NOT_IN_COL, i_flags) && i_entity != NULL && !IsInCol(i_entity->CalcColumnPosition()))
 		return true;
 	return MatchesAny(i_flags);
-}
-
-bool GridItem::CanBeTargetedBy(const BoardEntity* i_entity) const
-{
-	return true;
 }
 
 void GridItem::TakeDamage(const DamageInfo& i_damage)

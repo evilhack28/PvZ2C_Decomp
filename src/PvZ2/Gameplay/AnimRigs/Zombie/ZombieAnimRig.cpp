@@ -31,10 +31,6 @@ void ZombieAnimRig::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig);
 }
 
-void ZombieAnimRig::CursorAnimChange(class Zombie* i_zombie)
-{
-}
-
 const std::string ZombieAnimRig::getWalkAnimationName()
 {
 	return "walk";

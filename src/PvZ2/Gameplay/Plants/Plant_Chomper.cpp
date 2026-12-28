@@ -38,8 +38,3 @@ void PlantChomper::CancelPlantfood()
 {
 	 PlantFramework::CancelPlantfood();
 }
-
-bool PlantChomper::CanApplyPlantfood()
-{
-	return true;
-}

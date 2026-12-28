@@ -34,22 +34,7 @@ void PlantOlivePit::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantOlivePit);
 }
 
-bool PlantOlivePit::TryBlockPush()
-{
-	return true;
-}
-
 CollisionTypeFlags PlantOlivePit::GetCollisionFlags(PlantWeapon i_plantWeapon)
 {
 	return (CollisionTypeFlags)true;
-}
-
-bool PlantOlivePit::CanBeRangeTargeted()
-{
-	return false;
-}
-
-bool PlantOlivePit::HasShadow()
-{
-	return false;
 }

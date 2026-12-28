@@ -42,8 +42,3 @@ void ZombieZoybeanPodGargantuarProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(float, pauseDuration);
 	REFLECTION_CLASSBUILDER_END(ZombieZoybeanPodGargantuarProps);
 }
-
-bool ZombieZoybeanPodGargantuar::isImpReadyToBeThrown()
-{
-	return false;
-}

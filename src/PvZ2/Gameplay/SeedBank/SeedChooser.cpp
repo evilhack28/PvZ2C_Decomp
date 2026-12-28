@@ -212,10 +212,6 @@ void SeedChooser::SetSpecialSeedPacketType(const RtName seedPacketType)
 	m_specialSeedPacketType = seedPacketType;
 }
 
-void SeedChooser::InitRecordPacket(RtWeakPtr<SeedPacket> i_seedPacket, RtWeakPtr<SeedPacket> i_recordPacket)
-{
-}
-
 /////////////// States ///////////////
 
 void SeedChooser::onEnterState_Initializing(WidgetState i_prevState)

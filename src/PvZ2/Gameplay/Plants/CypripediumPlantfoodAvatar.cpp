@@ -53,7 +53,7 @@ bool CypripediumPlantfoodAvatar::OnCollideEntity(BoardEntity* i_entity)
 				zombie->ApplyCondition(ZCONDITION_Stucked, 2.0f, 0.0f, true);
 			}
 			if (entity != i_entity)
-				healEntity(entity);
+				damageEntity(entity);
 		}
 	}
 	return Projectile::OnCollideEntity(i_entity);

@@ -50,13 +50,3 @@ void Zomboss::StaticClassInit()
 void Zomboss::chooseDeathState(const DamageInfo& i_deathBlow)
 {
 }
-
-bool Zomboss::CanBeMowed() const
-{
-	return false;
-}
-
-bool Zomboss::CanBeFlickedOff() const
-{
-	return false;
-}

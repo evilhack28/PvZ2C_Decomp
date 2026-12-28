@@ -48,8 +48,3 @@ bool PlantLotusShower::CanEndPlantfood()
 {
 	return PlantFramework::CanEndPlantfood();
 }
-
-bool PlantLotusShower::CanApplyPlantfood()
-{
-	return true;
-}

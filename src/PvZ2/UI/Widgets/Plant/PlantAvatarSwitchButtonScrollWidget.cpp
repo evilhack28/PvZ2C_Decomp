@@ -22,11 +22,3 @@ void PlantAvatarSwitchButtonScrollWidget::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(PlantAvatarSwitchButtonScrollWidget);
 }
-
-void PlantAvatarSwitchButtonScrollWidget::ScrollTargetReached(ScrollWidget* i_arg)
-{
-}
-
-void PlantAvatarSwitchButtonScrollWidget::ScrollTargetInterrupted(ScrollWidget* i_arg)
-{
-}

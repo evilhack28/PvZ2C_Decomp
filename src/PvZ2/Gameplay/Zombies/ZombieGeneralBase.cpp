@@ -25,14 +25,6 @@ void ZombieGeneralBase::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieGeneralBase);
 }
 
-void ZombieGeneralBase::SetIdleState()
-{
-}
-
-void ZombieGeneralBase::SetGrabbedState()
-{
-}
-
 void ZombieGeneralBase::SetWalkingState()
 {
 }
@@ -41,9 +33,4 @@ void ZombieGeneralBase::SetWalkingState()
 void ZombieGeneralBase::onTakeBodyDamage(const DamageInfo& i_damageReceived)
 {
 	 ZombieGeneralBase::updateDamageState();
-}
-
-bool ZombieGeneralBase::isImmuneToShrinking()
-{
-	return true;
 }

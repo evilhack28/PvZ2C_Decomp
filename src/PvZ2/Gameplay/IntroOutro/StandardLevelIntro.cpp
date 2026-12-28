@@ -39,10 +39,6 @@ void StandardLevelIntro::StaticClassInit()
 
 RT_CLASS_IMPLEMENT(StandardLevelIntroProperties);
 
-void StandardLevelIntro::OnIntroDone()
-{
-}
-
 bool StandardLevelIntro::canInit()
 {
 	return true;

@@ -23,7 +23,3 @@ void PlantIceShroom::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(uint8, m_currentGrowthStage);
 	REFLECTION_CLASSBUILDER_END(PlantIceShroom);
 }
-
-void PlantIceShroom::onSetDuplicate(bool i_duplicate)
-{
-}

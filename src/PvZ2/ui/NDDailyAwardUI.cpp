@@ -12,11 +12,3 @@
 NDDailyAwardUI::~NDDailyAwardUI()
 {
 }
-
-void NDDailyAwardUI::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void NDDailyAwardUI::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

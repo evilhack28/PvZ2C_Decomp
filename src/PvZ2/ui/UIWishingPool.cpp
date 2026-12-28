@@ -16,11 +16,3 @@ UIWishingPool::UIWishingPool()
 UIWishingPool::~UIWishingPool()
 {
 }
-
-void UIWishingPool::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UIWishingPool::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

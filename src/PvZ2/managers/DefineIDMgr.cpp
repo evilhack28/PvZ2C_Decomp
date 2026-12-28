@@ -74,8 +74,8 @@ void DefineIDMgr::ClearSaveDefineID()
 
 std::string DefineIDMgr::GetUserDefineID()
 {
-	std::string macAddress;
 	std::string imei;
+	std::string macAddress;
 	if (gLawnApp->IsAndroidSDKInitEnd() == 1 && gLawnApp->GetAndroidSDKInitStatus() == 0)
 	{
 		Android::Diag::GetDeviceIMEI(imei);
@@ -110,29 +110,23 @@ std::string DefineIDMgr::GetUserDefineID()
 	}
 	std::string phoneIdPath = phoneDir + "/" + "phoneid.dat";
 	std::string sdcardIdPath = externalDir + "/" + "sdcardid.dat";
-	if (gSexyAppBase->FileExists(phoneIdPath) && gSexyAppBase->FileExists(sdcardIdPath))
+	if (gSexyAppBase->FileExists(phoneIdPath) && gSexyAppBase->FileExists(sdcardIdPath) && queue->getDefineID().size() != 0)
 	{
-		if (queue->getDefineID().size() != 0)
+		Sexy::Buffer phoneBuffer;
+		if (!gSexyAppBase->ReadBufferFromFile(phoneIdPath, &phoneBuffer))
 		{
-			Sexy::Buffer phoneBuffer;
-			if (!gSexyAppBase->ReadBufferFromFile(phoneIdPath, &phoneBuffer))
-			{
-				return defineId;
-			}
-			std::string phoneLine = phoneBuffer.ReadLine();
-			Sexy::Buffer sdcardBuffer;
-			if (!gSexyAppBase->ReadBufferFromFile(sdcardIdPath, &sdcardBuffer))
-			{
-				return defineId;
-			}
-			std::string sdcardLine = sdcardBuffer.ReadLine();
-			if (phoneLine.size() != 0 && sdcardLine.size() != 0)
-			{
-				if (sdcardLine == queue->getDefineID() && phoneLine == queue->getDefineID())
-				{
-					return queue->getDefineID();
-				}
-			}
+			return defineId;
+		}
+		std::string phoneLine = phoneBuffer.ReadLine();
+		Sexy::Buffer sdcardBuffer;
+		if (!gSexyAppBase->ReadBufferFromFile(sdcardIdPath, &sdcardBuffer))
+		{
+			return defineId;
+		}
+		std::string sdcardLine = sdcardBuffer.ReadLine();
+		if (phoneLine.size() != 0 && sdcardLine.size() != 0 && phoneLine == queue->getDefineID() && sdcardLine == queue->getDefineID())
+		{
+			return queue->getDefineID();
 		}
 	}
 	queue->setDefineID(defineId);

@@ -28,18 +28,3 @@ void PlantDraftodil::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<Zombie>>, m_plantfoodAlreadyHitZombies);
 	REFLECTION_CLASSBUILDER_END(PlantDraftodil);
 }
-
-bool PlantDraftodil::CanBeShoveled()
-{
-	return true;
-}
-
-bool PlantDraftodil::CanBeTargeted()
-{
-	return true;
-}
-
-bool PlantDraftodil::CanApplyPlantfood()
-{
-	return true;
-}

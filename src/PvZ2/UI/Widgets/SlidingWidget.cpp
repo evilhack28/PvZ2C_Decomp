@@ -28,11 +28,3 @@ void SlidingWidget::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_slideEnabled);
 	REFLECTION_CLASSBUILDER_END(SlidingWidget);
 }
-
-void SlidingWidget::onSlideInFinished()
-{
-}
-
-void SlidingWidget::onSlideOutFinished()
-{
-}

@@ -33,22 +33,12 @@ void ZombieSnowman::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieSnowman);
 }
 
-BoardEntity * ZombieSnowman::findTarget()
-{
-	return NULL;
-}
-
 bool ZombieSnowman::hasArmParticle() const
 {
 	return false;
 }
 
 bool ZombieSnowman::hasHeadParticle() const
-{
-	return false;
-}
-
-bool ZombieSnowman::ShouldDrawShadow() const
 {
 	return false;
 }

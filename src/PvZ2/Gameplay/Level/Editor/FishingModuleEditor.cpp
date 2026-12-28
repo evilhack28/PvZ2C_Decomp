@@ -20,14 +20,6 @@ __attribute__((noclone)) static int UIScaleNum(int i_num)
     return ((ScaledApp*)gSexyApp)->UIScaleNum(i_num);
 }
 
-void FishingModuleEditor::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void FishingModuleEditor::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}
-
 /////////////// ItemData ///////////////
 
 FishingModuleEditor::ItemData::ItemData()
@@ -159,11 +151,6 @@ void FishingModuleEditor::ItemPanel::InitData(ItemData& data, int baseID)
 }
 
 /////////////// FishingModuleEditor ///////////////
-
-std::string FishingModuleEditor::GetLayoutName()
-{
-    return "fishingeditor.json";
-}
 
 bool FishingModuleEditor::CheckSelectItem(int btnID)
 {

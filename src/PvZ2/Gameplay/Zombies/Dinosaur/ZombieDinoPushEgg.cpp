@@ -49,11 +49,6 @@ void ZombieDinoPushEgg::drawPushRectangle(const Sexy::Graphics* i_g)
 {
 }
 
-bool ZombieDinoPushEgg::willDieToShrinking()
-{
-	return true;
-}
-
 ZombieDinoPushEgg::ZombieDinoPushEgg()
 {
 	m_renderOrder = -1;

@@ -57,8 +57,3 @@ void ZombieShooter::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieShooter);
 }
-
-bool ZombieShooter::hasHeadParticle() const
-{
-	return false;
-}

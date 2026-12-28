@@ -12,34 +12,3 @@
 EASquared_Android::~EASquared_Android()
 {
 }
-
-bool EASquared_Android::IsShowingAds()
-{
-	return false;
-}
-
-bool EASquared_Android::IsAwardingAds()
-{
-	return false;
-}
-
-bool EASquared_Android::IsEnabledForUser()
-{
-	return false;
-}
-
-void EASquared_Android::showAdvertisement(const EASquaredAdCompletedCallback & i_postFlowCallback, bool i_suppressRewardScreen)
-{
-}
-
-void EASquared_Android::OfferToShowAdvertisements(const std::string& i_placementOrigin, const EASquaredAdCompletedCallback& i_postFlowCallback)
-{
-}
-
-void EASquared_Android::CancelAdvertisementCallback()
-{
-}
-
-void EASquared_Android::Update()
-{
-}

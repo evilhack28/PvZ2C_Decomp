@@ -25,8 +25,3 @@ void PlantAsparagus::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<BoardEntity> >, m_vPushZombie);
 	REFLECTION_CLASSBUILDER_END(PlantAsparagus);
 }
-
-bool PlantAsparagus::CanApplyPlantfood()
-{
-	return true;
-}

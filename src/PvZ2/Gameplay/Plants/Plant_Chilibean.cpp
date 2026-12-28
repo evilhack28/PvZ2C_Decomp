@@ -27,10 +27,6 @@ void PlantChilibean::Initialize()
 	 PlantFramework::Initialize();
 }
 
-void PlantChilibean::onSetDuplicate(bool i_duplicate)
-{
-}
-
 bool PlantChilibean::CanApplyPlantfood()
 {
 	return true;

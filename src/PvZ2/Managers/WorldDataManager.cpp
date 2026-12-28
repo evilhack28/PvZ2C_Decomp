@@ -52,6 +52,17 @@ WorldDataManager::WorldDataManager()
 
 /////////////// Data ///////////////
 
+void WorldDataManager::clearData()
+{
+	for (int i = 0; i < m_worldDataList.size(); i++)
+		delete m_worldDataList[i];
+	m_worldDataList.clear();
+
+	for (int i = 0; i < m_loadedWorldMapPackageGroups.size(); i++)
+		gLawnApp->DeleteGroup(m_loadedWorldMapPackageGroups[i]);
+	m_loadedWorldMapPackageGroups.clear();
+}
+
 void WorldDataManager::RebuildWorldData()
 {
 	clearData();

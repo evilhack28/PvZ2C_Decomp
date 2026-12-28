@@ -39,17 +39,3 @@ void PlantPerfumeShroomProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(ComponentPropagatedBurstProps, CharmBurstProps);
 	REFLECTION_CLASSBUILDER_END(PlantPerfumeShroomProps);
 }
-
-bool PlantPerfumeShroom::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantPerfumeShroom::CanBeTargeted()
-{
-	return false;
-}
-
-void PlantPerfumeShroom::TakeSmashAttack(ZombiePtr i_srcZombie)
-{
-}

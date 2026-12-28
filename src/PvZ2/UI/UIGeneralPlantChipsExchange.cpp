@@ -12,11 +12,3 @@
 UIGeneralPlantChipsExchange::~UIGeneralPlantChipsExchange()
 {
 }
-
-void UIGeneralPlantChipsExchange::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UIGeneralPlantChipsExchange::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

@@ -49,7 +49,3 @@ void GridItemBreakableTargetProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(DamageLifetime, DamagePhases);
 	REFLECTION_CLASSBUILDER_END(GridItemBreakableTargetProps);
 }
-
-void GridItemBreakableTarget::deathAnimDoneHandler()
-{
-}

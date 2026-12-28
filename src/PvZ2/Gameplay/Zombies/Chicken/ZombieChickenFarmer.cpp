@@ -42,8 +42,3 @@ void ZombieChickenFarmerProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(float, ChickeningHealthPercentage);
 	REFLECTION_CLASSBUILDER_END(ZombieChickenFarmerProps);
 }
-
-bool ZombieChickenFarmer::shouldSpawnChickensOnEatAttack()
-{
-	return true;
-}

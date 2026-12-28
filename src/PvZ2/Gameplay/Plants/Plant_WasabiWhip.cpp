@@ -32,8 +32,3 @@ void PlantWasabiWhip::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<ComponentWarmingRadius>, m_warmingRadius);
 	REFLECTION_CLASSBUILDER_END(PlantWasabiWhip);
 }
-
-bool PlantWasabiWhip::CanApplyPlantfood()
-{
-	return true;
-}

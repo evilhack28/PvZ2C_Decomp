@@ -45,7 +45,3 @@ bool GridItemTriggerTile::CanTriggerTile()
 {
 	return GridItemTriggerTile::isTimeForNextTrigger();
 }
-
-void GridItemTriggerTile::handleTargetCollisions(const std::vector<BoardEntity*>& i_entities)
-{
-}

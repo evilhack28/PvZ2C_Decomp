@@ -44,11 +44,6 @@ BoardDlg::~BoardDlg()
 	Sexy::PrimeText::Instance()->ClearGlyphCache();
 }
 
-std::string BoardDlg::GetLayoutName()
-{
-	return "board";
-}
-
 void BoardDlg::ButtonDepress(int i_id)
 {
 	switch (i_id)

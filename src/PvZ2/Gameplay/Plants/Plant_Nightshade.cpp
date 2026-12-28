@@ -33,8 +33,3 @@ void PlantNightshade::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_plantfooded);
 	REFLECTION_CLASSBUILDER_END(PlantNightshade);
 }
-
-bool PlantNightshade::CanApplyPlantfood()
-{
-	return true;
-}

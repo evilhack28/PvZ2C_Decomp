@@ -26,13 +26,6 @@ OfflineBoard::~OfflineBoard()
 	Sexy::PrimeText::Instance()->ClearGlyphCache();
 }
 
-/////////////// Accessors ///////////////
-
-std::string OfflineBoard::GetLayoutName()
-{
-	return "board_offline";
-}
-
 /////////////// Logic ///////////////
 
 static WEAKIMAGE(IMAGE_UI_BOARD_IMAGE_COMMON, "IMAGE_UI_BOARD_IMAGE_COMMON")

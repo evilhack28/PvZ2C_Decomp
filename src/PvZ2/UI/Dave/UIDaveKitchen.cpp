@@ -16,11 +16,3 @@ UIDaveKitchen::UIDaveKitchen()
 UIDaveKitchen::~UIDaveKitchen()
 {
 }
-
-void UIDaveKitchen::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UIDaveKitchen::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

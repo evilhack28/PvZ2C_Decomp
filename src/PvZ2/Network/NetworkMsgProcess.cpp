@@ -83,8 +83,9 @@ int INetworkMsgProcess::GetMsgID(const std::string& i_msgID)
 
 bool INetworkMsgProcess::IsJsonObj(const std::string& i_text)
 {
-	const char* text = i_text.c_str();
-	return text[0] == '[' || text[0] == '{' || text[i_text.size() - 1] == ']' || text[i_text.size() - 1] == '}';
+	if (i_text.c_str()[0] == '[' || i_text.c_str()[0] == '{')
+		return true;
+	return i_text.c_str()[i_text.size() - 1] == ']' || i_text.c_str()[i_text.size() - 1] == '}';
 }
 
 bool S2C_PVP_BigMapPVPInfo::IsEvilDavid()

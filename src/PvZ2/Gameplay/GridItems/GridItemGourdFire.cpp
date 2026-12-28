@@ -49,13 +49,3 @@ void GridItemGourdFire::Destroy()
 {
 	 GameObject::Destroy();
 }
-
-bool GridItemGourdFire::CanBeTargetedBy(const BoardEntity* i_entity) const
-{
-	return false;
-}
-
-bool GridItemGourdFire::CollidesWithType(CollisionTypeFlags i_collisionTypes) const
-{
-	return false;
-}

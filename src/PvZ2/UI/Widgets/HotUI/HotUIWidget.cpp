@@ -35,37 +35,3 @@ void HotUIWidget::StaticClassInit()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(HotUIWidgetProperties);
-
-void HotUIWidget::OnTouchBegan(const Sexy::Touch& touch)
-{
-}
-
-void HotUIWidget::onLayoutFinalized()
-{
-}
-
-void HotUIWidget::onInitializeWidget()
-{
-}
-
-void HotUIWidget::onProcessStringReplaceMap(const HotUIStringMap& i_stringMap)
-{
-}
-
-int HotUIWidget::getImageWidthForResizeData()
-{
-	return false;
-}
-
-int HotUIWidget::getImageHeightForResizeData()
-{
-	return false;
-}
-
-void HotUIWidget::onDraw(Sexy::Graphics* i_g)
-{
-}
-
-void HotUIWidget::onUpdate()
-{
-}

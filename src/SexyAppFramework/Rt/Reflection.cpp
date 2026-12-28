@@ -459,6 +459,10 @@ bool RSimpleType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inSync
 		RtSerialRtonReader* reader = inSync->GetReader();
 		switch (GetSimpleTypeCategory())
 		{
+		case STC_Ellipsis:
+			break;
+		case STC_Void:
+			break;
 		case STC_Bool:
 			*(bool*)inInstancePtr = reader->ReadBool(inKey);
 			return true;
@@ -516,6 +520,8 @@ bool RSimpleType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inSync
 		case STC_HResult:
 			*(uint32*)inInstancePtr = reader->ReadUInt32(inKey);
 			return true;
+		default:
+			break;
 		}
 	}
 	return false;
@@ -675,10 +681,10 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 {
 	RType* innerType = GetInnerType();
 	uint32 innerSize = innerType->GetSize();
+	uint8* elementPtr = (uint8*)inInstancePtr;
 	if (inSync->IsWriting())
 	{
 		RtSerialRtonWriter* writer = inSync->GetWriter();
-		uint8* elementPtr = (uint8*)inInstancePtr;
 		if (GetReferenceTypeCategory() != RTC_Array)
 		{
 			elementPtr = *(uint8**)inInstancePtr;
@@ -686,18 +692,23 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 				return false;
 		}
 
+		bool handled = false;
 		if (innerType->GetTypeCategory() == TC_Simple)
 		{
 			switch (static_cast<RSimpleType*>(innerType)->GetSimpleTypeCategory())
 			{
 			case RSimpleType::STC_AChar:
 				writer->WriteString(inKey, (const char*)elementPtr);
-				return true;
+				handled = true;
+				break;
 			case RSimpleType::STC_WChar:
 				writer->WriteUTF8String(inKey, (const wchar_t*)elementPtr);
-				return true;
+				handled = true;
+				break;
 			}
 		}
+		if (handled)
+			return true;
 
 		if (GetReferenceTypeCategory() != RTC_Array)
 			return false;
@@ -715,10 +726,13 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 	else
 	{
 		RtSerialRtonReader* reader = inSync->GetReader();
+		uint32 count;
+		uint32 readCount;
 		if (GetReferenceTypeCategory() == RTC_Array)
 		{
-			uint8* elementPtr = (uint8*)inInstancePtr;
-			uint32 count = GetArrayItemCount();
+			count = GetArrayItemCount();
+
+			bool handled = false;
 			if (innerType->GetTypeCategory() == TC_Simple)
 			{
 				switch (static_cast<RSimpleType*>(innerType)->GetSimpleTypeCategory())
@@ -727,18 +741,22 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 				{
 					std::string str = reader->ReadString(inKey);
 					strncpy((char*)elementPtr, str.c_str(), count);
-					return true;
+					handled = true;
+					break;
 				}
 				case RSimpleType::STC_WChar:
 				{
 					std::wstring str = reader->ReadWString(inKey);
 					wcsncpy((wchar_t*)elementPtr, str.c_str(), count);
-					return true;
+					handled = true;
+					break;
 				}
 				}
 			}
+			if (handled)
+				return true;
 
-			uint32 readCount = 0;
+			readCount = 0;
 			reader->BeginArray(inKey, readCount);
 			count = std::min(count, readCount);
 			for (uint32 i = 0; i < count; i++)
@@ -749,8 +767,8 @@ bool RReferenceType::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inS
 			reader->EndArray();
 			return true;
 		}
-		return false;
 	}
+	return false;
 }
 
 void* RReferenceType::GetArrayElement(const void* inInstancePtr, int32 inElementIndex) const
@@ -1238,22 +1256,27 @@ bool RClass::InstanceRtonSync(void* inInstancePtr, RtSerialRtonSync* inSync, con
 				if (property->GetIsShadowed())
 					continue;
 				std::string lowerName = Lower(property->GetName());
+				bool matches = false;
 				for (uint32 j = 0; j < wildcardCount; j++)
 				{
 					if (StringWildcardMatches(inMemberWildcards[j], lowerName, false))
 					{
-						RMethod* getter = property->GetPropertyGetterMethod();
-						if (getter && getter->CanInvokeSerialCommand(inInstancePtr != NULL))
-						{
-							RtSerialCommand command(0, NULL, inSync->GetWriter(), "", property->GetName());
-							std::vector<CRefInvokeVariant> args;
-							args.push_back(CRefInvokeVariant(&command));
-							CRefInvokeVariant returnValue;
-							getter->Invoke(&returnValue, inInstancePtr, args);
-						}
+						matches = true;
 						break;
 					}
 				}
+				if (!matches)
+					continue;
+
+				RMethod* getter = property->GetPropertyGetterMethod();
+				if (!getter || !getter->CanInvokeSerialCommand(inInstancePtr != NULL))
+					continue;
+
+				RtSerialCommand command(0, NULL, inSync->GetWriter(), "", property->GetName());
+				std::vector<CRefInvokeVariant> args;
+				args.push_back(CRefInvokeVariant(&command));
+				CRefInvokeVariant returnValue;
+				getter->Invoke(&returnValue, inInstancePtr, args);
 			}
 		}
 		else
@@ -1364,20 +1387,20 @@ void RClass::ResolveVirtualBases()
 		return;
 	mClassFlags |= CF_ResolvedVirtualBases;
 
-	int a;
-	int m;
-	for (a = 0; a < (int)mAncestors.GetCount(); a++)
+	for (int a = 0; a < (int)mAncestors.GetCount(); a++)
 	{
 		RClass* base = mAncestors.GetIndexed(a)->GetRClass();
 		if (base)
 			base->ResolveVirtualBases();
 	}
-	for (m = 0; m < (int)mMethods.GetCount(); m++)
+	for (int m = 0; m < (int)mMethods.GetCount(); m++)
 	{
 		RMethod* method = mMethods.GetIndexed(m);
-		if (!method->GetIsVirtual() || method->GetVirtualBase())
+		if (!method->GetIsVirtual())
 			continue;
-		for (a = 0; a < (int)mAncestors.GetCount(); a++)
+		if (method->GetVirtualBase())
+			continue;
+		for (int a = 0; a < (int)mAncestors.GetCount(); a++)
 		{
 			RClass* base = mAncestors.GetIndexed(a)->GetRClass();
 			if (base)
@@ -1388,22 +1411,23 @@ void RClass::ResolveVirtualBases()
 			}
 		}
 	}
-	for (m = 0; m < (int)mMethods.GetCount(); m++)
+	for (int m = 0; m < (int)mMethods.GetCount(); m++)
 	{
 		RMethod* method = mMethods.GetIndexed(m);
-		if (method->GetIsVirtual() && method->GetVtblOffset() == (uint32)-1)
+		if (!method->GetIsVirtual())
+			continue;
+		if (method->GetVtblOffset() != (uint32)-1)
+			continue;
+		for (RMethod* base = method->GetVirtualBase(); base; base = base->GetVirtualBase())
 		{
-			for (RMethod* base = method->GetVirtualBase(); base; base = base->GetVirtualBase())
+			if (base->GetVtblOffset() != (uint32)-1)
 			{
-				if (base->GetVtblOffset() != (uint32)-1)
-				{
-					method->mVtblOffset = base->GetVtblOffset();
-					break;
-				}
+				method->mVtblOffset = base->GetVtblOffset();
+				break;
 			}
 		}
 	}
-	for (a = 0; a < (int)mAncestors.GetCount(); a++)
+	for (int a = 0; a < (int)mAncestors.GetCount(); a++)
 	{
 		RClass* base = mAncestors.GetIndexed(a)->GetRClass();
 		if (!base)
@@ -1913,21 +1937,24 @@ RFunctionType* CRefManualSymbolBuilder::GetFunctionType(RFunctionType::ECallType
 			arg0 = inArgTypes[0];
 		if (argCount > 1)
 			arg1 = inArgTypes[1];
-		cacheable = (!inThisType || inThisType->mTypeDbIndex <= 0xFFFE)
-			&& (!inReturnType || inReturnType->mTypeDbIndex <= 0xFFFE)
-			&& (!arg0 || arg0->mTypeDbIndex <= 0xFFFE)
-			&& (!arg1 || arg1->mTypeDbIndex <= 0xFFFE);
-		if (cacheable)
+		if ((!inThisType || inThisType->mTypeDbIndex < 0xFFFF)
+			&& (!inReturnType || inReturnType->mTypeDbIndex < 0xFFFF)
+			&& (!arg0 || arg0->mTypeDbIndex < 0xFFFF)
+			&& (!arg1 || arg1->mTypeDbIndex < 0xFFFF))
 		{
 			uint64 thisIndex = (inThisType ? inThisType->mTypeDbIndex : 0xFFFF);
 			uint64 returnIndex = (inReturnType ? inReturnType->mTypeDbIndex : 0xFFFF);
 			uint64 arg0Index = (arg0 ? arg0->mTypeDbIndex : 0xFFFF);
 			uint64 arg1Index = (arg1 ? arg1->mTypeDbIndex : 0xFFFF);
 			key = (thisIndex << 48) | (returnIndex << 32) | (arg0Index << 16) | arg1Index;
-			std::map<uint64, RFunctionType*>::iterator it = mFunctionTypes.find(key);
-			if (it != mFunctionTypes.end())
-				return it->second;
+			cacheable = true;
 		}
+	}
+	if (cacheable)
+	{
+		std::map<uint64, RFunctionType*>::iterator it = mFunctionTypes.find(key);
+		if (it != mFunctionTypes.end())
+			return it->second;
 	}
 
 	RFunctionType* type = new RFunctionType;
@@ -2512,12 +2539,18 @@ bool CRefSymbolDb::WriteRtonRepresentation(RtSerialBuffer* inBuffer)
 				}
 				break;
 			case RSimpleType::STC_Float:
-				if (simpleType->GetSize() == sizeof(float))
+				switch (simpleType->GetSize())
+				{
+				case sizeof(float):
 					writer.WriteString("stc", "float", false);
-				else if (simpleType->GetSize() == sizeof(double))
+					break;
+				case sizeof(double):
 					writer.WriteString("stc", "double", false);
-				else
+					break;
+				default:
 					writer.WriteString("stc", "floating_unknownsize", false);
+					break;
+				}
 				break;
 			case RSimpleType::STC_HResult:
 				writer.WriteString("stc", "hresult", false);
@@ -2531,36 +2564,45 @@ bool CRefSymbolDb::WriteRtonRepresentation(RtSerialBuffer* inBuffer)
 		case RType::TC_Reference:
 		{
 			RReferenceType* referenceType = (RReferenceType*)type;
+			bool handled = false;
 			if (referenceType->GetInnerType()->GetTypeCategory() == RType::TC_Simple)
 			{
-				if (((RSimpleType*)referenceType->GetInnerType())->GetSimpleTypeCategory() == RSimpleType::STC_AChar)
+				switch (((RSimpleType*)referenceType->GetInnerType())->GetSimpleTypeCategory())
 				{
+				case RSimpleType::STC_AChar:
 					writer.WriteString("category", "custom", true);
 					writer.WriteString("ctc", "string", false);
+					handled = true;
 					break;
-				}
-				if (((RSimpleType*)referenceType->GetInnerType())->GetSimpleTypeCategory() == RSimpleType::STC_WChar)
-				{
+				case RSimpleType::STC_WChar:
 					writer.WriteString("category", "custom", true);
 					writer.WriteString("ctc", "wstring", false);
+					handled = true;
 					break;
 				}
 			}
+			if (handled)
+				break;
+
 			writer.WriteString("category", "reference", true);
-			RReferenceType::EReferenceTypeCategory referenceCategory = referenceType->GetReferenceTypeCategory();
-			if (referenceCategory == RReferenceType::RTC_Pointer || referenceCategory == RReferenceType::RTC_Ampersand)
+			switch (referenceType->GetReferenceTypeCategory())
 			{
-				writer.WriteString("rtc", referenceCategory == RReferenceType::RTC_Pointer ? "ptr" : "amp", false);
+			case RReferenceType::RTC_Pointer:
+				writer.WriteString("rtc", "ptr", false);
 				writer.WriteRtId("inner_type", referenceType->GetInnerType()->GetRtId());
-			}
-			else if (referenceCategory == RReferenceType::RTC_Array)
-			{
+				break;
+			case RReferenceType::RTC_Ampersand:
+				writer.WriteString("rtc", "amp", false);
+				writer.WriteRtId("inner_type", referenceType->GetInnerType()->GetRtId());
+				break;
+			case RReferenceType::RTC_Array:
 				writer.WriteString("rtc", "array", false);
 				writer.WriteRtId("inner_type", referenceType->GetInnerType()->GetRtId());
 				writer.WriteInt32VarS("array_count", referenceType->GetArrayItemCount());
-			}
-			else
+				break;
+			default:
 				return false;
+			}
 			break;
 		}
 		case RType::TC_Function:
@@ -2629,7 +2671,10 @@ bool CRefSymbolDb::WriteRtonRepresentation(RtSerialBuffer* inBuffer)
 		const TRefNamedSymbolCollection<RAncestor>* ancestors;
 		writer.BeginArray("bases", (ancestors = rclass->GetAncestors())->GetCount(), RtSerialRtonTag::RtId);
 		for (uint32 j = 0; j < ancestors->GetCount(); j++)
-			writer.WriteRtId(NULL, ancestors->GetIndexed(j)->GetRClass()->GetRtId());
+		{
+			RAncestor* ancestor = ancestors->GetIndexed(j);
+			writer.WriteRtId(NULL, ancestor->GetRClass()->GetRtId());
+		}
 		writer.EndArray();
 
 		const TRefNamedSymbolCollection<RField>* fields = rclass->GetFields(false);

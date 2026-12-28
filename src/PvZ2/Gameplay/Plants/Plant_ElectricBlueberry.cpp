@@ -25,8 +25,3 @@ bool PlantElectricBlueberry::CanApplyPlantfood()
 {
 	return true;
 }
-
-BoardEntityTypeFlag PlantElectricBlueberry::GetTargetEntityTypesForWeapon(PlantWeapon i_plantWeapon)
-{
-	return ENTITYTYPE_ZOMBIE;
-}

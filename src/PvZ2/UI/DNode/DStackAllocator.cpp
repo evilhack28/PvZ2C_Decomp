@@ -44,6 +44,28 @@ void DStackAllocator::purge()
 
 /////////////// Stack ///////////////
 
+void* DStackAllocator::push(size_t size)
+{
+	DStackEntry* entry = m_entries + m_entryCount;
+	entry->size = size;
+	if (m_index + size > d_stackSize)
+	{
+		entry->data = new char[size];
+		entry->usedMalloc = true;
+	}
+	else
+	{
+		entry->data = m_data + m_index;
+		entry->usedMalloc = false;
+		m_index += size;
+	}
+
+	m_allocation += size;
+	m_maxAllocation = m_allocation > m_maxAllocation ? m_allocation : m_maxAllocation;
+	m_entryCount++;
+	return entry->data;
+}
+
 void DStackAllocator::pop()
 {
 	DStackEntry* entry = m_entries + m_entryCount - 1;

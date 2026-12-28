@@ -37,8 +37,3 @@ void ArenaPlantModule::onReadyForBrains()
 {
 	 ArenaPlantModule::createBrains();
 }
-
-bool ArenaPlantModule::suppressReadySetGo() const
-{
-	return true;
-}

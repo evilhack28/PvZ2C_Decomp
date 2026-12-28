@@ -32,25 +32,6 @@ void PlantThymeWarp::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantThymeWarp);
 }
 
-bool PlantThymeWarp::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantThymeWarp::CanBeTargeted()
-{
-	return false;
-}
-
-void PlantThymeWarp::TakeSmashAttack(ZombiePtr i_srcZombie)
-{
-}
-
 void PlantThymeWarp::quickKillZombie(RtWeakPtr<Zombie> zombie)
 {
-}
-
-bool PlantThymeWarp::HasShadow()
-{
-	return false;
 }

@@ -31,7 +31,3 @@ void PlantPotatomine::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<ComponentDamageRadius>, m_explodeRadius);
 	REFLECTION_CLASSBUILDER_END(PlantPotatomine);
 }
-
-void PlantPotatomine::onSetDuplicate(bool i_duplicate)
-{
-}

@@ -23,14 +23,6 @@ void WorldMap_MarqueeView::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(WorldMap_MarqueeView);
 }
 
-void WorldMap_MarqueeView::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
 void WorldMap_MarqueeView::OnOrientationChanged()
-{
-}
-
-void WorldMap_MarqueeView::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
 {
 }

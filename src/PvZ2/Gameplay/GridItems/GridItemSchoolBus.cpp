@@ -57,18 +57,6 @@ void GridItemSchoolBusProps::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(GridItemSchoolBusProps);
 }
 
-void GridItemSchoolBus::updateOthers()
-{
-}
-
-void GridItemSchoolBus::onUpdateAttack()
-{
-}
-
-void GridItemSchoolBus::onAttack()
-{
-}
-
 PlantingReason GridItemSchoolBus::GetCantPlantReason() const
 {
 	return PLANTING_NOT_ON_SCHOOLBUS;

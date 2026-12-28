@@ -46,10 +46,6 @@ void GridItemRunningSubwayObjectProps::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(GridItemRunningSubwayObjectProps);
 }
 
-void GridItemRunningSubwayObject::OnCollide(BoardEntity* i_entity)
-{
-}
-
 #include "GridItemBoardEntityConditionTarget.h"
 bool GridItemRunningSubwayObject::IsControlled() const
 {

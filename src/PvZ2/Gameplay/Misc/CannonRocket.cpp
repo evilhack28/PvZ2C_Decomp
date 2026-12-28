@@ -40,8 +40,3 @@ void CannonRocket::StaticClassInit()
 void CannonRocket::onUpdate()
 {
 }
-
-bool CannonRocket::ShouldDrawShadow() const
-{
-	return false;
-}

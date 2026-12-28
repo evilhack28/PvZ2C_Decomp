@@ -16,7 +16,3 @@ ComponentRadiusBurst::~ComponentRadiusBurst()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT_ABSTRACT(ComponentRadiusBurst);
-
-void ComponentRadiusBurst::onAnimationTriggered()
-{
-}

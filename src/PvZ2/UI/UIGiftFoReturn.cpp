@@ -16,11 +16,3 @@ UIGiftFoReturn::UIGiftFoReturn()
 UIGiftFoReturn::~UIGiftFoReturn()
 {
 }
-
-void UIGiftFoReturn::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UIGiftFoReturn::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

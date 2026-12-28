@@ -78,11 +78,6 @@ void CannonLaser::onDestroy()
 {
 }
 
-bool CannonLaser::ShouldDrawShadow() const
-{
-	return false;
-}
-
 void CannonLaser::onUpdate(pvztime_t i_dt)
 {
 	m_bCanCollision = false;

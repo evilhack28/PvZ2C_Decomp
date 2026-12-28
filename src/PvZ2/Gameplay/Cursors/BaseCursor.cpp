@@ -12,15 +12,3 @@
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT_ABSTRACT(BaseCursor);
-
-void BaseCursor::onDraw(Sexy::Graphics* i_g)
-{
-}
-
-void BaseCursor::onUpdate()
-{
-}
-
-void BaseCursor::onDestroy()
-{
-}

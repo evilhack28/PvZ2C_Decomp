@@ -30,13 +30,3 @@ void SeedPacket_Tool::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(SeedPacket_Tool);
 }
-
-SunCurrency SeedPacket_Tool::GetSunCost()
-{
-	return (SunCurrency)false;
-}
-
-bool SeedPacket_Tool::NeedDrawOffset()
-{
-	return true;
-}

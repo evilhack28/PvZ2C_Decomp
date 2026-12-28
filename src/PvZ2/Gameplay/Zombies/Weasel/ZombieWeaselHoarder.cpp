@@ -23,8 +23,3 @@ void ZombieWeaselHoarder::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(bool, m_hasStartedChickening);
 	REFLECTION_CLASSBUILDER_END(ZombieWeaselHoarder);
 }
-
-bool ZombieWeaselHoarder::shouldSpawnChickensOnEatAttack()
-{
-	return false;
-}

@@ -33,11 +33,6 @@ void ZombieAnimRig_SteamCoalMiner::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_SteamCoalMiner);
 }
 
-const bool ZombieAnimRig_SteamCoalMiner::getDieShouldBlend()
-{
-	return false;
-}
-
 const std::string ZombieAnimRig_SteamCoalMiner::getDieAnimationName()
 {
 	return "die";

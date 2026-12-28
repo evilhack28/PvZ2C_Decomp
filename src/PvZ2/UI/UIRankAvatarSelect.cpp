@@ -17,11 +17,3 @@ UIRankAvatarSelect::UIRankAvatarSelect()
 UIRankAvatarSelect::~UIRankAvatarSelect()
 {
 }
-
-void UIRankAvatarSelect::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UIRankAvatarSelect::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

@@ -42,23 +42,6 @@ void ZombieMirrorQueenProps::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(ZombieMirrorQueenProps);
 }
 
-void ZombieMirrorQueen::SetIdleState()
-{
-}
-
-void ZombieMirrorQueen::SetGrabbedState()
-{
-}
-
-void ZombieMirrorQueen::SetWalkingState()
-{
-}
-
-bool ZombieMirrorQueen::isImmuneToShrinking()
-{
-	return true;
-}
-
 #include "Zombie.h"
 bool ZombieMirrorQueen::CanDropArm() const
 {

@@ -34,7 +34,3 @@ void PlantAnimRig_Dusklobber::StaticClassInit()
 }
 
 #include "Plant_Dusklobber.h"
-bool PlantAnimRig_Dusklobber::PlayIdleLooped()
-{
-	return PlantAnimRig_Dusklobber::playIdleAnimation();
-}

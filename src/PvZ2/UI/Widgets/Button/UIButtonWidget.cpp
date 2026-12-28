@@ -26,7 +26,3 @@ void UIButtonWidget::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(UIButtonWidget);
 }
-
-void UIButtonWidget::performButtonAction()
-{
-}

@@ -12,11 +12,3 @@
 UINewYearGoods::~UINewYearGoods()
 {
 }
-
-void UINewYearGoods::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UINewYearGoods::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

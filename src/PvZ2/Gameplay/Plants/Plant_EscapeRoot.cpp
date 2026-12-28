@@ -38,11 +38,6 @@ void PlantEscapeRoot::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantEscapeRoot);
 }
 
-bool PlantEscapeRoot::CanEndPlantfood()
-{
-	return false;
-}
-
 bool PlantEscapeRoot::HasShadow()
 {
 	return false;

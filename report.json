@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-24T17:22:43+00:00",
+  "generated": "2026-12-28T09:36:56+00:00",
   "measures": {
     "total_functions": 147851,
-    "matched_functions": 54662,
-    "matched_functions_percent": 36.97,
+    "matched_functions": 54874,
+    "matched_functions_percent": 37.11,
     "total_code": 23219836,
-    "matched_code": 6242000,
-    "matched_code_percent": 26.88,
-    "fuzzy_match_percent": 27.5,
-    "started_units": 3474,
+    "matched_code": 6285664,
+    "matched_code_percent": 27.07,
+    "fuzzy_match_percent": 27.64,
+    "started_units": 3475,
     "total_units": 7900,
-    "started_code": 14096732,
-    "started_matched_code": 6242000,
-    "started_percent": 44.28,
+    "started_code": 14097688,
+    "started_matched_code": 6285664,
+    "started_percent": 44.59,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -6579,18 +6579,18 @@
     {
       "name": "src/PvZ2/Core/Handlers/DFileHandler.cpp",
       "total_code": 1824,
-      "matched_code": 928,
-      "matched_code_percent": 50.88,
+      "matched_code": 1408,
+      "matched_code_percent": 77.19,
       "total_functions": 20,
-      "matched_functions": 18,
-      "matched_functions_percent": 90.0,
-      "fuzzy_match_percent": 92.11,
+      "matched_functions": 19,
+      "matched_functions_percent": 95.0,
+      "fuzzy_match_percent": 93.86,
       "functions": [
         {
           "name": "DFileHandler::read",
           "size": 480,
-          "matched": false,
-          "fuzzy_match_percent": 93.33
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DFileHandler::writeToFile",
@@ -15489,12 +15489,12 @@
     {
       "name": "src/PvZ2/Core/Lawn/LawnApp.cpp",
       "total_code": 142396,
-      "matched_code": 121372,
-      "matched_code_percent": 85.24,
+      "matched_code": 121912,
+      "matched_code_percent": 85.61,
       "total_functions": 849,
-      "matched_functions": 811,
-      "matched_functions_percent": 95.52,
-      "fuzzy_match_percent": 88.27,
+      "matched_functions": 813,
+      "matched_functions_percent": 95.76,
+      "fuzzy_match_percent": 88.4,
       "functions": [
         {
           "name": "LawnApp::GetAppNameForiCloud",
@@ -15877,8 +15877,8 @@
         {
           "name": "LawnApp::loadPlayerProfiles",
           "size": 440,
-          "matched": false,
-          "fuzzy_match_percent": 63.64
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "LawnApp::ShowPlantRewardDialog",
@@ -17959,8 +17959,8 @@
         {
           "name": "LawnApp::IsPlatformHD",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 72.41
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "LawnApp::KeyDown",
@@ -31149,18 +31149,18 @@
     {
       "name": "src/PvZ2/Core/Prime/PrimeText_PotentialTypefaceDictionary.cpp",
       "total_code": 360,
-      "matched_code": 36,
-      "matched_code_percent": 10.0,
+      "matched_code": 360,
+      "matched_code_percent": 100.0,
       "total_functions": 3,
-      "matched_functions": 2,
-      "matched_functions_percent": 66.67,
-      "fuzzy_match_percent": 10.0,
+      "matched_functions": 3,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PrimeText_PotentialTypefaceDictionary::GetPotentialTypeface",
           "size": 324,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PrimeText_PotentialTypefaceDictionary::GetTypeface",
@@ -37653,12 +37653,12 @@
     {
       "name": "src/PvZ2/Core/Utils/PVZ2UnchartedModeUtils.cpp",
       "total_code": 9536,
-      "matched_code": 588,
-      "matched_code_percent": 6.17,
+      "matched_code": 612,
+      "matched_code_percent": 6.42,
       "total_functions": 85,
-      "matched_functions": 3,
-      "matched_functions_percent": 3.53,
-      "fuzzy_match_percent": 6.17,
+      "matched_functions": 4,
+      "matched_functions_percent": 4.71,
+      "fuzzy_match_percent": 6.42,
       "functions": [
         {
           "name": "PVZ2UnchartedModeUtils::GetChallengeListStr",
@@ -38059,8 +38059,8 @@
         {
           "name": "PVZ2UnchartedModeUtils::GoToPVZ2UnchartedModeMainMenu",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZ2UnchartedModeUtils::CheckShowNotice",
@@ -183457,12 +183457,12 @@
     {
       "name": "src/PvZ2/Gameplay/AnimRigs/PlantAnimRig.cpp",
       "total_code": 9980,
-      "matched_code": 2572,
-      "matched_code_percent": 25.77,
+      "matched_code": 2576,
+      "matched_code_percent": 25.81,
       "total_functions": 86,
-      "matched_functions": 34,
-      "matched_functions_percent": 39.53,
-      "fuzzy_match_percent": 25.77,
+      "matched_functions": 35,
+      "matched_functions_percent": 40.7,
+      "fuzzy_match_percent": 25.81,
       "functions": [
         {
           "name": "PlantAnimRig::ShowAvatarLayers",
@@ -183977,8 +183977,8 @@
         {
           "name": "PlantAnimRig::onSetFollowerLayerVisibility",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -184074,7 +184074,7 @@
       "total_functions": 120,
       "matched_functions": 112,
       "matched_functions_percent": 93.33,
-      "fuzzy_match_percent": 97.92,
+      "fuzzy_match_percent": 98.15,
       "functions": [
         {
           "name": "PopAnimRig::Serialize",
@@ -184146,7 +184146,7 @@
           "name": "PopAnimRig::Play",
           "size": 384,
           "matched": false,
-          "fuzzy_match_percent": 56.25
+          "fuzzy_match_percent": 68.75
         },
         {
           "name": "PopAnimRig::GetTransformFromPAM",
@@ -245437,24 +245437,24 @@
     {
       "name": "src/PvZ2/Gameplay/Effects/Effect_PopAnim.cpp",
       "total_code": 3856,
-      "matched_code": 572,
-      "matched_code_percent": 14.83,
+      "matched_code": 3808,
+      "matched_code_percent": 98.76,
       "total_functions": 44,
-      "matched_functions": 8,
-      "matched_functions_percent": 18.18,
-      "fuzzy_match_percent": 14.83,
+      "matched_functions": 42,
+      "matched_functions_percent": 95.45,
+      "fuzzy_match_percent": 98.76,
       "functions": [
         {
           "name": "Effect_PopAnim::setRigTransform",
           "size": 424,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::advanceAnimSequence",
           "size": 408,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::StaticClassInit",
@@ -245465,44 +245465,44 @@
         {
           "name": "Effect_PopAnim::CreatePopAnimRig",
           "size": 264,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::onUpdate",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::CreatePopAnimRig",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::onInitialized",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetOrientation",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::GetDimensions",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetPopAnimDelegates",
           "size": 148,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::StaticGetClass",
@@ -245513,62 +245513,62 @@
         {
           "name": "Effect_PopAnim::~Effect_PopAnim",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::~Effect_PopAnim",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::PlaySingleAndLoopingAnimation",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::Effect_PopAnim",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::Effect_PopAnim",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::PlayLoopingAnimation",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::PlaySingleAnimation",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::PlayAnimationSequence",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::RecAnimCommand",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::clearAnimSequence",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::StaticNew",
@@ -245585,86 +245585,86 @@
         {
           "name": "Effect_PopAnim::SetCentered",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::~Effect_PopAnim",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetColor",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetMultiplicativeOverlayColor",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetShaderOverrideColor",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetSkewTransform",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::onDraw",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::ClearMultiplicativeOverlayColor",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::ClearShaderOverrideColor",
           "size": 24,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetTranslation",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetCenteredOnArtLocationInFractionOfArtDimensions",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetScale",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::SetScale",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::startAnimSequence",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::GetPopAnimRig",
@@ -245681,8 +245681,8 @@
         {
           "name": "Effect_PopAnim::SetOrientation",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Effect_PopAnim::GetClass",
@@ -249780,12 +249780,12 @@
     {
       "name": "src/PvZ2/Gameplay/Effects/StandaloneEffect.cpp",
       "total_code": 3620,
-      "matched_code": 16,
-      "matched_code_percent": 0.44,
+      "matched_code": 3208,
+      "matched_code_percent": 88.62,
       "total_functions": 48,
-      "matched_functions": 1,
-      "matched_functions_percent": 2.08,
-      "fuzzy_match_percent": 0.44,
+      "matched_functions": 45,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 88.62,
       "functions": [
         {
           "name": "StandaloneEffect::Draw",
@@ -249796,110 +249796,110 @@
         {
           "name": "StandaloneEffect::FollowAttachment",
           "size": 304,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::triggerCompletion",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::AddToRenderQueue",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetBoardSpaceOrigin",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetAttached",
           "size": 168,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::Update",
           "size": 156,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetAttached",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::syncAttachedClipRect",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetAttachmentOffset",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetBoardSpaceOrigin",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetAttachmentOffset",
           "size": 132,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::StandaloneEffect",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::StandaloneEffect",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::ClearClipRect",
           "size": 96,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetDimensions",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetAttachedTo",
           "size": 68,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetAttachedSyncClipRect",
@@ -249910,44 +249910,44 @@
         {
           "name": "StandaloneEffect::~StandaloneEffect",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::~StandaloneEffect",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::ClearAttachedTo",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetScreenSpaceOrigin",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::~StandaloneEffect",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::CancelCompletion",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetClipRect",
@@ -249958,38 +249958,38 @@
         {
           "name": "StandaloneEffect::SetDestroyWhenUnattached",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetIsScreenSpaceEffect",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetKeepAlive",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetManuallyDrawn",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::IsManuallyDrawn",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::IsScreenSpaceEffect",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetScreenSpaceOrigin",
@@ -250000,80 +250000,80 @@
         {
           "name": "StandaloneEffect::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetCompletionCallback",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetVisibility",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetColor",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::SetScale",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::getDt",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::getT",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::onDestroy",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::onDraw",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::onInitialized",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::onOriginChanged",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffect::onUpdate",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -315132,42 +315132,42 @@
     {
       "name": "src/PvZ2/Gameplay/Misc/AnimationSequence.cpp",
       "total_code": 956,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 760,
+      "matched_code_percent": 79.5,
       "total_functions": 22,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 14,
+      "matched_functions_percent": 63.64,
+      "fuzzy_match_percent": 79.5,
       "functions": [
         {
           "name": "AnimationSequence::AddDelay",
           "size": 172,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequence::AddSingleAnimation",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequence::AddLoopingAnimation",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::operator=",
@@ -315178,26 +315178,26 @@
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::AnimationSequenceEntry",
@@ -315220,14 +315220,14 @@
         {
           "name": "AnimationSequence::GetEntryCount",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequence::GetEntry",
           "size": 12,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequence::AnimationSequence",
@@ -315244,8 +315244,8 @@
         {
           "name": "AnimationSequence::Clear",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequence::~AnimationSequence",
@@ -315262,14 +315262,14 @@
         {
           "name": "AnimationSequenceEntry::~AnimationSequenceEntry",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "AnimationSequenceEntry::~AnimationSequenceEntry",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -323652,12 +323652,12 @@
     {
       "name": "src/PvZ2/Gameplay/Misc/Creature.cpp",
       "total_code": 10448,
-      "matched_code": 240,
-      "matched_code_percent": 2.3,
+      "matched_code": 700,
+      "matched_code_percent": 6.7,
       "total_functions": 101,
-      "matched_functions": 18,
-      "matched_functions_percent": 17.82,
-      "fuzzy_match_percent": 2.3,
+      "matched_functions": 26,
+      "matched_functions_percent": 25.74,
+      "fuzzy_match_percent": 6.7,
       "functions": [
         {
           "name": "Creature::StaticClassInit",
@@ -323836,8 +323836,8 @@
         {
           "name": "Creature::GetGridExtents",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::GetShadowScaling",
@@ -323854,8 +323854,8 @@
         {
           "name": "Creature::initializeAnimRig",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::setState",
@@ -323950,8 +323950,8 @@
         {
           "name": "Creature::GetLastDistanceWalked",
           "size": 64,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::NotifyEndCondition",
@@ -323968,8 +323968,8 @@
         {
           "name": "Creature::GetProps",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::GetDrawFacingMultiplier",
@@ -323986,8 +323986,8 @@
         {
           "name": "Creature::reenterState",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::GetType",
@@ -323998,8 +323998,8 @@
         {
           "name": "Creature::isInState",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::~Creature",
@@ -324028,14 +324028,14 @@
         {
           "name": "Creature::EndCondition",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::GetFacingMultiplier",
           "size": 20,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Creature::SetDrawIgnoreFacing",
@@ -344675,12 +344675,12 @@
     {
       "name": "src/PvZ2/Gameplay/Misc/MessageRouter.cpp",
       "total_code": 3588,
-      "matched_code": 2492,
-      "matched_code_percent": 69.45,
+      "matched_code": 2688,
+      "matched_code_percent": 74.92,
       "total_functions": 30,
-      "matched_functions": 21,
-      "matched_functions_percent": 70.0,
-      "fuzzy_match_percent": 69.45,
+      "matched_functions": 22,
+      "matched_functions_percent": 73.33,
+      "fuzzy_match_percent": 74.92,
       "functions": [
         {
           "name": "MessageRouter::remove",
@@ -344727,8 +344727,8 @@
         {
           "name": "MessageRouter::remove",
           "size": 196,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "MessageRouter::remove",
@@ -371741,12 +371741,12 @@
     {
       "name": "src/PvZ2/Gameplay/Misc/Universe/UniverseMap.cpp",
       "total_code": 40564,
-      "matched_code": 324,
-      "matched_code_percent": 0.8,
+      "matched_code": 724,
+      "matched_code_percent": 1.78,
       "total_functions": 167,
-      "matched_functions": 24,
-      "matched_functions_percent": 14.37,
-      "fuzzy_match_percent": 0.8,
+      "matched_functions": 28,
+      "matched_functions_percent": 16.77,
+      "fuzzy_match_percent": 1.78,
       "functions": [
         {
           "name": "UniverseMap::onEnterState_TransitionToUniverseWaiting",
@@ -371997,8 +371997,8 @@
         {
           "name": "UniverseMap::addToLoadingResourcesGroupList",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "UniverseMap::TransitionToUniverse",
@@ -372099,8 +372099,8 @@
         {
           "name": "UniverseMap::NeedPlayTargetWorldUnlockAnim",
           "size": 108,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "UniverseMap::SetPlayUnlockedWorlds",
@@ -372273,8 +372273,8 @@
         {
           "name": "UniverseMap::updateState_Loading",
           "size": 56,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "UniverseMap::ResetAnimData",
@@ -372297,8 +372297,8 @@
         {
           "name": "UniverseMap::setStateHelper",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "UniverseMap::onEnterState_Gate_Scorlling",
@@ -405748,12 +405748,12 @@
     {
       "name": "src/PvZ2/Gameplay/Modules/Zomboss/ZombossBattleModule.cpp",
       "total_code": 5484,
-      "matched_code": 1148,
-      "matched_code_percent": 20.93,
+      "matched_code": 1564,
+      "matched_code_percent": 28.52,
       "total_functions": 56,
-      "matched_functions": 21,
-      "matched_functions_percent": 37.5,
-      "fuzzy_match_percent": 20.93,
+      "matched_functions": 25,
+      "matched_functions_percent": 44.64,
+      "fuzzy_match_percent": 28.52,
       "functions": [
         {
           "name": "ZombossBattleModule::HandleStateMachine_ZombossBattleState",
@@ -405812,20 +405812,20 @@
         {
           "name": "ZombossBattleModule::playZombossFailureMusic",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombossBattleModule::playZombossIntroMusic",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombossBattleModule::playZombossOutroMusic",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombossBattleModule::StaticGetClass",
@@ -406004,8 +406004,8 @@
         {
           "name": "ZombossBattleModule::spawnInitialZomboss",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombossBattleModule::GetZombossStageCount",
@@ -537838,36 +537838,36 @@
     {
       "name": "src/PvZ2/Gameplay/Projectiles/Projectile.cpp",
       "total_code": 14888,
-      "matched_code": 336,
-      "matched_code_percent": 2.26,
+      "matched_code": 13968,
+      "matched_code_percent": 93.82,
       "total_functions": 106,
-      "matched_functions": 17,
-      "matched_functions_percent": 16.04,
-      "fuzzy_match_percent": 2.26,
+      "matched_functions": 90,
+      "matched_functions_percent": 84.91,
+      "fuzzy_match_percent": 93.82,
       "functions": [
         {
           "name": "Projectile::onDraw",
           "size": 1552,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetPropertySheet",
           "size": 944,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::radiateSplashDamage",
           "size": 888,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::fillDamageInfo",
           "size": 812,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::handleImpact",
@@ -537878,248 +537878,248 @@
         {
           "name": "Projectile::onDrawShadow",
           "size": 624,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::getCollisionEntities",
           "size": 480,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::InitializeProjectile",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::Update",
           "size": 448,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::AddAttachedEffect",
           "size": 412,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetAttachedPAM",
           "size": 400,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::CreateCriticalEffect",
           "size": 372,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::moveThroughTime",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::RotateTowardTarget",
           "size": 316,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::CalcCollisionRectBoardSpace",
           "size": 268,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::InitialSetPosition",
           "size": 256,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::Projectile",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::Projectile",
           "size": 252,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::playSound",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetInstigator",
           "size": 224,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetPosition",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::healEntity",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::~Projectile",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::~Projectile",
           "size": 208,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::damageEntity",
           "size": 200,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::LaunchAt",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::CalcSweptCollisionRectBoardSpace",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::StaticClassInit",
           "size": 180,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::calcCollisionRectBoardSpace",
           "size": 176,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::updateGroundEffect",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetRotatedVelocity",
           "size": 160,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::DetachAttachedEffect",
           "size": 152,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::updateOverlayEffects",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::OnCollideEntity",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::StaticGetClass",
           "size": 124,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::RemoveAttachedEffect",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::calcRandomSplatOffset",
           "size": 116,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::OnCollideGround",
           "size": 104,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::ApplyRotationToVelocity",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetCollisionRect",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::LaunchAtFromProps",
           "size": 92,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SnapToGround",
           "size": 88,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::ShouldDrawShadow",
           "size": 84,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::OnCollideRoof",
           "size": 80,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetAttachedBoardEntity",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetAttachedEffect",
           "size": 72,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::getProps",
@@ -538130,20 +538130,20 @@
         {
           "name": "Projectile::GetDamageAmount",
           "size": 60,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetRenderOrder",
           "size": 52,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::getImpactPam",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::NotifyDeflection",
@@ -538154,8 +538154,8 @@
         {
           "name": "Projectile::StaticNew",
           "size": 44,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::CollidesWithType",
@@ -538178,8 +538178,8 @@
         {
           "name": "Projectile::getPropsNoCache",
           "size": 40,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "_ZaNR22ProjectilePropertyFlagS_",
@@ -538196,8 +538196,8 @@
         {
           "name": "Projectile::~Projectile",
           "size": 36,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::CanBeBlocked",
@@ -538208,8 +538208,8 @@
         {
           "name": "Projectile::IsLobbed",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::IsHeadShot",
@@ -538250,8 +538250,8 @@
         {
           "name": "Projectile::SetPosition",
           "size": 16,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetVelocity",
@@ -538268,14 +538268,14 @@
         {
           "name": "Projectile::CalcRenderOrder",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetAcceleration",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetAnimRig",
@@ -538304,14 +538304,14 @@
         {
           "name": "Projectile::GetTarget",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetVelocity",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetVelocityScale",
@@ -538322,14 +538322,14 @@
         {
           "name": "Projectile::IsAbstract",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetAcceleration",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetCollideType",
@@ -538346,8 +538346,8 @@
         {
           "name": "Projectile::SetRenderImage",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetShouldKeepRoofZ",
@@ -538370,8 +538370,8 @@
         {
           "name": "Projectile::SetVelocity",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::SetVelocityScale",
@@ -538382,8 +538382,8 @@
         {
           "name": "Projectile::ShouldForceCollision",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::clearAttachedEffects",
@@ -538394,8 +538394,8 @@
         {
           "name": "Projectile::ignoreDeathBox",
           "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "_Zan22ProjectilePropertyFlagS_",
@@ -538418,8 +538418,8 @@
         {
           "name": "Projectile::GetClass",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::GetProps",
@@ -538430,56 +538430,56 @@
         {
           "name": "Projectile::OnHeadShot",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onDeflection",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onEffectAttached",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onPostUpdate",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onProjectileConverted",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onProjectileInitialized",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onSetInstigator",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onSplashDamageHitEntity",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Projectile::onUpdate",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -547528,12 +547528,12 @@
     {
       "name": "src/PvZ2/Gameplay/SeedBank/SeedPacket.cpp",
       "total_code": 19640,
-      "matched_code": 308,
-      "matched_code_percent": 1.57,
+      "matched_code": 340,
+      "matched_code_percent": 1.73,
       "total_functions": 83,
-      "matched_functions": 8,
-      "matched_functions_percent": 9.64,
-      "fuzzy_match_percent": 1.57,
+      "matched_functions": 9,
+      "matched_functions_percent": 10.84,
+      "fuzzy_match_percent": 1.73,
       "functions": [
         {
           "name": "SeedPacket::DrawRenderData",
@@ -547838,8 +547838,8 @@
         {
           "name": "SeedPacket::SetToReady",
           "size": 32,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "SeedPacket::onEnterState_Pressed",
@@ -672730,12 +672730,12 @@
     {
       "name": "src/PvZ2/Gameplay/Zombies/Zomboss/Zomboss.cpp",
       "total_code": 5848,
-      "matched_code": 2300,
-      "matched_code_percent": 39.33,
+      "matched_code": 2348,
+      "matched_code_percent": 40.15,
       "total_functions": 67,
-      "matched_functions": 32,
-      "matched_functions_percent": 47.76,
-      "fuzzy_match_percent": 39.33,
+      "matched_functions": 33,
+      "matched_functions_percent": 49.25,
+      "fuzzy_match_percent": 40.15,
       "functions": [
         {
           "name": "Zomboss::StaticClassInit",
@@ -672908,8 +672908,8 @@
         {
           "name": "Zomboss::introduceMyself",
           "size": 48,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Zomboss::StaticNew",
@@ -684034,18 +684034,18 @@
     {
       "name": "src/PvZ2/Managers/DTimerManager.cpp",
       "total_code": 2120,
-      "matched_code": 1480,
-      "matched_code_percent": 69.81,
+      "matched_code": 1920,
+      "matched_code_percent": 90.57,
       "total_functions": 18,
-      "matched_functions": 16,
-      "matched_functions_percent": 88.89,
-      "fuzzy_match_percent": 69.81,
+      "matched_functions": 17,
+      "matched_functions_percent": 94.44,
+      "fuzzy_match_percent": 90.57,
       "functions": [
         {
           "name": "DTimerManager::updateTimer",
           "size": 440,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DTimerManager::setTimer",
@@ -685390,18 +685390,18 @@
     {
       "name": "src/PvZ2/Managers/DefineIDMgr.cpp",
       "total_code": 2440,
-      "matched_code": 992,
-      "matched_code_percent": 40.66,
+      "matched_code": 2440,
+      "matched_code_percent": 100.0,
       "total_functions": 9,
-      "matched_functions": 8,
-      "matched_functions_percent": 88.89,
-      "fuzzy_match_percent": 84.75,
+      "matched_functions": 9,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "DefineIDMgr::GetUserDefineID",
           "size": 1448,
-          "matched": false,
-          "fuzzy_match_percent": 74.31
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DefineIDMgr::ClearSaveDefineID",
@@ -702532,18 +702532,18 @@
     {
       "name": "src/PvZ2/Managers/TimeMgr.cpp",
       "total_code": 916,
-      "matched_code": 416,
-      "matched_code_percent": 45.41,
+      "matched_code": 916,
+      "matched_code_percent": 100.0,
       "total_functions": 14,
-      "matched_functions": 13,
-      "matched_functions_percent": 92.86,
-      "fuzzy_match_percent": 82.63,
+      "matched_functions": 14,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "TimeMgr::Update",
           "size": 500,
-          "matched": false,
-          "fuzzy_match_percent": 68.18
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "TimeMgr::Init",
@@ -706036,12 +706036,12 @@
     {
       "name": "src/PvZ2/Managers/WorldDataManager.cpp",
       "total_code": 4396,
-      "matched_code": 1784,
-      "matched_code_percent": 40.58,
+      "matched_code": 1988,
+      "matched_code_percent": 45.22,
       "total_functions": 32,
-      "matched_functions": 10,
-      "matched_functions_percent": 31.25,
-      "fuzzy_match_percent": 40.58,
+      "matched_functions": 11,
+      "matched_functions_percent": 34.38,
+      "fuzzy_match_percent": 45.22,
       "functions": [
         {
           "name": "WorldDataManager::RemapWorldMapEvents",
@@ -706076,8 +706076,8 @@
         {
           "name": "WorldDataManager::clearData",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "WorldDataManager::FindWorldDataByWorldName",
@@ -725290,11 +725290,11 @@
     {
       "name": "src/PvZ2/Network/NetworkMsgProcess.cpp",
       "total_code": 216524,
-      "matched_code": 18096,
-      "matched_code_percent": 8.36,
+      "matched_code": 18196,
+      "matched_code_percent": 8.4,
       "total_functions": 457,
-      "matched_functions": 200,
-      "matched_functions_percent": 43.76,
+      "matched_functions": 201,
+      "matched_functions_percent": 43.98,
       "fuzzy_match_percent": 9.19,
       "functions": [
         {
@@ -727232,8 +727232,8 @@
         {
           "name": "INetworkMsgProcess::IsJsonObj",
           "size": 100,
-          "matched": false,
-          "fuzzy_match_percent": 88.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "INetworkMsgProcess::OnICloudRequestBindingThirdPartPlatforms",
@@ -783922,18 +783922,18 @@
     {
       "name": "src/PvZ2/UI/DNode/DStackAllocator.cpp",
       "total_code": 788,
-      "matched_code": 504,
-      "matched_code_percent": 63.96,
+      "matched_code": 708,
+      "matched_code_percent": 89.85,
       "total_functions": 12,
-      "matched_functions": 10,
-      "matched_functions_percent": 83.33,
-      "fuzzy_match_percent": 63.96,
+      "matched_functions": 11,
+      "matched_functions_percent": 91.67,
+      "fuzzy_match_percent": 89.85,
       "functions": [
         {
           "name": "DStackAllocator::push",
           "size": 204,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DStackAllocator::pop",
@@ -786376,12 +786376,12 @@
     {
       "name": "src/PvZ2/UI/DNode/DValue.cpp",
       "total_code": 6756,
-      "matched_code": 1732,
-      "matched_code_percent": 25.64,
+      "matched_code": 2616,
+      "matched_code_percent": 38.72,
       "total_functions": 72,
-      "matched_functions": 20,
-      "matched_functions_percent": 27.78,
-      "fuzzy_match_percent": 25.64,
+      "matched_functions": 23,
+      "matched_functions_percent": 31.94,
+      "fuzzy_match_percent": 38.72,
       "functions": [
         {
           "name": "DValue",
@@ -786392,8 +786392,8 @@
         {
           "name": "DValue::operator=",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DValue::asString",
@@ -786416,8 +786416,8 @@
         {
           "name": "DValue::clear",
           "size": 260,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DValue::asFloat",
@@ -786440,8 +786440,8 @@
         {
           "name": "DValue::operator=",
           "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DValue::DValue",
@@ -898054,12 +898054,12 @@
     {
       "name": "src/PvZ2/UI/Widgets/PVZ2/PVZ2UIScrollingPaneWidget.cpp",
       "total_code": 3240,
-      "matched_code": 2140,
-      "matched_code_percent": 66.05,
+      "matched_code": 2520,
+      "matched_code_percent": 77.78,
       "total_functions": 22,
-      "matched_functions": 17,
-      "matched_functions_percent": 77.27,
-      "fuzzy_match_percent": 66.05,
+      "matched_functions": 18,
+      "matched_functions_percent": 81.82,
+      "fuzzy_match_percent": 77.78,
       "functions": [
         {
           "name": "PVZ2UIScrollingPaneWidget::ScrollRight",
@@ -898070,8 +898070,8 @@
         {
           "name": "PVZ2UIScrollingPaneWidget::Update",
           "size": 380,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PVZ2UIScrollingPaneWidget::ScrollLeft",
@@ -943744,12 +943744,12 @@
     {
       "name": "src/SexyAppFramework/Parsing/JsonWriter.cpp",
       "total_code": 2276,
-      "matched_code": 1604,
-      "matched_code_percent": 70.47,
+      "matched_code": 2276,
+      "matched_code_percent": 100.0,
       "total_functions": 9,
-      "matched_functions": 8,
-      "matched_functions_percent": 88.89,
-      "fuzzy_match_percent": 70.47,
+      "matched_functions": 9,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::JsonWriter::Write",
@@ -943760,8 +943760,8 @@
         {
           "name": "Sexy::JsonWriter::WriteString",
           "size": 672,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::JsonWriter::Write",
@@ -946720,12 +946720,12 @@
     {
       "name": "src/SexyAppFramework/Res/ResStreams/ResStreamsManager.cpp",
       "total_code": 28156,
-      "matched_code": 19664,
-      "matched_code_percent": 69.84,
+      "matched_code": 22032,
+      "matched_code_percent": 78.25,
       "total_functions": 79,
-      "matched_functions": 72,
-      "matched_functions_percent": 91.14,
-      "fuzzy_match_percent": 69.84,
+      "matched_functions": 75,
+      "matched_functions_percent": 94.94,
+      "fuzzy_match_percent": 78.25,
       "functions": [
         {
           "name": "Sexy::ResStreamsManager::DecompressRsbFile",
@@ -946748,8 +946748,8 @@
         {
           "name": "Sexy::ResStreamsManager::CreateRSBinLocalPath",
           "size": 1524,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResStreamsManager::AddRSB",
@@ -946844,8 +946844,8 @@
         {
           "name": "Sexy::ResStreamsManager::GetGroupForFile",
           "size": 428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResStreamsManager::StartResidentDataLoad",
@@ -946856,8 +946856,8 @@
         {
           "name": "Sexy::ResStreamsManager::GetImage",
           "size": 416,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::ResStreamsManager::GetResidentFileBuffer",
@@ -948166,18 +948166,18 @@
     {
       "name": "src/SexyAppFramework/Rt/Reflection.cpp",
       "total_code": 58284,
-      "matched_code": 46840,
-      "matched_code_percent": 80.37,
+      "matched_code": 58284,
+      "matched_code_percent": 100.0,
       "total_functions": 337,
-      "matched_functions": 331,
-      "matched_functions_percent": 98.22,
-      "fuzzy_match_percent": 97.1,
+      "matched_functions": 337,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Reflection::CRefSymbolDb::WriteRtonRepresentation",
           "size": 6012,
-          "matched": false,
-          "fuzzy_match_percent": 83.57
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Color8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
@@ -948188,8 +948188,8 @@
         {
           "name": "Reflection::RClass::InstanceRtonSync",
           "size": 2096,
-          "matched": false,
-          "fuzzy_match_percent": 95.99
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN16Local_Build_Rect8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
@@ -948218,8 +948218,8 @@
         {
           "name": "Reflection::RSimpleType::InstanceRtonSync",
           "size": 1188,
-          "matched": false,
-          "fuzzy_match_percent": 89.9
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "_ZZN10Reflection23CRefManualSymbolBuilder15InitCommonTypesEvEN17Local_Build_Point8CallbackEPNS_23IRefManualSymbolBuilderEPNS_6RClassE",
@@ -948254,8 +948254,8 @@
         {
           "name": "Reflection::RReferenceType::InstanceRtonSync",
           "size": 876,
-          "matched": false,
-          "fuzzy_match_percent": 77.63
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Reflection::RFunctionType::TypeToString",
@@ -948302,8 +948302,8 @@
         {
           "name": "Reflection::CRefManualSymbolBuilder::GetFunctionType",
           "size": 708,
-          "matched": false,
-          "fuzzy_match_percent": 81.92
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Reflection::RCustomType::TypeToString",
@@ -948338,8 +948338,8 @@
         {
           "name": "Reflection::RClass::ResolveVirtualBases",
           "size": 564,
-          "matched": false,
-          "fuzzy_match_percent": 69.5
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Reflection::RClass::InstanceNavigatePath",
@@ -953560,12 +953560,12 @@
     {
       "name": "src/SexyAppFramework/StructuredData/StructuredData.cpp",
       "total_code": 13312,
-      "matched_code": 12936,
-      "matched_code_percent": 97.18,
+      "matched_code": 13312,
+      "matched_code_percent": 100.0,
       "total_functions": 110,
-      "matched_functions": 109,
-      "matched_functions_percent": 99.09,
-      "fuzzy_match_percent": 97.18,
+      "matched_functions": 110,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::StructuredData::ReplaceChild",
@@ -953612,8 +953612,8 @@
         {
           "name": "Sexy::StructuredData::Value::ValueForPath",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StructuredData::Value::AppendValueToString",
@@ -954232,12 +954232,12 @@
     {
       "name": "src/SexyAppFramework/StructuredData/StructuredDataValidator.cpp",
       "total_code": 5528,
-      "matched_code": 3804,
-      "matched_code_percent": 68.81,
+      "matched_code": 4704,
+      "matched_code_percent": 85.09,
       "total_functions": 14,
-      "matched_functions": 11,
-      "matched_functions_percent": 78.57,
-      "fuzzy_match_percent": 68.81,
+      "matched_functions": 12,
+      "matched_functions_percent": 85.71,
+      "fuzzy_match_percent": 85.09,
       "functions": [
         {
           "name": "Sexy::StructuredDataValidator::ValidateArray",
@@ -954248,8 +954248,8 @@
         {
           "name": "Sexy::StructuredDataValidator::ValidateObject",
           "size": 900,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StructuredDataValidator::ValidateNumber",

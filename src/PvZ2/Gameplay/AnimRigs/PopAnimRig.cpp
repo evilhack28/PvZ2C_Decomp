@@ -76,10 +76,6 @@ void PopAnimRig::onPostDraw(Graphics* i_g)
 {
 }
 
-void PopAnimRig::onPostPlayCalled()
-{
-}
-
 void PopAnimRig::onPreDraw(Graphics* i_g)
 {
 }

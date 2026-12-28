@@ -47,7 +47,3 @@ void GridItemLavaProps::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<std::string>, ZombieBlacklist);
 	REFLECTION_CLASSBUILDER_END(GridItemLavaProps);
 }
-
-void GridItemLava::onCauseDamage(class Zombie* i_zombie)
-{
-}

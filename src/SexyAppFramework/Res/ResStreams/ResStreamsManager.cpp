@@ -10,6 +10,8 @@
 #include "SexyAppFramework/ResStreamsManager.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
 #include "SexyAppFramework/SexyTime.h"
+#include "SexyAppFramework/DeviceImage.h"
+#include "SexyAppFramework/Crypt/SexyZlib.h"
 #include "SexyAppFramework/PrimeText/PrimeText.h"
 
 using namespace Sexy;
@@ -696,6 +698,89 @@ uint32 ResStreamsManager::GetLoadedGroupForFile(const std::string& theFileName)
 	return UNKNOWN_GROUP;
 }
 
+bool ResStreamsManager::GetImage(uint32 theGroupId, const std::string& theFileName, Image** theImage)
+{
+	RSBDesc* aRsbDesc = NULL;
+	uint32 aLocalId = 0;
+	std::list<RSBDesc*>::iterator anItr = mRsbList.begin();
+	for (; anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (aDesc && theGroupId < aDesc->mBaseIndex + aDesc->mNumGroups)
+		{
+			aRsbDesc = aDesc;
+			aLocalId = theGroupId - aDesc->mBaseIndex;
+			break;
+		}
+	}
+
+	if (!aRsbDesc)
+		return false;
+
+	ResStreamFileGPULocationInfo* aLocationInfo;
+	if (theGroupId == UNKNOWN_GROUP)
+		aLocationInfo = (ResStreamFileGPULocationInfo*)GetLoadedFileData(theFileName, theGroupId);
+	else
+		aLocationInfo = (ResStreamFileGPULocationInfo*)aRsbDesc->mGroups[aLocalId].GetFileIndexData(theFileName);
+
+	if (!aLocationInfo)
+	{
+		OutputDebugStrF("Couldn't load image %s\n", theFileName.c_str());
+		return false;
+	}
+
+	if (aLocationInfo->res_type != RESSTREAM_GPU_TRANSFER)
+		return false;
+
+	ResStreamTextureDescriptor* aTexDesc = aRsbDesc->mGroups[aLocalId].GetTextureDescriptor(aLocationInfo->texture_index);
+	DeviceImage* anImage = mApp->mResStreamsDriver->GetImageFromResStream(theFileName, aRsbDesc->mGroups[aLocalId].GetRenderData(aLocationInfo->texture_index), NULL, aLocationInfo, aTexDesc);
+	*theImage = anImage;
+	return anImage != NULL;
+}
+
+uint32 ResStreamsManager::GetGroupForFile(const std::string& theFileName, bool inCheckLoadedGroupsFirst, bool inEnsureGroupLoaded)
+{
+	int aGroup = UNKNOWN_GROUP;
+	if (inCheckLoadedGroupsFirst)
+	{
+		aGroup = GetLoadedGroupForFile(theFileName);
+		if (aGroup != UNKNOWN_GROUP)
+			return aGroup;
+	}
+
+	if (!HasGlobalFileIndex())
+		return UNKNOWN_GROUP;
+
+	char aFileName[1024];
+	strcpy(aFileName, theFileName.c_str());
+	for (std::list<RSBDesc*>::iterator anItr = mRsbList.begin(); anItr != mRsbList.end(); ++anItr)
+	{
+		RSBDesc* aDesc = *anItr;
+		if (!aDesc)
+			continue;
+
+		uint32* aEntry = (uint32*)aDesc->mFileToGroupIndex.Find(aFileName);
+		if (aEntry)
+		{
+			aGroup = *aEntry + aDesc->mBaseIndex;
+			if (aGroup == UNKNOWN_GROUP)
+				break;
+			if (inEnsureGroupLoaded && !IsGroupLoaded(aGroup))
+			{
+				ForceLoadGroup(aGroup, theFileName);
+				if (!IsGroupLoaded(aGroup))
+				{
+					OutputDebugStrF("ResStreamsManager::GetGroupForFile: Failed to load group %d for file %s\n", aGroup, theFileName.c_str());
+					OutputDebugStrF("  You are probably out of slots in your RSB pool for group '%d'\n", aGroup);
+				}
+			}
+			return aGroup;
+		}
+	}
+
+	return UNKNOWN_GROUP;
+}
+
 ResStreamsLoadDesc* ResStreamsManager::FindNextGroupToLoad()
 {
 	for (ResStreamsLoadList::iterator anItr = mLoadingQueue.begin(); anItr != mLoadingQueue.end(); ++anItr)
@@ -1157,6 +1242,81 @@ bool ResStreamsManager::NeedDecompressRsb(const std::string& theFileName, const 
 	if (aSDCardPath.empty())
 		return true;
 	return CheckFileTag(aRsbPath, aSDCardPath + "/" + theFileName + aTag + ".smf");
+}
+
+void ResStreamsManager::CreateRSBinLocalPath(const std::string& PhonePath, const std::string& SDCardPath, const std::string& RSBFileName, const Buffer* pRSBBuffer, long i_phoneBlockFree, long i_phoneBlockSize, long i_sdcardBlockFree, long i_sdcardBlockSize)
+{
+	std::string aBasePath = mApp->mFileDriver->GetLoadDataPath();
+	std::string aPhonePath = PhonePath;
+	std::string aSDCardPath = SDCardPath;
+	std::string aRsbPath = "";
+
+	bool aNeedDecompress = true;
+	if (!aPhonePath.empty() && gSexyAppBase->mFileDriver->FileExists(aSDCardPath + "/" + RSBFileName + ".smf", NULL))
+	{
+		aRsbPath = aPhonePath + "/" + RSBFileName + ".smf";
+		aNeedDecompress = false;
+	}
+	else if (!aSDCardPath.empty() && gSexyAppBase->mFileDriver->FileExists(aSDCardPath + "/" + RSBFileName + ".smf", NULL))
+	{
+		aRsbPath = aSDCardPath + "/" + RSBFileName + ".smf";
+		aNeedDecompress = false;
+	}
+
+	if (!aNeedDecompress)
+	{
+		OutputDebugStrF("tag Do not need decompress\n");
+	}
+	else
+	{
+		if (!pRSBBuffer)
+		{
+			OutputDebugStrF("tag ResStreamsManager::CreateRSBinLocalPath rsb failed. \n");
+			while (!gSexyAppBase->mShutdown)
+				SexySleep(10);
+			return;
+		}
+
+		uint32 aSize = SizeForUncompress((uint8*)pRSBBuffer->GetDataPtr());
+		long aNeedSize = aSize + 0x200000;
+		std::string aTargetPath = "";
+		if (!aPhonePath.empty())
+		{
+			long aNeedBlocks = aNeedSize / i_phoneBlockSize;
+			OutputDebugStrF("tag ResStreamsManager::CreateRSBinLocalPath phone path = [%s], phone block free= [%d], phone block size=[%d], need block = [%d], need size = [%d] \n", aPhonePath.c_str(), i_phoneBlockFree, i_phoneBlockSize, aNeedBlocks, aNeedSize);
+			if (aNeedBlocks <= i_phoneBlockFree)
+				aTargetPath = aPhonePath;
+		}
+		if (aTargetPath.empty() && !aSDCardPath.empty())
+		{
+			long aNeedBlocks = aNeedSize / i_sdcardBlockSize;
+			OutputDebugStrF("tag ResStreamsManager::CreateRSBinLocalPath sdcard path = [%s], sdcard block free= [%d], sdcard block size=[%d], need block = [%d], need size = [%d] \n", aSDCardPath.c_str(), i_sdcardBlockFree, i_sdcardBlockSize, aNeedBlocks, aNeedSize);
+			if (aNeedBlocks <= i_sdcardBlockFree)
+				aTargetPath = aSDCardPath;
+		}
+
+		if (aTargetPath.empty())
+		{
+			OutputDebugStrF("tag ResStreamsManager::CreateRSBinLocalPath targetPath is empty.\n");
+			while (!gSexyAppBase->mShutdown)
+				SexySleep(10);
+			return;
+		}
+
+		aRsbPath = aTargetPath + "/" + RSBFileName + ".smf";
+		OutputDebugStrF("tag ResourceManager::filePath  = %s\n", aRsbPath.c_str());
+		uint8* aData = (uint8*)malloc(aSize);
+		ZlibUncompressBuffer((uint8*)pRSBBuffer->GetDataPtr(), aData, pRSBBuffer->GetDataLen());
+		bool aWritten = gSexyAppBase->WriteBytesToFile(aRsbPath, aData, aSize);
+		free(aData);
+		if (!aWritten)
+		{
+			OutputDebugStrF("tag****************WriteBytesToFile  %d \n", aWritten);
+			while (!gSexyAppBase->mShutdown)
+				SexySleep(10);
+			return;
+		}
+	}
 }
 
 bool ResStreamsManager::InitializeWithRSB(const std::string& theFileName, const std::string& PhonePath, const std::string& SDCardPath, bool canIgnore)

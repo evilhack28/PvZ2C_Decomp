@@ -35,8 +35,3 @@ bool PlantBeanChemist::CanApplyPlantfood()
 {
 	return true;
 }
-
-BoardEntityTypeFlag PlantBeanChemist::GetTargetEntityTypesForWeapon(PlantWeapon i_plantWeapon)
-{
-	return ENTITYTYPE_ZOMBIE;
-}

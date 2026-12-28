@@ -13,16 +13,7 @@ UISecretAreaReward::~UISecretAreaReward()
 {
 }
 
-void UISecretAreaReward::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void UISecretAreaReward::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}
-
 void UISecretAreaReward::Draw(Sexy::Graphics* i_g)
 {
 	base_type::Draw(i_g);
 }
-

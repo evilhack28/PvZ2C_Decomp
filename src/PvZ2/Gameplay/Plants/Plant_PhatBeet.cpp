@@ -33,8 +33,3 @@ void PlantPhatBeet::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<PlantPhatBeetDotSystem>, m_dotSystem);
 	REFLECTION_CLASSBUILDER_END(PlantPhatBeet);
 }
-
-bool PlantPhatBeet::CanApplyPlantfood()
-{
-	return true;
-}

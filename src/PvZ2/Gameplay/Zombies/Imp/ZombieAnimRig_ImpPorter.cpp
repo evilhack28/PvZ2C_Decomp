@@ -30,8 +30,3 @@ void ZombieAnimRig_ImpPorter::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieAnimRig_ImpPorter);
 }
-
-const bool ZombieAnimRig_ImpPorter::getDieShouldBlend()
-{
-	return false;
-}

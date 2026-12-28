@@ -158,3 +158,12 @@ void MessageRouter::remove(void *message, void *listener)
 	std::vector<Sexy::Delegate0> &aTable = m_routingTable[message];
 	aTable.erase(std::remove_if(std::begin(aTable), std::end(aTable), [listener](const Sexy::Delegate0 &d) { return d.GetInstanceContext() == listener; }), std::end(aTable));
 }
+
+void MessageRouter::remove(void *listener)
+{
+	auto first = m_routingTable.begin();
+	auto last = m_routingTable.end();
+	for (auto it = first; it != last; ++it)
+		remove(it->first, listener);
+	m_targettedRoutingTables.erase(listener);
+}

@@ -52,8 +52,3 @@ void PlantTypeTurkeypult::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(PlantTypeTurkeypult);
 }
-
-bool PlantTurkeypult::CanApplyPlantfood()
-{
-	return true;
-}

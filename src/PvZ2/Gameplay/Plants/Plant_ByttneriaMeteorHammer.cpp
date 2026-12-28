@@ -47,8 +47,3 @@ bool PlantByttneriaMeteorHammer::CanApplyPlantfood()
 {
 	return true;
 }
-
-bool PlantByttneriaMeteorHammer::FindTargetAndFire(PlantWeapon i_plantWeapon)
-{
-	return false;
-}

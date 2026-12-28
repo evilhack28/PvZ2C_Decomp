@@ -22,11 +22,3 @@ void AdaptorJoustLeaderboard::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(AdaptorJoustLeaderboard);
 }
-
-void AdaptorJoustLeaderboard::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void AdaptorJoustLeaderboard::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

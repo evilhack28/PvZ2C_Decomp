@@ -439,11 +439,6 @@ int PlantType::GetExchangeAvatarCost() const
 	return PlantAvatarExchange::GetAvatarExchangeCost(Rare);
 }
 
-bool PlantType::IsDoubleBoard() const
-{
-	return false;
-}
-
 bool PlantType::IsInHomeWorld() const
 {
 	if (gLawnApp != NULL && gLawnApp->m_board != NULL)

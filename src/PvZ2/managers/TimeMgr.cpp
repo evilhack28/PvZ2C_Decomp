@@ -10,6 +10,8 @@
 #include "TimeMgr.h"
 #include "GameEventMgr.h"
 
+/////////////// Lifecycle ///////////////
+
 TimeMgr::TimeMgr()
 {
 }
@@ -17,6 +19,30 @@ TimeMgr::TimeMgr()
 TimeMgr::~TimeMgr()
 {
 }
+
+/////////////// Accessors ///////////////
+
+void TimeMgr::SetT(pvztime_t i_newTime)
+{
+    m_virtualizedT = i_newTime;
+}
+
+void TimeMgr::SetFixedSPF(pvztime_t fVal)
+{
+    m_fixedSPF = fVal;
+}
+
+time_t TimeMgr::GetDate()
+{
+    return time(NULL) + m_overrideDelta;
+}
+
+void TimeMgr::SetDateOverride(time_t i_date)
+{
+    m_overrideDelta = i_date - time(NULL);
+}
+
+/////////////// Logic ///////////////
 
 void TimeMgr::Init()
 {
@@ -36,11 +62,6 @@ void TimeMgr::Init()
     m_maxInterval = 15.0f;
 }
 
-void TimeMgr::SetT(pvztime_t i_newTime)
-{
-    m_virtualizedT = i_newTime;
-}
-
 void TimeMgr::PauseGameOnly(bool i_pause)
 {
     m_gameOnlyPause = i_pause;
@@ -49,21 +70,6 @@ void TimeMgr::PauseGameOnly(bool i_pause)
 bool TimeMgr::GameIsPause()
 {
     return m_gameOnlyPause;
-}
-
-void TimeMgr::SetFixedSPF(pvztime_t fVal)
-{
-    m_fixedSPF = fVal;
-}
-
-time_t TimeMgr::GetDate()
-{
-    return time(NULL) + m_overrideDelta;
-}
-
-void TimeMgr::SetDateOverride(time_t i_date)
-{
-    m_overrideDelta = i_date - time(NULL);
 }
 
 void TimeMgr::ClearDateOverride()
@@ -106,44 +112,44 @@ void TimeMgr::Update()
         m_realDt = 0.04f;
     }
 
-    if (IsPaused())
+    if (!IsPaused())
     {
-        m_virtualizedDt = 0.0f;
-        m_cinematicDt = 0.0f;
-        m_realT += m_realDt;
-        return;
-    }
-
-    float dt;
-    float cinematicDt = m_realDt * m_timeScale;
-    if (m_gameOnlyPause)
-    {
-        dt = 0.0f;
-    }
-    else if (m_fixedSPF > 0.0f)
-    {
-        if (m_realDt < m_fixedSPF)
+        if (!m_gameOnlyPause)
         {
-            float ms = (m_fixedSPF - m_realDt) * 1000.0f;
-            if (ms > 1.0f)
+            if (m_fixedSPF > 0.0f)
             {
-                Sexy::SexySleep((uint32)ms);
+                if (m_realDt < m_fixedSPF)
+                {
+                    float ms = (m_fixedSPF - m_realDt) * 1000.0f;
+                    if (ms > 1.0f)
+                    {
+                        Sexy::SexySleep((uint32)ms);
+                    }
+                }
+                m_virtualizedDt = m_fixedSPF * m_timeScale;
+            }
+            else
+            {
+                m_virtualizedDt = m_realDt * m_timeScale;
             }
         }
-        dt = m_fixedSPF * m_timeScale;
-        cinematicDt = m_realDt * m_timeScale;
+        else
+        {
+            m_virtualizedDt = 0.0f;
+        }
+        m_cinematicDt = m_realDt * m_timeScale;
     }
     else
     {
-        dt = cinematicDt;
+        m_virtualizedDt = 0.0f;
+        m_cinematicDt = 0.0f;
     }
-    m_virtualizedDt = dt;
-    m_cinematicDt = cinematicDt;
-    m_virtualizedT += dt;
+
+    m_virtualizedT += m_virtualizedDt;
     m_realT += m_realDt;
-    m_cinematicT += cinematicDt;
-    if (dt != 0.0f)
+    m_cinematicT += m_cinematicDt;
+    if (m_virtualizedDt != 0.0f)
     {
-        m_virtualizedInvDt = 1.0f / dt;
+        m_virtualizedInvDt = 1.0f / m_virtualizedDt;
     }
 }

@@ -20,22 +20,3 @@ PlantSunGun::~PlantSunGun()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(PlantSunGun);
-
-bool PlantSunGun::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantSunGun::CanBeTargeted()
-{
-	return false;
-}
-
-void PlantSunGun::TakeSmashAttack(ZombiePtr i_srcZombie)
-{
-}
-
-bool PlantSunGun::CanApplyPlantfood()
-{
-	return false;
-}

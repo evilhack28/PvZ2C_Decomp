@@ -30,17 +30,3 @@ void PlantBlover::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(PlantBlover);
 }
-
-bool PlantBlover::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantBlover::CanBeTargeted()
-{
-	return false;
-}
-
-void PlantBlover::TakeSmashAttack(ZombiePtr i_srcZombie)
-{
-}

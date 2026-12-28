@@ -107,6 +107,39 @@ void PVZ2UIScrollingPaneWidget::ScrollRight(Sexy::Widget* i_scrollingToWidget)
 		i_scrollingToWidget->SetIgnoreMouseInput(false);
 }
 
+void PVZ2UIScrollingPaneWidget::Update()
+{
+	if (onlyWidgetPaneLeftIsInvisible())
+		deleteRightWidget();
+
+	if (m_scrollingState != SCROLLING_RIGHT && m_scrollingState != SCROLLING_LEFT)
+		return;
+
+	float aValue = m_scrollTimeline.GetValueAt(PVZ_RealT());
+	for (int i = 0; i < m_widgetPanes.size(); i++)
+	{
+		int anIndex = 1 - (int)m_widgetPanes.size() + i;
+		if (m_scrollingState == SCROLLING_RIGHT)
+			anIndex = 2 - (int)m_widgetPanes.size() + i;
+		int aX = (int)(anIndex * mWidth + aValue * mWidth);
+		if (aX != m_widgetPanes[i]->mX)
+			m_widgetPanes[i]->Move(aX, 0);
+	}
+
+	if (m_scrollingState == SCROLLING_LEFT)
+	{
+		if (aValue == 1.0f)
+			deleteRightWidget();
+		else
+			return;
+	}
+	else if (m_scrollingState != SCROLLING_RIGHT || aValue != -1.0f)
+		return;
+
+	m_scrollingState = SCROLLING_NONE;
+	m_widgetPanes.back()->SetIgnoreMouseInput(false);
+}
+
 /////////////// Reflection ///////////////
 
 RT_CLASS_IMPLEMENT(PVZ2UIScrollingPaneWidget);

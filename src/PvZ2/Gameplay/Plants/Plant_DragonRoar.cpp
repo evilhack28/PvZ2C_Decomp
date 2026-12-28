@@ -31,8 +31,3 @@ void PlantDragonRoar::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<Zombie> >, m_suctionZombies);
 	REFLECTION_CLASSBUILDER_END(PlantDragonRoar);
 }
-
-bool PlantDragonRoar::CanApplyPlantfood()
-{
-	return true;
-}

@@ -56,13 +56,3 @@ void PlantTypeCaulipower::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::string, AvatarPlantFoodLayer);
 	REFLECTION_CLASSBUILDER_END(PlantTypeCaulipower);
 }
-
-BoardEntityTypeFlag PlantCaulipower::GetTargetEntityTypesForWeapon(PlantWeapon i_plantWeapon)
-{
-	return ENTITYTYPE_ZOMBIE;
-}
-
-bool PlantCaulipower::HasShadow()
-{
-	return false;
-}

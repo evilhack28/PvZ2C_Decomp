@@ -36,8 +36,3 @@ void PlantImpPear::Initialize()
 {
 	 PlantFramework::Initialize();
 }
-
-bool PlantImpPear::CanApplyPlantfood()
-{
-	return true;
-}

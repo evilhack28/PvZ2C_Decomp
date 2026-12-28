@@ -28,8 +28,3 @@ void PlantFishhookgrass::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(std::vector<RtWeakPtr<BoardEntity>>, m_previousTargetsHit);
 	REFLECTION_CLASSBUILDER_END(PlantFishhookgrass);
 }
-
-bool PlantFishhookgrass::CanApplyPlantfood()
-{
-	return true;
-}

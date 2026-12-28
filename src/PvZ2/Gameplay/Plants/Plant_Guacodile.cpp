@@ -37,11 +37,6 @@ void PlantGuacodile::Initialize()
 	 PlantFramework::Initialize();
 }
 
-GroundEffectType PlantGuacodile::GetTideEffect()
-{
-	return (GroundEffectType)true;
-}
-
 bool PlantGuacodile::CanApplyPlantfood()
 {
 	return true;

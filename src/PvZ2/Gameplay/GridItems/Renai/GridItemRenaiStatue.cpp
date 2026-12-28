@@ -52,11 +52,6 @@ bool GridItemRenaiStatue::HasGravity()
 	return true;
 }
 
-bool GridItemRenaiStatue::CanBeCarved()
-{
-	return false;
-}
-
 void GridItemRenaiStatue::OnChangeState(StatueState i_state)
 {
 }

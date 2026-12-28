@@ -39,8 +39,3 @@ void PlantCracker::CancelPlantfood()
 {
 	 PlantFramework::CancelPlantfood();
 }
-
-bool PlantCracker::CanApplyPlantfood()
-{
-	return true;
-}

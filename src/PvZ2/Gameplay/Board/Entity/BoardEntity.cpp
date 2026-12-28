@@ -235,10 +235,6 @@ void BoardEntity::Draw(Sexy::Graphics* i_g)
 		m_componentRunner->Draw(i_g);
 }
 
-void BoardEntity::TakeDamage(const DamageInfo& i_damage)
-{
-}
-
 // Healing
 void BoardEntity::HealByAmount(float amount)
 {
@@ -261,20 +257,6 @@ void BoardEntity::LevelUp(int i_targetLevel)
 }
 
 void BoardEntity::onLevelUp(int i_targetLevel)
-{
-}
-
-bool BoardEntity::CanLevelUp(int i_targetLevel)
-{
-	return true;
-}
-
-void BoardEntity::SetCurrentLevel(int i_level)
-{
-	m_currentLevel = i_level;
-}
-
-void BoardEntity::onLevelUpFailed(int i_targetLevel)
 {
 }
 

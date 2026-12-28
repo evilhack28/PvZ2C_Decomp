@@ -5704,15 +5704,14 @@ void LawnApp::ShowMarqueeView()
 bool LawnApp::IsPlatformHD()
 {
 	int platform = GetPlatform();
-	if (platform == PLATFORM_NULL || platform == PLATFORM_CHINA_MOBILE_HD)
-		return true;
-	if (platform == PLATFORM_CHINA_UNICOM_HD || platform == PLATFORM_CHINA_UNICOM_WIDEBAND_HD)
-		return true;
-	if (platform == PLATFORM_CHINA_MOBILE_MM_HD || platform == PLATFORM_QQ_HD)
-		return true;
-	if (platform > PLATFORM_THIRD_CHANNEL_HD_START && platform <= PLATFORM_THIRD_CHANNEL_HD_END)
-		return true;
-	return platform >= PLATFORM_TELECOM_ANHUIYITUO_HD && platform <= PLATFORM_TELECOM_CHANNEL_HD_END;
+	return platform == PLATFORM_NULL
+		|| platform == PLATFORM_CHINA_MOBILE_HD
+		|| platform == PLATFORM_CHINA_UNICOM_HD
+		|| platform == PLATFORM_QQ_HD
+		|| platform == PLATFORM_CHINA_MOBILE_MM_HD
+		|| platform == PLATFORM_CHINA_UNICOM_WIDEBAND_HD
+		|| (platform > PLATFORM_THIRD_CHANNEL_HD_START && platform <= PLATFORM_THIRD_CHANNEL_HD_END)
+		|| (platform >= PLATFORM_TELECOM_ANHUIYITUO_HD && platform <= PLATFORM_TELECOM_CHANNEL_HD_END);
 }
 
 bool LawnApp::TestCanShowWorldmapButton()
@@ -5817,10 +5816,7 @@ void LawnApp::loadPlayerProfiles()
 	m_doneLoadingProfiles = false;
 	gMessageRouter->Subscribe(&Message::PersistorLoadComplete, Sexy::MakeDelegate(*this, &LawnApp::onDoneLoadingProfiles));
 	gMessageRouter->Post(&Message::StartPersistorLoad);
-	if (RegistryReadString("CurUser", &curUser))
-		profileMgr.LoadAndSetProfile(Sexy::UTF8StringToWString(curUser));
-	else
-		profileMgr.LoadAndSetProfile(SexyString(L""));
+	RegistryReadString("CurUser", &curUser) ? profileMgr.LoadAndSetProfile(Sexy::UTF8StringToWString(curUser)) : profileMgr.LoadAndSetProfile(L"");
 	RegistryReadBoolean("HasDisabledUsageSharing", &m_hasDisabledUsageSharing);
 }
 

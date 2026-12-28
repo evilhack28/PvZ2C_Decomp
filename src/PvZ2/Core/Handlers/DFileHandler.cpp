@@ -112,39 +112,34 @@ bool DFileHandler::read()
         ok = stream.readFromBuffer((const unsigned char*)m_strName.c_str(), m_strName.size());
     if (!ok)
         return false;
+
     size_t length = stream.getLength();
     if (length == 0)
         return false;
-    unsigned char* buff = (unsigned char*)DStackAllocator::getInstance()->push(length + 2);
+
+    char* buff = (char*)DStackAllocator::getInstance()->push(length + 2);
     stream.readBuffer(buff, length);
-    unsigned char* body = buff;
+    int skip = 0;
     if (buff[0] == 'L' && buff[1] == 'o' && buff[2] == 'c' && buff[3] == 'k')
     {
-        int skip = 0;
         if (buff[5] == '$')
         {
             if (buff[4] == '0')
-            {
                 m_sercetType = 0;
-                skip = 6;
-            }
             else
-            {
-                skip = 6;
                 m_sercetType = 1;
-            }
+            skip = 6;
         }
         else if (buff[4] == '$')
         {
             m_sercetType = 0;
             skip = 5;
         }
-        body = buff + skip;
-        unsercet(body, length - skip, m_sercetType);
+        unsercet((unsigned char*)(buff + skip), length - skip, m_sercetType);
     }
     buff[length] = '\n';
     buff[length + 1] = 0;
-    readBuff((const char*)body);
+    readBuff(buff + skip);
     DStackAllocator::getInstance()->pop();
     return true;
 }

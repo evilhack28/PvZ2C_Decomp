@@ -38,16 +38,6 @@ void PlantHeathSeeker::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantHeathSeeker);
 }
 
-bool PlantHeathSeeker::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantHeathSeeker::CanBeTargeted()
-{
-	return false;
-}
-
 Projectile* PlantHeathSeeker::Fire(Zombie* targetZombie, PlantWeapon i_plantWeapon)
 {
 	return NULL;

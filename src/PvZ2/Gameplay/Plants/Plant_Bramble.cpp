@@ -46,8 +46,3 @@ bool PlantBramble::CanApplyPlantfood()
 {
 	return false;
 }
-
-CollisionTypeFlags PlantBramble::GetCollisionFlags(PlantWeapon i_plantWeapon)
-{
-	return (CollisionTypeFlags)false;
-}

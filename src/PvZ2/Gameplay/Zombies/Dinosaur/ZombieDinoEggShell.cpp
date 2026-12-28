@@ -34,10 +34,3 @@ void ZombieDinoEggShell::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieDinoEggShell);
 }
-
-/////////////// Logic ///////////////
-
-bool ZombieDinoEggShell::willDieToShrinking()
-{
-	return true;
-}

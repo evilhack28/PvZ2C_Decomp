@@ -115,3 +115,49 @@ void DTimerManager::removeTimer(const std::string& name)
 			m_schedule.erase(it);
 	}
 }
+
+void DTimerManager::updateTimer(float dt)
+{
+	if (m_schedule.size() == 0)
+		return;
+
+	for (auto it = m_schedule.begin(); it != m_schedule.end();)
+	{
+		DTimerElement& element = it->second;
+		m_currentTimerIsDead = false;
+		m_currentTimer = it->first;
+		if (element.startTime >= element.endTime)
+		{
+			element.startTime -= element.endTime;
+			if (element.repeatTime != 0)
+			{
+				if (element.repeatTime == 1)
+					m_currentTimerIsDead = true;
+				else
+					element.repeatTime--;
+			}
+
+			if (element.callback)
+				element.callback(element.endTime);
+
+			if (element.needChanged)
+			{
+				element.startTime = 0.0f;
+				element.endTime = element.newEndTime;
+				element.repeatTime = element.newRepeatTime;
+				element.needChanged = false;
+			}
+		}
+		else
+		{
+			element.startTime += dt;
+		}
+
+		if (m_currentTimerIsDead)
+			m_schedule.erase(it++);
+		else
+			++it;
+
+		m_currentTimer = "";
+	}
+}

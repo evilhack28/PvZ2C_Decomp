@@ -198,26 +198,6 @@ bool GameObject::IsDestroyed() const
 	return !m_thisPtr.IsValid();
 }
 
-void GameObject::registerForEvents()
-{
-}
-
-void GameObject::onInitialized()
-{
-}
-
-void GameObject::unregisterForEvents()
-{
-}
-
-void GameObject::onPostLoad()
-{
-}
-
-void GameObject::onDestroy()
-{
-}
-
 void GameObject::initialize(RtId i_id)
 {
 	m_thisPtr = i_id;

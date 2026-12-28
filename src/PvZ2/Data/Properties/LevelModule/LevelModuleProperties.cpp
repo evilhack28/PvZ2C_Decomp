@@ -9,12 +9,6 @@
 
 #include "LevelModule.h"
 
-RtClass* LevelModuleProperties::GetModuleClass() const
-{
-	return NULL;
-}
-
-
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(LevelModuleProperties);

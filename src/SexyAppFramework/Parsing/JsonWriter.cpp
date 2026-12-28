@@ -115,3 +115,58 @@ void JsonWriter::Write( std::ostream& os, const StructuredData::Value* root, std
 	}
 	}
 }
+
+void JsonWriter::WriteString(std::ostream& os, StructuredData::String str, bool i_addQuote) const
+{
+	size_t len = strlen(str);
+	if (i_addQuote)
+		os << '"';
+	const unsigned char* p = (const unsigned char*)str;
+	while (*p)
+	{
+		unsigned char c = *p;
+		if (c & 0x80)
+		{
+			wchar_t aChar;
+			GetNextUTF8CharFromStream((const char**)&p, str - (const char*)p + len, &aChar);
+			os << "\\u" << std::setfill('0') << std::setw(4) << std::hex << aChar << std::dec;
+		}
+		else if (c == '"' || c == '\\' || iscntrl(c))
+		{
+			switch (c)
+			{
+			case '"':
+				os << "\\\"";
+				break;
+			case '\\':
+				os << "\\\\";
+				break;
+			case '\b':
+				os << "\\b";
+				break;
+			case '\f':
+				os << "\\f";
+				break;
+			case '\n':
+				os << "\\n";
+				break;
+			case '\r':
+				os << "\\r";
+				break;
+			case '\t':
+				os << "\\t";
+				break;
+			default:
+				os << "\\u" << std::setfill('0') << std::setw(4) << std::hex << *p << std::dec;
+				break;
+			}			++p;
+		}
+		else
+		{
+			os << (char)c;
+			++p;
+		}
+	}
+	if (i_addQuote)
+		os << '"';
+}

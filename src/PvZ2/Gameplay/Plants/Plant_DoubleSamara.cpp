@@ -40,16 +40,6 @@ void PlantDoubleSamara::StaticClassInit()
 	REFLECTION_CLASSBUILDER_END(PlantDoubleSamara);
 }
 
-bool PlantDoubleSamara::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantDoubleSamara::CanBeTargeted()
-{
-	return false;
-}
-
 CollisionTypeFlags PlantDoubleSamara::GetCollisionFlags(PlantWeapon i_plantWeapon)
 {
 	return COLLIDE_ALL_ZOMBIES;

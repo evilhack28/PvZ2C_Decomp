@@ -71,10 +71,6 @@ void ZombiePVPSkill::onEnterState_Playing(ZombieState i_oldState)
 {
 }
 
-void ZombiePVPSkill::CreateArenaSpawnEffect()
-{
-}
-
 void ZombiePVPSkill::CreateZombieLevelEffect(bool i_street)
 {
 }

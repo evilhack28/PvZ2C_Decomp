@@ -22,11 +22,3 @@ void AdaptorRiftLeaderboard::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(AdaptorRiftLeaderboard);
 }
-
-void AdaptorRiftLeaderboard::ScrollTargetReached(ScrollWidget* scrollWidget)
-{
-}
-
-void AdaptorRiftLeaderboard::ScrollTargetInterrupted(ScrollWidget* scrollWidget)
-{
-}

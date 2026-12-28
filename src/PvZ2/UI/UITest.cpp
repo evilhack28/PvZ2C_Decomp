@@ -25,11 +25,6 @@ bool UITest::OnCreate()
 	return true;
 }
 
-std::string UITest::GetLayoutName()
-{
-	return "uitest";
-}
-
 void UITest::Draw(Sexy::Graphics* i_g)
 {
 	base_type::Draw(i_g);

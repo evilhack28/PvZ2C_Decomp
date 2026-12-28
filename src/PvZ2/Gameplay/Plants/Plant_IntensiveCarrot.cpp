@@ -44,18 +44,3 @@ void PlantIntensiveCarrot::StaticClassInit()
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(PlantTypeIntensiveCarrot);
-
-bool PlantIntensiveCarrot::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantIntensiveCarrot::CanBeTargeted()
-{
-	return false;
-}
-
-bool PlantIntensiveCarrot::CanApplyPlantfood()
-{
-	return false;
-}

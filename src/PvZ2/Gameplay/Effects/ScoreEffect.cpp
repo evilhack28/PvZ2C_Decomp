@@ -33,8 +33,3 @@ void ScoreEffect::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(float, m_fScale);
 	REFLECTION_CLASSBUILDER_END(ScoreEffect);
 }
-
-bool ScoreEffect::ShouldDrawShadow() const
-{
-	return false;
-}

@@ -22,13 +22,3 @@ void ZombieRomanTopShield::StaticClassInit()
 
 	REFLECTION_CLASSBUILDER_END(ZombieRomanTopShield);
 }
-
-bool ZombieRomanTopShield::canBecomeUncamel()
-{
-	return false;
-}
-
-bool ZombieRomanTopShield::shouldPlayArmorDrop(std::string i_armorType)
-{
-	return false;
-}

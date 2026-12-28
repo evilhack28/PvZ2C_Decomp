@@ -30,7 +30,3 @@ void RayEntity::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(RtWeakPtr<Effect_PopAnim>, m_effect);
 	REFLECTION_CLASSBUILDER_END(RayEntity);
 }
-
-void RayEntity::onInitialized()
-{
-}

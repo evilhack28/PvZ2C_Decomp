@@ -33,17 +33,3 @@ void PlantHurrikale::StaticClassInit()
 		REFLECTION_CLASSBUILDER_FIELD(pvztime_t, m_blowStartTime);
 	REFLECTION_CLASSBUILDER_END(PlantHurrikale);
 }
-
-bool PlantHurrikale::CanBeShoveled()
-{
-	return false;
-}
-
-bool PlantHurrikale::CanBeTargeted()
-{
-	return false;
-}
-
-void PlantHurrikale::TakeSmashAttack(ZombiePtr i_srcZombie)
-{
-}
