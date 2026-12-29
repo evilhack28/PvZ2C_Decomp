@@ -5,7 +5,7 @@ A matching decompilation of the PvZ2 CN 3.5.7 native libraries (`arm64-v8a`).
 | Library | What it is | Size | SHA256 |
 |---|---|---|---|
 | `libSrc.so` | the game | 110,723,808 | `12bbf37af8c9d6201d00c8267fef30f735f26ba5753e540e043d1ed849695377` |
-| `libxyTvControl64.so` | controller and remote support of the Android TV build | 956,384 | `29ed893fb99f5bf9de32961bcbf2e52c53bb853e7668a9121c1fe91bdf6e53bf` |
+| `libxyTvControl64.so` | controller and remote support | 956,384 | `29ed893fb99f5bf9de32961bcbf2e52c53bb853e7668a9121c1fe91bdf6e53bf` |
 
 The APK is archived at
 <https://archive.org/details/pvz2c-all-tv-apk> (`pvz2c_TV_3.5.7_1612.apk`). Run
