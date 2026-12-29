@@ -331,6 +331,130 @@ RtWeakPtr<BaseResource> ResourceManager::LoadResourceForStringId(ResourceInfoCla
 	return RtWeakPtr<BaseResource>(aResInfo->IsResourceValid() ? aResInfo->GetInstanceRtId() : RtId());
 }
 
+ResourceInfo* ResourceManager::GetResInfoForStringId(ResourceInfoClass* theType, const std::string& theId)
+{
+	if (mCurArtResKey.empty() || mCurArtRes != mCurArtResCached)
+	{
+		mCurArtResCached = mCurArtRes;
+		mCurArtResKey = StrFormat("|%d", mCurArtRes);
+		mCurLocSetKey = StrFormat("||%8x", mCurLocSet);
+		mCurArtResAndLocSetKey = StrFormat("|%d||%8x", mCurArtRes, mCurLocSet);
+	}
+
+	std::string aDlcId = "CFDLC_" + theId;
+	ResourceInfo* aResInfo = NULL;
+
+	if (theType == NULL)
+	{
+		for (int i = 0; i < (int)mResInfoClasses.size(); i++)
+		{
+			ResourceInfoClass::ResMap& aMap = mResInfoClasses[i]->mResMap;
+
+			RES_HASH_TYPE aHash = RES_HASH_FUNC((aDlcId + mCurArtResAndLocSetKey).c_str());
+			ResourceInfoClass::ResMap::iterator anItr = aMap.find(aHash);
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC((aDlcId + mCurArtResKey).c_str());
+				anItr = aMap.find(aHash);
+			}
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC((aDlcId + mCurLocSetKey).c_str());
+				anItr = aMap.find(aHash);
+			}
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC(aDlcId.c_str());
+				anItr = aMap.find(aHash);
+			}
+			if (anItr != aMap.end())
+			{
+				aResInfo = anItr->second;
+				break;
+			}
+		}
+	}
+	else
+	{
+		ResourceInfoClass::ResMap& aMap = theType->mResMap;
+
+		RES_HASH_TYPE aHash = RES_HASH_FUNC((aDlcId + mCurArtResAndLocSetKey).c_str());
+		ResourceInfoClass::ResMap::iterator anItr = aMap.find(aHash);
+		if (anItr == aMap.end())
+		{
+			aHash = RES_HASH_FUNC((aDlcId + mCurArtResKey).c_str());
+			anItr = aMap.find(aHash);
+		}
+		if (anItr == aMap.end())
+		{
+			aHash = RES_HASH_FUNC((aDlcId + mCurLocSetKey).c_str());
+			anItr = aMap.find(aHash);
+		}
+		if (anItr == aMap.end())
+		{
+			aHash = RES_HASH_FUNC(aDlcId.c_str());
+			anItr = aMap.find(aHash);
+		}
+		aResInfo = anItr == aMap.end() ? NULL : anItr->second;
+	}
+	if (aResInfo == NULL)
+	{
+		if (theType == NULL)
+		{
+			for (int i = 0; i < (int)mResInfoClasses.size(); i++)
+			{
+				ResourceInfoClass::ResMap& aMap = mResInfoClasses[i]->mResMap;
+
+				RES_HASH_TYPE aHash = RES_HASH_FUNC((theId + mCurArtResAndLocSetKey).c_str());
+				ResourceInfoClass::ResMap::iterator anItr = aMap.find(aHash);
+				if (anItr == aMap.end())
+				{
+					aHash = RES_HASH_FUNC((theId + mCurArtResKey).c_str());
+					anItr = aMap.find(aHash);
+				}
+				if (anItr == aMap.end())
+				{
+					aHash = RES_HASH_FUNC((theId + mCurLocSetKey).c_str());
+					anItr = aMap.find(aHash);
+				}
+				if (anItr == aMap.end())
+				{
+					aHash = RES_HASH_FUNC(theId.c_str());
+					anItr = aMap.find(aHash);
+				}
+				if (anItr != aMap.end())
+				{
+					aResInfo = anItr->second;
+					break;
+				}
+			}
+		}
+		else
+		{
+			ResourceInfoClass::ResMap& aMap = theType->mResMap;
+			RES_HASH_TYPE aHash = RES_HASH_FUNC((theId + mCurArtResAndLocSetKey).c_str());
+			ResourceInfoClass::ResMap::iterator anItr = aMap.find(aHash);
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC((theId + mCurArtResKey).c_str());
+				anItr = aMap.find(aHash);
+			}
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC((theId + mCurLocSetKey).c_str());
+				anItr = aMap.find(aHash);
+			}
+			if (anItr == aMap.end())
+			{
+				aHash = RES_HASH_FUNC(theId.c_str());
+				anItr = aMap.find(aHash);
+			}
+			aResInfo = anItr == aMap.end() ? NULL : anItr->second;
+		}
+	}
+	return aResInfo;
+}
+
 ResourceInfo* ResourceManager::GetResInfoForPath(ResourceInfoClass* theType, const std::string& thePath)
 {
 	std::string aPath = Upper(thePath);

@@ -32,7 +32,7 @@ def main():
             game_syms.setdefault(n, (v, s))
     game_names = sorted(game_syms)
 
-    mpath = os.path.join(config.HERE, 'units.json')
+    mpath = config.UNITS
     manifest = json.load(open(mpath))['units'] if os.path.exists(mpath) else {}
 
     todo = []

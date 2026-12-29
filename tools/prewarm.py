@@ -26,8 +26,8 @@ def cache_path(arg):
 
 def targets(path, max_size):
     """(biased hex arg, size) of unmatched functions in units under path, smallest first."""
-    load = lambda name: json.load(open(os.path.join(config.HERE, name), encoding='utf-8'))
-    units, report = load('units.json')['units'], load('report.json')['units']
+    load = lambda path: json.load(open(path, encoding='utf-8'))
+    units, report = load(config.UNITS)['units'], load(config.REPORT)['units']
     rel = os.path.relpath(os.path.abspath(path), config.HERE).replace(os.sep, '/')
     matched = {}
     for u in report:

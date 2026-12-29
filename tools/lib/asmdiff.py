@@ -14,6 +14,7 @@ import functools
 import os
 import re
 
+import config
 from capstone import CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, Cs
 
 _MD = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
@@ -477,6 +478,8 @@ def _call_tag(elf, target):
     cache = elf.__dict__.setdefault('_asmdiff_calltag', {})
     if target not in cache:
         names = _syms_at(elf, target) if target is not None else set()
+        if not names and target is not None and config.LINK_FLAGS:
+            names = _plt_names(elf, target)     # both sides are linked: an import is checked by name too
         cache[target] = ('|'.join(sorted(names)) if names else 'call') + _empty_tag_addr(elf, target)
     return cache[target]
 

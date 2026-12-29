@@ -6,6 +6,7 @@ Flag rationale: docs/ea-build-config.md and docs/guide/toolchain.md.
 import atexit
 import glob
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +50,40 @@ def colors(*codes):
     return tuple(f'\033[{c}m' if COLOR else '' for c in codes)
 
 
+# =============================================================================
+#  The libraries of the decomp: Decomp/<name>/ rebuilds <name>.so
+# =============================================================================
+
+LIBS = ('libSrc', 'libxyTvControl64')
+
+
+def _pick_lib(argv):
+    """--target NAME, else the library folder an argument points into, else PVZ2C_LIB, else libSrc."""
+    for i, a in enumerate(argv):
+        if a == '--target' or a.startswith('--target='):
+            name = a[9:] if '=' in a else ''.join(argv[i + 1:i + 2])
+            del argv[i:i + (1 if '=' in a else 2)]
+            if name not in LIBS:
+                sys.exit(f'--target {name}: not one of ' + ', '.join(LIBS))
+            return name
+    for a in argv[1:]:
+        m = re.search(r'(?:^|[\\/])Decomp[\\/](\w+)(?:[\\/]|$)', a)
+        if m and m.group(1) in LIBS:
+            return m.group(1)
+        if a.endswith('.cpp') and not re.search(r'[\\/]', a):
+            found = [n for n in LIBS[1:] if glob.glob(f'{HERE}/Decomp/{n}/**/{a}', recursive=True)]
+            if found and glob.glob(f'{HERE}/Decomp/{LIBS[0]}/**/{a}', recursive=True):
+                sys.exit(f'{a}: in {LIBS[0]} and {found[0]}, give the path')
+            if found:
+                return found[0]
+    return os.environ.get('PVZ2C_LIB') or LIBS[0]
+
+
+LIB = _pick_lib(sys.argv)
+os.environ['PVZ2C_LIB'] = LIB     # the tools this one starts work on the same library
+SRC_REL = f'Decomp/{LIB}'         # how units.json and report.json name the folder
+REPORT = f'{HERE}/report.json'    # one report for every library
+
 try:
     from config_local import NDK, TARGET_LIB
 except ImportError:
@@ -86,6 +121,11 @@ if IDA_DB and not GHIDRA_HEADLESS:
     except ImportError:
         GHIDRA_ADDR_BIAS = int(os.environ.get('PVZ2C_IDA_ADDR_BIAS', '0'), 0)
 
+if LIB != LIBS[0]:
+    TARGET_LIB, GHIDRA_PROGRAM, IDA_DB = f'{HERE}/reference/{LIB}.so', f'{LIB}.so', None
+    if not os.path.exists(TARGET_LIB):
+        raise SystemExit(f'reference/{LIB}.so not found (see INSTALL.md)')
+
 # Name written into new .cpp headers: config_local AUTHOR, PVZ2C_AUTHOR, else git user.name.
 try:
     from config_local import AUTHOR
@@ -111,8 +151,9 @@ SYSROOT = f'{NDK}/platforms/android-21/arch-arm64'
 STL = f'{NDK}/sources/cxx-stl/gnu-libstdc++/4.9'
 
 HEADERS = f'{HERE}/include'
-SRC = f'{HERE}/src'
-BUILD = f'{HERE}/build'
+SRC = f'{HERE}/{SRC_REL}'
+BUILD = f'{HERE}/build' if LIB == LIBS[0] else f'{HERE}/build/{LIB}'
+UNITS = f'{HERE}/units.json' if LIB == LIBS[0] else f'{HERE}/units.{LIB}.json'
 
 
 # =============================================================================
@@ -176,34 +217,48 @@ LIBSUPCXX = ['-frtti', '-finline', '-fno-stack-protector']
 
 LIBRARY_FLAGS = {
     # libsupc++
-    'src/ThirdParty/std/exception/': LIBSUPCXX,
-    'src/ThirdParty/cxxabi/': LIBSUPCXX + ['-fexceptions', '-fno-unswitch-loops', '-I', f'{HEADERS}/ThirdParty/GCC/libsupc++'],
-    'src/ThirdParty/std/stdFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
-    'src/ThirdParty/gnu_cxx/gnu_cxxFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
-    'src/ThirdParty/cxxabi/new_opv.cpp': ['-std=gnu++98'],
-    'src/ThirdParty/cxxabi/eh_personality.cpp': ['-std=gnu++98'],
-    'src/ThirdParty/cxxabi/eh_globals.cpp': ['-std=gnu++98'],
-    'src/ThirdParty/cxxabi/eh_alloc.cpp': ['-std=gnu++98', '-fdata-sections', '-fsection-anchors'],
-    'src/ThirdParty/std/exception/bad_array_length.cpp': ['-std=gnu++1y'],
-    'src/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/ThirdParty/GCC/libiberty'],
+    'Decomp/libSrc/ThirdParty/std/exception/': LIBSUPCXX,
+    'Decomp/libSrc/ThirdParty/cxxabi/': LIBSUPCXX + ['-fexceptions', '-fno-unswitch-loops', '-I', f'{HEADERS}/ThirdParty/GCC/libsupc++'],
+    'Decomp/libSrc/ThirdParty/std/stdFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
+    'Decomp/libSrc/ThirdParty/gnu_cxx/gnu_cxxFunctions.cpp': LIBSUPCXX + ['-fexceptions'],
+    'Decomp/libSrc/ThirdParty/cxxabi/new_opv.cpp': ['-std=gnu++98'],
+    'Decomp/libSrc/ThirdParty/cxxabi/eh_personality.cpp': ['-std=gnu++98'],
+    'Decomp/libSrc/ThirdParty/cxxabi/eh_globals.cpp': ['-std=gnu++98'],
+    'Decomp/libSrc/ThirdParty/cxxabi/eh_alloc.cpp': ['-std=gnu++98', '-fdata-sections', '-fsection-anchors'],
+    'Decomp/libSrc/ThirdParty/std/exception/bad_array_length.cpp': ['-std=gnu++1y'],
+    'Decomp/libSrc/ThirdParty/cxxabi/cp-demangle.cpp': ['-x', 'c', '-std=gnu89', '-DIN_GLIBCPP_V3', '-I', f'{HEADERS}/ThirdParty/GCC/libiberty'],
 
     # libgcc
-    'src/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector',
+    'Decomp/libSrc/ThirdParty/CLibraries/libgcc/': ['-x', 'c', '-std=gnu89', '-finline', '-fno-stack-protector',
                                           '-DIN_LIBGCC2', '-fbuilding-libgcc', '-Os', '-fno-data-sections', '-I', f'{HEADERS}/ThirdParty/GCC/libgcc-4.9'],
-    'src/ThirdParty/CLibraries/libgcc/unwind-dw2.cpp': ['-fexceptions', '-fsection-anchors'],
-    'src/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
+    'Decomp/libSrc/ThirdParty/CLibraries/libgcc/unwind-dw2.cpp': ['-fexceptions', '-fsection-anchors'],
+    'Decomp/libSrc/ThirdParty/CLibraries/libgcc/unwind-dw2-fde-dip.cpp': ['-fexceptions', '-fsection-anchors'],
 
     # EASTL
-    'src/ThirdParty/eastl/': ['-fsection-anchors'],
+    'Decomp/libSrc/ThirdParty/eastl/': ['-fsection-anchors'],
 
     # C libraries
-    'src/ThirdParty/CLibraries/png/': AS_C + ['-I', f'{HEADERS}/ThirdParty/libpng-1.0.5'],
-    'src/ThirdParty/CLibraries/jpeg/': AS_C + ['-DNO_GETENV', '-I', f'{HEADERS}/SexyAppFramework/ImageLib/jpeg'],
-    'src/ThirdParty/CLibraries/lua/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/tolua/': AS_C + ['-fsection-anchors', '-I', f'{HEADERS}/ThirdParty/Lua/tolua', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/cjson/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-cjson', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
-    'src/ThirdParty/CLibraries/fontfusion/': AS_C + ['-I', f'{EATECH}/FontFusion/4.5a.06/core'],
+    'Decomp/libSrc/ThirdParty/CLibraries/png/': AS_C + ['-I', f'{HEADERS}/ThirdParty/libpng-1.0.5'],
+    'Decomp/libSrc/ThirdParty/CLibraries/jpeg/': AS_C + ['-DNO_GETENV', '-I', f'{HEADERS}/SexyAppFramework/ImageLib/jpeg'],
+    'Decomp/libSrc/ThirdParty/CLibraries/lua/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
+    'Decomp/libSrc/ThirdParty/CLibraries/tolua/': AS_C + ['-fsection-anchors', '-I', f'{HEADERS}/ThirdParty/Lua/tolua', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
+    'Decomp/libSrc/ThirdParty/CLibraries/cjson/': AS_C + ['-I', f'{HEADERS}/ThirdParty/Lua/lua-cjson', '-I', f'{HEADERS}/ThirdParty/Lua/lua-5.1.4'],
+    'Decomp/libSrc/ThirdParty/CLibraries/fontfusion/': AS_C + ['-I', f'{EATECH}/FontFusion/4.5a.06/core'],
 }
+
+LINK_FLAGS = []       # a lib that sets these is compared after a link, see fastcc._linked
+
+if LIB == 'libxyTvControl64':
+    # the game's flags; no stack protector in the code that works on the game, on in the JNI, log and cJSON code
+    LIBRARY_FLAGS = {
+        'Decomp/libxyTvControl64/xyGameTvControl/': ['-fno-stack-protector'],
+        'Decomp/libxyTvControl64/xyGameTvControl/ActivityThread.cpp': ['-fstack-protector-strong'],
+        'Decomp/libxyTvControl64/xyGameTvControl/YTS.cpp': ['-fstack-protector-strong'],
+    }
+    # the original was link-time optimized: each file is linked on its own the same way, then compared
+    CXXFLAGS = CXXFLAGS + ['-flto']
+    LINK_FLAGS = ['-shared', '-nostdlib', '-Wl,-Bsymbolic', '-Wl,-z,now', '-Wl,-z,notext', '-Wl,--unresolved-symbols=ignore-all',
+                  '-Wl,--defsym=__dso_handle=0', f'{HERE}/reference/libSrc.so']
 
 
 def library_flags(source):

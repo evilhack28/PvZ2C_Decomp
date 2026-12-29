@@ -177,7 +177,7 @@ def show(idx, sym, cap, list_only):
 
 
 def by_file(idx, src):
-    units = json.load(open(os.path.join(ROOT, 'units.json')))['units']
+    units = json.load(open(config.UNITS))['units']
     key = os.path.relpath(os.path.abspath(src), ROOT).replace(os.sep, '/')
     if key not in units:
         sys.exit(f'{key}: not in units.json')

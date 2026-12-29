@@ -13,14 +13,14 @@ biggest first). `make` wraps all of this — see the top-level `Makefile`.
 | `extract.py <apk>` | pull `libSrc.so` out of the 3.5.7 APK (path or url), verify SHA256 |
 | `configure.py` | find the NDK and `libSrc.so`, write `config_local.py` |
 | `config.py` | paths and build flags; imported by everything else |
-| `scaffold.py` | regenerate the `src/` stubs + `units.json` from the library |
+| `scaffold.py` | regenerate the stubs under `Decomp/<lib>/` + the units file from the library; `--target libxyTvControl64` for the TV library |
 | `genstage.py <Name>` | scaffold `<Name>Stage.cpp` -- RT_CLASS boilerplate for the stage / properties pair |
 
 ## Progress
 
 | tool | what it does |
 | --- | --- |
-| `progress.py` | compile all of `src/`, diff every function; `<File>.cpp --quiet`, `--report`, `--check` |
+| `progress.py` | compile all of `Decomp/libSrc/` (`--target libxyTvControl64`: the TV library), diff every function; `<File>.cpp --quiet`, `--report`, `--check` |
 | `chk.py <file.cpp> [-d] [pat]` | one compile, match state of every function in the file |
 | `plant.py <Name>` | one plant's methods: matched / near / not written, with `--todo`, `--calls`, `--callers` |
 | `m.py <file.cpp>` | compile one translation unit, diff every function it shares with the game |

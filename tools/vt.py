@@ -264,7 +264,7 @@ def our_entries(elf, table):
 def our_object(cls, table=None):
     """Object of the unit that emits cls's vtable: units ranked by how many of cls's own methods they define, compiled if needed."""
     from lib import fastcc
-    units = json.load(open(os.path.join(ROOT, 'units.json'))).get('units', {}) if os.path.exists(os.path.join(ROOT, 'units.json')) else {}
+    units = json.load(open(config.UNITS)).get('units', {}) if os.path.exists(config.UNITS) else {}
     own = (f'_ZN{qname.tag(cls)}', f'_ZNK{qname.tag(cls)}')   # methods of cls, not functions taking a cls parameter
     base = qname.bare(cls).lower()
     ranked = sorted(((sum(s.startswith(own) for s, _ in u.get('funcs', [])), rel) for rel, u in units.items()), reverse=True)

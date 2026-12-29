@@ -1,4 +1,4 @@
-"""Compile every real .cpp under src/, diff every function against the
+"""Compile every real .cpp of a library (Decomp/<lib>/), diff every function against the
 library, print one number.
 
     py -3 tools/progress.py [FILTER] [--todo] [--report P] [--check P] [--cache]
@@ -65,7 +65,7 @@ def pretty(sym):
 
 
 def sources():
-    root = os.path.join(config.HERE, 'src')
+    root = config.SRC
     return sorted(p.replace(os.sep, '/')
                   for p in glob.glob(f'{root}/**/*.cpp', recursive=True))
 
@@ -111,7 +111,7 @@ _CLS_DEF = re.compile(rb'^\s*(?:class|struct)\s+(?:\w+\s+)?([A-Za-z_]\w*)\s*(?:f
 
 
 def _scan_namespaces():
-    """Namespaces declared in include/ and src/ that are never also a class/struct name; cached in build/."""
+    """Namespaces declared in include/ and Decomp/<lib>/ that are never also a class/struct name; cached in build/."""
     files = []
 
     def walk(d):
@@ -120,7 +120,7 @@ def _scan_namespaces():
                 walk(e.path)
             elif e.name.endswith(_SRC_EXT):
                 files.append(e)
-    for r in ('include', 'src'):
+    for r in ('include', config.SRC_REL):
         if os.path.isdir(os.path.join(config.HERE, r)):
             walk(os.path.join(config.HERE, r))
     sig = [len(files), max((e.stat().st_mtime_ns for e in files), default=0)]
@@ -2043,7 +2043,7 @@ def method_owner():
     """Symbol -> the one source file that scores it (units.json 'method_owner')."""
     global _METHOD_OWNER
     if _METHOD_OWNER is None:
-        path = os.path.join(config.HERE, 'units.json')
+        path = config.UNITS
         _METHOD_OWNER = json.load(open(path)).get('method_owner', {}) if os.path.exists(path) else {}
     return _METHOD_OWNER
 
@@ -2052,7 +2052,7 @@ def generated():
     """Compiler-made template instantiations, left out of every file's scope."""
     global _GENERATED
     if _GENERATED is None:
-        path = os.path.join(config.HERE, 'units.json')
+        path = config.UNITS
         _GENERATED = frozenset(json.load(open(path)).get('generated', ())) if os.path.exists(path) else frozenset()
     return _GENERATED
 
@@ -2132,7 +2132,7 @@ def main():
         return 0
 
     manifest = {'units': {}, 'unplaced': {}}
-    mpath = os.path.join(config.HERE, 'units.json')
+    mpath = config.UNITS
     if os.path.exists(mpath):
         manifest = json.load(open(mpath))
 
@@ -2265,6 +2265,7 @@ def main():
           + f'){OFF}'
           + (f'   {RED}{len(fails)} compile failure(s){OFF}' if fails else ''))
 
+    report = with_other_libs(report, args.report)
     if args.report:
         with open(args.report, 'w') as f:
             json.dump(report, f, indent=2)
@@ -2277,9 +2278,31 @@ def main():
     return rc
 
 
+def with_other_libs(report, path):
+    """`report` plus the units and numbers the file at `path` has for the other libraries; `measures` sums them all."""
+    old = {}
+    if path and os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            old = json.load(f)
+    libs = {**old.get('libs', {}), config.LIB: report['measures']}
+    libs = {n: libs[n] for n in config.LIBS if n in libs}
+    ours = config.SRC_REL + '/'
+    units = report['units'] + [u for u in old.get('units', []) if not u['name'].startswith(ours)]
+    units.sort(key=lambda u: next((i for i, n in enumerate(config.LIBS) if u['name'].startswith(f'Decomp/{n}/')), len(config.LIBS)))
+    total = {k: sum(m[k] for m in libs.values()) for k in report['measures'] if not k.endswith('percent')}
+    pct = lambda a, b: round(100.0 * a / b, 2) if b else 0.0
+    total['matched_functions_percent'] = pct(total['matched_functions'], total['total_functions'])
+    total['matched_code_percent'] = pct(total['matched_code'], total['total_code'])
+    total['started_percent'] = pct(total['started_matched_code'], total['started_code'])
+    total['fuzzy_match_percent'] = pct(sum(m['fuzzy_match_percent'] * m['total_code'] / 100 for m in libs.values()), total['total_code'])
+    return {'generated': report['generated'], 'measures': {k: total[k] for k in report['measures']}, 'libs': libs, 'units': units}
+
+
 def regressions(base, now, baseline_path):
-    """Nonzero if any unit matches fewer bytes than the baseline."""
-    was = {u['name']: u for u in base.get('units', [])}
+    """Nonzero if any unit of this library matches fewer bytes than the baseline."""
+    ours = config.SRC_REL + '/'
+    was = {u['name']: u for u in base.get('units', []) if u['name'].startswith(ours)}
+    now = {'units': [u for u in now['units'] if u['name'].startswith(ours)]}
     bad = 0
     for u in now['units']:
         b = was.get(u['name'])

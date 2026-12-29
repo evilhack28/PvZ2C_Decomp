@@ -17,6 +17,9 @@ PLANT  ?=
 
 APK ?=
 
+# the libraries besides libSrc: every Decomp/<name>/ whose reference/<name>.so is on this machine
+EXTRA_LIBS := $(foreach l,$(filter-out libSrc,$(notdir $(wildcard Decomp/*))),$(if $(wildcard reference/$(l).so),$(l)))
+
 .PHONY: all setup extract configure report badges check progress diff first-diff plant flags scaffold format clean help
 
 all: check                    ## compile everything and verify nothing regressed
@@ -33,13 +36,15 @@ configure:                    ## (re)detect the NDK and libSrc.so on this machin
 
 report:                       ## refresh the report.json progress baseline
 	$(PYTHON) tools/progress.py --report report.json --jobs $(JOBS)
+	@for l in $(EXTRA_LIBS); do $(PYTHON) tools/progress.py --target $$l --report report.json --jobs $(JOBS) || exit 1; done
 	$(PYTHON) tools/badges.py
 
 badges:                       ## rewrite the README status box from report.json
 	$(PYTHON) tools/badges.py
 
-check:                        ## compile all of src/ and fail on any regression vs report.json
+check:                        ## compile every library and fail on any regression vs report.json
 	$(PYTHON) tools/progress.py --cache --check report.json --jobs $(JOBS) --quiet
+	@for l in $(EXTRA_LIBS); do $(PYTHON) tools/progress.py --target $$l --check report.json --jobs $(JOBS) --quiet || exit 1; done
 
 progress:                     ## full progress table (add `PLANT=Iceburg` to filter)
 	$(PYTHON) tools/progress.py --jobs $(JOBS) $(PLANT)
@@ -55,16 +60,16 @@ plant:                        ## one plant's methods:  make plant PLANT=Iceburg
 	@test -n "$(PLANT)" || { echo "usage: make plant PLANT=<Name>"; exit 2; }
 	$(PYTHON) tools/check.py plant $(PLANT) --todo
 
-flags:                        ## the exact compiler flags for one file:  make flags FILE=src/.../X.cpp
-	@test -n "$(FILE)" || { echo "usage: make flags FILE=<src/...cpp>"; exit 2; }
+flags:                        ## the exact compiler flags for one file:  make flags FILE=Decomp/libSrc/.../X.cpp
+	@test -n "$(FILE)" || { echo "usage: make flags FILE=<Decomp/libSrc/...cpp>"; exit 2; }
 	@$(PYTHON) tools/config.py $(FILE)
 
-scaffold:                     ## regenerate the src/ stubs + units.json
+scaffold:                     ## regenerate the Decomp/libSrc/ stubs + units.json
 	$(PYTHON) tools/setup.py scaffold
 
 format:                       ## clang-format every source file in place
 	@command -v clang-format >/dev/null || { echo "clang-format not found"; exit 2; }
-	find src -name '*.cpp' -o -name '*.h' | xargs clang-format -i
+	find Decomp -name '*.cpp' -o -name '*.h' | xargs clang-format -i
 
 clean:                        ## remove build artifacts (report.json is kept)
 	rm -rf build

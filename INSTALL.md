@@ -58,7 +58,7 @@ set `PVZ2C_TARGET_LIB`.
 
 ```
 python tools/setup.py configure       # writes tools/config_local.py (git-ignored)
-python tools/progress.py        # should now compile src/ and print a percentage
+python tools/progress.py        # should now compile Decomp/libSrc/ and print a percentage
 ```
 
 Overrides: `configure.py --ndk PATH --lib PATH`, or the `PVZ2C_NDK` /

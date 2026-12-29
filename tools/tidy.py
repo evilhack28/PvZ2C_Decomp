@@ -416,7 +416,7 @@ def tidy_layout(path, dry):
 def main():
     args = sys.argv[1:]
     if not args or {'-h', '--help'} & set(args):
-        sys.exit(__doc__ + '\n  every file under src/ only with --all (it rewrites files; try --dry first)')
+        sys.exit(__doc__ + '\n  every file of the library only with --all (it rewrites files; try --dry first)')
     mode = args.pop(0) if args and args[0] in ('args', 'nums', 'layout') else None
     dry, report, everything = '--dry' in args, '--report' in args, '--all' in args
     bad = [a for a in args if a.startswith('-') and a not in ('--dry', '--report', '--all')]
@@ -428,8 +428,8 @@ def main():
         if mode == 'layout':
             sys.exit('layout needs files')
         if not everything:
-            sys.exit('name a file (tidy.py [args|nums|layout] <file.cpp>), or --all for every file under src/')
-        for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
+            sys.exit('name a file (tidy.py [args|nums|layout] <file.cpp>), or --all for every file of the library')
+        for d, _, fs in os.walk(config.SRC):
             files += [os.path.join(d, f) for f in fs if f.endswith('.cpp')]
     tot = {'args': 0, 'nums': 0, 'layout': 0}
     for f in sorted(files):

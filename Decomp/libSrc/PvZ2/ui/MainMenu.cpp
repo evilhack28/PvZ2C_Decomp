@@ -33,6 +33,9 @@
 #include "NetworkProfileMgr.h"
 #include "iCloud/ProfileSummaryComparer.h"
 #include "LawnStringUpdater.h"
+#include "NewPVPGame.h"
+#include "CrazyNPCManager.h"
+#include "TalkingGame/talking_game.h"
 #include "SexyAppFramework/drivers/app/android/JavaInterface.h"
 #include "MainMenu.h"
 #include "MainMenu.h"
@@ -225,12 +228,71 @@ void MainMenu::CreateWelcomeDialog(PlayerInfoPtr i_playerInfo)
 	BringToFront(m_scrollingPaneWidget);
 }
 
+bool IsDDPP();
+
 MainMenu::MainMenu()
 {
+	m_pComplainDialog = NULL;
+	m_ageTipDialog = NULL;
+	m_settingsDialog = NULL;
+	m_accountBindDialog = NULL;
+	m_changeNameButton = NULL;
+	m_gameCenterButton = NULL;
+	m_iFengFengButton = NULL;
+	m_peripheryStoreButton = NULL;
+	m_startedGame = false;
+	m_loginingiCloud = false;
+	m_startGameAfterSyncProfile = false;
+	m_startGameButton = NULL;
+	m_profileSummaryComparer = NULL;
+	m_scrollingPaneWidget = NULL;
+	m_bindUniqueIDButton = NULL;
+	m_qihooLoginButton = NULL;
+	m_redeemButton = NULL;
+	m_waitingCD = PVZ_EOT();
+	m_isNewUser = false;
+	m_newUserLogin = false;
+	m_hasWarningDialog = false;
+	m_canCreateProfile = false;
+	m_mainMenuClicked = false;
+	m_areAllProfileValid = false;
+	m_backgroundEffect = NULL;
+	Resize(gLawnApp->mScreenBounds);
+	gLawnApp->setCanDealProfile(false);
+	if (IsDDPP() || gLawnApp->IsForbiddenPlatform())
+		gMessageRouter->Post(&Message::Faiicck);
+	m_needDecompressRsbs = false;
+	m_totalRsbCount = 0;
+	m_currentDecompressIndex = 0;
+	m_currentLeftDuration = 0;
+	m_backgrounImg = NULL;
+	m_backgrounImgT = NULL;
+	m_meterImg = NULL;
+	m_fillImg = NULL;
+	m_loaderImg = NULL;
+	m_loadfillImg = NULL;
+	m_loadBarProgress = 0;
+	m_decompressBarProgress = 0;
+	InitDecompressImage();
 }
 
 MainMenu::~MainMenu()
 {
+	if (m_accountBindDialog && !m_accountBindDialog->mVisible)
+	{
+		RemoveWidget(m_accountBindDialog);
+		gLawnApp->mWidgetManager->RemoveBaseModal(m_accountBindDialog);
+		delete m_accountBindDialog;
+		m_accountBindDialog = NULL;
+	}
+	gMessageRouter->Unsubscribe(this);
+	RemoveAllWidgets(true);
+	ProfileMgr::GetInstance().setCanUploadProfileToiCloud(true);
+	if (m_backgroundEffect)
+	{
+		delete m_backgroundEffect;
+		m_backgroundEffect = NULL;
+	}
 }
 
 
@@ -459,7 +521,7 @@ void MainMenu::onNetworkProfileSyncFinish(bool i_success)
 		gLawnApp->ShowMessageDialog("[NETWORK_PROFILE_SYNC_FAILED_TITLE]", "[NETWORK_PROFILE_SYNC_FAILED_DESC]", Sexy::Delegate0(Sexy::MakeDelegate(*gLawnApp, &LawnApp::KillPVZ2Dialog)));
 }
 
-static CachedUIResourcePtr<Sexy::Image> sAgeTipsButtonImage("");
+static CachedUIResourcePtr<Sexy::Image> sAgeTipsButtonImage("IMAGE_UI_MAINMENU_AGE_TIP");
 
 PVZ2UIButton* MainMenu::createAgeTipsButton(const int i_xPos, const MainMenuButtons i_button, Image* i_buttonIcon, const bool i_fromLeft)
 {
@@ -473,8 +535,8 @@ PVZ2UIButton* MainMenu::createAgeTipsButton(const int i_xPos, const MainMenuButt
 	return button;
 }
 
-static CachedUIResourcePtr<Sexy::Image> sRedeemButtonDownImage("");
-static CachedUIResourcePtr<Sexy::Image> sRedeemButtonImage("");
+static CachedUIResourcePtr<Sexy::Image> sRedeemButtonDownImage("IMAGE_UI_GENERIC_BROWNBUTTON_DOWN");
+static CachedUIResourcePtr<Sexy::Image> sRedeemButtonImage("IMAGE_UI_GENERIC_BROWNBUTTON");
 
 void MainMenu::CreateComplainButton()
 {
@@ -550,11 +612,30 @@ void MainMenu::InitDecompressImage()
 	m_tipsPercentRect = Rect(m_meterRect.mX + m_meterRect.mWidth + UI_S(0), UI_S(489), UI_S(60), UI_S(55));
 }
 
-static CachedUIResourcePtr<Sexy::Image> sPlayButtonDownImage("");
-static CachedUIResourcePtr<Sexy::Image> sChangeNameButtonImage("");
-static CachedUIResourcePtr<Sexy::Image> sBottomButtonIconImage("");
-static CachedUIResourcePtr<Sexy::Image> sChangeNameButtonIconImage("");
-static CachedUIResourcePtr<Sexy::Image> sPlayButtonImage("");
+static CachedUIResourcePtr<Sexy::Image> sPlayButtonDownImage("IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN");
+static CachedUIResourcePtr<Sexy::Image> sChangeNameButtonImage("IMAGE_UI_MAINMENU_MM_NAMEENTRY");
+static CachedUIResourcePtr<Sexy::Image> sBottomButtonIconImage("IMAGE_UI_MAINMENU_MM_SETTINGS");
+static CachedUIResourcePtr<Sexy::Image> sChangeNameButtonIconImage("IMAGE_UI_MAINMENU_MM_PLAYERICON");
+static CachedUIResourcePtr<Sexy::Image> sPlayButtonImage("IMAGE_UI_GENERIC_PURPLEBUTTON");
+
+void MainMenu::CreateBindUniqueIDButton()
+{
+	bool aCreate = false;
+	if (static_cast<androidNetworkMsgProcess*>(NetworkMgr::Instance()->GetNewNetWorkProcess())->EnableBindUniqueID())
+		aCreate = m_bindUniqueIDButton == NULL;
+	if (aCreate)
+	{
+		m_bindUniqueIDButton = new PVZ2UIButton(MAINMENUBUTTON_BIND_UNIQUE_ID, this, L"[BIND_UNIQUE_ID_TITLE]");
+		m_bindUniqueIDButton->SetDialogStates(PVZ2UIImage(sPlayButtonImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE), PVZ2UIImage(sPlayButtonDownImage, PVZ2UIIMAGE_3SLICE_SINGLE_IMAGE));
+		int aWidth = UI_S(144);
+		int aX = (mWidth - UI_S(292)) / 2;
+		m_bindUniqueIDButton->Resize(aX - aWidth - UI_S(5), UI_S(354), aWidth, sPlayButtonImage->GetHeight());
+		AddWidget(m_bindUniqueIDButton);
+		aCreate = m_scrollingPaneWidget != NULL;
+	}
+	if (aCreate)
+		PutBehind(m_bindUniqueIDButton, m_scrollingPaneWidget);
+}
 
 void MainMenu::createMainButtons()
 {
@@ -596,3 +677,82 @@ void MainMenu::createMainButtons()
 	CreateRedeemButton();
 	checkOfflineNotice();
 }
+
+static std::string sConfigFileName("dynamic.rsb");
+
+void MainMenu::Initialize()
+{
+	TGAAppLaunch launch;
+	launch._step = "7";
+	TGALogMgr::GetInstance().LogAppLaunch(launch);
+	gLawnApp->m_bNeedPopup = true;
+	gLawnApp->GetNarrationSystem()->FinisAllTalking();
+	ProfileMgr::GetInstance().setCanUploadProfileToiCloud(false);
+	int aWidth = UI_S(425);
+	int aY = UI_S(73);
+	int aHeight = UI_S(446);
+	m_scrollingPaneWidget = new PVZ2UIScrollingPaneWidget(Sexy::Rect((gLawnApp->mScreenBounds.mWidth - aWidth) / 2, aY, aWidth, aHeight), this, NULL);
+	AddWidget(m_scrollingPaneWidget);
+	if (ProfileMgr::GetInstance().GetNumProfiles() == 0)
+		m_newUserLogin = true;
+	NewPVPMgr::GetInstancePtr()->StartFrameCalc();
+	talkingGame::GetInstancePtr()->setAccount();
+	if (gLawnApp->GetPlatform() != PLATFORM_CHINA_UNICOM_WIDEBAND && gLawnApp->GetPlatform() != PLATFORM_CHINA_UNICOM_WIDEBAND_HD)
+		talkingGame::GetInstancePtr()->setGameServer();
+	if (ProfileMgr::GetInstance().GetNumProfiles() != 0 || gLawnApp->IsNetworkModuleOK())
+	{
+		createMainButtons();
+		PlayerInfo* aProfile = ProfileMgr::GetInstance().GetCurrentProfile();
+		if (aProfile && !aProfile->HasSyncDataWithServer())
+		{
+			bool isConnected = gLawnApp->CheckNetWork(L"[NETWORK_NOT_CONNECTED_TITLE]", L"[NETWORK_NOT_CONNECTED_TEXT_FOR_SYNC_PLAYERINFO]");
+			if (!isConnected && gLawnApp->CheckProfileOpen())
+			{
+				std::string aOldKey;
+				aProfile->UnserializeACLog(aOldKey);
+			}
+		}
+	}
+	else
+	{
+		Sexy::OutputDebugStrF("ACLog - ProfileMgr::GetInstance().GetNumProfiles() == 0");
+		if (gLawnApp->isOppoNewerOptimizationOpen())
+			m_isNewUser = true;
+		CreateWelcomeDialog(NULL);
+	}
+	gMessageRouter->Subscribe(&Message::AccountIdChanged, Sexy::MakeDelegate(*this, &MainMenu::reloadData));
+	gMessageRouter->Subscribe(&Message::ProfileListChanged, Sexy::MakeDelegate(*this, &MainMenu::onProfileListChanged));
+	gMessageRouter->Subscribe(&Message::GameCenterAuthenticationChanged, Sexy::MakeDelegate(*this, &MainMenu::onGameCenterAuthenticationChanged));
+	gMessageRouter->Subscribe(&Message::LoginiCloudServerFinish, Sexy::MakeDelegate(*this, &MainMenu::onLoginiCloudServerFinish));
+	gMessageRouter->Subscribe(&Message::SyncProfileSummaryFinish, Sexy::MakeDelegate(*this, &MainMenu::onSyncProfileSummaryFinish));
+	gMessageRouter->Subscribe(&Message::SyncProfileToServerFinish, Sexy::MakeDelegate(*this, &MainMenu::onSyncProfileToServer));
+	gMessageRouter->Subscribe(&Message::SyncProfileFromServerFinish, Sexy::MakeDelegate(*this, &MainMenu::onSyncProfileFromServer));
+	gMessageRouter->Subscribe(&Message::ProfileSummarySelectResult, Sexy::MakeDelegate(*this, &MainMenu::onProfileSummarySelectResult));
+	gMessageRouter->Subscribe(&Message::MsgError, Sexy::MakeDelegate(*this, &MainMenu::onNetworkError));
+	gMessageRouter->Subscribe(&Message::StartGameOffLine, Sexy::MakeDelegate(*this, &MainMenu::startGame));
+	gMessageRouter->Subscribe(&Message::LoginComplete, Sexy::MakeDelegate(*this, &MainMenu::onLoginComplete));
+	gMessageRouter->Subscribe(&Message::NetworkProfileSyncFinish, Sexy::MakeDelegate(*this, &MainMenu::onNetworkProfileSyncFinish));
+	gMessageRouter->Subscribe(&Message::FinishCheckAccount, Sexy::MakeDelegate(*this, &MainMenu::onFinishCheckAccount));
+	gMessageRouter->Subscribe(&Message::SyncPlayerInfoFinish, Sexy::MakeDelegate(*this, &MainMenu::onSyncPlayerInfoFinish));
+	gMessageRouter->Subscribe(&Message::CheckRedeemFinished, Sexy::MakeDelegate(*this, &MainMenu::onCheckRedeemFinished));
+	gMessageRouter->Subscribe(&Message::FinishUnsyncItems, Sexy::MakeDelegate(*this, &MainMenu::tryStartGame));
+	gMessageRouter->Post(&Message::MainMenuLoaded);
+	gMessageRouter->Post(&Message::GameReady);
+	playBackgroundEffect();
+	if (gLawnApp->IsServiceAvailable((ServiceFlags)67108864))
+	{
+		if (!CheckConfigFile(sConfigFileName))
+		{
+			PVZ2UIDialog* dialog = gLawnApp->ShowPVZ2Dialog(UI_S(400), UI_S(250));
+			dialog->SetHeaderLabel(L"[MD5_CHECK_FAILED_TITLE]");
+			dialog->SetFooterLabel(L"[MD5_CHECK_FAILED_DESC]");
+			dialog->SetHeaderFont(FONT_CONFIRM_TITLE, PrimeText_Game::Color_Generic_Title);
+			dialog->SetFooterFont(FONT_CONFIRM_DESCRIPTION, Sexy::Color::White);
+			dialog->AddButton(L"[BUTTON_OK]", Sexy::Delegate0(Sexy::MakeDelegate(*this, &MainMenu::OnCheckMD5Failed)));
+		}
+	}
+	PlayerInfo* aCurrentProfile = ProfileMgr::GetInstance().GetCurrentProfile();
+	if (aCurrentProfile && aCurrentProfile->IsHighFPS())
+		gLawnApp->SetFPS(true);
+}
+

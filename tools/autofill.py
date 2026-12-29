@@ -382,7 +382,7 @@ def main():
     funcs = []
     if stub:
         rel = os.path.relpath(src, ROOT).replace(os.sep, '/')
-        funcs = json.load(open(os.path.join(ROOT, 'units.json')))['units'].get(rel, {}).get('funcs', [])
+        funcs = json.load(open(config.UNITS))['units'].get(rel, {}).get('funcs', [])
         cls_all = set()
         for f, _ in funcs:
             c = class_of_cd(f)

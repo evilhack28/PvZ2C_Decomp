@@ -201,6 +201,11 @@ class Elf:
     def _relocations(self, section_name):
         out = {}
         sec, strs = self._symtab()
+        # a linked file that kept .symtab still numbers its dynamic relocations by .dynsym
+        rel = self.section('.rela' + section_name)
+        if rel is not None and rel[5] and self._sh[rel[5]] is not sec and self._sh[rel[5]][1] == 11:
+            sec = self._sh[rel[5]]
+            strs = self.data[self._sh[sec[5]][3]:self._sh[sec[5]][3] + self._sh[sec[5]][4]]
         symblob = self.data[sec[3]:sec[3] + sec[4]]
         step = 24 if self.is64 else 16
 

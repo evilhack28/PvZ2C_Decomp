@@ -371,9 +371,9 @@ def resolve(sym, elf):
 def unmatched(source, limit):
     """Game symbols of a .cpp (units.json) that report.json does not have as matched, smallest first."""
     rel = os.path.relpath(os.path.abspath(source), config.HERE).replace(os.sep, '/')
-    load = lambda name: json.load(open(os.path.join(config.HERE, name), encoding='utf-8'))
-    funcs = sorted(load('units.json')['units'].get(rel, {}).get('funcs', []), key=lambda f: f[1])
-    done = {f['name'] for u in load('report.json')['units'] if u['name'] == rel for f in u.get('functions', []) if f['matched']}
+    load = lambda path: json.load(open(path, encoding='utf-8'))
+    funcs = sorted(load(config.UNITS)['units'].get(rel, {}).get('funcs', []), key=lambda f: f[1])
+    done = {f['name'] for u in load(config.REPORT)['units'] if u['name'] == rel for f in u.get('functions', []) if f['matched']}
     plain = demangle('\n'.join(f[0] for f in funcs)).split('\n')
     return [f[0] for f, name in zip(funcs, plain) if name.split('(')[0] not in done and (not limit or f[1] <= limit)]
 

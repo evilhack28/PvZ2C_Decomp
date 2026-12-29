@@ -15,6 +15,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config
+from lib.pvzelf import Elf
 
 
 def _flag_stamp():
@@ -50,7 +51,7 @@ _CC1_PATCHES = [(0x33f48b, '4881fa00000008'), (0x33f4a2, 'ba00000008'), (0x33f5b
 
 def object_path(source):
     """The one .o per source that wd.py, progress.py and make check all share."""
-    rel = os.path.relpath(os.path.abspath(source), config.HERE)
+    rel = 'src/' + os.path.relpath(os.path.abspath(source), config.SRC)
     return os.path.join(config.BUILD, rel.replace(os.sep, '__').replace('/', '__').replace('.cpp', '.o'))
 
 
@@ -198,6 +199,34 @@ def _fail(obj, dep, err):
         if os.path.exists(f):
             os.remove(f)
     return None, err
+
+
+def _linked(source, done):
+    """For a lib built with LTO: replace the fresh object by its linked form, unnamed statics as in the shipped file."""
+    obj, err = done
+    if not (obj and config.LINK_FLAGS):
+        return done
+    tmp = obj + '.so'
+    try:
+        r = run([config.GXX, *config.cxxflags(source), obj, *config.LINK_FLAGS, '-o', tmp],
+                capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            return _fail(obj, obj[:-2] + '.d', r.stderr)
+        # local data loses its name (the shipped file has none); functions keep theirs, so calls are still checked
+        gone = {n for n, _v, _s, shndx, typ, bind in Elf(tmp).symbols_full() if shndx and typ == 1 and bind == 0}
+        if gone:
+            r = run([config.OBJDUMP.replace('objdump', 'objcopy'), *(f'--strip-symbol={n}' for n in sorted(gone)), tmp],
+                    capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if r.returncode != 0:
+                return _fail(obj, obj[:-2] + '.d', r.stderr)
+        stamped = os.path.exists(obj + '.sum')
+        os.replace(tmp, obj)
+        if stamped:
+            os.utime(obj + '.sum')
+        return obj, err
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def _plain(source, obj):
@@ -503,8 +532,8 @@ def compile_file(source, obj=None, force=False, pch=False):
         if pch and os.name == 'nt':
             done = _with_pch(source, open(source, encoding='utf-8', errors='replace').read(), obj)
             if done is not None:
-                return done
-        return _plain(source, obj)
+                return _linked(source, done)
+        return _linked(source, _plain(source, obj))
     finally:
         try:
             os.remove(obj + '.lock')
@@ -529,7 +558,7 @@ def compile_text(source, text, obj, pch=True):
     if os.name == 'nt' and pch:
         done = _with_pch(source, text, obj)
         if done is not None:
-            return done
+            return _linked(source, done)
     jobdir = os.path.join(PCH_DIR, 'plain', f'j{os.getpid()}_{threading.get_ident()}')
     os.makedirs(jobdir, exist_ok=True)
     path = os.path.join(jobdir, os.path.basename(source))
@@ -538,7 +567,7 @@ def compile_text(source, text, obj, pch=True):
     r = run([config.GXX, *config.cxxflags(source), '-iquote', os.path.dirname(source),
              '-MMD', '-MT', 'o', '-MF', obj[:-2] + '.d', '-c', path, '-o', obj],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return (obj, r.stderr) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
+    return _linked(source, (obj, r.stderr)) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
 
 
 

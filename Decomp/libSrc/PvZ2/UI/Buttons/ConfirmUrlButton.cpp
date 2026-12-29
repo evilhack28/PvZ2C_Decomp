@@ -44,8 +44,8 @@ ConfirmUrlButton::~ConfirmUrlButton()
 {
 }
 
-static CachedUIResourcePtr<Sexy::Image> sConfirmUrlButtonHuaweiImage("");
-static CachedUIResourcePtr<Sexy::Image> sConfirmUrlButtonImage("");
+static CachedUIResourcePtr<Sexy::Image> sConfirmUrlButtonHuaweiImage("IMAGE_UI_GENERIC_BACKUP_URL");
+static CachedUIResourcePtr<Sexy::Image> sConfirmUrlButtonImage("IMAGE_UI_GENERIC_BACKUP_URL_NORMAL");
 
 void ConfirmUrlButton::Draw(Sexy::Graphics* i_g)
 {

@@ -1,4 +1,4 @@
-"""Machine setup: setup.py configure|extract|scaffold [options] -- configure: find the NDK and libSrc.so, extract: pull libSrc.so from the APK, scaffold: regenerate src/ stubs + units.json."""
+"""Machine setup: setup.py configure|extract|scaffold [options] -- configure: find the NDK and libSrc.so, extract: pull libSrc.so from the APK, scaffold: regenerate Decomp/libSrc/ stubs + units.json (--target NAME: another library)."""
 
 import os
 import runpy

@@ -21,7 +21,7 @@ def own_functions(src):
     """Mangled names units.json places in this .cpp (empty if the file is not a unit)."""
     global _UNITS
     if _UNITS is None:
-        path = os.path.join(config.HERE, 'units.json')
+        path = config.UNITS
         _UNITS = json.load(open(path, encoding='utf-8')).get('units', {}) if os.path.exists(path) else {}
     rel = os.path.relpath(os.path.abspath(src), config.HERE).replace(os.sep, '/')
     return {f[0] for f in _UNITS.get(rel, {}).get('funcs', [])}

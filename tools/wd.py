@@ -25,7 +25,7 @@ GREEN, RED, GREY, BOLD, OFF = config.colors(32, 31, 90, 1, 0)
 
 @functools.lru_cache(None)
 def _units():
-    path = os.path.join(HERE, os.pardir, 'units.json')
+    path = config.UNITS
     if not os.path.exists(path):
         return {}
     return json.load(open(path)).get('units', {})
@@ -38,7 +38,7 @@ def _game_funcs():
 
 @functools.lru_cache(None)
 def _sources():
-    paths = sorted(glob.glob(os.path.join(HERE, os.pardir, 'src', '**', '*.cpp'), recursive=True))
+    paths = sorted(glob.glob(os.path.join(config.SRC, '**', '*.cpp'), recursive=True))
     return {x: open(x, encoding='utf-8', errors='replace').read() for x in paths}
 
 
@@ -54,7 +54,7 @@ def find_source(token):
         path = os.path.normpath(os.path.join(base, token))
         if os.path.isfile(path):
             return path
-    hits = glob.glob(os.path.join(root, 'src', '**', os.path.basename(token)), recursive=True)
+    hits = glob.glob(os.path.join(config.SRC, '**', os.path.basename(token)), recursive=True)
     if len(hits) != 1:
         sys.exit(f'{token}: ' + ('no such file' if not hits else 'several files, give the path: ' + ' '.join(hits)))
     return os.path.normpath(hits[0])
@@ -209,7 +209,7 @@ def _search_objdefs(mangled):
     sources = [x for x in sorted(text) if f'{cls}::{meth}' in text[x]]
     sources += [x for x in sorted(text) if os.path.basename(x) in first and x not in sources]
     if not sources:
-        sys.exit(f'{mangled}: no file under src/ writes {cls}::{meth} yet -- pass the file: wd.py <file.cpp> {mangled}')
+        sys.exit(f'{mangled}: no file under {config.SRC_REL}/ writes {cls}::{meth} yet -- pass the file: wd.py <file.cpp> {mangled}')
     for src in sources:
         print(f'searching {os.path.relpath(src)}', file=sys.stderr, flush=True)
         obj, err = fastcc.compile_file(src, pch=True)
@@ -224,7 +224,7 @@ def _search_objdefs(mangled):
         if base in comps[-2:] and re.search(rf'{len(base)}{base}[CD]\d', mangled) \
                 and any(f'{len(base)}{base}' in n and shndx for n, v, s, shndx, t in syms):
             return src
-    sys.exit(f'{mangled}: not defined by any file under src/')
+    sys.exit(f'{mangled}: not defined by any file under {config.SRC_REL}/')
 
 
 # --- build ---------------------------------------------------------------

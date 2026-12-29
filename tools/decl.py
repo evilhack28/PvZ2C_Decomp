@@ -1,4 +1,4 @@
-"""Compact header lookup: decl.py <Class> [name ...] | --find <regex> [--in include|src] (replaces grep/sed/cat on headers)."""
+"""Compact header lookup: decl.py <Class> [name ...] | --find <regex> [--in include|src] (src = Decomp/<lib>/) (replaces grep/sed/cat on headers)."""
 
 import argparse
 import os
@@ -92,7 +92,7 @@ def find(pattern, where):
         # `Foo(` and the like: search the text as typed
         print(f'(not a regex: {e}; searching the plain text)')
         rx = re.compile(re.escape(pattern))
-    base = os.path.join(ROOT, where)
+    base = config.SRC if where == 'src' else os.path.join(ROOT, where)
     hits = 0
     for d, _, fs in os.walk(base):
         for f in sorted(fs):

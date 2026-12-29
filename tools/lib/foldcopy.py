@@ -47,7 +47,7 @@ def body_end(text, start):
 
 
 def src_defs():
-    """(class, method) -> (ret, params, const, body) for every out-of-line definition under src/."""
+    """(class, method) -> (ret, params, const, body) for every out-of-line definition of the library."""
     global _DEFS
     if _DEFS is not None:
         return _DEFS
@@ -58,7 +58,7 @@ def src_defs():
     except (OSError, EOFError, ValueError, TypeError):
         old = {}
     new, changed = {}, False
-    for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
+    for d, _, fs in os.walk(config.SRC):
         for f in fs:
             if not f.endswith('.cpp'):
                 continue
