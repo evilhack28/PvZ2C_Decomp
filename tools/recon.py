@@ -2,6 +2,7 @@
 
 import argparse
 import bisect
+import functools
 import json
 import os
 import re
@@ -60,12 +61,15 @@ def function_at(elf, va):
     return (None, va, size, bytes(code)) if code else None
 
 
+@functools.lru_cache(None)
 def find_header(cls):
     from lib import hdrindex
     rel = hdrindex.header_of(cls)  # cached index; the walk below only for what it misses
     if rel:
         return re.sub(r'^include/', '', rel)
-    for root, _, files in os.walk(config.HEADERS):
+    # the TV library keeps its headers next to its .cpp files: a few files, so look there before the 15,000 of include/
+    roots = [config.SRC] if config.TARGET_LIB.endswith('libxyTvControl64.so') else [config.HEADERS]
+    for root, _, files in (w for r in roots for w in os.walk(r)):
         for f in files:
             if not f.endswith('.h'):
                 continue

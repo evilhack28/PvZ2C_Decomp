@@ -252,7 +252,7 @@ if LIB == 'libxyTvControl64':
     # the game's flags; no stack protector in the code that works on the game, on in the JNI, log and cJSON code
     STATIC_LIB = ['-finline', '-fomit-frame-pointer', '-fno-lto', '-fno-fast-math', '-fno-data-sections', '-fsection-anchors']
     LIBRARY_FLAGS = {
-        'Decomp/libxyTvControl64/xyGameTvControl/': ['-fno-stack-protector', '-fno-fast-math'],
+        'Decomp/libxyTvControl64/xyGameTvControl/': ['-fno-stack-protector', '-fno-fast-math', '-fsigned-char', '-fno-data-sections', '-fsection-anchors'],
         'Decomp/libxyTvControl64/xyGameTvControl/ActivityThread.cpp': STATIC_LIB + ['-std=c++11', '-fsigned-char', '-fstack-protector-strong'],
         'Decomp/libxyTvControl64/xyGameTvControl/YTS.cpp': STATIC_LIB + ['-std=c++11', '-fsigned-char', '-fstack-protector-strong'],
         # static libraries built apart, with the NDK defaults and no LTO

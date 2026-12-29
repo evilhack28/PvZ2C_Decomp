@@ -5,6 +5,7 @@
 class InterfaceHand
 {
 public:
+	virtual ~InterfaceHand() = default;
 	virtual std::pair<double, double> GetHandPosCenter() = 0;
 	virtual std::pair<double, double> GetHandPosLeftTop() = 0;
 	virtual std::pair<double, double> GetHandSize() = 0;
