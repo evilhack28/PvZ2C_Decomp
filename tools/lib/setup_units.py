@@ -25,7 +25,8 @@ CLASSES = {
 }
 
 # class -> the file it shares with another class
-SHARED = {'MessageListener': 'KeyEventListener'}   # one static id counter for both (0xf9268)
+SHARED = {'MessageListener': 'KeyEventListener',   # one static id counter for both (0xf9268)
+          'spotify::jni::JavaClassLoader': 'JavaClassUtils'}   # a class inside that .cpp in the original source
 
 # functions outside a class: pattern on the demangled name -> file
 FREE = [

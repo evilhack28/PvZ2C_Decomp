@@ -210,10 +210,41 @@ def _page_copy(m, ops, pages):
     return True
 
 
+_SLOT = re.compile(r'(.+), \[sp(?:, #(\w+))?\]')
+_WIDTH = {'x': 8, 'd': 8, 'w': 4, 's': 4, 'q': 16}
+
+
+def _page_spill(m, ops, pages):
+    """An adrp page saved on the stack (`str x1, [sp, #0x98]` ... `ldr x0, [sp, #0x98]`): the reload holds it too.
+    Another write to the slot, a write through x29 or a change of sp forgets it."""
+    at = _SLOT.fullmatch(ops)
+    if at:
+        regs, off = at.group(1).split(', '), int(at.group(2) or '0', 0)
+        if m == 'ldr' and ('sp', off) in pages and regs[0][0] == 'x':
+            pages[regs[0]] = pages['sp', off]
+            return True
+        if m in ('str', 'stp', 'strb', 'strh'):
+            width = {'strb': 1, 'strh': 2}.get(m) or _WIDTH.get(regs[0][0], 16)
+            for key in [k for k in pages if k[0] == 'sp' and k[1] < off + width * len(regs) and off < k[1] + 8]:
+                del pages[key]
+            for i, reg in enumerate(regs):
+                if reg[0] == 'x' and reg in pages:
+                    pages['sp', off + i * width] = pages[reg]
+            return True
+        if m.startswith('ld'):
+            return False
+    if '[sp' in ops or ops.startswith('sp,') or (m.startswith('st') and '[x29' in ops):
+        for key in [k for k in pages if k[0] == 'sp']:
+            del pages[key]
+    return False
+
+
 def _page_step(ins, rel, pages):
     """The adrp-page effect of one instruction, as listing() applies it."""
     m, ops = ins.mnemonic, ins.op_str
-    if m == 'adrp':
+    if _page_spill(m, ops, pages):
+        pass
+    elif m == 'adrp':
         reg, imm = [x.strip() for x in ops.split(',')]
         pages[reg] = ('sym', rel[0], rel[2]) if rel else ('abs', _imm(imm) or 0, 0)
     elif _page_copy(m, ops, pages):
@@ -539,9 +570,21 @@ def _name(elf, addr):
 # checked against the NDK r10e libgnustl_static.a copy: every byte equal except
 # the words the .o relocates (std::endl<char>: 124 B, 6 reloc words, 2026-12-01).
 _STRIPPED_STL = {
-    0x535fdc8: '_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_',
-    0x6b49ed0: '_ZSt4cerr',
-}
+    'libSrc': {
+        0x535fdc8: '_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_',
+        0x6b49ed0: '_ZSt4cerr',
+    },
+    # 2026-12-29: the first by 29 NDK functions that load it; the tables word by word, with the functions
+    # and class names they point at (docs/files/JniHelpers.md).
+    'libxyTvControl64': {
+        0xfb510: '_ZNSs4_Rep20_S_empty_rep_storageE',
+        0xf38f0: '_ZTVSt9basic_iosIcSt11char_traitsIcEE',
+        0xf3e40: '_ZTTSt18basic_stringstreamIcSt11char_traitsIcESaIcEE',
+        0xf3e90: '_ZTVSt18basic_stringstreamIcSt11char_traitsIcESaIcEE',
+        0xf3f10: '_ZTVSt15basic_streambufIcSt11char_traitsIcEE',
+        0xf6e40: '_ZTVSt15basic_stringbufIcSt11char_traitsIcESaIcEE',
+    },
+}[config.LIB]
 
 
 def _pointee(elf, slot):

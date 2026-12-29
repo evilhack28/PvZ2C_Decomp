@@ -208,7 +208,7 @@ def _linked(source, done):
         return done
     tmp = obj + '.so'
     try:
-        r = run([config.GXX, *config.cxxflags(source), obj, *config.LINK_FLAGS, '-o', tmp],
+        r = run([config.GXX, *config.cxxflags(source), '-x', 'none', obj, *config.LINK_FLAGS, '-o', tmp],
                 capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0:
             return _fail(obj, obj[:-2] + '.d', r.stderr)

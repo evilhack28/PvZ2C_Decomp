@@ -250,10 +250,15 @@ LINK_FLAGS = []       # a lib that sets these is compared after a link, see fast
 
 if LIB == 'libxyTvControl64':
     # the game's flags; no stack protector in the code that works on the game, on in the JNI, log and cJSON code
+    STATIC_LIB = ['-finline', '-fomit-frame-pointer', '-fno-lto', '-fno-fast-math', '-fno-data-sections', '-fsection-anchors']
     LIBRARY_FLAGS = {
-        'Decomp/libxyTvControl64/xyGameTvControl/': ['-fno-stack-protector'],
-        'Decomp/libxyTvControl64/xyGameTvControl/ActivityThread.cpp': ['-fstack-protector-strong'],
-        'Decomp/libxyTvControl64/xyGameTvControl/YTS.cpp': ['-fstack-protector-strong'],
+        'Decomp/libxyTvControl64/xyGameTvControl/': ['-fno-stack-protector', '-fno-fast-math'],
+        'Decomp/libxyTvControl64/xyGameTvControl/ActivityThread.cpp': STATIC_LIB + ['-std=c++11', '-fsigned-char', '-fstack-protector-strong'],
+        'Decomp/libxyTvControl64/xyGameTvControl/YTS.cpp': STATIC_LIB + ['-std=c++11', '-fsigned-char', '-fstack-protector-strong'],
+        # static libraries built apart, with the NDK defaults and no LTO
+        'Decomp/libxyTvControl64/ThirdParty/': STATIC_LIB,
+        'Decomp/libxyTvControl64/ThirdParty/cJSON/': AS_C,
+        'Decomp/libxyTvControl64/ThirdParty/JniHelpers/': ['-std=c++11', '-fsigned-char'],
     }
     # the original was link-time optimized: each file is linked on its own the same way, then compared
     CXXFLAGS = CXXFLAGS + ['-flto']
