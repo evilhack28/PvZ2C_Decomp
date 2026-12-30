@@ -53,6 +53,30 @@ static CachedUIResourcePtr<Sexy::Image> IMAGE_UI_GENERIC_CHECK("IMAGE_UI_GENERIC
 
 /////////////// Lifecycle ///////////////
 
+ControlWidget::ControlWidget()
+{
+	mFlag = 1;
+	mStartTick = 1;
+	mConfigView = nullptr;
+	mHandWidget = nullptr;
+	mTick = 0;
+	mIsTVOpt = true;
+	mIsBackPause = false;
+	mIsSunBombOnClick = false;
+	mIsCamelMinigame = false;
+	mLastDropPID = 0;
+	mDraged = nullptr;
+	mScaleX = 1.0;
+	mScaleY = 1.0;
+	mTipsShown.reset();
+	mInited = false;
+	mRecordNum = "";
+
+	mDispatch = Dispatch::GetInstance();
+	mDispatch->AddKeyEventListener(new KeyEventListener(std::bind(&ControlWidget::OnKeyEvent, this, std::placeholders::_1, std::placeholders::_2)));
+	mDispatch->AddMessageListener(new MessageListener(std::bind(&ControlWidget::OnMessageEvent, this, std::placeholders::_1)));
+}
+
 ControlWidget::~ControlWidget()
 {
 	YTS::XYLOGI("ControlWidget::~ControlWidget()");
@@ -328,6 +352,44 @@ void ControlWidget::UpdateSpecial()
 					mZombies.push_back(zombie);
 			}
 		}
+	}
+}
+
+void ControlWidget::AutoCollect()
+{
+	if (gLawnApp == nullptr)
+		return;
+	Board* board = gLawnApp->m_board;
+	if (board == nullptr)
+		return;
+
+	for (RtDbTable::Iterator it = PVZDB::GetInstance().GetObjectIteratorForTable(PVZDB::TABLE_COLLECTABLES); it; ++it)
+	{
+		BoardEntity* entity = RtWeakPtr<RtObject>(*it)->Cast<BoardEntity>();
+		if (entity == nullptr)
+			continue;
+
+		Collectable* collectable = entity->Cast<Collectable>();
+		CollectableSun* sun = entity->Cast<CollectableSun>();
+		if (!mIsSunBombOnClick)
+			mIsSunBombOnClick = sun && sun->GetSunType() == CollectableSun::SUN_BOMB;
+
+		if (collectable)
+			if (mTick % 30 == 0)
+				if (!(sun && sun->GetSunType() == CollectableSun::SUN_BOMB))
+				{
+					collectable->TryToCollect();
+					continue;
+				}
+		CollectablePlantfood* plantfood = entity->Cast<CollectablePlantfood>();
+		if (plantfood)
+			if (mTick % 10 == 0)
+			{
+				uint8 count = board->GetPlantfoodCount();
+				uint8 max = count != 0 ? board->GetPlantfoodMax() : 0;
+				if (count == 0 || count == max - 1)
+					plantfood->TryToCollect();
+			}
 	}
 }
 
