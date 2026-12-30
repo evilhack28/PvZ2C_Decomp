@@ -43,6 +43,8 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <EAText/EATextLayout.h>
 #include <EAText/EATextOutlineFont.h>
 #include <coreallocator/icoreallocator_interface.h>
+#include <EAStdC/EAString.h>
+#include <EASTL/string.h>
 #include EA_ASSERT_HEADER
 
 #if EATEXT_LAYOUT_ENABLED
@@ -56,6 +58,24 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     #include <freetype/internal/internal.h>
     #include <freetype/internal/ftobjs.h>
 #endif
+
+namespace EA
+{
+    namespace Text
+    {
+        static eastl::basic_string<char16_t> gText16Buffer;
+
+        const char16_t* Text32PtrToText16Ptr(const wchar_t* pText32)
+        {
+            if(gText16Buffer.capacity() == 0)
+                gText16Buffer.resize(1024);
+
+            static eastl::basic_string<char16_t> sText16;
+            EA::StdC::Strlcpy(sText16, pText32);
+            return sText16.c_str();
+        }
+    }
+}
 
 namespace EA
 {
@@ -401,7 +421,14 @@ EATEXT_API void Shutdown()
         {
             static const Layout* gpDefaultLayout = NULL;
 
-            const Layout* GetDefaultLayout(bool bCreateIfNotFound);
+            const Layout* GetDefaultLayout(bool bCreateIfNotFound)
+            {
+                static const Layout sDefaultLayout;
+
+                if(!gpDefaultLayout && bCreateIfNotFound)
+                    gpDefaultLayout = &sDefaultLayout;
+                return gpDefaultLayout;
+            }
 
             const Layout* SetDefaultLayout(const Layout* pLayout)
             {

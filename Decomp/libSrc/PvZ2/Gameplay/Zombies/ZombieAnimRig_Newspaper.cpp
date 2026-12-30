@@ -17,6 +17,34 @@ ZombieAnimRig_Newspaper::~ZombieAnimRig_Newspaper()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Newspaper::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_skull",
+		"zombie_jaw",
+		"_zombie_glasses",
+		"_zombie_hair",
+		"zombie_brow");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Newspaper::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_arm_outer_lower",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02",
+		"zombie_hand_outer_03",
+		"_zombie_newspaper_hand");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Newspaper::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_arm_outer_upper", "zombie_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Newspaper);

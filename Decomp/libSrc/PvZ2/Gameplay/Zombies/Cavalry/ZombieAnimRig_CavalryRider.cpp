@@ -17,6 +17,57 @@ ZombieAnimRig_CavalryRider::~ZombieAnimRig_CavalryRider()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_skull", "zombie_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_arm_outer_lower", "zombie_hand_outer_01");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getFlagHandLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "FIXME, 0 size array");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getNoFlagHandLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "FIXME, 0 size array");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getConeLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_armor_cone_norm",
+		"zombie_armor_cone_damage_01",
+		"zombie_armor_cone_damage_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getBucketLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_armor_bucket_norm",
+		"zombie_armor_bucket_damage_01",
+		"zombie_armor_bucket_damage_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_CavalryRider::getCrownLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_armor_crown_norm",
+		"zombie_armor_crown_damage_01",
+		"zombie_armor_crown_damage_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_CavalryRider);

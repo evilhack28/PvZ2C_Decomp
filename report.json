@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-30T00:53:29+00:00",
+  "generated": "2026-12-30T01:57:41+00:00",
   "measures": {
     "total_functions": 148529,
-    "matched_functions": 55538,
-    "matched_functions_percent": 37.39,
+    "matched_functions": 55965,
+    "matched_functions_percent": 37.68,
     "total_code": 23404532,
-    "matched_code": 6439936,
-    "matched_code_percent": 27.52,
-    "fuzzy_match_percent": 28.08,
-    "started_units": 3504,
+    "matched_code": 6569964,
+    "matched_code_percent": 28.07,
+    "fuzzy_match_percent": 28.62,
+    "started_units": 3505,
     "total_units": 7929,
-    "started_code": 14282384,
-    "started_matched_code": 6439936,
-    "started_percent": 45.09,
+    "started_code": 14282496,
+    "started_matched_code": 6569964,
+    "started_percent": 46.0,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -20,17 +20,17 @@
   "libs": {
     "libSrc": {
       "total_functions": 147851,
-      "matched_functions": 54881,
-      "matched_functions_percent": 37.12,
+      "matched_functions": 55308,
+      "matched_functions_percent": 37.41,
       "total_code": 23219836,
-      "matched_code": 6292236,
-      "matched_code_percent": 27.1,
-      "fuzzy_match_percent": 27.67,
-      "started_units": 3475,
+      "matched_code": 6422264,
+      "matched_code_percent": 27.66,
+      "fuzzy_match_percent": 28.21,
+      "started_units": 3476,
       "total_units": 7900,
-      "started_code": 14097688,
-      "started_matched_code": 6292236,
-      "started_percent": 44.63,
+      "started_code": 14097800,
+      "started_matched_code": 6422264,
+      "started_percent": 45.56,
       "unplaced_functions": 0,
       "unplaced_code": 0,
       "compile_failures": 0
@@ -6015,12 +6015,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Core/Factories/DataPersistorObjectsFactory.cpp",
       "total_code": 756,
-      "matched_code": 628,
-      "matched_code_percent": 83.07,
+      "matched_code": 756,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 11,
-      "matched_functions_percent": 91.67,
-      "fuzzy_match_percent": 99.47,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "DataPersistorObjectsFactory::DataPersistorObjectsFactory",
@@ -6037,8 +6037,8 @@
         {
           "name": "ICloudWrapperFactory::CreateInstance",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 96.88
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "DataPersistorObjectsFactory::~DataPersistorObjectsFactory",
@@ -6099,18 +6099,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Core/Factories/PinataStyleChooserFactory.cpp",
       "total_code": 188,
-      "matched_code": 60,
-      "matched_code_percent": 31.91,
+      "matched_code": 188,
+      "matched_code_percent": 100.0,
       "total_functions": 7,
-      "matched_functions": 6,
-      "matched_functions_percent": 85.71,
-      "fuzzy_match_percent": 97.87,
+      "matched_functions": 7,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "PinataStyleChooserFactory::GetInstance",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 96.88
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PinataStyleChooserFactory::PinataStyleChooserFactory",
@@ -6321,24 +6321,24 @@
     {
       "name": "Decomp/libSrc/PvZ2/Core/Factories/StandaloneEffectFactory.cpp",
       "total_code": 516,
-      "matched_code": 236,
-      "matched_code_percent": 45.74,
+      "matched_code": 516,
+      "matched_code_percent": 100.0,
       "total_functions": 10,
-      "matched_functions": 8,
-      "matched_functions_percent": 80.0,
-      "fuzzy_match_percent": 98.45,
+      "matched_functions": 10,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "StandaloneEffectFactory::GetEffectsTableFactory",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 97.14
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffectFactory::GetOutsideOfTableFactory",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 97.14
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "StandaloneEffectFactory::CreateCenteredScreenSpaceEffectPopAnim",
@@ -67525,12 +67525,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Data/LocalProfileSaveData.cpp",
       "total_code": 7604,
-      "matched_code": 6000,
-      "matched_code_percent": 78.91,
+      "matched_code": 6376,
+      "matched_code_percent": 83.85,
       "total_functions": 76,
-      "matched_functions": 71,
-      "matched_functions_percent": 93.42,
-      "fuzzy_match_percent": 96.76,
+      "matched_functions": 72,
+      "matched_functions_percent": 94.74,
+      "fuzzy_match_percent": 96.81,
       "functions": [
         {
           "name": "LocalProfileSaveData::GetProfilePicture",
@@ -67553,8 +67553,8 @@
         {
           "name": "LocalProfileSaveData::GetOrCreateLocalProfileData",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 98.94
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "LocalProfileSaveData::GetPlantWarsLevelTeamData",
@@ -91081,12 +91081,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Data/Properties/ArcadePropertySheet.cpp",
       "total_code": 8968,
-      "matched_code": 5716,
-      "matched_code_percent": 63.74,
+      "matched_code": 6580,
+      "matched_code_percent": 73.37,
       "total_functions": 74,
-      "matched_functions": 57,
-      "matched_functions_percent": 77.03,
-      "fuzzy_match_percent": 77.83,
+      "matched_functions": 60,
+      "matched_functions_percent": 81.08,
+      "fuzzy_match_percent": 78.05,
       "functions": [
         {
           "name": "ArcadePropertySheet::StaticClassInit",
@@ -91127,32 +91127,32 @@
         {
           "name": "ArcadePropertySheet::GetLevelByID",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 98.61
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ArcadePropertySheet::GetLevelPackByID",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 98.61
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ArcadePropertySheet::GetLevelPackByLevelID",
           "size": 288,
-          "matched": false,
-          "fuzzy_match_percent": 98.61
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ArcadePropertySheet::GetModeByLevelID",
           "size": 272,
           "matched": false,
-          "fuzzy_match_percent": 75.71
+          "fuzzy_match_percent": 77.14
         },
         {
           "name": "ArcadePropertySheet::GetModeByLevelPackID",
           "size": 272,
           "matched": false,
-          "fuzzy_match_percent": 75.71
+          "fuzzy_match_percent": 77.14
         },
         {
           "name": "ArcadePropertySheetHelpers::ArcadeMode::ContainsLevelID",
@@ -369155,12 +369155,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Misc/Throttles.cpp",
       "total_code": 1496,
-      "matched_code": 1352,
-      "matched_code_percent": 90.37,
+      "matched_code": 1496,
+      "matched_code_percent": 100.0,
       "total_functions": 11,
-      "matched_functions": 10,
-      "matched_functions_percent": 90.91,
-      "fuzzy_match_percent": 99.73,
+      "matched_functions": 11,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Throttles::GetDeltaIntervalInS",
@@ -369189,8 +369189,8 @@
         {
           "name": "Throttles::GetInstance",
           "size": 144,
-          "matched": false,
-          "fuzzy_match_percent": 97.22
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Throttles::WorldIsDisabled",
@@ -423484,24 +423484,24 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Plants/PlantAnimRig_Dartichoke.cpp",
       "total_code": 2616,
-      "matched_code": 1300,
-      "matched_code_percent": 49.69,
+      "matched_code": 2192,
+      "matched_code_percent": 83.79,
       "total_functions": 21,
-      "matched_functions": 17,
-      "matched_functions_percent": 80.95,
-      "fuzzy_match_percent": 49.69,
+      "matched_functions": 19,
+      "matched_functions_percent": 90.48,
+      "fuzzy_match_percent": 83.79,
       "functions": [
         {
           "name": "PlantAnimRig_Dartichoke::getFullAmmoLayerNames",
           "size": 544,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PlantAnimRig_Dartichoke::getHalfAmmoLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "PlantAnimRig_Dartichoke::getEmptyAmmoLayerNames",
@@ -585616,30 +585616,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Ballet/ZombieAnimRig_Ballet.cpp",
       "total_code": 2008,
-      "matched_code": 576,
-      "matched_code_percent": 28.69,
+      "matched_code": 1620,
+      "matched_code_percent": 80.68,
       "total_functions": 16,
-      "matched_functions": 7,
-      "matched_functions_percent": 43.75,
-      "fuzzy_match_percent": 28.69,
+      "matched_functions": 10,
+      "matched_functions_percent": 62.5,
+      "fuzzy_match_percent": 80.68,
       "functions": [
         {
           "name": "ZombieAnimRig_Ballet::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ballet::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ballet::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ballet::getDieAnimationName",
@@ -586210,12 +586210,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Basic/ZombieAnimRig_Basic.cpp",
       "total_code": 3288,
-      "matched_code": 572,
-      "matched_code_percent": 17.4,
+      "matched_code": 816,
+      "matched_code_percent": 24.82,
       "total_functions": 40,
-      "matched_functions": 22,
-      "matched_functions_percent": 55.0,
-      "fuzzy_match_percent": 24.57,
+      "matched_functions": 23,
+      "matched_functions_percent": 57.5,
+      "fuzzy_match_percent": 24.82,
       "functions": [
         {
           "name": "ZombieAnimRig_Basic::SetLayerVisibilityForCurrentState",
@@ -586244,8 +586244,8 @@
         {
           "name": "ZombieAnimRig_Basic::getEmptyLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 96.72
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Basic::getHelmLayerNames",
@@ -586588,42 +586588,42 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Beach/ZombieAnimRig_BeachBasic.cpp",
       "total_code": 2468,
-      "matched_code": 564,
-      "matched_code_percent": 22.85,
+      "matched_code": 2332,
+      "matched_code_percent": 94.49,
       "total_functions": 16,
-      "matched_functions": 10,
-      "matched_functions_percent": 62.5,
-      "fuzzy_match_percent": 22.85,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 94.49,
       "functions": [
         {
           "name": "ZombieAnimRig_BeachBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachBasic::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachBasic::StaticClassInit",
@@ -586780,30 +586780,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Beach/ZombieAnimRig_BeachFlag.cpp",
       "total_code": 1412,
-      "matched_code": 396,
-      "matched_code_percent": 28.05,
+      "matched_code": 1412,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 13,
-      "matched_functions_percent": 81.25,
-      "fuzzy_match_percent": 28.05,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_BeachFlag::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachFlag::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachFlag::StaticGetClass",
@@ -586888,36 +586888,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Beach/ZombieAnimRig_BeachShell.cpp",
       "total_code": 3828,
-      "matched_code": 716,
-      "matched_code_percent": 18.7,
+      "matched_code": 2136,
+      "matched_code_percent": 55.8,
       "total_functions": 28,
-      "matched_functions": 12,
-      "matched_functions_percent": 42.86,
-      "fuzzy_match_percent": 18.7,
+      "matched_functions": 16,
+      "matched_functions_percent": 57.14,
+      "fuzzy_match_percent": 55.8,
       "functions": [
         {
           "name": "ZombieAnimRig_BeachShell::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachShell::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachShell::GetShellLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachShell::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachShell::PlayLostShell",
@@ -587068,30 +587068,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Beach/ZombieAnimRig_BeachSnorkel.cpp",
       "total_code": 2708,
-      "matched_code": 464,
-      "matched_code_percent": 17.13,
+      "matched_code": 1592,
+      "matched_code_percent": 58.79,
       "total_functions": 21,
-      "matched_functions": 9,
-      "matched_functions_percent": 42.86,
-      "fuzzy_match_percent": 17.13,
+      "matched_functions": 12,
+      "matched_functions_percent": 57.14,
+      "fuzzy_match_percent": 58.79,
       "functions": [
         {
           "name": "ZombieAnimRig_BeachSnorkel::getArmLayerNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSnorkel::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSnorkel::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSnorkel::onUpdate",
@@ -587206,24 +587206,24 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Beach/ZombieAnimRig_BeachSurfer.cpp",
       "total_code": 3516,
-      "matched_code": 588,
-      "matched_code_percent": 16.72,
+      "matched_code": 1800,
+      "matched_code_percent": 51.19,
       "total_functions": 23,
-      "matched_functions": 11,
-      "matched_functions_percent": 47.83,
-      "fuzzy_match_percent": 16.72,
+      "matched_functions": 14,
+      "matched_functions_percent": 60.87,
+      "fuzzy_match_percent": 51.19,
       "functions": [
         {
           "name": "ZombieAnimRig_BeachSurfer::getHeadLayerNames",
           "size": 516,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSurfer::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSurfer::UpdateSurfboardDamageState",
@@ -587234,8 +587234,8 @@
         {
           "name": "ZombieAnimRig_BeachSurfer::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BeachSurfer::PlaySlam",
@@ -588910,30 +588910,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Bull/ZombieAnimRig_BullRider.cpp",
       "total_code": 2992,
-      "matched_code": 1180,
-      "matched_code_percent": 39.44,
+      "matched_code": 2196,
+      "matched_code_percent": 73.4,
       "total_functions": 23,
-      "matched_functions": 16,
-      "matched_functions_percent": 69.57,
-      "fuzzy_match_percent": 39.44,
+      "matched_functions": 19,
+      "matched_functions_percent": 82.61,
+      "fuzzy_match_percent": 73.4,
       "functions": [
         {
           "name": "ZombieAnimRig_BullRider::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BullRider::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BullRider::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_BullRider::PlayBonk",
@@ -593086,36 +593086,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Cavalry/ZombieAnimRig_CavalryRider.cpp",
       "total_code": 4252,
-      "matched_code": 1292,
-      "matched_code_percent": 30.39,
+      "matched_code": 3536,
+      "matched_code_percent": 83.16,
       "total_functions": 27,
-      "matched_functions": 17,
-      "matched_functions_percent": 62.96,
-      "fuzzy_match_percent": 30.39,
+      "matched_functions": 24,
+      "matched_functions_percent": 88.89,
+      "fuzzy_match_percent": 83.16,
       "functions": [
         {
           "name": "ZombieAnimRig_CavalryRider::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getCrownLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getArmReplacementPairNames",
@@ -593126,20 +593126,20 @@
         {
           "name": "ZombieAnimRig_CavalryRider::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CavalryRider::PlayLand",
@@ -594406,24 +594406,24 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Childrensday/ZombieAnimRig_ChildrensdayBasic.cpp",
       "total_code": 1412,
-      "matched_code": 564,
-      "matched_code_percent": 39.94,
+      "matched_code": 1232,
+      "matched_code_percent": 87.25,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 39.94,
+      "matched_functions": 12,
+      "matched_functions_percent": 92.31,
+      "fuzzy_match_percent": 87.25,
       "functions": [
         {
           "name": "ZombieAnimRig_ChildrensdayBasic::getFlagHandLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ChildrensdayBasic::getNoFlagHandLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ChildrensdayBasic::StaticClassInit",
@@ -594496,18 +594496,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Childrensday/ZombieAnimRig_ChildrensdayBucket.cpp",
       "total_code": 912,
-      "matched_code": 564,
-      "matched_code_percent": 61.84,
+      "matched_code": 912,
+      "matched_code_percent": 100.0,
       "total_functions": 11,
-      "matched_functions": 10,
-      "matched_functions_percent": 90.91,
-      "fuzzy_match_percent": 99.12,
+      "matched_functions": 11,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_ChildrensdayBucket::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 97.7
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ChildrensdayBucket::StaticClassInit",
@@ -595018,12 +595018,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Cowboy/ZombieAnimRig_CowboyBasic.cpp",
       "total_code": 3876,
-      "matched_code": 388,
-      "matched_code_percent": 10.01,
+      "matched_code": 2312,
+      "matched_code_percent": 59.65,
       "total_functions": 21,
-      "matched_functions": 9,
-      "matched_functions_percent": 42.86,
-      "fuzzy_match_percent": 10.01,
+      "matched_functions": 15,
+      "matched_functions_percent": 71.43,
+      "fuzzy_match_percent": 59.65,
       "functions": [
         {
           "name": "ZombieAnimRig_CowboyBasic::onAnimSequenceContinued",
@@ -595034,20 +595034,20 @@
         {
           "name": "ZombieAnimRig_CowboyBasic::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::getArmReplacementPairNames",
@@ -595058,20 +595058,20 @@
         {
           "name": "ZombieAnimRig_CowboyBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyBasic::SetLayerVisibilityForCurrentState",
@@ -595156,48 +595156,48 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Cowboy/ZombieAnimRig_CowboyFlag.cpp",
       "total_code": 2344,
-      "matched_code": 380,
-      "matched_code_percent": 16.21,
+      "matched_code": 2100,
+      "matched_code_percent": 89.59,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.21,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 89.59,
       "functions": [
         {
           "name": "ZombieAnimRig_CowboyFlag::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CowboyFlag::getNoFlagHandLayerNames",
@@ -595858,30 +595858,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/DarkWizard/ZombieAnimRig_DarkWizard.cpp",
       "total_code": 1844,
-      "matched_code": 604,
-      "matched_code_percent": 32.75,
+      "matched_code": 1620,
+      "matched_code_percent": 87.85,
       "total_functions": 14,
-      "matched_functions": 10,
-      "matched_functions_percent": 71.43,
-      "fuzzy_match_percent": 32.75,
+      "matched_functions": 13,
+      "matched_functions_percent": 92.86,
+      "fuzzy_match_percent": 87.85,
       "functions": [
         {
           "name": "ZombieAnimRig_DarkWizard::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkWizard::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkWizard::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkWizard::StartBigCasting",
@@ -596644,54 +596644,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Dinosaur/ZombieAnimRig_DinoBasic.cpp",
       "total_code": 4176,
-      "matched_code": 564,
-      "matched_code_percent": 13.51,
+      "matched_code": 3308,
+      "matched_code_percent": 79.21,
       "total_functions": 21,
-      "matched_functions": 10,
-      "matched_functions_percent": 47.62,
-      "fuzzy_match_percent": 13.51,
+      "matched_functions": 17,
+      "matched_functions_percent": 80.95,
+      "fuzzy_match_percent": 79.21,
       "functions": [
         {
           "name": "ZombieAnimRig_DinoBasic::getFlagHandLayerNames",
           "size": 544,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getNoFlagHandLayerNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getCrownLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBasic::getArmReplacementPairNames",
@@ -596782,30 +596782,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Dinosaur/ZombieAnimRig_DinoBully.cpp",
       "total_code": 1668,
-      "matched_code": 564,
-      "matched_code_percent": 33.81,
+      "matched_code": 1668,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 33.81,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_DinoBully::getHeadLayerNames",
           "size": 396,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBully::getArmLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBully::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DinoBully::StaticClassInit",
@@ -597916,30 +597916,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesArcade.cpp",
       "total_code": 1580,
-      "matched_code": 564,
-      "matched_code_percent": 35.7,
+      "matched_code": 1580,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 35.7,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesArcade::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesArcade::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesArcade::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesArcade::StaticClassInit",
@@ -598006,42 +598006,42 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesBasic.cpp",
       "total_code": 3412,
-      "matched_code": 564,
-      "matched_code_percent": 16.53,
+      "matched_code": 2904,
+      "matched_code_percent": 85.11,
       "total_functions": 18,
-      "matched_functions": 10,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 16.53,
+      "matched_functions": 16,
+      "matched_functions_percent": 88.89,
+      "fuzzy_match_percent": 85.11,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesBasic::getFlagHandLayerNames",
           "size": 544,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::getNoFlagHandLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::getArmReplacementPairNames",
@@ -598052,8 +598052,8 @@
         {
           "name": "ZombieAnimRig_EightiesBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBasic::PlayTentAnimation",
@@ -598126,30 +598126,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesBass.cpp",
       "total_code": 2336,
-      "matched_code": 580,
-      "matched_code_percent": 24.83,
+      "matched_code": 1652,
+      "matched_code_percent": 70.72,
       "total_functions": 17,
-      "matched_functions": 10,
-      "matched_functions_percent": 58.82,
-      "fuzzy_match_percent": 24.83,
+      "matched_functions": 13,
+      "matched_functions_percent": 76.47,
+      "fuzzy_match_percent": 70.72,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesBass::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBass::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBass::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBass::PlayFalling",
@@ -598240,12 +598240,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesBoombox.cpp",
       "total_code": 2676,
-      "matched_code": 384,
-      "matched_code_percent": 14.35,
+      "matched_code": 1400,
+      "matched_code_percent": 52.32,
       "total_functions": 17,
-      "matched_functions": 9,
-      "matched_functions_percent": 52.94,
-      "fuzzy_match_percent": 14.35,
+      "matched_functions": 12,
+      "matched_functions_percent": 70.59,
+      "fuzzy_match_percent": 52.32,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesBoombox::StaticClassInit",
@@ -598256,20 +598256,20 @@
         {
           "name": "ZombieAnimRig_EightiesBoombox::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBoombox::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBoombox::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBoombox::GetHeadOffset",
@@ -598354,30 +598354,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesBreakDancer.cpp",
       "total_code": 2564,
-      "matched_code": 572,
-      "matched_code_percent": 22.31,
+      "matched_code": 1616,
+      "matched_code_percent": 63.03,
       "total_functions": 20,
-      "matched_functions": 10,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 22.31,
+      "matched_functions": 13,
+      "matched_functions_percent": 65.0,
+      "fuzzy_match_percent": 63.03,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesBreakDancer::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBreakDancer::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBreakDancer::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesBreakDancer::SpinIntro",
@@ -598558,30 +598558,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesGlitter.cpp",
       "total_code": 1636,
-      "matched_code": 564,
-      "matched_code_percent": 34.47,
+      "matched_code": 1636,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 34.47,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesGlitter::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesGlitter::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesGlitter::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesGlitter::StaticClassInit",
@@ -598762,30 +598762,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Eighties/ZombieAnimRig_EightiesPunk.cpp",
       "total_code": 1964,
-      "matched_code": 572,
-      "matched_code_percent": 29.12,
+      "matched_code": 1672,
+      "matched_code_percent": 85.13,
       "total_functions": 17,
-      "matched_functions": 10,
-      "matched_functions_percent": 58.82,
-      "fuzzy_match_percent": 29.12,
+      "matched_functions": 13,
+      "matched_functions_percent": 76.47,
+      "fuzzy_match_percent": 85.13,
       "functions": [
         {
           "name": "ZombieAnimRig_EightiesPunk::getArmLayerNames",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesPunk::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesPunk::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EightiesPunk::StaticClassInit",
@@ -602068,54 +602068,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Fairy/ZombieAnimRig_FairyTaleBasic.cpp",
       "total_code": 2636,
-      "matched_code": 380,
-      "matched_code_percent": 14.42,
+      "matched_code": 2636,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 14.42,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleBasic::StaticGetClass",
@@ -602176,18 +602176,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Fairy/ZombieAnimRig_FairyTaleFlag.cpp",
       "total_code": 2344,
-      "matched_code": 380,
-      "matched_code_percent": 16.21,
+      "matched_code": 2024,
+      "matched_code_percent": 86.35,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.21,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 86.35,
       "functions": [
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getArmReplacementPairNames",
@@ -602198,32 +602198,32 @@
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleFlag::StaticGetClass",
@@ -602446,30 +602446,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Fairy/ZombieAnimRig_FairyTaleWitch.cpp",
       "total_code": 1620,
-      "matched_code": 604,
-      "matched_code_percent": 37.28,
+      "matched_code": 1620,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 37.28,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_FairyTaleWitch::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleWitch::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleWitch::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FairyTaleWitch::StartCasting",
@@ -603526,36 +603526,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Future/ZombieAnimRig_FutureBasic.cpp",
       "total_code": 2864,
-      "matched_code": 564,
-      "matched_code_percent": 19.69,
+      "matched_code": 2544,
+      "matched_code_percent": 88.83,
       "total_functions": 17,
-      "matched_functions": 10,
-      "matched_functions_percent": 58.82,
-      "fuzzy_match_percent": 19.69,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 88.83,
       "functions": [
         {
           "name": "ZombieAnimRig_FutureBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::getArmReplacementPairNames",
@@ -603566,14 +603566,14 @@
         {
           "name": "ZombieAnimRig_FutureBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureBasic::StaticClassInit",
@@ -603640,18 +603640,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Future/ZombieAnimRig_FutureFlag.cpp",
       "total_code": 2372,
-      "matched_code": 380,
-      "matched_code_percent": 16.02,
+      "matched_code": 2052,
+      "matched_code_percent": 86.51,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.02,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 86.51,
       "functions": [
         {
           "name": "ZombieAnimRig_FutureFlag::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::getArmReplacementPairNames",
@@ -603662,32 +603662,32 @@
         {
           "name": "ZombieAnimRig_FutureFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureFlag::StaticGetClass",
@@ -603862,36 +603862,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Future/ZombieAnimRig_FutureJetpack.cpp",
       "total_code": 3436,
-      "matched_code": 736,
-      "matched_code_percent": 21.42,
+      "matched_code": 2548,
+      "matched_code_percent": 74.16,
       "total_functions": 21,
-      "matched_functions": 11,
-      "matched_functions_percent": 52.38,
-      "fuzzy_match_percent": 21.42,
+      "matched_functions": 15,
+      "matched_functions_percent": 71.43,
+      "fuzzy_match_percent": 74.16,
       "functions": [
         {
           "name": "ZombieAnimRig_FutureJetpack::getDiscoLayerNames",
           "size": 740,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureJetpack::getHeadLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureJetpack::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureJetpack::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureJetpack::PlayDropIn",
@@ -604000,12 +604000,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Future/ZombieAnimRig_FutureProtector.cpp",
       "total_code": 2744,
-      "matched_code": 564,
-      "matched_code_percent": 20.55,
+      "matched_code": 1608,
+      "matched_code_percent": 58.6,
       "total_functions": 18,
-      "matched_functions": 10,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 20.55,
+      "matched_functions": 13,
+      "matched_functions_percent": 72.22,
+      "fuzzy_match_percent": 58.6,
       "functions": [
         {
           "name": "ZombieAnimRig_FutureProtector::SetDamageState",
@@ -604016,20 +604016,20 @@
         {
           "name": "ZombieAnimRig_FutureProtector::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureProtector::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureProtector::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_FutureProtector::ActivateShield",
@@ -605590,30 +605590,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Heian/ZombieAnimRig_HeianAkinndo.cpp",
       "total_code": 2208,
-      "matched_code": 380,
-      "matched_code_percent": 17.21,
+      "matched_code": 1396,
+      "matched_code_percent": 63.22,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 17.21,
+      "matched_functions": 12,
+      "matched_functions_percent": 75.0,
+      "fuzzy_match_percent": 63.22,
       "functions": [
         {
           "name": "ZombieAnimRig_HeianAkinndo::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianAkinndo::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianAkinndo::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianAkinndo::StopPowerSuck",
@@ -605698,54 +605698,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Heian/ZombieAnimRig_HeianBasic.cpp",
       "total_code": 2608,
-      "matched_code": 380,
-      "matched_code_percent": 14.57,
+      "matched_code": 2608,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 14.57,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_HeianBasic::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianBasic::StaticGetClass",
@@ -605806,18 +605806,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Heian/ZombieAnimRig_HeianFlag.cpp",
       "total_code": 2344,
-      "matched_code": 380,
-      "matched_code_percent": 16.21,
+      "matched_code": 2024,
+      "matched_code_percent": 86.35,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.21,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 86.35,
       "functions": [
         {
           "name": "ZombieAnimRig_HeianFlag::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::getArmReplacementPairNames",
@@ -605828,32 +605828,32 @@
         {
           "name": "ZombieAnimRig_HeianFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianFlag::StaticGetClass",
@@ -606112,30 +606112,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Heian/ZombieAnimRig_HeianSushi.cpp",
       "total_code": 2092,
-      "matched_code": 676,
-      "matched_code_percent": 32.31,
+      "matched_code": 1692,
+      "matched_code_percent": 80.88,
       "total_functions": 16,
-      "matched_functions": 10,
-      "matched_functions_percent": 62.5,
-      "fuzzy_match_percent": 32.31,
+      "matched_functions": 13,
+      "matched_functions_percent": 81.25,
+      "fuzzy_match_percent": 80.88,
       "functions": [
         {
           "name": "ZombieAnimRig_HeianSushi::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianSushi::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianSushi::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_HeianSushi::PlayTossAnim",
@@ -607768,36 +607768,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/IceAge/ZombieAnimRig_IceAgeBasic.cpp",
       "total_code": 3000,
-      "matched_code": 380,
-      "matched_code_percent": 12.67,
+      "matched_code": 2680,
+      "matched_code_percent": 89.33,
       "total_functions": 17,
-      "matched_functions": 9,
-      "matched_functions_percent": 52.94,
-      "fuzzy_match_percent": 12.67,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 89.33,
       "functions": [
         {
           "name": "ZombieAnimRig_IceAgeBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getIceBlockLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getArmReplacementPairNames",
@@ -607808,20 +607808,20 @@
         {
           "name": "ZombieAnimRig_IceAgeBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_IceAgeBasic::StaticGetClass",
@@ -610474,42 +610474,42 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/LostCity/ZombieAnimRig_LostCityBasic.cpp",
       "total_code": 2472,
-      "matched_code": 572,
-      "matched_code_percent": 23.14,
+      "matched_code": 2284,
+      "matched_code_percent": 92.39,
       "total_functions": 18,
-      "matched_functions": 12,
-      "matched_functions_percent": 66.67,
-      "fuzzy_match_percent": 23.14,
+      "matched_functions": 17,
+      "matched_functions_percent": 94.44,
+      "fuzzy_match_percent": 92.39,
       "functions": [
         {
           "name": "ZombieAnimRig_LostCityBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityBasic::PlayTentAnimation",
@@ -610744,30 +610744,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/LostCity/ZombieAnimRig_LostCityExcavator.cpp",
       "total_code": 2588,
-      "matched_code": 592,
-      "matched_code_percent": 22.87,
+      "matched_code": 1652,
+      "matched_code_percent": 63.83,
       "total_functions": 24,
-      "matched_functions": 13,
-      "matched_functions_percent": 54.17,
-      "fuzzy_match_percent": 22.87,
+      "matched_functions": 16,
+      "matched_functions_percent": 66.67,
+      "fuzzy_match_percent": 63.83,
       "functions": [
         {
           "name": "ZombieAnimRig_LostCityExcavator::getArmLayerNames",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityExcavator::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityExcavator::getShovelLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityExcavator::DoShovel",
@@ -610978,30 +610978,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/LostCity/ZombieAnimRig_LostCityJane.cpp",
       "total_code": 1396,
-      "matched_code": 380,
-      "matched_code_percent": 27.22,
+      "matched_code": 1396,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 9,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 27.22,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_LostCityJane::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityJane::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityJane::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityJane::StaticGetClass",
@@ -611062,30 +611062,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/LostCity/ZombieAnimRig_LostCityLostPilot.cpp",
       "total_code": 2696,
-      "matched_code": 676,
-      "matched_code_percent": 25.07,
+      "matched_code": 1720,
+      "matched_code_percent": 63.8,
       "total_functions": 19,
-      "matched_functions": 11,
-      "matched_functions_percent": 57.89,
-      "fuzzy_match_percent": 25.07,
+      "matched_functions": 14,
+      "matched_functions_percent": 73.68,
+      "fuzzy_match_percent": 63.8,
       "functions": [
         {
           "name": "ZombieAnimRig_LostCityLostPilot::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityLostPilot::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityLostPilot::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_LostCityLostPilot::PlayDie",
@@ -612898,30 +612898,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Modern/ZombieAnimRig_ModernAllStar.cpp",
       "total_code": 2320,
-      "matched_code": 740,
-      "matched_code_percent": 31.9,
+      "matched_code": 1944,
+      "matched_code_percent": 83.79,
       "total_functions": 16,
-      "matched_functions": 11,
-      "matched_functions_percent": 68.75,
-      "fuzzy_match_percent": 31.9,
+      "matched_functions": 14,
+      "matched_functions_percent": 87.5,
+      "fuzzy_match_percent": 83.79,
       "functions": [
         {
           "name": "ZombieAnimRig_ModernAllStar::getHeadLayerNames",
           "size": 496,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernAllStar::getArmLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernAllStar::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernAllStar::PuntTheImp",
@@ -613138,30 +613138,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Modern/ZombieAnimRig_ModernMiner.cpp",
       "total_code": 3064,
-      "matched_code": 608,
-      "matched_code_percent": 19.84,
+      "matched_code": 1808,
+      "matched_code_percent": 59.01,
       "total_functions": 26,
-      "matched_functions": 13,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 19.84,
+      "matched_functions": 16,
+      "matched_functions_percent": 61.54,
+      "fuzzy_match_percent": 59.01,
       "functions": [
         {
           "name": "ZombieAnimRig_ModernMiner::getArmLayerNames",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernMiner::getHeadLayerNames",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernMiner::getMiningToolLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ModernMiner::PlayAboveground",
@@ -615136,30 +615136,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Monk/ZombieAnimRig_MonkBlade.cpp",
       "total_code": 1664,
-      "matched_code": 676,
-      "matched_code_percent": 40.62,
+      "matched_code": 1664,
+      "matched_code_percent": 100.0,
       "total_functions": 14,
-      "matched_functions": 11,
-      "matched_functions_percent": 78.57,
-      "fuzzy_match_percent": 40.62,
+      "matched_functions": 14,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_MonkBlade::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkBlade::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkBlade::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkBlade::StaticClassInit",
@@ -615232,30 +615232,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Monk/ZombieAnimRig_MonkDrink.cpp",
       "total_code": 2520,
-      "matched_code": 572,
-      "matched_code_percent": 22.7,
+      "matched_code": 1560,
+      "matched_code_percent": 61.9,
       "total_functions": 18,
-      "matched_functions": 10,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 22.7,
+      "matched_functions": 13,
+      "matched_functions_percent": 72.22,
+      "fuzzy_match_percent": 61.9,
       "functions": [
         {
           "name": "ZombieAnimRig_MonkDrink::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkDrink::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkDrink::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkDrink::becomeCrazy",
@@ -615352,30 +615352,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Monk/ZombieAnimRig_MonkImp.cpp",
       "total_code": 2728,
-      "matched_code": 740,
-      "matched_code_percent": 27.13,
+      "matched_code": 1728,
+      "matched_code_percent": 63.34,
       "total_functions": 19,
-      "matched_functions": 11,
-      "matched_functions_percent": 57.89,
-      "fuzzy_match_percent": 27.13,
+      "matched_functions": 14,
+      "matched_functions_percent": 73.68,
+      "fuzzy_match_percent": 63.34,
       "functions": [
         {
           "name": "ZombieAnimRig_MonkImp::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkImp::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkImp::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_MonkImp::PlayFalling",
@@ -617584,30 +617584,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/PVP/ZombieAnimRig_PVPNurse.cpp",
       "total_code": 1620,
-      "matched_code": 604,
-      "matched_code_percent": 37.28,
+      "matched_code": 1620,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 37.28,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_PVPNurse::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PVPNurse::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PVPNurse::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PVPNurse::StartTreat",
@@ -621346,30 +621346,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Parkour/ZombieAnimRig_Parkour.cpp",
       "total_code": 2196,
-      "matched_code": 892,
-      "matched_code_percent": 40.62,
+      "matched_code": 1996,
+      "matched_code_percent": 90.89,
       "total_functions": 17,
-      "matched_functions": 13,
-      "matched_functions_percent": 76.47,
-      "fuzzy_match_percent": 40.62,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 90.89,
       "functions": [
         {
           "name": "ZombieAnimRig_Parkour::getArmLayerNames",
           "size": 396,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Parkour::getHeadLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Parkour::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Parkour::PlayClimbing",
@@ -622108,18 +622108,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Pirate/ZombieAnimRig_PirateBarrelPusher.cpp",
       "total_code": 2816,
-      "matched_code": 580,
-      "matched_code_percent": 20.6,
+      "matched_code": 1680,
+      "matched_code_percent": 59.66,
       "total_functions": 19,
-      "matched_functions": 10,
-      "matched_functions_percent": 52.63,
-      "fuzzy_match_percent": 20.6,
+      "matched_functions": 13,
+      "matched_functions_percent": 68.42,
+      "fuzzy_match_percent": 59.66,
       "functions": [
         {
           "name": "ZombieAnimRig_PirateBarrelPusher::getArmLayerNames",
           "size": 460,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBarrelPusher::HideBarrel",
@@ -622130,14 +622130,14 @@
         {
           "name": "ZombieAnimRig_PirateBarrelPusher::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBarrelPusher::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBarrelPusher::PlayStreetIdle",
@@ -622234,30 +622234,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Pirate/ZombieAnimRig_PirateBasic.cpp",
       "total_code": 2652,
-      "matched_code": 380,
-      "matched_code_percent": 14.33,
+      "matched_code": 2332,
+      "matched_code_percent": 87.93,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 14.33,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 87.93,
       "functions": [
         {
           "name": "ZombieAnimRig_PirateBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::getArmReplacementPairNames",
@@ -622268,20 +622268,20 @@
         {
           "name": "ZombieAnimRig_PirateBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateBasic::StaticGetClass",
@@ -622414,12 +622414,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Pirate/ZombieAnimRig_PirateCaptain.cpp",
       "total_code": 2280,
-      "matched_code": 564,
-      "matched_code_percent": 24.74,
+      "matched_code": 1636,
+      "matched_code_percent": 71.75,
       "total_functions": 16,
-      "matched_functions": 10,
-      "matched_functions_percent": 62.5,
-      "fuzzy_match_percent": 24.74,
+      "matched_functions": 13,
+      "matched_functions_percent": 81.25,
+      "fuzzy_match_percent": 71.75,
       "functions": [
         {
           "name": "ZombieAnimRig_PirateCaptain::ShowParrotLayers",
@@ -622430,20 +622430,20 @@
         {
           "name": "ZombieAnimRig_PirateCaptain::getHeadLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateCaptain::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateCaptain::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateCaptain::StartBigCasting",
@@ -622522,18 +622522,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Pirate/ZombieAnimRig_PirateFlag.cpp",
       "total_code": 2372,
-      "matched_code": 380,
-      "matched_code_percent": 16.02,
+      "matched_code": 2052,
+      "matched_code_percent": 86.51,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.02,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 86.51,
       "functions": [
         {
           "name": "ZombieAnimRig_PirateFlag::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::getArmReplacementPairNames",
@@ -622544,32 +622544,32 @@
         {
           "name": "ZombieAnimRig_PirateFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PirateFlag::StaticGetClass",
@@ -625732,54 +625732,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Renai/ZombieAnimRig_RenaiBasic.cpp",
       "total_code": 2608,
-      "matched_code": 380,
-      "matched_code_percent": 14.57,
+      "matched_code": 2608,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 14.57,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_RenaiBasic::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiBasic::StaticGetClass",
@@ -625936,54 +625936,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Renai/ZombieAnimRig_RenaiFlag.cpp",
       "total_code": 2316,
-      "matched_code": 380,
-      "matched_code_percent": 16.41,
+      "matched_code": 2316,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.41,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_RenaiFlag::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RenaiFlag::StaticGetClass",
@@ -627238,30 +627238,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Roman/ZombieAnimRig_RomanTopShield.cpp",
       "total_code": 1928,
-      "matched_code": 952,
-      "matched_code_percent": 49.38,
+      "matched_code": 1928,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 13,
-      "matched_functions_percent": 81.25,
-      "fuzzy_match_percent": 98.76,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_RomanTopShield::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 97.7
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RomanTopShield::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 97.7
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RomanTopShield::getArmReplacementPairNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 97.14
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RomanTopShield::CreateProjectileParticle",
@@ -628612,18 +628612,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Sky/ZombieAnimRig_SkyCityBasic.cpp",
       "total_code": 2432,
-      "matched_code": 384,
-      "matched_code_percent": 15.79,
+      "matched_code": 2084,
+      "matched_code_percent": 85.69,
       "total_functions": 16,
-      "matched_functions": 10,
-      "matched_functions_percent": 62.5,
-      "fuzzy_match_percent": 15.79,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 85.69,
       "functions": [
         {
           "name": "ZombieAnimRig_SkyCityBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SkyCityBasic::getArmReplacementPairNames",
@@ -628634,26 +628634,26 @@
         {
           "name": "ZombieAnimRig_SkyCityBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SkyCityBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SkyCityBasic::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SkyCityBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SkyCityBasic::StaticGetClass",
@@ -629986,54 +629986,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Steam/ZombieAnimRig_SteamBasic.cpp",
       "total_code": 2608,
-      "matched_code": 380,
-      "matched_code_percent": 14.57,
+      "matched_code": 2608,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 14.57,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_SteamBasic::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamBasic::StaticGetClass",
@@ -630094,30 +630094,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Steam/ZombieAnimRig_SteamCoalMiner.cpp",
       "total_code": 3140,
-      "matched_code": 692,
-      "matched_code_percent": 22.04,
+      "matched_code": 1904,
+      "matched_code_percent": 60.64,
       "total_functions": 21,
-      "matched_functions": 12,
-      "matched_functions_percent": 57.14,
-      "fuzzy_match_percent": 22.04,
+      "matched_functions": 15,
+      "matched_functions_percent": 71.43,
+      "fuzzy_match_percent": 60.64,
       "functions": [
         {
           "name": "ZombieAnimRig_SteamCoalMiner::getHeadLayerNames",
           "size": 516,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamCoalMiner::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamCoalMiner::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamCoalMiner::UpdateTruckDamageState",
@@ -630232,54 +630232,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Steam/ZombieAnimRig_SteamFlag.cpp",
       "total_code": 2316,
-      "matched_code": 380,
-      "matched_code_percent": 16.41,
+      "matched_code": 2316,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.41,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_SteamFlag::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_SteamFlag::StaticGetClass",
@@ -632224,12 +632224,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Treasure/ZombieAnimRig_TreasureYeti.cpp",
       "total_code": 3736,
-      "matched_code": 936,
-      "matched_code_percent": 25.05,
+      "matched_code": 2232,
+      "matched_code_percent": 59.74,
       "total_functions": 23,
-      "matched_functions": 13,
-      "matched_functions_percent": 56.52,
-      "fuzzy_match_percent": 25.05,
+      "matched_functions": 17,
+      "matched_functions_percent": 73.91,
+      "fuzzy_match_percent": 59.74,
       "functions": [
         {
           "name": "ZombieAnimRig_TreasureYeti::SetDamageIndex",
@@ -632240,26 +632240,26 @@
         {
           "name": "ZombieAnimRig_TreasureYeti::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TreasureYeti::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TreasureYeti::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TreasureYeti::getStickLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TreasureYeti::prepWorldHatLayers",
@@ -632596,30 +632596,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Tutorial/ZombieAnimRig_Tutorial.cpp",
       "total_code": 2836,
-      "matched_code": 564,
-      "matched_code_percent": 19.89,
+      "matched_code": 2516,
+      "matched_code_percent": 88.72,
       "total_functions": 17,
-      "matched_functions": 10,
-      "matched_functions_percent": 58.82,
-      "fuzzy_match_percent": 19.89,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 88.72,
       "functions": [
         {
           "name": "ZombieAnimRig_Tutorial::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::getArmReplacementPairNames",
@@ -632630,20 +632630,20 @@
         {
           "name": "ZombieAnimRig_Tutorial::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Tutorial::StaticClassInit",
@@ -633136,30 +633136,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Weasel/ZombieAnimRig_WeaselHoarder.cpp",
       "total_code": 3364,
-      "matched_code": 652,
-      "matched_code_percent": 19.38,
+      "matched_code": 1724,
+      "matched_code_percent": 51.25,
       "total_functions": 22,
-      "matched_functions": 10,
-      "matched_functions_percent": 45.45,
-      "fuzzy_match_percent": 19.38,
+      "matched_functions": 13,
+      "matched_functions_percent": 59.09,
+      "fuzzy_match_percent": 51.25,
       "functions": [
         {
           "name": "ZombieAnimRig_WeaselHoarder::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_WeaselHoarder::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_WeaselHoarder::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_WeaselHoarder::PlayResilienceBreak",
@@ -639670,30 +639670,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_AcidImp.cpp",
       "total_code": 1608,
-      "matched_code": 564,
-      "matched_code_percent": 35.07,
+      "matched_code": 1608,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 35.07,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_AcidImp::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_AcidImp::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_AcidImp::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_AcidImp::StaticClassInit",
@@ -640306,30 +640306,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Chief.cpp",
       "total_code": 1884,
-      "matched_code": 788,
-      "matched_code_percent": 41.83,
+      "matched_code": 1884,
+      "matched_code_percent": 100.0,
       "total_functions": 14,
-      "matched_functions": 11,
-      "matched_functions_percent": 78.57,
-      "fuzzy_match_percent": 41.83,
+      "matched_functions": 14,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_Chief::getArmLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Chief::getHeadLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Chief::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Chief::PlaySpawnWind",
@@ -640402,30 +640402,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_CoalCart.cpp",
       "total_code": 2512,
-      "matched_code": 668,
-      "matched_code_percent": 26.59,
+      "matched_code": 1796,
+      "matched_code_percent": 71.5,
       "total_functions": 19,
-      "matched_functions": 11,
-      "matched_functions_percent": 57.89,
-      "fuzzy_match_percent": 26.59,
+      "matched_functions": 14,
+      "matched_functions_percent": 73.68,
+      "fuzzy_match_percent": 71.5,
       "functions": [
         {
           "name": "ZombieAnimRig_CoalCart::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CoalCart::getHeadLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CoalCart::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CoalCart::CartCrash",
@@ -640606,12 +640606,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_CrystalSkull.cpp",
       "total_code": 2916,
-      "matched_code": 380,
-      "matched_code_percent": 13.03,
+      "matched_code": 1396,
+      "matched_code_percent": 47.87,
       "total_functions": 18,
-      "matched_functions": 9,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 13.03,
+      "matched_functions": 12,
+      "matched_functions_percent": 66.67,
+      "fuzzy_match_percent": 47.87,
       "functions": [
         {
           "name": "ZombieAnimRig_CrystalSkull::SetSkullGlow",
@@ -640622,20 +640622,20 @@
         {
           "name": "ZombieAnimRig_CrystalSkull::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CrystalSkull::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CrystalSkull::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_CrystalSkull::GetHeadOffset",
@@ -640726,12 +640726,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_DarkBasic.cpp",
       "total_code": 3536,
-      "matched_code": 380,
-      "matched_code_percent": 10.75,
+      "matched_code": 2708,
+      "matched_code_percent": 76.58,
       "total_functions": 18,
-      "matched_functions": 9,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 10.75,
+      "matched_functions": 16,
+      "matched_functions_percent": 88.89,
+      "fuzzy_match_percent": 76.58,
       "functions": [
         {
           "name": "ZombieAnimRig_DarkBasic::SetLayerVisibilityForCurrentState",
@@ -640742,32 +640742,32 @@
         {
           "name": "ZombieAnimRig_DarkBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getCrownLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getArmReplacementPairNames",
@@ -640778,14 +640778,14 @@
         {
           "name": "ZombieAnimRig_DarkBasic::getFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::getNoFlagHandLayerNames",
           "size": 280,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkBasic::StaticGetClass",
@@ -640846,30 +640846,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_DarkFlag.cpp",
       "total_code": 1536,
-      "matched_code": 380,
-      "matched_code_percent": 24.74,
+      "matched_code": 1424,
+      "matched_code_percent": 92.71,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 24.74,
+      "matched_functions": 12,
+      "matched_functions_percent": 75.0,
+      "fuzzy_match_percent": 92.71,
       "functions": [
         {
           "name": "ZombieAnimRig_DarkFlag::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkFlag::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkFlag::StaticGetClass",
@@ -640954,30 +640954,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_DarkImp.cpp",
       "total_code": 1424,
-      "matched_code": 380,
-      "matched_code_percent": 26.69,
+      "matched_code": 1424,
+      "matched_code_percent": 100.0,
       "total_functions": 12,
-      "matched_functions": 9,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 26.69,
+      "matched_functions": 12,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_DarkImp::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkImp::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkImp::getCrownLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkImp::StaticGetClass",
@@ -641038,30 +641038,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_DarkJuggler.cpp",
       "total_code": 2416,
-      "matched_code": 572,
-      "matched_code_percent": 23.68,
+      "matched_code": 1700,
+      "matched_code_percent": 70.36,
       "total_functions": 19,
-      "matched_functions": 10,
-      "matched_functions_percent": 52.63,
-      "fuzzy_match_percent": 23.68,
+      "matched_functions": 13,
+      "matched_functions_percent": 68.42,
+      "fuzzy_match_percent": 70.36,
       "functions": [
         {
           "name": "ZombieAnimRig_DarkJuggler::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkJuggler::getHeadLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkJuggler::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_DarkJuggler::doSpinStop",
@@ -641554,30 +641554,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Drink.cpp",
       "total_code": 2952,
-      "matched_code": 572,
-      "matched_code_percent": 19.38,
+      "matched_code": 1868,
+      "matched_code_percent": 63.28,
       "total_functions": 20,
-      "matched_functions": 10,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 19.38,
+      "matched_functions": 13,
+      "matched_functions_percent": 65.0,
+      "fuzzy_match_percent": 63.28,
       "functions": [
         {
           "name": "ZombieAnimRig_Drink::getArmLayerNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Drink::getArmReplacementPairNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Drink::getHeadLayerNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Drink::becomeCrazy",
@@ -641686,12 +641686,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_EggShell.cpp",
       "total_code": 2380,
-      "matched_code": 564,
-      "matched_code_percent": 23.7,
+      "matched_code": 1872,
+      "matched_code_percent": 78.66,
       "total_functions": 15,
-      "matched_functions": 10,
-      "matched_functions_percent": 66.67,
-      "fuzzy_match_percent": 23.7,
+      "matched_functions": 14,
+      "matched_functions_percent": 93.33,
+      "fuzzy_match_percent": 78.66,
       "functions": [
         {
           "name": "ZombieAnimRig_EggShell::SetLayerVisibilityForCurrentState",
@@ -641702,26 +641702,26 @@
         {
           "name": "ZombieAnimRig_EggShell::getHelmetLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EggShell::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EggShell::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EggShell::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EggShell::StaticClassInit",
@@ -641788,36 +641788,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_EgyptBasic.cpp",
       "total_code": 2956,
-      "matched_code": 380,
-      "matched_code_percent": 12.86,
+      "matched_code": 2636,
+      "matched_code_percent": 89.17,
       "total_functions": 17,
-      "matched_functions": 9,
-      "matched_functions_percent": 52.94,
-      "fuzzy_match_percent": 12.86,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 89.17,
       "functions": [
         {
           "name": "ZombieAnimRig_EgyptBasic::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getHelmetLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getArmReplacementPairNames",
@@ -641828,20 +641828,20 @@
         {
           "name": "ZombieAnimRig_EgyptBasic::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptBasic::StaticGetClass",
@@ -641902,54 +641902,54 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_EgyptFlag.cpp",
       "total_code": 2316,
-      "matched_code": 380,
-      "matched_code_percent": 16.41,
+      "matched_code": 2316,
+      "matched_code_percent": 100.0,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.41,
+      "matched_functions": 16,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_EgyptFlag::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_EgyptFlag::StaticGetClass",
@@ -642010,12 +642010,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_ElecShieldGenerator.cpp",
       "total_code": 2744,
-      "matched_code": 564,
-      "matched_code_percent": 20.55,
+      "matched_code": 1608,
+      "matched_code_percent": 58.6,
       "total_functions": 18,
-      "matched_functions": 10,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 20.55,
+      "matched_functions": 13,
+      "matched_functions_percent": 72.22,
+      "fuzzy_match_percent": 58.6,
       "functions": [
         {
           "name": "ZombieAnimRig_ElecShieldGenerator::SetDamageState",
@@ -642026,20 +642026,20 @@
         {
           "name": "ZombieAnimRig_ElecShieldGenerator::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ElecShieldGenerator::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ElecShieldGenerator::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ElecShieldGenerator::ActivateShield",
@@ -642352,12 +642352,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Explorer.cpp",
       "total_code": 1960,
-      "matched_code": 380,
-      "matched_code_percent": 19.39,
+      "matched_code": 1452,
+      "matched_code_percent": 74.08,
       "total_functions": 13,
-      "matched_functions": 9,
-      "matched_functions_percent": 69.23,
-      "fuzzy_match_percent": 19.39,
+      "matched_functions": 12,
+      "matched_functions_percent": 92.31,
+      "fuzzy_match_percent": 74.08,
       "functions": [
         {
           "name": "ZombieAnimRig_Explorer::SetTorchLayers",
@@ -642368,20 +642368,20 @@
         {
           "name": "ZombieAnimRig_Explorer::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Explorer::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Explorer::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Explorer::StaticGetClass",
@@ -643018,30 +643018,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Gong.cpp",
       "total_code": 1632,
-      "matched_code": 380,
-      "matched_code_percent": 23.28,
+      "matched_code": 1448,
+      "matched_code_percent": 88.73,
       "total_functions": 13,
-      "matched_functions": 9,
-      "matched_functions_percent": 69.23,
-      "fuzzy_match_percent": 23.28,
+      "matched_functions": 12,
+      "matched_functions_percent": 92.31,
+      "fuzzy_match_percent": 88.73,
       "functions": [
         {
           "name": "ZombieAnimRig_Gong::getArmReplacementPairNames",
           "size": 428,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Gong::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Gong::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Gong::StartGongging",
@@ -643252,30 +643252,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Hammer.cpp",
       "total_code": 2072,
-      "matched_code": 896,
-      "matched_code_percent": 43.24,
+      "matched_code": 1884,
+      "matched_code_percent": 90.93,
       "total_functions": 17,
-      "matched_functions": 13,
-      "matched_functions_percent": 76.47,
-      "fuzzy_match_percent": 43.24,
+      "matched_functions": 16,
+      "matched_functions_percent": 94.12,
+      "fuzzy_match_percent": 90.93,
       "functions": [
         {
           "name": "ZombieAnimRig_Hammer::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hammer::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hammer::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hammer::PlayBlock",
@@ -643462,30 +643462,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Hunter.cpp",
       "total_code": 1472,
-      "matched_code": 484,
-      "matched_code_percent": 32.88,
+      "matched_code": 1472,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 32.88,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_Hunter::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hunter::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hunter::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Hunter::StaticGetClass",
@@ -643918,18 +643918,18 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_KongfuFlag.cpp",
       "total_code": 2400,
-      "matched_code": 380,
-      "matched_code_percent": 15.83,
+      "matched_code": 2080,
+      "matched_code_percent": 86.67,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 15.83,
+      "matched_functions": 15,
+      "matched_functions_percent": 93.75,
+      "fuzzy_match_percent": 86.67,
       "functions": [
         {
           "name": "ZombieAnimRig_KongfuFlag::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::getArmReplacementPairNames",
@@ -643940,32 +643940,32 @@
         {
           "name": "ZombieAnimRig_KongfuFlag::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::getBucketLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::getConeLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::getFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::getNoFlagHandLayerNames",
           "size": 244,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_KongfuFlag::StaticGetClass",
@@ -644128,12 +644128,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Magician.cpp",
       "total_code": 1592,
-      "matched_code": 380,
-      "matched_code_percent": 23.87,
+      "matched_code": 1076,
+      "matched_code_percent": 67.59,
       "total_functions": 12,
-      "matched_functions": 9,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 23.87,
+      "matched_functions": 11,
+      "matched_functions_percent": 91.67,
+      "fuzzy_match_percent": 67.59,
       "functions": [
         {
           "name": "ZombieAnimRig_Magician::getArmLayerNames",
@@ -644144,14 +644144,14 @@
         {
           "name": "ZombieAnimRig_Magician::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Magician::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Magician::StaticGetClass",
@@ -644212,30 +644212,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Medusa.cpp",
       "total_code": 1892,
-      "matched_code": 788,
-      "matched_code_percent": 41.65,
+      "matched_code": 1892,
+      "matched_code_percent": 100.0,
       "total_functions": 14,
-      "matched_functions": 11,
-      "matched_functions_percent": 78.57,
-      "fuzzy_match_percent": 41.65,
+      "matched_functions": 14,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_Medusa::getHeadLayerNames",
           "size": 396,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Medusa::getArmLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Medusa::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Medusa::PlayPetrify",
@@ -644590,30 +644590,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Newspaper.cpp",
       "total_code": 2256,
-      "matched_code": 668,
-      "matched_code_percent": 29.61,
+      "matched_code": 1796,
+      "matched_code_percent": 79.61,
       "total_functions": 18,
-      "matched_functions": 11,
-      "matched_functions_percent": 61.11,
-      "fuzzy_match_percent": 29.61,
+      "matched_functions": 14,
+      "matched_functions_percent": 77.78,
+      "fuzzy_match_percent": 79.61,
       "functions": [
         {
           "name": "ZombieAnimRig_Newspaper::getArmLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Newspaper::getHeadLayerNames",
           "size": 404,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Newspaper::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Newspaper::DiscardNewspaper",
@@ -644710,30 +644710,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Octopus.cpp",
       "total_code": 1892,
-      "matched_code": 484,
-      "matched_code_percent": 25.58,
+      "matched_code": 1892,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 25.58,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_Octopus::getHeadLayerNames",
           "size": 600,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Octopus::getArmLayerNames",
           "size": 488,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Octopus::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Octopus::StaticGetClass",
@@ -645106,12 +645106,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Poncho.cpp",
       "total_code": 3300,
-      "matched_code": 1024,
-      "matched_code_percent": 31.03,
+      "matched_code": 2360,
+      "matched_code_percent": 71.52,
       "total_functions": 24,
-      "matched_functions": 14,
-      "matched_functions_percent": 58.33,
-      "fuzzy_match_percent": 31.03,
+      "matched_functions": 18,
+      "matched_functions_percent": 75.0,
+      "fuzzy_match_percent": 71.52,
       "functions": [
         {
           "name": "ZombieAnimRig_Poncho::GetPlateParticleName",
@@ -645122,26 +645122,26 @@
         {
           "name": "ZombieAnimRig_Poncho::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Poncho::getPlateLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Poncho::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Poncho::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Poncho::SetLayerVisibilityForCurrentState",
@@ -645262,12 +645262,12 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Prospector.cpp",
       "total_code": 3884,
-      "matched_code": 736,
-      "matched_code_percent": 18.95,
+      "matched_code": 1836,
+      "matched_code_percent": 47.27,
       "total_functions": 22,
-      "matched_functions": 11,
-      "matched_functions_percent": 50.0,
-      "fuzzy_match_percent": 18.95,
+      "matched_functions": 14,
+      "matched_functions_percent": 63.64,
+      "fuzzy_match_percent": 47.27,
       "functions": [
         {
           "name": "ZombieAnimRig_Prospector::SetDynamiteState",
@@ -645284,20 +645284,20 @@
         {
           "name": "ZombieAnimRig_Prospector::getHeadLayerNames",
           "size": 432,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Prospector::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Prospector::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Prospector::PlayBlastoff",
@@ -645406,30 +645406,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_PushEgg.cpp",
       "total_code": 1556,
-      "matched_code": 564,
-      "matched_code_percent": 36.25,
+      "matched_code": 1556,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 36.25,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_PushEgg::getHeadLayerNames",
           "size": 396,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PushEgg::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PushEgg::getArmLayerNames",
           "size": 276,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_PushEgg::StaticClassInit",
@@ -645496,30 +645496,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Qigong.cpp",
       "total_code": 1876,
-      "matched_code": 564,
-      "matched_code_percent": 30.06,
+      "matched_code": 1552,
+      "matched_code_percent": 82.73,
       "total_functions": 15,
-      "matched_functions": 10,
-      "matched_functions_percent": 66.67,
-      "fuzzy_match_percent": 30.06,
+      "matched_functions": 13,
+      "matched_functions_percent": 86.67,
+      "fuzzy_match_percent": 82.73,
       "functions": [
         {
           "name": "ZombieAnimRig_Qigong::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Qigong::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Qigong::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Qigong::PlayPull",
@@ -645598,30 +645598,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Ra.cpp",
       "total_code": 2244,
-      "matched_code": 380,
-      "matched_code_percent": 16.93,
+      "matched_code": 1368,
+      "matched_code_percent": 60.96,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 16.93,
+      "matched_functions": 12,
+      "matched_functions_percent": 75.0,
+      "fuzzy_match_percent": 60.96,
       "functions": [
         {
           "name": "ZombieAnimRig_Ra::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ra::getArmLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ra::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Ra::GetHeadOffset",
@@ -645706,30 +645706,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_RelicHunter.cpp",
       "total_code": 1924,
-      "matched_code": 564,
-      "matched_code_percent": 29.31,
+      "matched_code": 1580,
+      "matched_code_percent": 82.12,
       "total_functions": 15,
-      "matched_functions": 10,
-      "matched_functions_percent": 66.67,
-      "fuzzy_match_percent": 29.31,
+      "matched_functions": 13,
+      "matched_functions_percent": 86.67,
+      "fuzzy_match_percent": 82.12,
       "functions": [
         {
           "name": "ZombieAnimRig_RelicHunter::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RelicHunter::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RelicHunter::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_RelicHunter::StaticClassInit",
@@ -646012,36 +646012,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Sarcophagus.cpp",
       "total_code": 2888,
-      "matched_code": 564,
-      "matched_code_percent": 19.53,
+      "matched_code": 1956,
+      "matched_code_percent": 67.73,
       "total_functions": 22,
-      "matched_functions": 10,
-      "matched_functions_percent": 45.45,
-      "fuzzy_match_percent": 19.53,
+      "matched_functions": 14,
+      "matched_functions_percent": 63.64,
+      "fuzzy_match_percent": 67.73,
       "functions": [
         {
           "name": "ZombieAnimRig_Sarcophagus::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Sarcophagus::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Sarcophagus::getSarcophagusLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Sarcophagus::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Sarcophagus::PlayBustOutAnimation",
@@ -647110,30 +647110,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Swashbuckler.cpp",
       "total_code": 2548,
-      "matched_code": 564,
-      "matched_code_percent": 22.14,
+      "matched_code": 1580,
+      "matched_code_percent": 62.01,
       "total_functions": 18,
-      "matched_functions": 10,
-      "matched_functions_percent": 55.56,
-      "fuzzy_match_percent": 22.14,
+      "matched_functions": 13,
+      "matched_functions_percent": 72.22,
+      "fuzzy_match_percent": 62.01,
       "functions": [
         {
           "name": "ZombieAnimRig_Swashbuckler::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Swashbuckler::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Swashbuckler::getHeadLayerNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Swashbuckler::PlaySwingBack",
@@ -647230,30 +647230,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_TombRaiser.cpp",
       "total_code": 2120,
-      "matched_code": 676,
-      "matched_code_percent": 31.89,
+      "matched_code": 1720,
+      "matched_code_percent": 81.13,
       "total_functions": 16,
-      "matched_functions": 10,
-      "matched_functions_percent": 62.5,
-      "fuzzy_match_percent": 31.89,
+      "matched_functions": 13,
+      "matched_functions_percent": 81.25,
+      "fuzzy_match_percent": 81.13,
       "functions": [
         {
           "name": "ZombieAnimRig_TombRaiser::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TombRaiser::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TombRaiser::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_TombRaiser::PlayPowerAnim",
@@ -647434,30 +647434,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Toygun.cpp",
       "total_code": 2092,
-      "matched_code": 496,
-      "matched_code_percent": 23.71,
+      "matched_code": 1512,
+      "matched_code_percent": 72.28,
       "total_functions": 16,
-      "matched_functions": 9,
-      "matched_functions_percent": 56.25,
-      "fuzzy_match_percent": 23.71,
+      "matched_functions": 12,
+      "matched_functions_percent": 75.0,
+      "fuzzy_match_percent": 72.28,
       "functions": [
         {
           "name": "ZombieAnimRig_Toygun::getArmLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Toygun::getHeadLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Toygun::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Toygun::PlayPowerAnim",
@@ -647542,30 +647542,30 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/ZombieAnimRig_Troglobite.cpp",
       "total_code": 1668,
-      "matched_code": 564,
-      "matched_code_percent": 33.81,
+      "matched_code": 1668,
+      "matched_code_percent": 100.0,
       "total_functions": 13,
-      "matched_functions": 10,
-      "matched_functions_percent": 76.92,
-      "fuzzy_match_percent": 33.81,
+      "matched_functions": 13,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "ZombieAnimRig_Troglobite::getHeadLayerNames",
           "size": 396,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Troglobite::getArmLayerNames",
           "size": 388,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Troglobite::getArmReplacementPairNames",
           "size": 320,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_Troglobite::StaticClassInit",
@@ -673834,36 +673834,36 @@
     {
       "name": "Decomp/libSrc/PvZ2/Gameplay/Zombies/Zoybean/ZombieAnimRig_ZoybeanPodBasic.cpp",
       "total_code": 2376,
-      "matched_code": 276,
-      "matched_code_percent": 11.62,
+      "matched_code": 1724,
+      "matched_code_percent": 72.56,
       "total_functions": 16,
-      "matched_functions": 5,
-      "matched_functions_percent": 31.25,
-      "fuzzy_match_percent": 11.62,
+      "matched_functions": 9,
+      "matched_functions_percent": 56.25,
+      "fuzzy_match_percent": 72.56,
       "functions": [
         {
           "name": "ZombieAnimRig_ZoybeanPodBasic::getArmLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ZoybeanPodBasic::getHeadLayerNames",
           "size": 376,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ZoybeanPodBasic::getBucketLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ZoybeanPodBasic::getConeLayerNames",
           "size": 348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "ZombieAnimRig_ZoybeanPodBasic::getArmReplacementPairNames",
@@ -698049,7 +698049,7 @@
       "total_functions": 55,
       "matched_functions": 46,
       "matched_functions_percent": 83.64,
-      "fuzzy_match_percent": 93.89,
+      "fuzzy_match_percent": 92.85,
       "functions": [
         {
           "name": "ProfileMgr::UpdateProfileToLatestVersion",
@@ -698109,7 +698109,7 @@
           "name": "ProfileMgr::GetCurrentProfile",
           "size": 516,
           "matched": false,
-          "fuzzy_match_percent": 65.12
+          "fuzzy_match_percent": 33.33
         },
         {
           "name": "ProfileMgr::removeProfileOwnerError",
@@ -915477,13 +915477,13 @@
     },
     {
       "name": "Decomp/libSrc/SexyAppFramework/App/SexyAppBase.cpp",
-      "total_code": 25364,
+      "total_code": 25108,
       "matched_code": 25108,
-      "matched_code_percent": 98.99,
-      "total_functions": 250,
+      "matched_code_percent": 100.0,
+      "total_functions": 224,
       "matched_functions": 224,
-      "matched_functions_percent": 89.6,
-      "fuzzy_match_percent": 98.99,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::SexyAppBase::ReadFromRegistry",
@@ -915856,18 +915856,6 @@
           "size": 84,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::CreateContext",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::GetCurrentContext",
-          "size": 76,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::SexyAppBase::GetSharedRenderTargetPool",
@@ -916494,18 +916482,6 @@
           "fuzzy_match_percent": 100.0
         },
         {
-          "name": "Sexy::NullRenderDevice::CanFillPoly",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::Get3D",
-          "size": 8,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
           "name": "Sexy::SexyAppBase::CalcFullScreenOffset",
           "size": 8,
           "matched": true,
@@ -916636,138 +916612,6 @@
           "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::Blt",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltF",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltMatrix",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltMatrix2",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltMirror",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltRotated",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltStretched",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltStretchedAndRotated",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::BltTriangles",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::ClearRect",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::CopyIntoImage",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::DeleteContext",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::DrawLine",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::FillPoly",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::FillRect",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::FillScanLinesWithCoverage",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::PopState",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::PushState",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::SetCurrentContext",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
-          "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "Sexy::RtSerialBuffer::MaybeWrite",
@@ -923595,37 +923439,19 @@
     },
     {
       "name": "Decomp/libSrc/SexyAppFramework/EATech/EAText/1.09.07/source/EAText.cpp",
-      "total_code": 1844,
-      "matched_code": 900,
-      "matched_code_percent": 48.81,
-      "total_functions": 24,
-      "matched_functions": 18,
-      "matched_functions_percent": 75.0,
-      "fuzzy_match_percent": 48.81,
+      "total_code": 1224,
+      "matched_code": 1224,
+      "matched_code_percent": 100.0,
+      "total_functions": 20,
+      "matched_functions": 20,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "EA::Text::Text32PtrToText16Ptr",
           "size": 184,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "EA::Text::GetLayoutLineAnalysisArray",
-          "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "EA::Text::GetLineBreakAnalysysArray",
-          "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
-        },
-        {
-          "name": "EA::Text::GetParagraphAnalysisArray",
-          "size": 164,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "EA::Text::GetFontServer",
@@ -923636,20 +923462,14 @@
         {
           "name": "EA::Text::GetDefaultLayout",
           "size": 140,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "FFRealloc",
           "size": 140,
           "matched": true,
           "fuzzy_match_percent": 100.0
-        },
-        {
-          "name": "EA::Text::GetDefaultLayoutSettings",
-          "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
         },
         {
           "name": "EA::Text::SetFontServer",
@@ -925599,11 +925419,11 @@
     },
     {
       "name": "Decomp/libSrc/SexyAppFramework/EATech/EAText/1.09.07/source/EATextLayout.cpp",
-      "total_code": 10344,
-      "matched_code": 10344,
+      "total_code": 10836,
+      "matched_code": 10836,
       "matched_code_percent": 100.0,
-      "total_functions": 49,
-      "matched_functions": 49,
+      "total_functions": 52,
+      "matched_functions": 52,
       "matched_functions_percent": 100.0,
       "fuzzy_match_percent": 100.0,
       "functions": [
@@ -925718,6 +925538,24 @@
         {
           "name": "EA::Text::TextRunIterator::SetTextRunArray",
           "size": 168,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::GetLayoutLineAnalysisArray",
+          "size": 164,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::GetLineBreakAnalysysArray",
+          "size": 164,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::GetParagraphAnalysisArray",
+          "size": 164,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -926673,13 +926511,13 @@
     },
     {
       "name": "Decomp/libSrc/SexyAppFramework/EATech/EAText/1.09.07/source/EATextTypesetter.cpp",
-      "total_code": 23192,
-      "matched_code": 22720,
-      "matched_code_percent": 97.96,
-      "total_functions": 114,
-      "matched_functions": 113,
-      "matched_functions_percent": 99.12,
-      "fuzzy_match_percent": 97.96,
+      "total_code": 23320,
+      "matched_code": 22848,
+      "matched_code_percent": 97.98,
+      "total_functions": 115,
+      "matched_functions": 114,
+      "matched_functions_percent": 99.13,
+      "fuzzy_match_percent": 97.98,
       "functions": [
         {
           "name": "EA::Text::LineLayout::Append",
@@ -926984,6 +926822,12 @@
         {
           "name": "EA::Text::Typesetter::AddTextRun",
           "size": 136,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "EA::Text::GetDefaultLayoutSettings",
+          "size": 128,
           "matched": true,
           "fuzzy_match_percent": 100.0
         },
@@ -933633,13 +933477,13 @@
     },
     {
       "name": "Decomp/libSrc/SexyAppFramework/Graphics/Graphics.cpp",
-      "total_code": 25584,
-      "matched_code": 24840,
-      "matched_code_percent": 97.09,
-      "total_functions": 100,
-      "matched_functions": 99,
-      "matched_functions_percent": 99.0,
-      "fuzzy_match_percent": 97.09,
+      "total_code": 25840,
+      "matched_code": 25840,
+      "matched_code_percent": 100.0,
+      "total_functions": 126,
+      "matched_functions": 126,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::Graphics::DrawImageBox",
@@ -933680,8 +933524,8 @@
         {
           "name": "Sexy::Graphics::InitRenderInfo",
           "size": 744,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::Graphics::DrawImageTransformHelper",
@@ -934014,6 +933858,18 @@
           "fuzzy_match_percent": 100.0
         },
         {
+          "name": "Sexy::NullRenderDevice::CreateContext",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::GetCurrentContext",
+          "size": 76,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
           "name": "Sexy::Graphics::DrawStringColor",
           "size": 56,
           "matched": true,
@@ -934238,6 +934094,150 @@
         {
           "name": "Sexy::Graphics::SetLinearBlend",
           "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::CanFillPoly",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::Get3D",
+          "size": 8,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::Blt",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltF",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltMatrix",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltMatrix2",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltMirror",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltRotated",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltStretched",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltStretchedAndRotated",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::BltTriangles",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::ClearRect",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::CopyIntoImage",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::DeleteContext",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::DrawLine",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::FillPoly",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::FillRect",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::FillScanLinesWithCoverage",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::PopState",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::PushState",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::SetCurrentContext",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
+          "size": 4,
+          "matched": true,
+          "fuzzy_match_percent": 100.0
+        },
+        {
+          "name": "Sexy::NullRenderDevice::~NullRenderDevice",
+          "size": 4,
           "matched": true,
           "fuzzy_match_percent": 100.0
         }
@@ -950236,12 +950236,12 @@
     {
       "name": "Decomp/libSrc/SexyAppFramework/Rt/RtClass.cpp",
       "total_code": 2768,
-      "matched_code": 2512,
-      "matched_code_percent": 90.75,
+      "matched_code": 2768,
+      "matched_code_percent": 100.0,
       "total_functions": 21,
-      "matched_functions": 19,
-      "matched_functions_percent": 90.48,
-      "fuzzy_match_percent": 90.75,
+      "matched_functions": 21,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::RtClass::Serialize",
@@ -950306,14 +950306,14 @@
         {
           "name": "Sexy::RtClass::StaticGetClassMapRef",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RtClass::StaticGetClassVectorRef",
           "size": 128,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::RtClass::StaticGetClass",
@@ -955018,12 +955018,12 @@
     {
       "name": "Decomp/libSrc/SexyAppFramework/System/SexyFunctions.cpp",
       "total_code": 14700,
-      "matched_code": 13636,
-      "matched_code_percent": 92.76,
+      "matched_code": 13724,
+      "matched_code_percent": 93.36,
       "total_functions": 120,
-      "matched_functions": 108,
-      "matched_functions_percent": 90.0,
-      "fuzzy_match_percent": 92.76,
+      "matched_functions": 118,
+      "matched_functions_percent": 98.33,
+      "fuzzy_match_percent": 93.36,
       "functions": [
         {
           "name": "Sexy::WriteUTF8XMLFile",
@@ -955556,14 +955556,14 @@
         {
           "name": "Sexy::StringEqualNoCase",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringEqualNoCase",
           "size": 28,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToInt",
@@ -955700,50 +955700,50 @@
         {
           "name": "Sexy::StringToBool",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToBool",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToDouble",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToDouble",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToInt",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToInt",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToInt64",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::StringToInt64",
           "size": 4,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },
@@ -956056,18 +956056,18 @@
     {
       "name": "Decomp/libSrc/SexyAppFramework/Widgets/DefaultScrollSnapper.cpp",
       "total_code": 112,
-      "matched_code": 0,
-      "matched_code_percent": 0.0,
+      "matched_code": 112,
+      "matched_code_percent": 100.0,
       "total_functions": 1,
-      "matched_functions": 0,
-      "matched_functions_percent": 0.0,
-      "fuzzy_match_percent": 0.0,
+      "matched_functions": 1,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::DefaultScrollSnapper::GetInstance",
           "size": 112,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         }
       ]
     },

@@ -188,13 +188,23 @@ void Layout::SetLayoutFonts(const TextStyle* pTextStyle, LayoutSettings* pLayout
     pFontServer->GetFont(pTextStyle, pLayoutSettings->mFontSelection, kScriptLatin, true);
 }
 
-AnalysisArray& GetLayoutLineAnalysisArray();
+AnalysisArray& GetLayoutLineAnalysisArray()
+{
+    static AnalysisArray sLayoutTextLineAnalysysArray(EASTLAllocatorType(EASTL_NAME_VAL(EATEXT_ALLOC_PREFIX "Layout"))); // this is protected by the mutex inside
+
+    return sLayoutTextLineAnalysysArray;
+}
 
             #ifdef EATEXT_VERTICAL_ENABLED
             #else
             #endif
 
-AnalysisArray& GetParagraphAnalysisArray();
+AnalysisArray& GetParagraphAnalysisArray()
+{
+    static AnalysisArray sLayoutTextParagraphAnalysisArray(EASTLAllocatorType(EASTL_NAME_VAL(EATEXT_ALLOC_PREFIX "Layout"))); // this is protected by the mutex inside
+
+    return sLayoutTextParagraphAnalysisArray;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // GetNominalBaseline
@@ -278,7 +288,12 @@ float Layout::GetNominalDescent(const TextStyle* pTextStyle) const
     return fResult;
 }
 
-AnalysisArray& GetLineBreakAnalysysArray();
+AnalysisArray& GetLineBreakAnalysysArray()
+{
+    static AnalysisArray sCalculateLineBreakAnalysysArray(EASTLAllocatorType(EASTL_NAME_VAL(EATEXT_ALLOC_PREFIX "Layout"))); // this is protected by the mutex inside
+
+    return sCalculateLineBreakAnalysysArray;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // CalculateLineBreak

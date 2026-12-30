@@ -17,6 +17,37 @@ ZombieAnimRig_Parkour::~ZombieAnimRig_Parkour()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Parkour::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_troglobite_arm_outer_upper",
+		"zombie_troglobite_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Parkour::getHeadLayerNames()
+{
+	static std::vector<std::string> k_layerArray = {
+		"_zombie_head_idle",
+		"zombie_troglobite_head",
+		"zombie_troglobite_jaw",
+		"zombie_troglobite_skull",
+		"zombie_troglobite_skull_jump"
+	};
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Parkour::getArmLayerNames()
+{
+	static std::vector<std::string> k_layerArray = {
+		"zombie_troglobite_arm_outer_lower",
+		"zombie_troglobite_hand_outer",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02"
+	};
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Parkour);

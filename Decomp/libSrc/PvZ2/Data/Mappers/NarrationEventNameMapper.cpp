@@ -10,8 +10,6 @@
 
 static NarrationEventNameMapper& (*const s_keepGetInstance)() __attribute__((used)) = &NarrationEventNameMapper::GetInstance;
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 NarrationEventNameMapper::NarrationEventNameMapper()
 {
     std::map<std::string, int> map;

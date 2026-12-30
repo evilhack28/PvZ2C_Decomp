@@ -18,6 +18,35 @@ ZombieAnimRig_Prospector::~ZombieAnimRig_Prospector()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Prospector::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_pros_skull_01",
+		"zombie_pros_skull_02",
+		"zombie_pros_skull_03",
+		"zombie_pros_skull_04",
+		"zombie_pros_jaw",
+		"zombie_pros_beard");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Prospector::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_pros_arm_outer_lower",
+		"zombie_pros_hand_outer_01",
+		"zombie_pros_hand_outer_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Prospector::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_pros_arm_outer_upper_01",
+		"zombie_pros_arm_outer_upper_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Prospector);

@@ -8,8 +8,6 @@
 
 #include "PvZ/NameMapper.h"
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 OtherServerNameMapper::OtherServerNameMapper()
 {
     std::map<std::string, int> map;

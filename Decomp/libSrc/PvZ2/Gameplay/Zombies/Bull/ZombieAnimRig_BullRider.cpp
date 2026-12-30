@@ -17,6 +17,30 @@ ZombieAnimRig_BullRider::~ZombieAnimRig_BullRider()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_BullRider::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_imp_skull",
+		"zombie_imp_jaw",
+		"zombie_cowboy_hat_back",
+		"zombie_cowboy_hat_front");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BullRider::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_imp_arm_outer_lower", "zombie_imp_hand_outer");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BullRider::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_imp_arm_outer_upper_01",
+		"zombie_imp_arm_outer_upper_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_BullRider);

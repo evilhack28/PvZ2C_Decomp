@@ -17,6 +17,18 @@ ZombieAnimRig_ChildrensdayBasic::~ZombieAnimRig_ChildrensdayBasic()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_ChildrensdayBasic::getFlagHandLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "flag_01", "flag_stick_base", "sparkler");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_ChildrensdayBasic::getNoFlagHandLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "sparkler_glow", "sparkle_circle");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_ChildrensdayBasic);

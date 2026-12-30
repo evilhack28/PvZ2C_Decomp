@@ -19,6 +19,38 @@ ZombieAnimRig_Poncho::~ZombieAnimRig_Poncho()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Poncho::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_poncho_skull",
+		"zombie_poncho_jaw",
+		"zombie_poncho_beard");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Poncho::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_poncho_arm_outer_lower", "zombie_poncho_hand_outer");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Poncho::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_poncho_arm_outer_upper",
+		"zombie_poncho_arm_outer_upper2");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Poncho::getPlateLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_poncho_armor1_norm",
+		"zombie_poncho_armor1_damage1",
+		"zombie_poncho_armor1_damage2");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Poncho);

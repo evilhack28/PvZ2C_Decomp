@@ -18,6 +18,28 @@ PlantAnimRig_Dartichoke::~PlantAnimRig_Dartichoke()
 {
 }
 
+const std::vector<std::string>& PlantAnimRig_Dartichoke::getFullAmmoLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"dart_ammo_01",
+		"dart_ammo_02",
+		"dart_ammo_03",
+		"dart_ammo_04",
+		"dart_ammo_05",
+		"dart_ammo_06",
+		"dart_ammo_07",
+		"dart_ammo_08",
+		"dart_ammo_09",
+		"Dartichoke_whiteglow_effect");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& PlantAnimRig_Dartichoke::getHalfAmmoLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "dart_ammo_03", "dart_ammo_06", "dart_ammo_09");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(PlantAnimRig_Dartichoke);

@@ -7,8 +7,6 @@
 
 #include "PvZ/NameMapper.h"
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 static PlantChipNameMapperServerID& (*const s_keepGetInstance)() __attribute__((used)) = &PlantChipNameMapperServerID::GetInstance;
 
 /////////////// Lifecycle ///////////////

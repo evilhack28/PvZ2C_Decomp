@@ -63,7 +63,12 @@ namespace EA
 namespace Text
 {
 
-EATEXT_API LayoutSettings& GetDefaultLayoutSettings();
+EATEXT_API LayoutSettings& GetDefaultLayoutSettings()
+{
+    static LayoutSettings gDefaultLayoutSettings;
+
+    return gDefaultLayoutSettings;
+}
 
 namespace
 {

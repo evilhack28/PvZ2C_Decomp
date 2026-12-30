@@ -41,6 +41,27 @@ const std::vector<std::string>& ZombieAnimRig_BeachFlag::getNoFlagHandLayerNames
 	return ZombieAnimRig_Basic::getEmptyLayerNames();
 }
 
+const std::vector<std::string>& ZombieAnimRig_BeachFlag::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_basic_skull", "zombie_basic_jaw", "zombie_pupil");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BeachFlag::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_basic_arm_outer_lower",
+		"zombie_basic_hand_outer_01",
+		"zombie_basic_hand_outer_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BeachFlag::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_arm_outer_upper", "zombie_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_BeachFlag);

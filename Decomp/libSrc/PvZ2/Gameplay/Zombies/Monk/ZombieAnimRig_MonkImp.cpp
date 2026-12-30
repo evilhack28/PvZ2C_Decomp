@@ -17,6 +17,29 @@ ZombieAnimRig_MonkImp::~ZombieAnimRig_MonkImp()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_MonkImp::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_kongfu_imp_skull", "zombie_kongfu_imp_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_MonkImp::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_kongfu_imp_arm_outer_lower",
+		"zombie_kongfu_imp_hand_outer1",
+		"zombie_kongfu_imp_hand_outer2");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_MonkImp::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_kongfu_imp_arm_outer_upper_01",
+		"zombie_kongfu_imp_arm_outer_upper_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_MonkImp);

@@ -452,5 +452,3 @@ bool RtSerial::JsonToRton(const char* inJson, RtSerialRtonWriter& outRton, std::
 	static JsonParser sParser __attribute__((section(".bss.JsonParserInstance")));
 	return sParser.ConvertToRton(inJson, outRton, outErrorString);
 }
-
-__asm__(".pushsection .bss.DsoHandle,\"aw\",@nobits\n.local __dso_handle\n__dso_handle: .zero 8\n.popsection");

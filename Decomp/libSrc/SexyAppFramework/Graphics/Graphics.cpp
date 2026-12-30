@@ -8,8 +8,46 @@
 
 #include "Graphics.h"
 #include "RenderDevice.h"
+#include "MemoryImage.h"
+#include "SexyAppBase.h"
+#include "IGraphicsDriver.h"
 
 using namespace Sexy;
+
+/////////////// NullRenderDevice ///////////////
+
+namespace Sexy
+{
+
+class NullRenderDevice : public RenderDevice
+{
+public:
+	virtual RenderDevice3D* Get3D() { return NULL; }
+	virtual bool CanFillPoly() { return false; }
+	virtual HRenderContext CreateContext(Image* theDestImage, const HRenderContext& theSourceContext) { return HRenderContext(1); }
+	virtual void DeleteContext(const HRenderContext& theContext) {}
+	virtual void SetCurrentContext(const HRenderContext& theContext) {}
+	virtual HRenderContext GetCurrentContext() const { return HRenderContext(1); }
+	virtual void PushState() {}
+	virtual void PopState() {}
+	virtual void ClearRect(const Rect& theRect) {}
+	virtual void FillRect(const Rect& theRect, const Color& theColor, int theDrawMode) {}
+	virtual void FillScanLinesWithCoverage(Span* theSpans, int theSpanCount, const Color& theColor, int theDrawMode, const uint8* theCoverage, int theCoverX, int theCoverY, int theCoverWidth, int theCoverHeight) {}
+	virtual void FillPoly(const Point theVertices[], int theNumVertices, const Rect* theClipRect, const Color& theColor, int theDrawMode, int tx, int ty) {}
+	virtual void DrawLine(double theStartX, double theStartY, double theEndX, double theEndY, const Color& theColor, int theDrawMode, bool antiAlias) {}
+	virtual void Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode) {}
+	virtual void BltF(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode) {}
+	virtual void BltRotated(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY) {}
+	virtual void BltMatrix(Image* theImage, float x, float y, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, bool blend) {}
+	virtual void BltMatrix2(Image* theImage, float x, float y, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, bool blend, bool center) {}
+	virtual void BltTriangles(Image* theImage, const SexyVertex2D theVertices[][3], int theNumTriangles, const Color& theColor, int theDrawMode, float tx, float ty, bool blend, const Rect* theClipRect) {}
+	virtual void BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode) {}
+	virtual void BltStretched(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch, bool mirror) {}
+	virtual void CopyIntoImage(Image* theTexture, int offsetX, int offsetY, int widthX, int widthY, void* sourceTextureData) {}
+	virtual void BltStretchedAndRotated(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY, bool fastStretch, bool mirror) {}
+};
+
+}
 
 /////////////// GraphicsState ///////////////
 
@@ -77,6 +115,72 @@ Graphics::~Graphics()
 
 	if (mRenderDevice != NULL)
 		mRenderDevice->DeleteContext(mRenderContext);
+}
+
+void Graphics::InitRenderInfo(const Graphics* theSourceGraphics)
+{
+	static NullRenderDevice sNullRenderDevice;
+
+	mGraphics3D = NULL;
+	mIs3D = false;
+
+	RenderDevice3D* aHardwareDevice3D = gSexyAppBase->mGraphicsDriver->GetRenderDevice3D();
+	if (aHardwareDevice3D != NULL)
+	{
+		HRenderContext aContext;
+		if (theSourceGraphics != NULL)
+			aContext = aHardwareDevice3D->CreateContext(mDestImage, theSourceGraphics->mRenderContext);
+		else
+			aContext = aHardwareDevice3D->CreateContext(mDestImage);
+
+		if (aContext.IsValid())
+		{
+			mRenderDevice = aHardwareDevice3D;
+			mRenderContext = aContext;
+			mGraphics3D = new Graphics3D(this, aHardwareDevice3D, mRenderContext);
+			mIs3D = true;
+		}
+	}
+
+	if (!mRenderContext.IsValid())
+	{
+		RenderDevice* aHardwareDevice = gSexyAppBase->mGraphicsDriver->GetRenderDevice();
+		if (aHardwareDevice != NULL)
+		{
+			HRenderContext aContext;
+			if (theSourceGraphics != NULL)
+				aContext = aHardwareDevice->CreateContext(mDestImage, theSourceGraphics->mRenderContext);
+			else
+				aContext = aHardwareDevice->CreateContext(mDestImage);
+
+			if (aContext.IsValid())
+			{
+				mRenderDevice = aHardwareDevice;
+				mRenderContext = aContext;
+				mGraphics3D = NULL;
+				mIs3D = true;
+			}
+		}
+	}
+
+	if (!mRenderContext.IsValid())
+	{
+		MemoryImage* aMemoryImage = mDestImage != NULL ? mDestImage->AsMemoryImage() : NULL;
+		if (aMemoryImage != NULL)
+			mRenderDevice = aMemoryImage;
+		else
+			mRenderDevice = &sNullRenderDevice;
+
+		mRenderContext = mRenderDevice->CreateContext(mDestImage);
+
+		if (mGraphics3D != NULL)
+		{
+			delete mGraphics3D;
+			mGraphics3D = NULL;
+		}
+
+		mIs3D = false;
+	}
 }
 
 /////////////// small accessors ///////////////

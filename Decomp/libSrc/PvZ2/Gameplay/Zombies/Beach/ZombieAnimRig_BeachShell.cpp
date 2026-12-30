@@ -19,6 +19,34 @@ ZombieAnimRig_BeachShell::~ZombieAnimRig_BeachShell()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_BeachShell::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_skull", "zombie_jaw", "zombie_pupil", "zombie_hair");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BeachShell::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_arm_outer_lower",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02",
+		"zombie_hand_outer_03");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BeachShell::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_arm_outer_upper", "zombie_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_BeachShell::GetShellLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "shell_1", "shell_2", "shell_3");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_BeachShell);

@@ -11,8 +11,6 @@
 
 static PlantNameMapper& (*const s_keepGetInstance)() __attribute__((used)) = &PlantNameMapper::GetInstance;
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 PlantNameMapper::PlantNameMapper()
 {
     std::map<std::string, int> map;

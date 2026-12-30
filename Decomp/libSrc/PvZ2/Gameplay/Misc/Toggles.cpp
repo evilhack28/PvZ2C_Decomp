@@ -69,5 +69,3 @@ bool Toggles::IsEnabled(const std::string& key)
 done:
 	return result;
 }
-
-__asm__(".pushsection .bss.DsoHandle,\"aw\",@nobits\n.local __dso_handle\n__dso_handle: .zero 8\n.popsection");

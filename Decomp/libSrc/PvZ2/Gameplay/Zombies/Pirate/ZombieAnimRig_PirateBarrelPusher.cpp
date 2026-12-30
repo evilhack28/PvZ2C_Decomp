@@ -18,6 +18,33 @@ ZombieAnimRig_PirateBarrelPusher::~ZombieAnimRig_PirateBarrelPusher()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_PirateBarrelPusher::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_barrel_skull", "zombie_barrel_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_PirateBarrelPusher::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_barrel_arm_outer_lower",
+		"zombie_barrel_hand_outer_01",
+		"zombie_barrel_hand_outer_02",
+		"zombie_barrel_hand_outer_03",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02",
+		"zombie_hand_outer_03");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_PirateBarrelPusher::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_barrel_arm_outer_upper_01",
+		"zombie_barrel_arm_outer_upper_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_PirateBarrelPusher);

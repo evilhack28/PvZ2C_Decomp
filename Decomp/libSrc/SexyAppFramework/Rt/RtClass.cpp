@@ -22,6 +22,18 @@ static RtId GetClassRtId(RtObject* inObject)
 
 /////////////// Registry ///////////////
 
+RtClass::DVectorClass& RtClass::StaticGetClassVectorRef()
+{
+	static DVectorClass sClassVector;
+	return sClassVector;
+}
+
+RtClass::DMapStringToClass& RtClass::StaticGetClassMapRef()
+{
+	static DMapStringToClass sClassMap;
+	return sClassMap;
+}
+
 unsigned long RtClass::StaticGetClassCount()
 {
 	return StaticGetClassVectorRef().size();

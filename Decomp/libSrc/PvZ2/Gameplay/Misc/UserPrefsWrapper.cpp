@@ -10,8 +10,6 @@
 #include "Utils.h"
 #include "SexyAppFramework/Common.h"
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 /////////////// Lifecycle ///////////////
 
 inline UserPrefsWrapper::~UserPrefsWrapper() {}

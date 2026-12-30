@@ -17,6 +17,32 @@ ZombieAnimRig_PirateCaptain::~ZombieAnimRig_PirateCaptain()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_PirateCaptain::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_capt_skull",
+		"pirate_hat_back",
+		"pirate_hat_front",
+		"zombie_capt_beard",
+		"zombie_capt_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_PirateCaptain::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_capt_arm_outer_lower",
+		"zombie_capt_outer_upper",
+		"zombie_capt_hand_outer");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_PirateCaptain::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_capt_outer_upper", "zombie_capt_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_PirateCaptain);

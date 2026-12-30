@@ -462,6 +462,207 @@ std::wstring ToWString(const std::wstring& theString)
 	return theString;
 }
 
+template<typename CharType>
+static bool StringToInt64_(const CharType* inStrToParse, int64* outInt64Val)
+{
+	static const CharType sMinus = CharConv<CharType>::Char('-');
+	static const CharType s0 = CharConv<CharType>::Char('0');
+	static const CharType s9 = CharConv<CharType>::Char('9');
+	static const CharType sA = CharConv<CharType>::Char('A');
+	static const CharType sF = CharConv<CharType>::Char('F');
+	static const CharType sa = CharConv<CharType>::Char('a');
+	static const CharType sf = CharConv<CharType>::Char('f');
+	static const CharType sX = CharConv<CharType>::Char('X');
+	static const CharType sx = CharConv<CharType>::Char('x');
+
+	*outInt64Val = 0;
+
+	if (*inStrToParse == GetStringTerminator<CharType>())
+		return false;
+
+	bool isNeg = false;
+	int aRadix = 10;
+
+	int i = 0;
+	if (*inStrToParse == sMinus)
+	{
+		isNeg = true;
+		i++;
+		inStrToParse++;
+	}
+
+	for (; *inStrToParse != GetStringTerminator<CharType>(); inStrToParse++, i++)
+	{
+		CharType aChar = *inStrToParse;
+
+		if ((aRadix == 10) && (aChar >= s0) && (aChar <= s9))
+			*outInt64Val = (*outInt64Val * 10) + (aChar - s0);
+		else if ((aRadix == 0x10) &&
+			(((aChar >= s0) && (aChar <= s9)) ||
+			 ((aChar >= sA) && (aChar <= sF)) ||
+			 ((aChar >= sa) && (aChar <= sf))))
+		{
+			if (aChar <= s9)
+				*outInt64Val = (*outInt64Val * 0x10) + (aChar - s0);
+			else if (aChar <= sF)
+				*outInt64Val = (*outInt64Val * 0x10) + (aChar - sA) + 0x0A;
+			else
+				*outInt64Val = (*outInt64Val * 0x10) + (aChar - sa) + 0x0A;
+		}
+		else if (((aChar == sx) || (aChar == sX)) && (i == 1) && (*outInt64Val == 0))
+		{
+			aRadix = 0x10;
+		}
+		else
+		{
+			*outInt64Val = 0;
+			return false;
+		}
+	}
+
+	if (isNeg)
+		*outInt64Val = -*outInt64Val;
+
+	return true;
+}
+
+template<typename CharType>
+static bool StringToInt_(const CharType* inStrToParse, int32* outIntVal)
+{
+	int64 aVal = 0;
+	bool aResult = StringToInt64_(inStrToParse, &aVal);
+	if (aResult)
+		*outIntVal = (int32)aVal;
+	return aResult;
+}
+
+template<typename CharType>
+static bool StringToDouble_(const CharType* inStrToParse, double* outDoubleVal)
+{
+	static const CharType sMinus = CharConv<CharType>::Char('-');
+	static const CharType s0 = CharConv<CharType>::Char('0');
+	static const CharType s9 = CharConv<CharType>::Char('9');
+	static const CharType sDot = CharConv<CharType>::Char('.');
+	static const CharType sf = CharConv<CharType>::Char('f');
+
+	*outDoubleVal = 0.0;
+
+	if (*inStrToParse == GetStringTerminator<CharType>())
+		return false;
+
+	bool isNeg = false;
+
+	if (*inStrToParse == sMinus)
+	{
+		isNeg = true;
+		inStrToParse++;
+	}
+
+	for (; *inStrToParse != GetStringTerminator<CharType>(); inStrToParse++)
+	{
+		if ((*inStrToParse >= s0) && (*inStrToParse <= s9))
+			*outDoubleVal = (*outDoubleVal * 10) + (*inStrToParse - s0);
+		else if (*inStrToParse == sDot)
+		{
+			inStrToParse++;
+			break;
+		}
+		else if ((*inStrToParse == sf) && (inStrToParse[1] == GetStringTerminator<CharType>()))
+		{
+			inStrToParse++;
+			break;
+		}
+		else
+		{
+			*outDoubleVal = 0.0;
+			return false;
+		}
+	}
+
+	double aMult = 0.1;
+	for (; *inStrToParse != GetStringTerminator<CharType>(); inStrToParse++)
+	{
+		if ((*inStrToParse >= s0) && (*inStrToParse <= s9))
+		{
+			*outDoubleVal += (*inStrToParse - s0) * aMult;
+			aMult /= 10.0;
+		}
+		else if ((*inStrToParse == sf) && (inStrToParse[1] == GetStringTerminator<CharType>()))
+			break;
+		else
+		{
+			*outDoubleVal = 0.0;
+			return false;
+		}
+	}
+
+	if (isNeg)
+		*outDoubleVal = -*outDoubleVal;
+
+	return true;
+}
+
+template<typename CharType>
+static bool StringToBool_(const CharType* inStrToParse, bool* outBoolVal)
+{
+	static const typename CharConv<CharType>::StringType sTrue = CharConv<CharType>::Str("true");
+	static const typename CharConv<CharType>::StringType sFalse = CharConv<CharType>::Str("false");
+
+	if (StringEqualNoCase(inStrToParse, sTrue.c_str()))
+	{
+		*outBoolVal = true;
+		return true;
+	}
+
+	if (StringEqualNoCase(inStrToParse, sFalse.c_str()))
+	{
+		*outBoolVal = false;
+		return true;
+	}
+
+	return false;
+}
+
+bool StringToBool(const char* inStrToParse, bool* outBoolVal)
+{
+	return StringToBool_(inStrToParse, outBoolVal);
+}
+
+bool StringToBool(const wchar_t* inStrToParse, bool* outBoolVal)
+{
+	return StringToBool_(inStrToParse, outBoolVal);
+}
+
+bool StringToInt(const char* inStrToParse, int32* outIntVal)
+{
+	return StringToInt_(inStrToParse, outIntVal);
+}
+
+bool StringToInt(const wchar_t* inStrToParse, int32* outIntVal)
+{
+	return StringToInt_(inStrToParse, outIntVal);
+}
+
+bool StringToInt64(const char* inStrToParse, int64* outInt64Val)
+{
+	return StringToInt64_(inStrToParse, outInt64Val);
+}
+
+bool StringToInt64(const wchar_t* inStrToParse, int64* outInt64Val)
+{
+	return StringToInt64_(inStrToParse, outInt64Val);
+}
+
+bool StringToDouble(const char* inStrToParse, double* outDoubleVal)
+{
+	return StringToDouble_(inStrToParse, outDoubleVal);
+}
+
+bool StringToDouble(const wchar_t* inStrToParse, double* outDoubleVal)
+{
+	return StringToDouble_(inStrToParse, outDoubleVal);
+}
+
 /////////////// Case conversion ///////////////
 
 std::string Upper(const std::string& theData)

@@ -10,8 +10,6 @@
 
 static ConstraintNameMapper& (*const s_keepGetInstance)() __attribute__((used)) = &ConstraintNameMapper::GetInstance;
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 ConstraintNameMapper::ConstraintNameMapper()
 {
     std::map<std::string, int> map;

@@ -5,7 +5,6 @@
 //
 // classes: DefaultScrollSnapper
 //
-// TODO    112 B  Sexy::DefaultScrollSnapper::GetInstance              _ZN4Sexy20DefaultScrollSnapper11GetInstanceEv
 // TODO      4 B  Sexy::DefaultScrollSnapper::DoSnap                   _ZN4Sexy20DefaultScrollSnapper6DoSnapEPNS_12ScrollWidgetE
 // TODO      4 B  Sexy::DefaultScrollSnapper::SelectSnapTarget         _ZN4Sexy20DefaultScrollSnapper16SelectSnapTargetEPNS_12ScrollWidgetE
 // TODO      4 B  Sexy::DefaultScrollSnapper::~DefaultScrollSnapper    _ZN4Sexy20DefaultScrollSnapperD2Ev
@@ -14,3 +13,11 @@
 
 #include "SexyAppFramework/Common.h"
 #include "SexyAppFramework/drivers/misc/iphoneos/ScrollWidget.h"
+
+using namespace Sexy;
+
+ScrollSnapper& DefaultScrollSnapper::GetInstance()
+{
+	static DefaultScrollSnapper sInstance;
+	return sInstance;
+}

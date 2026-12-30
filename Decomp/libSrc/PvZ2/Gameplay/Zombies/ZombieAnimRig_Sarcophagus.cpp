@@ -17,6 +17,42 @@ ZombieAnimRig_Sarcophagus::~ZombieAnimRig_Sarcophagus()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Sarcophagus::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egypt_skull",
+		"zombie_egypt_jaw",
+		"zombie_egypt_sarc_power");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Sarcophagus::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egypt_hand_outer_01",
+		"zombie_egypt_hand_outer_02",
+		"zombie_egypt_hand_outer_03",
+		"zombie_egypt_arm_outer_lower");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Sarcophagus::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egypt_arm_outer_upper",
+		"zombie_egypt_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Sarcophagus::getSarcophagusLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egypt_sarcophagus_norm",
+		"zombie_egypt_sarcophagus_damage1",
+		"zombie_egypt_sarcophagus_damage2");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Sarcophagus);

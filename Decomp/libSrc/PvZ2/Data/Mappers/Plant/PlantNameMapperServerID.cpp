@@ -8,8 +8,6 @@
 #include "PvZ/NameMapper.h"
 #include "PvZ/PlantType.h"
 
-__asm__(".local __dso_handle\n.comm __dso_handle,8,8");
-
 static PlantNameMapperServerID& (*const s_keepGetInstance)() __attribute__((used)) = &PlantNameMapperServerID::GetInstance;
 
 /////////////// Lifecycle ///////////////

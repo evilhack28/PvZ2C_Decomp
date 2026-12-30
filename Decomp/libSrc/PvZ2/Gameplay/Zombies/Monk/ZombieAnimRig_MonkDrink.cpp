@@ -18,6 +18,29 @@ ZombieAnimRig_MonkDrink::~ZombieAnimRig_MonkDrink()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_MonkDrink::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "Zombie_skull", "Zombie_drink_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_MonkDrink::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"Zombie_drink_arm_outer_lower",
+		"Zombie_drink_hand_outer",
+		"Zombie_drink_hand_outer_01");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_MonkDrink::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"Zombie_drink_arm_outer_upper",
+		"Zombie_drink_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_MonkDrink);

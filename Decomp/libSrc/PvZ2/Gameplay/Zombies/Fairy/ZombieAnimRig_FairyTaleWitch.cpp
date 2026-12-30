@@ -17,6 +17,32 @@ ZombieAnimRig_FairyTaleWitch::~ZombieAnimRig_FairyTaleWitch()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_FairyTaleWitch::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egyptflag_skull",
+		"zombie_egyptflag_jaw",
+		"zombie_pupil",
+		"wizard_beard_tip");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_FairyTaleWitch::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egyptflag_hand_outer",
+		"zombie_egyptflag_arm_outer_lower");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_FairyTaleWitch::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egyptflag_arm_outer_upper",
+		"zombie_egyptflag_arm_outer_upper_02");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_FairyTaleWitch);

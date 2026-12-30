@@ -534,6 +534,22 @@ def _in_section(elf, addr, names):
 _NO_STR = ('.text', '.bss', '.data', '.data.rel.ro', '.data.rel.ro.local')
 
 
+def _dso_handle(elf):
+    """Address of crtbegin's __dso_handle in a linked library, None without proof: the hidden, stripped
+    variable its own unload code (first .fini_array entry) hands to __cxa_finalize."""
+    if not hasattr(elf, '_asmdiff_dso'):
+        elf._asmdiff_dso = None
+        sec = elf.section('.fini_array')
+        raw = elf.read_at(sec[2], 8) if sec and sec[2] else None
+        rel = elf.dynamic_relocations().get(sec[2]) if raw else None
+        func = rel[2] if rel else int.from_bytes(raw or b'', 'little')
+        code = list(_MD.disasm((elf.read_at(func, 12) if func else None) or b'', func))
+        if [i.mnemonic for i in code] == ['adrp', 'add', 'b'] and code[1].op_str.startswith('x0, x0, #'):
+            if _plt_names(elf, _imm(code[2].op_str)) == {'__cxa_finalize'}:
+                elf._asmdiff_dso = sum(_imm(i.op_str.split(', ')[-1]) for i in code[:2])
+    return elf._asmdiff_dso
+
+
 def _name(elf, addr):
     if not _in_section(elf, addr, _NO_STR):
         text = elf.cstr(addr)
@@ -542,6 +558,8 @@ def _name(elf, addr):
     names = _any_sym_at(elf, addr)
     if names:
         return '|'.join(sorted(names))
+    if addr is not None and addr == _dso_handle(elf):
+        return '__dso_handle'
     # An unnamed address inside .text is a local function of the file --
     # a reflection callback, say. The other side names it by section and
     # offset; neither is comparable, but both mean the same thing.

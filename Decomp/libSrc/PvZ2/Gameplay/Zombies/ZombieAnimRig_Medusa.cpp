@@ -17,6 +17,37 @@ ZombieAnimRig_Medusa::~ZombieAnimRig_Medusa()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Medusa::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_medusa_arm_outer_upper",
+		"zombie_medusa_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Medusa::getHeadLayerNames()
+{
+	static std::vector<std::string> k_layerArray = {
+		"_zombie_head_idle",
+		"zombie_medusa_jaw",
+		"zombie_medusa_skull",
+		"zombie_medusa_snake_head"
+	};
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Medusa::getArmLayerNames()
+{
+	static std::vector<std::string> k_layerArray = {
+		"zombie_medusa_arm_outer_lower",
+		"zombie_medusa_hand_oute_push",
+		"zombie_medusa_hand_outer",
+		"zombie_medusa_hand_outer_01",
+		"zombie_medusa_hand_outer_02"
+	};
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Medusa);

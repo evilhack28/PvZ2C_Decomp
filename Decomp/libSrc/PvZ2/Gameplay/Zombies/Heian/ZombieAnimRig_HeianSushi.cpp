@@ -17,6 +17,30 @@ ZombieAnimRig_HeianSushi::~ZombieAnimRig_HeianSushi()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_HeianSushi::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_octo_skull", "zombie_octo_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_HeianSushi::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_octo_arm_outer_lower",
+		"zombie_octo_hand_outer",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_HeianSushi::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_octo_arm_outer_upper",
+		"zombie_octo_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_HeianSushi);

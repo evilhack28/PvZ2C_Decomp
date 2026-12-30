@@ -17,6 +17,28 @@ ZombieAnimRig_AcidImp::~ZombieAnimRig_AcidImp()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_AcidImp::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_skull", "zombie_jaw", "zombie_pupil");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_AcidImp::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_arm_outer_lower",
+		"zombie_hand_outer_01",
+		"zombie_hand_outer_02",
+		"zombie_hand_outer_03");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_AcidImp::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_arm_outer_upper", "zombie_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_AcidImp);

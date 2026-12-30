@@ -21,10 +21,10 @@ Put a copy in `reference/`, then run
 <!-- status -->
 | `libSrc.so` | Code matched | Functions matched |
 |---|---|---|
-| PvZ2 | ![PvZ2 17.46%](https://img.shields.io/badge/PvZ2-17.46%25-orange) | 44,521 / 137,290 (32.43%) |
-| SexyAppFramework | ![SexyAppFramework 96.89%](https://img.shields.io/badge/SexyAppFramework-96.89%25-brightgreen) | 8,276 / 8,382 (98.74%) |
+| PvZ2 | ![PvZ2 18.08%](https://img.shields.io/badge/PvZ2-18.08%25-orange) | 44,902 / 137,290 (32.71%) |
+| SexyAppFramework | ![SexyAppFramework 96.99%](https://img.shields.io/badge/SexyAppFramework-96.99%25-brightgreen) | 8,322 / 8,382 (99.28%) |
 | Third party | ![Third party 94.55%](https://img.shields.io/badge/Third%20party-94.55%25-brightgreen) | 2,084 / 2,179 (95.64%) |
-| Total | ![Total 27.10%](https://img.shields.io/badge/Total-27.10%25-yellow) | 54,881 / 147,851 (37.12%) |
+| Total | ![Total 27.66%](https://img.shields.io/badge/Total-27.66%25-yellow) | 55,308 / 147,851 (37.41%) |
 
 | `libxyTvControl64.so` | Code matched | Functions matched |
 |---|---|---|

@@ -17,6 +17,29 @@ ZombieAnimRig_Hammer::~ZombieAnimRig_Hammer()
 {
 }
 
+const std::vector<std::string>& ZombieAnimRig_Hammer::getHeadLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray, "zombie_egypt_skull", "zombie_egypt_jaw");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Hammer::getArmLayerNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_pros_arm_outer_lower",
+		"zombie_pros_hand_outer_01",
+		"zombie_pros_hand_outer_02");
+	return k_layerArray;
+}
+
+const std::vector<std::string>& ZombieAnimRig_Hammer::getArmReplacementPairNames()
+{
+	STATIC_VECTOR_INIT(std::string, k_layerArray,
+		"zombie_egypt_arm_outer_upper",
+		"zombie_egypt_arm_outer_upper_bone");
+	return k_layerArray;
+}
+
 #include "ReflectionBuilder.h"
 
 RT_CLASS_IMPLEMENT(ZombieAnimRig_Hammer);
