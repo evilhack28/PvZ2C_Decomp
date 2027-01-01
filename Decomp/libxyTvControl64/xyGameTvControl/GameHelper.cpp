@@ -25,28 +25,37 @@
 #include "PvZ/BoardArtifactButton.h"
 #include "PvZ/BoardEntity.h"
 #include "PvZ/CamelMinigame.h"
+#include "PvZ/CollectableSun.h"
 #include "PvZ/DNode/DNode.h"
 #include "PvZ/DNode/DScrollView.h"
 #include "PvZ/DNode/DTextField.h"
 #include "PvZ/Effect_BouncingArrow.h"
+#include "PvZ/Effect_PopAnim.h"
 #include "PvZ/GameIds.h"
 #include "PvZ/GameMaskUI.h"
 #include "PvZ/LawnApp.h"
 #include "PvZ/MapEventItem.h"
 #include "PvZ/MapPopupDialog.h"
+#include "PvZ/NewPVPSeedBankModule.h"
 #include "PvZ/NostalgiaPVZGameView.h"
+#include "PvZ/PlantfoodPurchaseTutorialIntro.h"
+#include "PvZ/PlantfoodTutorialIntro.h"
 #include "PvZ/PlantfoodUI.h"
 #include "PvZ/PlantTrialViewUI.h"
 #include "PvZ/PopAnimRig.h"
 #include "PvZ/PrimeText_Game.h"
 #include "PvZ/PVP/PVPMapUI.h"
+#include "PvZ/PVZ2UIButton.h"
 #include "PvZ/PVZDB.h"
 #include "PvZ/ScaledApp.h"
+#include "PvZ/SeedChooser.h"
+#include "PvZ/SeedPacket.h"
 #include "PvZ/StandaloneEffect.h"
 #include "PvZ/UIEditor/UIWidgetAnim.h"
 #include "PvZ/UIHelper.h"
 #include "PvZ/UIWidget.h"
 #include "PvZ/UniverseMap.h"
+#include "PvZ/WorldData.h"
 #include "PvZ/WorldMap.h"
 #include "PvZ/WorldMapCamera.h"
 #undef protected
@@ -125,6 +134,102 @@ void GameHelper::Test()
 
 /////////////// Find ///////////////
 
+void GameHelper::DoFindWorldMap(WorldMap* i_worldMap, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindWorldMap---");
+	if (i_worldMap == nullptr || !i_worldMap->mVisible)
+		return;
+	if (DoFindUIWidgets(g))
+		return;
+
+	std::vector<Sexy::Rect> rectUncle = GetLastRectUncle();
+	Sexy::Rect rectScreen = GetFullScreenRect();
+	Sexy::Rect worldRect = i_worldMap->GetWorldBoundingRect();
+	WorldMapCamera* camera = i_worldMap->GetCamera();
+	Sexy::SexyVector2 cameraPos = i_worldMap->GetCameraPosition();
+	Sexy::Rect popupRect;
+	MapPopupDialog* popup = i_worldMap->m_popupDialog;
+	if (popup != nullptr && popup->IsVisible())
+	{
+		int width = popup->m_width;
+		int height = popup->m_height;
+		Sexy::Point location = popup->m_location;
+		Sexy::FPoint pos = TransformWorldMapPointToScreen(camera, cameraPos, (float)location.mX + (float)i_worldMap->mX, (float)location.mY + (float)i_worldMap->mY);
+		popupRect = Sexy::Rect((int)pos.mX, (int)pos.mY, width, height);
+		if (popup->m_okayButton != nullptr && popup->m_okayButton->mVisible && popup->m_okayButton->mMouseVisible)
+		{
+			Sexy::Point absPos = popup->m_okayButton->GetAbsPos();
+			Sexy::FPoint buttonPos = TransformWorldMapPointToScreen(camera, cameraPos, absPos.mX, absPos.mY);
+			Sexy::Rect buttonRect((int)buttonPos.mX, (int)buttonPos.mY, popup->m_okayButton->mWidth, popup->m_okayButton->mHeight);
+			XYUIType type = (XYUIType)CheckCloseUI(popup->m_okayButton);
+			std::string hashID = GetHashID(popup->m_okayButton);
+			PrintLog("---DoFindWorldMap---AddData---MapPopupDialog---hashID:%s", hashID.c_str());
+			AddData(hashID, (long)popup->m_okayButton, buttonRect, buttonRect, type, g, "");
+			PrintLog(popup->m_okayButton, ANDROID_LOG_INFO);
+		}
+		rectUncle.push_back(popupRect);
+	}
+	PrintLog("---DoFindWorldMap--- WorldData");
+	WorldData* worldData = i_worldMap->GetCurrentWorld();
+	if (worldData != nullptr)
+	{
+		Sexy::Rect boundingRect = worldData->m_boundingRect;
+		Sexy::Rect scaledRect = S(boundingRect);
+		PrintLog("---DoFindWorldMap---m_boundingRect:(%d,%d,%d,%d)=>(%d,%d,%d,%d)", boundingRect.mX, boundingRect.mY, boundingRect.mWidth, boundingRect.mHeight, scaledRect.mX, scaledRect.mY, scaledRect.mWidth, scaledRect.mHeight);
+		std::string hashID = GetHashID(i_worldMap);
+		PrintLog("---DoFindWorldMap---cameraPos:%f,%f=>%f,%f", cameraPos.x, cameraPos.y, S(cameraPos.x), S(cameraPos.y));
+		Sexy::Rect contentRect((int)(i_worldMap->mX + (scaledRect.mX - cameraPos.x)), (int)(i_worldMap->mY + (scaledRect.mY - cameraPos.y)), scaledRect.mWidth, scaledRect.mHeight);
+		PrintLog("---DoFindWorldMap---contentRect:%d,%d,%d,%d", contentRect.mX, contentRect.mY, contentRect.mWidth, contentRect.mHeight);
+		mLayerName = "MainUI";
+		PrintLog("---DoFindWorldMap---AddDataScroll---WorldData---hashID:%s", hashID.c_str());
+		XYGameData* pData = AddDataScroll(hashID, (long)i_worldMap, Sexy::Rect(0, 0, Sexy::gSexyApp->mWidth, Sexy::gSexyApp->mHeight), contentRect, XYSCROLL_HORIZONTAL, g);
+		mScrollDatas.push_back(pData);
+		std::vector<MapEventItem> events = worldData->m_eventList;
+		for (int i = 0; i < events.size(); i++)
+		{
+			MapEventItem item = events.at(i);
+			float scaleX = item.GetScaleX();
+			float scaleY = item.GetScaleY();
+			Sexy::ImagePtr image = nullptr;
+			Sexy::Point offset;
+			int width = 100;
+			int height = 100;
+			item.GetImageData(image, offset);
+			if (image.IsValid())
+			{
+				width = image.GetPtr()->GetWidth() * scaleX;
+				height = image.GetPtr()->GetHeight() * scaleY;
+			}
+			PrintLog("---DoFindWorldMap---MapEventItem---hasImage:%d, m_drawLayer:%d", item.HasImageData(), item.m_drawLayer);
+			const Sexy::SexyVector2& itemPos = item.GetPosition();
+			Sexy::FPoint pos = TransformWorldMapPointToScreen(camera, cameraPos, S(itemPos.x), S(itemPos.y));
+			Sexy::Rect rect((int)(pos.mX - width / 2), (int)(pos.mY - height / 2), width, height);
+			if (item.IsVisible() && item.m_drawLayer >= 0)
+			{
+				if (CheckRectIn(rectUncle, rect))
+				{
+					PrintLog("---DoFindWorldMap---CheckRectIn---rectUncle---关卡---");
+				}
+				else if (!CheckRectIn(rectScreen, rect))
+				{
+					PrintLog("---DoFindWorldMap---!CheckRectIn---关卡");
+				}
+				else if (!CheckRectNeeded(rect))
+				{
+					PrintLog("---DoFindWorldMap---!CheckRectNeeded");
+				}
+				else
+				{
+					std::string itemHash = GetHashID(&item);
+					PrintLog("---DoFindWorldMap---AddData---关卡---hashid:%s", itemHash.c_str());
+					AddData(itemHash, atoi(itemHash.c_str()), rect, rect, XYUI_NOMAL, g, "");
+				}
+			}
+		}
+		mScrollDatas.pop_back();
+	}
+}
+
 void GameHelper::DoFindUniverseMap(UniverseMap* i_universeMap, Sexy::Graphics* g)
 {
 	PrintLog("---DoFindUniverseMap---");
@@ -144,6 +249,203 @@ bool GameHelper::DoFindUIWidgets(Sexy::Graphics* g)
 		return false;
 	}
 	return DoFindUIWidgets(screen, g);
+}
+
+void GameHelper::DoFindSeedChooser(SeedChooser* i_seedChooser, Sexy::Graphics* g)
+{
+	if (i_seedChooser == nullptr)
+		return;
+	PrintLog("---DoFindSeedChooser---");
+	if (!i_seedChooser->IsVisible())
+		return;
+	PrintLog(i_seedChooser, ANDROID_LOG_INFO);
+	Sexy::Widget* widget = i_seedChooser->m_buttonReady;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	PVZ2UIButton* buttonReset = i_seedChooser->m_buttonReset;
+	if (buttonReset != nullptr && buttonReset->mVisible && buttonReset->mMouseVisible)
+	{
+		PrintLog("---DoFindSeedChooser---m_buttonReset");
+		Sexy::Rect contentsRect = buttonReset->getContentsRect();
+		PrintLog("---DoFindSeedChooser---m_buttonReset---rect:%d,%d,%d,%d", contentsRect.mX, contentsRect.mY, contentsRect.mWidth, contentsRect.mHeight);
+		Sexy::Rect rect = GetHitRect(buttonReset);
+		std::string hashID = GetHashID(buttonReset);
+		rect.mWidth = INV_S(rect.mWidth);
+		rect.mHeight = INV_S(rect.mHeight);
+		AddData(hashID, (long)buttonReset, rect, rect, XYUI_NOMAL, g, "");
+		PrintLog(buttonReset, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_buttonFavorite;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_buttonArtifactDetails;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_buttonBuyPlant;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_unk238;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_unk268;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	widget = i_seedChooser->m_seedInfoWidget;
+	if (widget != nullptr && widget->mVisible && widget->mMouseVisible && !widget->mDisabled)
+	{
+		AddData(widget, g);
+		PrintLog(widget, ANDROID_LOG_INFO);
+	}
+	if (!i_seedChooser->m_hideChooser)
+	{
+		std::string hashID = GetHashID(i_seedChooser);
+		int pid = atoi(hashID.c_str());
+		Sexy::Rect areaRect = i_seedChooser->m_seedPacketArea;
+		Sexy::Rect tabRect = i_seedChooser->m_tabFrameRect;
+		PrintLog("---DoFindSeedChooser---m_scrollArea:%d, m_scrollOffset:%d, m_pvz1Segmentation:%d", i_seedChooser->m_scrollArea, i_seedChooser->m_scrollOffset, i_seedChooser->m_pvz1Segmentation);
+		areaRect.mX = areaRect.mX + tabRect.mX;
+		areaRect.mY = areaRect.mY + tabRect.mY;
+		Sexy::Rect containerRect = areaRect;
+		containerRect.mHeight = containerRect.mHeight + i_seedChooser->m_scrollArea;
+		containerRect.mY = containerRect.mY - i_seedChooser->m_scrollOffset;
+		std::vector<ChooserPacketData> chooserPackets = i_seedChooser->m_chooserPackets;
+		if (chooserPackets.size() > 0)
+		{
+			PrintLog("---DoFindSeedChooser---AddDataScroll---ChooserPacketVector---hashID:%s", hashID.c_str());
+			XYGameData* pData = AddDataScroll(hashID, pid, areaRect, containerRect, XYSCROLL_VERTICAL, g);
+			mScrollDatas.push_back(pData);
+			for (int i = 0; i < chooserPackets.size(); i++)
+			{
+				ChooserPacketData packetData = chooserPackets[i];
+				SeedPacketPtr seedPacketPtr = packetData.AttachedSeedPacket;
+				SeedPacket* seedPacket = seedPacketPtr.Get();
+				const Sexy::Rect& packetRect = seedPacket->GetRect();
+				if (CheckRectIn(areaRect, packetRect))
+					AddData(seedPacket, g);
+			}
+			mScrollDatas.pop_back();
+		}
+		std::vector<ChooserPacketData> bankPackets = i_seedChooser->m_bankPackets;
+		if (bankPackets.size() > 0)
+		{
+			for (int i = 0; i < bankPackets.size(); i++)
+			{
+				ChooserPacketData packetData = bankPackets[i];
+				SeedPacketPtr seedPacketPtr = packetData.AttachedSeedPacket;
+				AddData(seedPacketPtr.Get(), g);
+			}
+		}
+	}
+}
+
+bool GameHelper::DoFindUIWidgets(UIWidget* i_widget, Sexy::Graphics* g)
+{
+	if (i_widget == nullptr)
+		return false;
+	PrintLog(i_widget, ANDROID_LOG_INFO);
+	if (!i_widget->IsVisible())
+		return false;
+
+	Sexy::Rect rectScreen = GetFullScreenRect();
+	Sexy::Rect rect = i_widget->GetHitRect();
+	std::string className = i_widget->GetClass()->GetName();
+	if (className.compare("SeedChooser") == 0 || className.compare("DangerRoomSeedChooser") == 0 || className.compare("UnchartedSeedChooser") == 0)
+	{
+		DoFindSeedChooser(i_widget->CastChecked<SeedChooser>(), g);
+		return true;
+	}
+	if (className.compare("CustomLevelAppraiseUI") == 0)
+	{
+		std::string hashID1 = GetHashID(std::string("CustomLevelAppraiseUI_1"));
+		std::string hashID2 = GetHashID(std::string("CustomLevelAppraiseUI_2"));
+		std::string hashID3 = GetHashID(std::string("CustomLevelAppraiseUI_3"));
+		std::string hashID4 = GetHashID(std::string("CustomLevelAppraiseUI_4"));
+		Sexy::Rect rect1(rect.mX, rect.mY, rect.mWidth / 4, rect.mHeight);
+		Sexy::Rect rect2(rect.mX + rect.mWidth / 4, rect.mY, rect.mWidth / 4, rect.mHeight);
+		Sexy::Rect rect3(rect.mX + rect.mWidth / 2, rect.mY, rect.mWidth / 4, rect.mHeight);
+		Sexy::Rect rect4(rect.mX + rect.mWidth / 2 + rect.mWidth / 4, rect.mY, rect.mWidth / 4, rect.mHeight);
+		AddData(hashID1, atoi(hashID1.c_str()), rect1, rect1, XYUI_NOMAL, g, "");
+		AddData(hashID2, atoi(hashID2.c_str()), rect2, rect2, XYUI_NOMAL, g, "");
+		AddData(hashID3, atoi(hashID3.c_str()), rect3, rect3, XYUI_NOMAL, g, "");
+		AddData(hashID4, atoi(hashID4.c_str()), rect4, rect4, XYUI_NOMAL, g, "");
+	}
+	else if (className.compare("StartGameButton") == 0)
+	{
+		mHasStartGameButton = true;
+	}
+	bool isMask = false;
+	int count = i_widget->GetChildCount();
+	for (int i = 0; i < count; i++)
+	{
+		Sexy::RtId childId = i_widget->GetChildId(i);
+		UIWidget* child = UIWidget::GetUIWidgetByRtId(childId);
+		isMask = child->IsVisible() ? DoFindUIWidgets(child, g) : false;
+		if (isMask)
+			break;
+	}
+	if (className.compare("PlantfoodUI") == 0)
+	{
+		PlantfoodUI* plantfoodUI = i_widget->CastChecked<PlantfoodUI>();
+		if (plantfoodUI->m_showPlusButton)
+		{
+			Sexy::Rect plusRect = plantfoodUI->CalcPlusButtonRect();
+			std::string hashID = GetHashID(std::string("PlantfoodUI->m_showPlusButton"));
+			PrintLog("---DoFindUIWidgets---AddData---PlantfoodUI---m_showPlusButton---hashID:%s", hashID.c_str());
+			AddData(hashID, atoi(hashID.c_str()), plusRect, plusRect, XYUI_NOMAL, g, "");
+		}
+		if (plantfoodUI->m_plusButtonPrimed)
+		{
+			Sexy::Rect confirmRect = plantfoodUI->CalcConfirmationRect();
+			std::string hashID = GetHashID(std::string("PlantfoodUI->m_plusButtonPrimed"));
+			PrintLog("---DoFindUIWidgets---AddData---PlantfoodUI---m_plusButtonPrimed---hashID:%s", hashID.c_str());
+			AddData(hashID, atoi(hashID.c_str()), confirmRect, confirmRect, XYUI_NOMAL, g, "");
+		}
+	}
+	if (isMask)
+		return true;
+	if (!i_widget->IsClickable())
+	{
+		PrintLog("---DoFindUIWidgets---!IsClickable");
+	}
+	else if (!CheckRectIn(rectScreen, rect))
+	{
+		PrintLog("---DoFindUIWidgets---!CheckRectIn");
+	}
+	else if (!CheckRectNeeded(rect))
+	{
+		PrintLog("---DoFindUIWidgets---!CheckRectNeeded");
+	}
+	else if (!CheckUnnecessary(i_widget))
+	{
+		AddData(i_widget, g);
+		PrintLog(i_widget, ANDROID_LOG_INFO);
+	}
+	else
+	{
+		PrintLog("---DoFindUIWidgets---!CheckUnnecessary");
+	}
+	bool isPanel = CheckMaskPanel(i_widget);
+	if (isPanel)
+		PrintLog("---DoFindUIWidgets---CheckMaskPanel---break");
+	return isPanel;
 }
 
 void GameHelper::DoFindGameMaskUI(GameMaskUI* i_maskUI, Sexy::Graphics* g)
@@ -275,6 +577,193 @@ void GameHelper::DoFindPVPMapUI(PVPMapUI* i_mapUI, Sexy::Graphics* g)
 	pData->mContainerRect = containerRect;
 	mScrollDatas.pop_back();
 	mRectParents.pop_back();
+}
+
+bool GameHelper::DoFindBoardGuide(Board* i_board, Sexy::Graphics* g)
+{
+	std::string level = i_board->GetLevel();
+	PrintLog(ANDROID_LOG_INFO, "---DoFindBoardGuide---BOARDSTATE_TUTORIAL---level:%s", level.c_str());
+	LevelModuleManager* manager = i_board->GetLevelModuleManager();
+	if (manager != nullptr)
+	{
+		std::vector<Sexy::RtWeakPtr<LevelModule> > modules = manager->m_modules;
+		for (std::vector<Sexy::RtWeakPtr<LevelModule> >::iterator it = modules.begin(); it != modules.end(); ++it)
+		{
+			Sexy::RtWeakPtr<LevelModule> levelModule = *it;
+			if (levelModule.IsValid())
+			{
+				std::string className = levelModule.Get()->GetClass()->GetName();
+				PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide---LevelModule:%s", className.c_str());
+				LevelModulePropertiesPtr props = levelModule.Get()->GetPropsPtr();
+				if (props.IsValid())
+				{
+					std::string propsName = props->GetClass()->GetName();
+					PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------LevelModuleProperties---clzName:%s", propsName.c_str());
+				}
+				if (className.compare("PlantfoodPurchaseTutorialIntro") == 0)
+				{
+					PlantfoodPurchaseTutorialIntro* module = levelModule->CastChecked<PlantfoodPurchaseTutorialIntro>();
+					StateMachine<PowerupCukeTutorialState> state = module->m_powerupCukeTutorialState;
+					bool active = module->m_plantfoodPurchaseTutorialActive;
+					int state2 = module->m_plantfoodPurchaseTutorialState;
+					bool needCuke = module->needCukeTutorial();
+					PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------PlantfoodPurchaseTutorialIntro---active:%d, state2:%d, state:%d, needCukeTutorial:%d", active, state2, state.GetState(), needCuke);
+					if (module->m_finger.IsActive())
+					{
+						SexyVector2 flyStart = module->m_finger.m_flyStart;
+						SexyVector2 flyEnd = module->m_finger.m_flyEnd;
+						float startX = INV_S(flyStart.x);
+						float startY = INV_S(flyStart.y);
+						float endX = INV_S(flyEnd.x);
+						float endY = INV_S(flyEnd.y);
+						float posX = module->m_finger.m_tutorialFingerPosX;
+						float posY = module->m_finger.m_tutorialFingerPosY;
+						float invPosX = INV_S(posX);
+						float invPosY = INV_S(posY);
+						PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------TutorialFinger---pos:%.2f,%.2f=>INV_S:%.2f,%.2f, start:%.2f,%.2f=>INV_S:%.2f,%.2f, end:%.2f,%.2f=>INV_S:%.2f,%.2f", posX, posY, invPosX, invPosY, flyStart.x, flyStart.y, startX, startY, flyEnd.x, flyEnd.y, endX, endY);
+						Effect_PopAnim* effect = module->m_finger.GetHandEffect();
+						if (effect != nullptr && effect->GetVisibility())
+						{
+							PopAnimRig* rig = effect->GetPopAnimRig();
+							Sexy::Rect rigRect;
+							rig->CalcRigDrawingRect(rigRect);
+							Sexy::Rect rect = INV_S(rigRect);
+							Sexy::Rect startRect((int)(startX - rect.mWidth * 0.5f), (int)(startY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(startRect);
+							std::string startName = className + "Guide" + "m_flyStart";
+							std::string startHashID = GetHashID(startName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---PopAnimRig---m_flyStart---hashID:%s", startHashID.c_str());
+							AddDataGuide(startHashID, atoi(startHashID.c_str()), startRect, startRect, false, g);
+							Sexy::Rect endRect((int)(endX - rect.mWidth * 0.5f), (int)(endY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(endRect);
+							std::string endName = className + "Guide" + "m_flyEnd";
+							std::string endHashID = GetHashID(endName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---PopAnimRig---m_flyEnd---hashID:%s", endHashID.c_str());
+							AddData(endHashID, atoi(endHashID.c_str()), endRect, endRect, XYUI_NOMAL, g, "");
+							return true;
+						}
+					}
+				}
+				else if (className.compare("PowerupCukeTutorialIntro") == 0)
+				{
+					PowerupCukeTutorialIntro* module = levelModule->CastChecked<PowerupCukeTutorialIntro>();
+					StateMachine<PowerupCukeTutorialState> state = module->m_powerupCukeTutorialState;
+					bool needCuke = module->needCukeTutorial();
+					PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------PowerupCukeTutorialIntro---state:%d, needCukeTutorial:%d", state.GetState(), needCuke);
+					if (module->m_finger.IsActive())
+					{
+						SexyVector2 flyStart = module->m_finger.m_flyStart;
+						SexyVector2 flyEnd = module->m_finger.m_flyEnd;
+						float startX = INV_S(flyStart.x);
+						float startY = INV_S(flyStart.y);
+						float endX = INV_S(flyEnd.x);
+						float endY = INV_S(flyEnd.y);
+						float posX = module->m_finger.m_tutorialFingerPosX;
+						float posY = module->m_finger.m_tutorialFingerPosY;
+						float invPosX = INV_S(posX);
+						float invPosY = INV_S(posY);
+						PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------TutorialFinger---pos:%.2f,%.2f=>INV_S:%.2f,%.2f, start:%.2f,%.2f=>INV_S:%.2f,%.2f, end:%.2f,%.2f=>INV_S:%.2f,%.2f", posX, posY, invPosX, invPosY, flyStart.x, flyStart.y, startX, startY, flyEnd.x, flyEnd.y, endX, endY);
+						Effect_PopAnim* effect = module->m_finger.GetHandEffect();
+						if (effect != nullptr && effect->GetVisibility())
+						{
+							PopAnimRig* rig = effect->GetPopAnimRig();
+							Sexy::Rect rigRect;
+							rig->CalcRigDrawingRect(rigRect);
+							Sexy::Rect rect = INV_S(rigRect);
+							Sexy::Rect startRect((int)(startX - rect.mWidth * 0.5f), (int)(startY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(startRect);
+							std::string startName = className + "Guide" + "m_flyStart";
+							std::string startHashID = GetHashID(startName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---Effect_PopAnim---m_flyStart---hashID:%s", startHashID.c_str());
+							AddDataGuide(startHashID, atoi(startHashID.c_str()), startRect, startRect, false, g);
+							Sexy::Rect endRect((int)(endX - rect.mWidth * 0.5f), (int)(endY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(endRect);
+							std::string endName = className + "Guide" + "m_flyEnd";
+							std::string endHashID = GetHashID(endName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---Effect_PopAnim---m_flyEnd---hashID:%s", endHashID.c_str());
+							AddData(endHashID, atoi(endHashID.c_str()), endRect, endRect, XYUI_NOMAL, g, "");
+							return true;
+						}
+					}
+				}
+				else if (className.compare("PlantfoodTutorialIntro") == 0)
+				{
+					PlantfoodTutorialIntro* module = levelModule->CastChecked<PlantfoodTutorialIntro>();
+					PlantfoodTutorialIntro::State state = module->m_state;
+					PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------PlantfoodTutorialIntro---state:%d, active:%d, pos:%.2f,%.2f", state, module->m_isTutorialFingerActive, module->m_tutorialFingerPosX, module->m_tutorialFingerPosY);
+					if (state == PlantfoodTutorialIntro::STATE_TUTORIAL_WAITING_FIRST_SUN_CLICKED)
+					{
+						Sexy::RtWeakPtr<CollectableSun> sunPtr = module->m_sunPtr;
+						if (sunPtr.IsValid())
+						{
+							CollectableSun* sun = sunPtr.Get();
+							Sexy::Rect rect = GetHitRect(sun, i_board);
+							PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------CollectableSun---rect:%d,%d,%d,%d", rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+							std::string hashID = GetHashID(sun, PVZDB::TABLE_COLLECTABLES);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---CollectableSun---hashID:%s", hashID.c_str());
+							AddDataGuide(hashID, (long)sun, rect, rect, true, g);
+							return true;
+						}
+					}
+					else if (state == PlantfoodTutorialIntro::STATE_TUTORIAL_WAITING_FOR_COLLECTING_PLANTFOOD)
+					{
+						for (Sexy::RtDbTable::Iterator itr = PVZDB::GetInstance().GetObjectIteratorForTable(PVZDB::TABLE_COLLECTABLES); itr; ++itr)
+						{
+							Sexy::RtWeakPtr<Sexy::RtObject> object(*itr);
+							if (!object.IsValid())
+								continue;
+							BoardEntity* entity = object->Cast<BoardEntity>();
+							if (entity != nullptr)
+							{
+								Sexy::Rect rect = GetHitRect(entity, i_board);
+								std::string hashID = GetHashID(entity, PVZDB::TABLE_COLLECTABLES);
+								PrintLog("---DoFindBoardGuide---AddDataGuide---TABLE_COLLECTABLES---hashID:%s", hashID.c_str());
+								AddData(hashID, (long)entity, rect, rect, XYUI_NOMAL, g, "");
+								return true;
+							}
+						}
+						return true;
+					}
+					if (module->m_finger.IsActive())
+					{
+						SexyVector2 flyStart = module->m_finger.m_flyStart;
+						SexyVector2 flyEnd = module->m_finger.m_flyEnd;
+						float startX = INV_S(flyStart.x);
+						float startY = INV_S(flyStart.y);
+						float endX = INV_S(flyEnd.x);
+						float endY = INV_S(flyEnd.y);
+						float posX = module->m_finger.m_tutorialFingerPosX;
+						float posY = module->m_finger.m_tutorialFingerPosY;
+						float invPosX = INV_S(posX);
+						float invPosY = INV_S(posY);
+						PrintLog(ANDROID_LOG_INFO, "DoFindBoardGuide------TutorialFinger---active:%d, pos:%.2f,%.2f=>INV_S:%.2f,%.2f, start:%.2f,%.2f=>INV_S:%.2f,%.2f, end:%.2f,%.2f=>INV_S:%.2f,%.2f", module->m_finger.m_isTutorialFingerActive, posX, posY, invPosX, invPosY, flyStart.x, flyStart.y, startX, startY, flyEnd.x, flyEnd.y, endX, endY);
+						Effect_PopAnim* effect = module->m_finger.GetHandEffect();
+						if (effect != nullptr && effect->GetVisibility())
+						{
+							PopAnimRig* rig = effect->GetPopAnimRig();
+							Sexy::Rect rigRect;
+							rig->CalcRigDrawingRect(rigRect);
+							Sexy::Rect rect = INV_S(rigRect);
+							Sexy::Rect startRect((int)(startX - rect.mWidth * 0.5f), (int)(startY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(startRect);
+							std::string startName = className + "Guide" + "m_flyStart";
+							std::string startHashID = GetHashID(startName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---PopAnimRig---m_flyStart---hashID:%s", startHashID.c_str());
+							AddDataGuide(startHashID, atoi(startHashID.c_str()), startRect, startRect, false, g);
+							Sexy::Rect endRect((int)(endX - rect.mWidth * 0.5f), (int)(endY - rect.mHeight * 0.5f), rect.mWidth, rect.mHeight);
+							i_board->TranslateBoardRectToScreenRect(endRect);
+							std::string endName = className + "Guide" + "m_flyEnd";
+							std::string endHashID = GetHashID(endName);
+							PrintLog("---DoFindBoardGuide---AddDataGuide---PopAnimRig---m_flyEnd---hashID:%s", endHashID.c_str());
+							AddData(endHashID, atoi(endHashID.c_str()), endRect, endRect, XYUI_NOMAL, g, "");
+							return true;
+						}
+					}
+				}
+			}
+		}
+	}
+	return false;
 }
 
 bool GameHelper::DoFindArrowGuide(Sexy::Graphics* g)
@@ -522,6 +1011,70 @@ void GameHelper::AddData(DTransformNode* i_node, Sexy::Graphics* g)
 		type = CheckCloseUI(i_node) ? XYUI_CLOSE : XYUI_NOMAL;
 		PrintLog("---AddData---DTransformNode---1---else---hashID:%s", hashID.c_str());
 		AddData(hashID, (long)i_node, rect, rect, type, g, "");
+	}
+}
+
+void GameHelper::AddData(UIWidget* i_widget, Sexy::Graphics* g)
+{
+	Sexy::Rect rect = GetHitRect(i_widget);
+	Sexy::Rect drawRect = i_widget->GetDrawRect();
+	std::string hashID = GetHashID(i_widget);
+	XYUIType type = CheckUIType(i_widget);
+	XYGameData* pData = nullptr;
+	if (type == XYUI_SCROLL)
+	{
+		PrintLog("---AddData---UIWidget---1---SCROLL");
+	}
+	else
+	{
+		PrintLog("---AddData---UIWidget---1---else---hashID:%s", hashID.c_str());
+		std::string className = i_widget->GetClass()->GetName();
+		if (className.compare("SunBank") == 0 || className.compare("GemBank") == 0)
+		{
+			pData = AddData(hashID, (long)i_widget, rect, rect, type, g, className);
+		}
+		else if (className.compare("WorldMap_GemBank") == 0)
+		{
+			Sexy::Rect bankRect(rect.mX, drawRect.mY, rect.mWidth, drawRect.mHeight);
+			pData = AddData(hashID, (long)i_widget, bankRect, rect, type, g, className);
+		}
+		else if (className.compare("WorldMap_ZMatchTicketBank") == 0)
+		{
+			Sexy::Rect bankRect(rect.mX + rect.mWidth / 8, drawRect.mY, rect.mWidth, drawRect.mHeight);
+			pData = AddData(hashID, (long)i_widget, bankRect, rect, type, g, className);
+		}
+		else if (className.compare("WorldMap_CoinBank") == 0)
+		{
+			Sexy::Rect bankRect(drawRect.mX + drawRect.mWidth * 3 / 8, drawRect.mY, drawRect.mWidth, drawRect.mHeight);
+			pData = AddData(hashID, (long)i_widget, bankRect, rect, type, g, className);
+		}
+		else if (className.compare("PlantfoodUI") == 0)
+		{
+			Sexy::Rect bankRect(drawRect.mX - drawRect.mWidth / 4, drawRect.mY, drawRect.mWidth, drawRect.mHeight);
+			pData = AddData(hashID, (long)i_widget, bankRect, rect, type, g, className);
+		}
+		else if (className.compare("UINewPVPSunIncreaseBank") == 0)
+		{
+			Sexy::Rect buttonRect = i_widget->CastChecked<UINewPVPSunIncreaseBank>()->m_buttonRect;
+			Sexy::Rect bankRect(buttonRect.mX, buttonRect.mY, buttonRect.mWidth, buttonRect.mHeight);
+			pData = AddData(hashID, (long)i_widget, buttonRect, buttonRect, type, g, className);
+		}
+		else if (className.compare("UIAnniversaryInfoButton") == 0)
+		{
+			Sexy::Rect bankRect(rect.mX - drawRect.mWidth * 3 / 8, rect.mY - drawRect.mWidth / 16, rect.mWidth, rect.mHeight);
+			pData = AddData(hashID, (long)i_widget, bankRect, rect, type, g, className);
+		}
+		else
+		{
+			pData = AddData(hashID, (long)i_widget, drawRect, rect, type, g, className);
+		}
+	}
+	if (pData != nullptr)
+	{
+		if (type == XYUI_SEEDPACKET || type == XYUI_PLANTFOOD || type == XYUI_ARTIFACT || type == XYUI_SHOVEL)
+			pData->mDragType = 1;
+		else if (type == XYUI_GRID)
+			pData->mDragType = 3;
 	}
 }
 

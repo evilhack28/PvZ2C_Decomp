@@ -96,7 +96,7 @@ public:
 	bool DoFindUIWidgets(Sexy::Graphics* g);
 	bool DoFindUIWidgets(UIWidget* i_widget, Sexy::Graphics* g);
 	void DoFindBoard(Board* i_board, Sexy::Graphics* g);
-	void DoFindBoardGuide(Board* i_board, Sexy::Graphics* g);
+	bool DoFindBoardGuide(Board* i_board, Sexy::Graphics* g);
 	bool DoFindArrowGuide(Sexy::Graphics* g);
 	void DoFindSeedChooser(SeedChooser* i_seedChooser, Sexy::Graphics* g);
 	void DoFindGameMaskUI(GameMaskUI* i_maskUI, Sexy::Graphics* g);

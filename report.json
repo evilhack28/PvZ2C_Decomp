@@ -1,18 +1,18 @@
 {
-  "generated": "2026-12-30T01:57:41+00:00",
+  "generated": "2027-01-01T14:24:16+00:00",
   "measures": {
     "total_functions": 148529,
-    "matched_functions": 55965,
+    "matched_functions": 55970,
     "matched_functions_percent": 37.68,
     "total_code": 23404532,
-    "matched_code": 6569964,
-    "matched_code_percent": 28.07,
-    "fuzzy_match_percent": 28.62,
+    "matched_code": 6583696,
+    "matched_code_percent": 28.13,
+    "fuzzy_match_percent": 28.68,
     "started_units": 3505,
     "total_units": 7929,
     "started_code": 14282496,
-    "started_matched_code": 6569964,
-    "started_percent": 46.0,
+    "started_matched_code": 6583696,
+    "started_percent": 46.1,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -37,17 +37,17 @@
     },
     "libxyTvControl64": {
       "total_functions": 678,
-      "matched_functions": 657,
-      "matched_functions_percent": 96.9,
+      "matched_functions": 662,
+      "matched_functions_percent": 97.64,
       "total_code": 184696,
-      "matched_code": 147700,
-      "matched_code_percent": 79.97,
-      "fuzzy_match_percent": 79.97,
+      "matched_code": 161432,
+      "matched_code_percent": 87.4,
+      "fuzzy_match_percent": 87.4,
       "started_units": 29,
       "total_units": 29,
       "started_code": 184696,
-      "started_matched_code": 147700,
-      "started_percent": 79.97,
+      "started_matched_code": 161432,
+      "started_percent": 87.4,
       "unplaced_functions": 0,
       "unplaced_code": 0,
       "compile_failures": 0
@@ -984278,18 +984278,18 @@
     {
       "name": "Decomp/libxyTvControl64/xyGameTvControl/GameHelper.cpp",
       "total_code": 70132,
-      "matched_code": 33960,
-      "matched_code_percent": 48.42,
+      "matched_code": 47692,
+      "matched_code_percent": 68.0,
       "total_functions": 110,
-      "matched_functions": 92,
-      "matched_functions_percent": 83.64,
-      "fuzzy_match_percent": 48.42,
+      "matched_functions": 97,
+      "matched_functions_percent": 88.18,
+      "fuzzy_match_percent": 68.0,
       "functions": [
         {
           "name": "GameHelper::DoFindBoardGuide",
           "size": 5348,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindBoard",
@@ -984312,8 +984312,8 @@
         {
           "name": "GameHelper::DoFindUIWidgets",
           "size": 2760,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindArrowGuide",
@@ -984324,14 +984324,14 @@
         {
           "name": "GameHelper::DoFindWorldMap",
           "size": 2464,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindSeedChooser",
           "size": 1720,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::GetHashID",
@@ -984354,8 +984354,8 @@
         {
           "name": "GameHelper::AddData",
           "size": 1440,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::GetHashID",
