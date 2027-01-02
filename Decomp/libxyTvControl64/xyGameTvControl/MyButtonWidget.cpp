@@ -201,6 +201,16 @@ void MyButtonWidget::MouseDown(int theX, int theY, int theBtnNum, int theClickCo
 	MarkDirty();
 }
 
+void MyButtonWidget::MouseUp(int theX, int theY, int theBtnNum, int theClickCount)
+{
+	Widget::MouseUp(theX, theY, theBtnNum, theClickCount);
+
+	if (mIsOver && mWidgetManager->mHasFocus)
+		mButtonListener->ButtonDepress(mId);
+
+	MarkDirty();
+}
+
 /////////////// Drawing ///////////////
 
 bool MyButtonWidget::HaveButtonImage(Image* theImage, const Rect& theRect)

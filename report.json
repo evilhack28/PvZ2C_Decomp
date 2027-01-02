@@ -1,18 +1,18 @@
 {
-  "generated": "2027-01-01T14:24:16+00:00",
+  "generated": "2027-01-02T16:12:11+00:00",
   "measures": {
     "total_functions": 148529,
-    "matched_functions": 55970,
-    "matched_functions_percent": 37.68,
+    "matched_functions": 55986,
+    "matched_functions_percent": 37.69,
     "total_code": 23404532,
-    "matched_code": 6583696,
-    "matched_code_percent": 28.13,
-    "fuzzy_match_percent": 28.68,
+    "matched_code": 6606960,
+    "matched_code_percent": 28.23,
+    "fuzzy_match_percent": 28.78,
     "started_units": 3505,
     "total_units": 7929,
     "started_code": 14282496,
-    "started_matched_code": 6583696,
-    "started_percent": 46.1,
+    "started_matched_code": 6606960,
+    "started_percent": 46.26,
     "unplaced_functions": 0,
     "unplaced_code": 0,
     "compile_failures": 0
@@ -37,17 +37,17 @@
     },
     "libxyTvControl64": {
       "total_functions": 678,
-      "matched_functions": 662,
-      "matched_functions_percent": 97.64,
+      "matched_functions": 678,
+      "matched_functions_percent": 100.0,
       "total_code": 184696,
-      "matched_code": 161432,
-      "matched_code_percent": 87.4,
-      "fuzzy_match_percent": 87.4,
+      "matched_code": 184696,
+      "matched_code_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "started_units": 29,
       "total_units": 29,
       "started_code": 184696,
-      "started_matched_code": 161432,
-      "started_percent": 87.4,
+      "started_matched_code": 184696,
+      "started_percent": 100.0,
       "unplaced_functions": 0,
       "unplaced_code": 0,
       "compile_failures": 0
@@ -700575,13 +700575,13 @@
       "total_functions": 20,
       "matched_functions": 19,
       "matched_functions_percent": 95.0,
-      "fuzzy_match_percent": 93.47,
+      "fuzzy_match_percent": 93.68,
       "functions": [
         {
           "name": "SecretGachaMgr::RefreshActivity",
           "size": 712,
           "matched": false,
-          "fuzzy_match_percent": 66.48
+          "fuzzy_match_percent": 67.58
         },
         {
           "name": "SecretGachaMgr::InitTestData",
@@ -983960,12 +983960,12 @@
     {
       "name": "Decomp/libxyTvControl64/xyGameTvControl/GameFileParse.cpp",
       "total_code": 13468,
-      "matched_code": 12764,
-      "matched_code_percent": 94.77,
+      "matched_code": 13468,
+      "matched_code_percent": 100.0,
       "total_functions": 36,
-      "matched_functions": 34,
-      "matched_functions_percent": 94.44,
-      "fuzzy_match_percent": 94.77,
+      "matched_functions": 36,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "GameFileParse::readSpecialPosData",
@@ -984048,14 +984048,14 @@
         {
           "name": "GameFileParse::checkTABHNode",
           "size": 352,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameFileParse::checkTABVNode",
           "size": 352,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameFileParse::checkNextTABNode",
@@ -984278,12 +984278,12 @@
     {
       "name": "Decomp/libxyTvControl64/xyGameTvControl/GameHelper.cpp",
       "total_code": 70132,
-      "matched_code": 47692,
-      "matched_code_percent": 68.0,
+      "matched_code": 70132,
+      "matched_code_percent": 100.0,
       "total_functions": 110,
-      "matched_functions": 97,
-      "matched_functions_percent": 88.18,
-      "fuzzy_match_percent": 68.0,
+      "matched_functions": 110,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "GameHelper::DoFindBoardGuide",
@@ -984294,20 +984294,20 @@
         {
           "name": "GameHelper::DoFindBoard",
           "size": 5288,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::PrintLog",
           "size": 4092,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindAllWidget",
           "size": 3944,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindUIWidgets",
@@ -984342,8 +984342,8 @@
         {
           "name": "GameHelper::CheckUnnecessary",
           "size": 1484,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::AddData",
@@ -984390,26 +984390,26 @@
         {
           "name": "GameHelper::DoFindAllWidget",
           "size": 1004,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoRemoveSettings",
           "size": 956,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindDScrollView",
           "size": 932,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindDScrollItem",
           "size": 912,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::CheckUnnecessary",
@@ -984420,14 +984420,14 @@
         {
           "name": "GameHelper::DoFindAllItem",
           "size": 864,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindAllNode",
           "size": 860,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoFindNostalgiaPVZGameViewUI",
@@ -984438,8 +984438,8 @@
         {
           "name": "GameHelper::PrintLog",
           "size": 840,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::DoArrangeXYGameDatas",
@@ -984450,8 +984450,8 @@
         {
           "name": "GameHelper::DoFindScrollWidget",
           "size": 820,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::CheckCloseUI",
@@ -984552,8 +984552,8 @@
         {
           "name": "GameHelper::GetHitRect",
           "size": 444,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "GameHelper::CheckMaskPanel",
@@ -985886,12 +985886,12 @@
     {
       "name": "Decomp/libxyTvControl64/xyGameTvControl/MyButtonWidget.cpp",
       "total_code": 6024,
-      "matched_code": 5904,
-      "matched_code_percent": 98.01,
+      "matched_code": 6024,
+      "matched_code_percent": 100.0,
       "total_functions": 26,
-      "matched_functions": 25,
-      "matched_functions_percent": 96.15,
-      "fuzzy_match_percent": 98.01,
+      "matched_functions": 26,
+      "matched_functions_percent": 100.0,
+      "fuzzy_match_percent": 100.0,
       "functions": [
         {
           "name": "Sexy::MyButtonWidget::Draw",
@@ -985938,8 +985938,8 @@
         {
           "name": "Sexy::MyButtonWidget::MouseUp",
           "size": 120,
-          "matched": false,
-          "fuzzy_match_percent": 0.0
+          "matched": true,
+          "fuzzy_match_percent": 100.0
         },
         {
           "name": "Sexy::MyButtonWidget::MyButtonWidget",

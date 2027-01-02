@@ -60,6 +60,10 @@ def listing(elf, name, symbolise=True):
         rel = relocs.get(ins.address)
         if ins.address in flow:
             pages = dict(flow[ins.address])
+        frame = [k for k, v in pages.items() if v[0][-2:] == '29']
+        for k in frame:
+            pages[k] = (pages[k][0][:3], *pages[k][1:])
+        bases = {k: pages[k] for k in frame}
 
         if m == 'adrp':
             reg, imm = [x.strip() for x in ops.split(',')]
@@ -189,6 +193,8 @@ def listing(elf, name, symbolise=True):
             if not (m == 'ldp' and '[sp' in ops):  # epilogue restore: code after the ret still has the page
                 pages.pop(dst, None)
 
+        if bases and ops != ins.op_str:
+            ops = _proven(elf, ins, rel, bases, ops)
         out.append((m, ops))
     return out
 
@@ -210,33 +216,60 @@ def _page_copy(m, ops, pages):
     return True
 
 
-_SLOT = re.compile(r'(.+), \[sp(?:, #(\w+))?\]')
+_SLOT = re.compile(r'(.+), \[(sp|x29)(?:, #(\w+))?\]')
 _WIDTH = {'x': 8, 'd': 8, 'w': 4, 's': 4, 'q': 16}
 
 
 def _page_spill(m, ops, pages):
-    """An adrp page saved on the stack (`str x1, [sp, #0x98]` ... `ldr x0, [sp, #0x98]`): the reload holds it too.
-    Another write to the slot, a write through x29 or a change of sp forgets it."""
+    """An adrp page saved on the stack (`str x1, [sp, #0x98]` ... `ldr x0, [sp, #0x98]`, or the same through x29, marked '29' for _proven): the reload holds it too.
+    Another write to the slot, a write through the other base register or a change of the base forgets it."""
+    def forget(base, lo=None, hi=None):
+        for key in [k for k in pages if k[0] == base and (lo is None or (k[1] < hi and lo < k[1] + 8))]:
+            del pages[key]
     at = _SLOT.fullmatch(ops)
     if at:
-        regs, off = at.group(1).split(', '), int(at.group(2) or '0', 0)
-        if m == 'ldr' and ('sp', off) in pages and regs[0][0] == 'x':
-            pages[regs[0]] = pages['sp', off]
+        regs, base, off = at.group(1).split(', '), at.group(2), int(at.group(3) or '0', 0)
+        if m == 'ldr' and (base, off) in pages and regs[0][0] == 'x':
+            kind, *rest = pages[base, off]
+            pages[regs[0]] = (kind[:3] + '29' if base == 'x29' else kind, *rest)
             return True
         if m in ('str', 'stp', 'strb', 'strh'):
             width = {'strb': 1, 'strh': 2}.get(m) or _WIDTH.get(regs[0][0], 16)
-            for key in [k for k in pages if k[0] == 'sp' and k[1] < off + width * len(regs) and off < k[1] + 8]:
-                del pages[key]
+            forget('x29' if base == 'sp' else 'sp')
+            forget(base, off, off + width * len(regs))
             for i, reg in enumerate(regs):
                 if reg[0] == 'x' and reg in pages:
-                    pages['sp', off + i * width] = pages[reg]
+                    pages[base, off + i * width] = pages[reg]
             return True
         if m.startswith('ld'):
+            if 'x29' in regs:
+                forget('x29')
             return False
     if '[sp' in ops or ops.startswith('sp,') or (m.startswith('st') and '[x29' in ops):
-        for key in [k for k in pages if k[0] == 'sp']:
-            del pages[key]
+        forget('sp')
+        forget('x29')
+    elif re.match(r'(\w+, )?x29,', ops) and not m.startswith(('cmp', 'st')) and (ops.startswith('x29,') or m.startswith('ld')):
+        forget('x29')
     return False
+
+
+def _proven(elf, ins, rel, bases, ops):
+    """An address off a page reloaded from an x29 slot: a name or equal string bytes, never 'localdata' alone.
+    Anything else keeps the raw operand, so it still shows as a difference."""
+    base = re.search(r', \[?(x\d+)[,\]]', ins.op_str)
+    if not base or base.group(1) not in bases or not re.search(r'<(?:got:)?(?:localdata|localfn|data|\.|\?)', ops):
+        return ops
+    kind, value, _addend = bases[base.group(1)]
+    if ins.mnemonic == 'add':
+        if rel:
+            raw = elf.section_read(rel[0], rel[2], 1025) if rel[0].startswith('.rodata') else None
+        else:
+            at = value + (_imm(ins.op_str.rpartition(' ')[2]) or 0) if kind == 'abs' else None
+            raw = elf.read_at(at, 1025) if at and _in_section(elf, at, ('.rodata',)) else None
+        text, end, _rest = (raw or b'').partition(b'\0')
+        if end and all(c >= 32 or c in b'\t\n\r' for c in text):
+            return ops[:ops.index('<')] + f'<str:{text!r}>'
+    return ins.op_str
 
 
 def _page_step(ins, rel, pages):

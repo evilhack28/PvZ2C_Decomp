@@ -7,6 +7,7 @@ import os
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -49,10 +50,24 @@ _CC1_SHA256 = '552daca2e6647cfb7ced0dc6872b8c9cf86fe1580c5230ebbfdf79e4102cb5f5'
 _CC1_PATCHES = [(0x33f48b, '4881fa00000008'), (0x33f4a2, 'ba00000008'), (0x33f5b9, '4881fa00000008')]
 
 
-def object_path(source):
+def _group(source):
+    """The files the game linked into one LTO unit with source, in link order (by name); [] for a file compared on its own."""
+    if not config.LINK_FLAGS:
+        return []
+    source = os.path.abspath(source)
+    flags = config.cxxflags(source)
+    inside = os.path.normcase(source).startswith(os.path.normcase(os.path.abspath(config.SRC)) + os.sep)
+    if not inside or [f for f in flags if f in ('-flto', '-fno-lto')][-1:] != ['-flto']:
+        return []
+    files = sorted(glob.glob(os.path.join(glob.escape(os.path.dirname(source)), '*.cpp')))
+    return [f for f in files if config.cxxflags(f) == flags]
+
+
+def object_path(source, ext=None):
     """The one .o per source that wd.py, progress.py and make check all share."""
     rel = 'src/' + os.path.relpath(os.path.abspath(source), config.SRC)
-    return os.path.join(config.BUILD, rel.replace(os.sep, '__').replace('/', '__').replace('.cpp', '.o'))
+    ext = ext or ('.unit.o' if _group(source) else '.o')
+    return os.path.join(config.BUILD, rel.replace(os.sep, '__').replace('/', '__').replace('.cpp', ext))
 
 
 def _deps(dep):
@@ -120,11 +135,11 @@ def _fresh(target, dep, extra=()):
 
 
 def up_to_date(source, obj):
-    dep = obj[:-2] + '.d'
-    if os.path.exists(obj) and not os.path.exists(dep):
+    dep, files = obj[:-2] + '.d', _group(source)
+    if not files and os.path.exists(obj) and not os.path.exists(dep):
         # an object from before depfiles: a preprocess-only pass (~0.3s) recovers its inputs
         subprocess.run([config.GXX, *config.cxxflags(source), '-MM', '-MT', 'o', '-MF', dep, source], capture_output=True)
-    return _fresh(obj, dep, [source])
+    return _fresh(obj, dep, files or [source])
 
 
 def _compilers(psutil):
@@ -201,24 +216,35 @@ def _fail(obj, dep, err):
     return None, err
 
 
+def _link(source, objs, out):
+    """Link LTO objects with the flags of source, unnamed statics as in the shipped file. -> error text or None."""
+    r = run([config.GXX, *config.cxxflags(source), '-x', 'none', *objs, *config.LINK_FLAGS, '-o', out],
+            capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode != 0:
+        return r.stderr or 'link failed'
+    # local data loses its name (the shipped file has none); functions keep theirs, so calls are still checked
+    gone = {n for n, _v, _s, shndx, typ, bind in Elf(out).symbols_full() if shndx and typ == 1 and bind == 0}
+    if gone:
+        names = out + '.names'
+        open(names, 'w', encoding='utf-8', newline='\n').write('\n'.join(sorted(gone)) + '\n')
+        r = run([config.OBJDUMP.replace('objdump', 'objcopy'), f'--strip-symbols={names}', out],
+                capture_output=True, text=True, encoding='utf-8', errors='replace')
+        os.remove(names)
+        if r.returncode != 0:
+            return r.stderr or 'strip failed'
+    return None
+
+
 def _linked(source, done):
-    """For a lib built with LTO: replace the fresh object by its linked form, unnamed statics as in the shipped file."""
+    """For a lib built with LTO: replace the fresh object by its linked form."""
     obj, err = done
     if not (obj and config.LINK_FLAGS):
         return done
     tmp = obj + '.so'
     try:
-        r = run([config.GXX, *config.cxxflags(source), '-x', 'none', obj, *config.LINK_FLAGS, '-o', tmp],
-                capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            return _fail(obj, obj[:-2] + '.d', r.stderr)
-        # local data loses its name (the shipped file has none); functions keep theirs, so calls are still checked
-        gone = {n for n, _v, _s, shndx, typ, bind in Elf(tmp).symbols_full() if shndx and typ == 1 and bind == 0}
-        if gone:
-            r = run([config.OBJDUMP.replace('objdump', 'objcopy'), *(f'--strip-symbol={n}' for n in sorted(gone)), tmp],
-                    capture_output=True, text=True, encoding='utf-8', errors='replace')
-            if r.returncode != 0:
-                return _fail(obj, obj[:-2] + '.d', r.stderr)
+        failed = _link(source, [obj], tmp)
+        if failed:
+            return _fail(obj, obj[:-2] + '.d', failed)
         stamped = os.path.exists(obj + '.sum')
         os.replace(tmp, obj)
         if stamped:
@@ -227,6 +253,111 @@ def _linked(source, done):
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
+
+
+def _defines(obj):
+    """Public symbols an LTO object defines, from its .gnu.lto_.symtab (name, comdat, kind, visibility, size, slot)."""
+    elf, out = Elf(obj), set()
+    for name in elf.sections:
+        if name.startswith('.gnu.lto_.symtab'):
+            data, at = elf.section_bytes(name), 0
+            while at < len(data):
+                end = data.index(b'\0', at)
+                kind = data.index(b'\0', end + 1) + 1
+                if data[kind] in (0, 1):        # a definition, strong or weak
+                    out.add(data[at:end].decode())
+                at = kind + 14
+    return out
+
+
+def _own_view(linked, objs, own, out):
+    """Write `linked` to out with size 0 on the functions of other files: still named for call checks, scored in their own file."""
+    mine = _defines(own)
+    others = set().union(*(_defines(o) for o in objs)) - mine
+    elf = Elf(linked)
+    data = bytearray(elf.data)
+    sec, names = elf._symtab()
+    for at in range(sec[3], sec[3] + sec[4], 24):
+        name, info = struct.unpack_from('<IB', data, at)
+        # a clone (foo.isra.0) goes with its function
+        if info & 0xF == 2 and names[name:names.index(b'\0', name)].decode().split('.')[0] in others:
+            struct.pack_into('<Q', data, at + 16, 0)
+    open(out, 'wb').write(data)
+
+
+def _member(source, pch, force=False):
+    """(LTO object of source before any link, stderr), compiled only when its inputs changed."""
+    obj = object_path(source, '.lto.o')
+    return _cached(source, obj, force, lambda: _raw(source, obj, pch), [source])
+
+
+def _whole(files, objs):
+    """(the linked unit of these up-to-date objects, error), one link shared by every file that asks for it."""
+    # a .sum older than its object is from an earlier build of it
+    known = lambda o: os.path.exists(o + '.sum') and os.path.getmtime(o + '.sum') >= os.path.getmtime(o)
+    sums = [open(o + '.sum').read() if known(o) else os.stat(o).st_mtime_ns for o in objs]
+    key = hashlib.sha1(repr((config.GXX, config.cxxflags(files[0]), config.LINK_FLAGS, files, sums)).encode()).hexdigest()[:16]
+    where = os.path.join(config.BUILD, 'unit')
+    out = os.path.join(where, key + '.so')
+    if os.path.exists(out):
+        os.utime(out)       # the four used last are kept
+        return out, None
+    os.makedirs(where, exist_ok=True)
+    _lock(out)
+    try:
+        if os.path.exists(out):
+            return out, None
+        tmp = f'{out}.{os.getpid()}'
+        failed = _link(files[0], objs, tmp)
+        if failed:
+            return None, failed
+        os.replace(tmp, out)
+        for old in sorted(glob.glob(os.path.join(where, '*.so')), key=os.path.getmtime)[:-4]:
+            try:
+                os.remove(old)
+            except OSError:
+                pass    # in use by another tool
+        return out, None
+    finally:
+        try:
+            os.remove(out + '.lock')
+        except OSError:
+            pass
+
+
+def _grouped(source, files, obj, pch, force=False, text=None):
+    """obj = source's view of the whole linked unit; with `text`, that text takes the place of source in it."""
+    began = time.time()
+    objs, notes = [], ''
+    # its own file first: several workers then compile different files instead of waiting on the same one
+    for f in sorted(files, key=lambda f: f != source):
+        if f == source and text is not None:
+            continue
+        o, err = _member(f, pch, force and f == source)
+        if o is None:
+            why = '' if f == source else f'{os.path.basename(source)} is linked with {os.path.basename(f)}, which does not compile:\n'
+            return _fail(obj, obj[:-2] + '.d', why + err)
+        notes = err if f == source else notes
+    objs = [object_path(f, '.lto.o') if f != source or text is None else obj for f in files]
+    tmp = f'{obj}.{os.getpid()}_{threading.get_ident()}.so'
+    try:
+        if text is None:
+            linked, failed = _whole(files, objs)
+        else:
+            linked, failed = tmp, _link(source, objs, tmp)
+        if failed:
+            return _fail(obj, obj[:-2] + '.d', failed)
+        _own_view(linked, objs, objs[files.index(source)], tmp + '.view')
+        os.replace(tmp + '.view', obj)
+    finally:
+        for f in (tmp, tmp + '.view'):
+            if os.path.exists(f):
+                os.remove(f)
+    if text is None:
+        inputs = list(dict.fromkeys([*files, *(d for o in objs for d in _deps(o[:-2] + '.d') or [])]))
+        open(obj[:-2] + '.d', 'w', encoding='utf-8').write('o: ' + ' \\\n '.join(f.replace(' ', '\\ ') for f in inputs) + '\n')
+        _stamp(obj, inputs, began)
+    return obj, notes
 
 
 def _plain(source, obj):
@@ -518,27 +649,41 @@ def _lock(obj):
             time.sleep(0.5)
 
 
-def compile_file(source, obj=None, force=False, pch=False):
-    """-> (obj or None, stderr). Skips the compiler when nothing obj depends on changed."""
-    source = os.path.abspath(source)
-    obj = obj or object_path(source)
-    if not force and up_to_date(source, obj):
+def _raw(source, obj, pch):
+    """Compile source to obj, no link."""
+    if pch and os.name == 'nt':
+        done = _with_pch(source, open(source, encoding='utf-8', errors='replace').read(), obj)
+        if done is not None:
+            return done
+    return _plain(source, obj)
+
+
+def _cached(source, obj, force, build, inputs):
+    """obj if nothing it depends on changed, else build() under its lock."""
+    fresh = lambda: up_to_date(source, obj) if inputs is None else _fresh(obj, obj[:-2] + '.d', inputs)
+    if not force and fresh():
         return obj, ''
     os.makedirs(os.path.dirname(os.path.abspath(obj)), exist_ok=True)
     waited = _lock(obj)
     try:
-        if waited and not force and up_to_date(source, obj):
+        if waited and not force and fresh():
             return obj, ''
-        if pch and os.name == 'nt':
-            done = _with_pch(source, open(source, encoding='utf-8', errors='replace').read(), obj)
-            if done is not None:
-                return _linked(source, done)
-        return _linked(source, _plain(source, obj))
+        return build()
     finally:
         try:
             os.remove(obj + '.lock')
         except OSError:
             pass
+
+
+def compile_file(source, obj=None, force=False, pch=False):
+    """-> (obj or None, stderr). Skips the compiler when nothing obj depends on changed."""
+    source = os.path.abspath(source)
+    obj = obj or object_path(source)
+    files = _group(source)
+    if files:
+        return _cached(source, obj, force, lambda: _grouped(source, files, obj, pch, force), None)
+    return _cached(source, obj, force, lambda: _linked(source, _raw(source, obj, pch)), None)
 
 
 def warm_pch(source):
@@ -555,10 +700,12 @@ def compile_text(source, text, obj, pch=True):
     pch=False for a one-off probe: a new ~500 MB PCH costs 7.4 s against 4.4 s plain, and is rarely hit again."""
     source = os.path.abspath(source)
     os.makedirs(os.path.dirname(os.path.abspath(obj)), exist_ok=True)
+    files = _group(source)
+    link = (lambda done: _grouped(source, files, obj, pch, text=text) if done[0] else done) if files else (lambda done: _linked(source, done))
     if os.name == 'nt' and pch:
         done = _with_pch(source, text, obj)
         if done is not None:
-            return _linked(source, done)
+            return link(done)
     jobdir = os.path.join(PCH_DIR, 'plain', f'j{os.getpid()}_{threading.get_ident()}')
     os.makedirs(jobdir, exist_ok=True)
     path = os.path.join(jobdir, os.path.basename(source))
@@ -567,7 +714,7 @@ def compile_text(source, text, obj, pch=True):
     r = run([config.GXX, *config.cxxflags(source), '-iquote', os.path.dirname(source),
              '-MMD', '-MT', 'o', '-MF', obj[:-2] + '.d', '-c', path, '-o', obj],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return _linked(source, (obj, r.stderr)) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
+    return link((obj, r.stderr)) if r.returncode == 0 else _fail(obj, obj[:-2] + '.d', r.stderr)
 
 
 

@@ -2164,11 +2164,6 @@ class EndLevelUI* LawnApp::GetEndLevelUI()
 	return m_endLevelUI;
 }
 
-class GameMaskUI* LawnApp::GetGameMaskUI()
-{
-	return m_pGameMaskUI;
-}
-
 class UniverseWorldInfo* LawnApp::GetWorldInfoUI()
 {
 	return m_universeWorldInfo;
@@ -2222,11 +2217,6 @@ class RedPackOpenUI* LawnApp::getRedPackOpenUI()
 }
 
 
-
-class PlantTrialViewUI* LawnApp::GetPlantTrialView()
-{
-	return m_pPlantTrialView;
-}
 
 class PostProcessOverlayWidget* LawnApp::GetPostProcessing()
 {

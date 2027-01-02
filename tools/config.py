@@ -246,7 +246,7 @@ LIBRARY_FLAGS = {
     'Decomp/libSrc/ThirdParty/CLibraries/fontfusion/': AS_C + ['-I', f'{EATECH}/FontFusion/4.5a.06/core'],
 }
 
-LINK_FLAGS = []       # a lib that sets these is compared after a link, see fastcc._linked
+LINK_FLAGS = []       # a lib that sets these is compared after a link, see fastcc._grouped
 
 if LIB == 'libxyTvControl64':
     # the game's flags; no stack protector in the code that works on the game, on in the JNI, log and cJSON code
@@ -260,7 +260,7 @@ if LIB == 'libxyTvControl64':
         'Decomp/libxyTvControl64/ThirdParty/cJSON/': AS_C,
         'Decomp/libxyTvControl64/ThirdParty/JniHelpers/': ['-std=c++11', '-fsigned-char'],
     }
-    # the original was link-time optimized: each file is linked on its own the same way, then compared
+    # the original was link-time optimized: the -flto files of a folder are linked together the same way, then compared
     CXXFLAGS = CXXFLAGS + ['-flto']
     LINK_FLAGS = ['-shared', '-nostdlib', '-Wl,-Bsymbolic', '-Wl,-z,now', '-Wl,-z,notext', '-Wl,--unresolved-symbols=ignore-all',
                   '-Wl,--defsym=__dso_handle=0', f'{HERE}/reference/libSrc.so']

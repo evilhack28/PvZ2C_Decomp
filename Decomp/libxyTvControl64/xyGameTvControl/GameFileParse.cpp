@@ -445,6 +445,82 @@ bool GameFileParse::checkTABVNode(std::string i_hashId)
 	return false;
 }
 
+int GameFileParse::checkTABHNode(std::string i_hashId, bool i_isNext)
+{
+	std::vector<GameFocusData*> tabArr = _TABHArr;
+	if (i_isNext)
+	{
+		int index = 0;
+		for (auto it = tabArr.begin(); it != tabArr.end(); it++)
+		{
+			GameFocusData* focusData = *it;
+			if (focusData == nullptr)
+			{
+				index++;
+				continue;
+			}
+			if (focusData->mHashId == i_hashId)
+				return index;
+			index++;
+		}
+	}
+	else
+	{
+		int index = tabArr.size() - 1;
+		for (auto it = tabArr.rbegin(); it != tabArr.rend(); it++)
+		{
+			GameFocusData* focusData = *it;
+			if (focusData == nullptr)
+			{
+				index--;
+				continue;
+			}
+			if (focusData->mHashId == i_hashId)
+				return index;
+			index--;
+		}
+	}
+	return -1;
+}
+
+int GameFileParse::checkTABVNode(std::string i_hashId, bool i_isNext)
+{
+	std::vector<GameFocusData*> tabArr = _TABVArr;
+	if (i_isNext)
+	{
+		int index = 0;
+		for (auto it = tabArr.begin(); it != tabArr.end(); it++)
+		{
+			GameFocusData* focusData = *it;
+			if (focusData == nullptr)
+			{
+				index++;
+				continue;
+			}
+			if (focusData->mHashId == i_hashId)
+				return index;
+			index++;
+		}
+	}
+	else
+	{
+		int index = tabArr.size() - 1;
+		for (auto it = tabArr.rbegin(); it != tabArr.rend(); it++)
+		{
+			GameFocusData* focusData = *it;
+			if (focusData == nullptr)
+			{
+				index--;
+				continue;
+			}
+			if (focusData->mHashId == i_hashId)
+				return index;
+			index--;
+		}
+	}
+	return -1;
+}
+
 std::string GameFileParse::checkNextTABNode(int i_index, bool i_isTABH)
 {
 	std::vector<GameFocusData*> tabArr;

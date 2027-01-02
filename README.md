@@ -28,9 +28,9 @@ Put a copy in `reference/`, then run
 
 | `libxyTvControl64.so` | Code matched | Functions matched |
 |---|---|---|
-| xyGameTvControl | ![xyGameTvControl 84.52%](https://img.shields.io/badge/xyGameTvControl-84.52%25-brightgreen) | 444 / 460 (96.52%) |
+| xyGameTvControl | ![xyGameTvControl 100.00%](https://img.shields.io/badge/xyGameTvControl-100.00%25-brightgreen) | 460 / 460 (100.00%) |
 | Third party | ![Third party 100.00%](https://img.shields.io/badge/Third%20party-100.00%25-brightgreen) | 218 / 218 (100.00%) |
-| Total | ![Total 87.40%](https://img.shields.io/badge/Total-87.40%25-brightgreen) | 662 / 678 (97.64%) |
+| Total | ![Total 100.00%](https://img.shields.io/badge/Total-100.00%25-brightgreen) | 678 / 678 (100.00%) |
 
 <sub>Code matched: share of code bytes that compile to the same instructions as the game.</sub>
 <!-- /status -->

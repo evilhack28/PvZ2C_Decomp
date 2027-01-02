@@ -8,6 +8,7 @@
 #include "GameHelper.h"
 
 #include <android/log.h>
+#include <bitset>
 #include <sstream>
 #include <stdlib.h>
 #include <string.h>
@@ -20,20 +21,31 @@
 #include "SexyAppFramework/Slider.h"
 #include "SexyAppFramework/Widget.h"
 #include "SexyAppFramework/WidgetManager.h"
+#include "SexyAppFramework/drivers/misc/iphoneos/ScrollWidget.h"
 #include "PvZ/AnimationControllerHelpers.h"
 #include "PvZ/Board.h"
 #include "PvZ/BoardArtifactButton.h"
 #include "PvZ/BoardEntity.h"
+#include "PvZ/BoardTransforms.h"
 #include "PvZ/CamelMinigame.h"
+#include "PvZ/Collectable.h"
 #include "PvZ/CollectableSun.h"
 #include "PvZ/DNode/DNode.h"
+#include "PvZ/DNode/DNodeWidget.h"
 #include "PvZ/DNode/DScrollView.h"
 #include "PvZ/DNode/DTextField.h"
+#include "PvZ/DNode/DTouchListener.h"
 #include "PvZ/Effect_BouncingArrow.h"
 #include "PvZ/Effect_PopAnim.h"
+#include "PvZ/EliminateItem.h"
+#include "PvZ/EliminateModule.h"
+#include "PvZ/EntityFinder.h"
 #include "PvZ/GameIds.h"
 #include "PvZ/GameMaskUI.h"
+#include "PvZ/GridItem.h"
+#include "PvZ/GridItemType.h"
 #include "PvZ/LawnApp.h"
+#include "PvZ/MainMenu.h"
 #include "PvZ/MapEventItem.h"
 #include "PvZ/MapPopupDialog.h"
 #include "PvZ/NewPVPSeedBankModule.h"
@@ -41,23 +53,35 @@
 #include "PvZ/PlantfoodPurchaseTutorialIntro.h"
 #include "PvZ/PlantfoodTutorialIntro.h"
 #include "PvZ/PlantfoodUI.h"
+#include "PvZ/PlantDisplayBoard.h"
+#include "PvZ/PlantLevelUpListView.h"
 #include "PvZ/PlantTrialViewUI.h"
+#include "PvZ/PooyanModule.h"
+#include "PvZ/PooyanShooter.h"
 #include "PvZ/PopAnimRig.h"
 #include "PvZ/PrimeText_Game.h"
 #include "PvZ/PVP/PVPMapUI.h"
 #include "PvZ/PVZ2UIButton.h"
 #include "PvZ/PVZDB.h"
+#include "PvZ/ResourceHelpers.h"
 #include "PvZ/ScaledApp.h"
+#include "PvZ/SeedBankModule.h"
 #include "PvZ/SeedChooser.h"
 #include "PvZ/SeedPacket.h"
+#include "PvZ/SettingsDialog.h"
+#include "PvZ/Snake.h"
+#include "PvZ/SnakeModule.h"
 #include "PvZ/StandaloneEffect.h"
+#include "PvZ/TodLib/TodStringFile.h"
 #include "PvZ/UIEditor/UIWidgetAnim.h"
+#include "PvZ/UIEditor/UIWidgetText.h"
 #include "PvZ/UIHelper.h"
 #include "PvZ/UIWidget.h"
 #include "PvZ/UniverseMap.h"
 #include "PvZ/WorldData.h"
 #include "PvZ/WorldMap.h"
 #include "PvZ/WorldMapCamera.h"
+#include "PvZ/ZombieAirMissile.h"
 #undef protected
 #undef private
 
@@ -66,6 +90,7 @@
 #include "GameLogic.h"
 
 GameHelper* GameHelper::msGameHelper = nullptr;
+static CachedUIResourcePtr<Sexy::Image> sDividerVerticalImage("IMAGE_UI_MAINMENU_MM_DIVIDER_VERTICAL");
 
 /////////////// Lifecycle ///////////////
 
@@ -133,6 +158,734 @@ void GameHelper::Test()
 }
 
 /////////////// Find ///////////////
+
+bool GameHelper::DoFindAllItem(Sexy::Graphics* g)
+{
+	PrintLog("---DoFindAllItem---m_mainMenu:%p, m_dialog:%p", gLawnApp->m_mainMenu, gLawnApp->m_dialog);
+	PrintLog("---DoFindAllItem---m_isNewUser:%d, m_bShownNotice_:%d", gLawnApp->m_isNewUser, gLawnApp->m_bShownNotice_);
+	DoClearData();
+	DoRemoveSettings(g);
+	DoFindArrowGuide(g);
+	Sexy::Rect rectParent = GetLastRectParent();
+	mRectParents.push_back(rectParent);
+	Sexy::WidgetManager* manager = Sexy::gSexyApp->mWidgetManager;
+	int flags = manager->mWidgetFlags;
+	Sexy::ModFlags(flags, manager->mWidgetFlagsMod);
+	std::vector<Sexy::Rect> rects;
+	std::vector<Sexy::Rect> rectUncle = GetLastRectUncle();
+	bool hasUncle = false;
+	bool isMask = false;
+	Sexy::WidgetList::const_reverse_iterator it = manager->mWidgets.rbegin(), end = manager->mWidgets.rend();
+	while (it != end)
+	{
+		Sexy::Widget* widget = *it;
+		if (widget != nullptr)
+		{
+			int widgetFlags = flags;
+			Sexy::ModFlags(widgetFlags, widget->mWidgetFlagsMod);
+			if (!(widgetFlags & Sexy::WIDGETFLAGS_ALLOW_MOUSE) || !widget->mVisible || widget->mZOrder == 999999998)
+			{
+				++it;
+				continue;
+			}
+			Sexy::Rect rect = GetHitRect(widget);
+			if (widget->mClip)
+			{
+				Sexy::Rect visibleRect = rectParent.Intersection(rect);
+				if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+				{
+					mRectParents.push_back(visibleRect);
+					isMask = DoFindAllWidget(widget, widgetFlags, g);
+					mRectParents.pop_back();
+				}
+			}
+			else
+			{
+				mRectParents.push_back(rectParent);
+				isMask = DoFindAllWidget(widget, widgetFlags, g);
+				mRectParents.pop_back();
+			}
+			rects.push_back(rect);
+			if (!hasUncle)
+			{
+				mRectUncles.push_back(rects);
+				hasUncle = true;
+			}
+		}
+		if (isMask)
+			break;
+		++it;
+	}
+	if (hasUncle)
+		mRectUncles.pop_back();
+	mRectParents.pop_back();
+	PrintLog("---DoFindAllItem---DoArrangeData---%d", mDatas.size());
+	DoDrawAll(g);
+	PrintLog("---DoFindAllItem---end---%d", mDatas.size());
+	PrintLog("---DoFindAllItem---end---mLayerName:%s", mLayerName.c_str());
+	return isMask;
+}
+
+bool GameHelper::DoFindAllWidget(Sexy::Widget* i_widget, int i_depth, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindAllWidget---0");
+	if (i_widget == nullptr)
+	{
+		PrintLog("---DoFindAllWidget---0---root == nullptr");
+		return false;
+	}
+	PrintLog(i_widget, ANDROID_LOG_DEBUG);
+	if (!i_widget->mVisible)
+	{
+		PrintLog("---DoFindAllWidget---0---!mVisible");
+		return false;
+	}
+	std::string className = i_widget->GetClass()->GetName();
+	if (className.compare("UIScrollWidgetComponent") == 0)
+	{
+		PrintLog("---DoFindAllWidget---0---UIScrollWidgetComponent");
+		std::string hashID = GetHashID(i_widget);
+		if (hashID.compare("1085963499") == 0)
+		{
+			PrintLog("---DoFindAllWidget---0---特殊处理  主界面左下角展示滑动列表");
+			Sexy::Rect rect = GetHitRect(i_widget);
+			AddData(hashID, (long)i_widget, rect, rect, XYUI_NOMAL, g, "");
+			return false;
+		}
+	}
+	else if (className.compare("ButtonWidget") == 0)
+	{
+		Sexy::ButtonWidget* button = i_widget->CastChecked<Sexy::ButtonWidget>();
+		const SexyString& label = button->mLabel == L"" ? L"NULL" : button->mLabel;
+		std::string text = Sexy::SexyStringToUTF8String(label);
+		if (text.compare("开始游戏") == 0)
+			mLayerName = "LoginUI";
+		else if (text.compare("返回地图") == 0 || text.compare("保存并退出") == 0)
+			mLayerName = "Pause";
+		if (i_widget->mParent != nullptr)
+		{
+			std::string parentName = i_widget->mParent->GetClass()->GetName();
+			if (parentName.compare("Widget") == 0)
+			{
+				Sexy::Widget* parent = (Sexy::Widget*)i_widget->mParent;
+				if (parent->mWidgetType.compare("Widget") == 0 && parent->mWidgetName.compare("ButtonContainer") == 0)
+				{
+					PrintLog("---DoFindAllWidget---0---特殊处理 潘妮纪行 过滤多余点");
+					PrintLog(i_widget, ANDROID_LOG_INFO);
+					AddData(i_widget, g);
+					return false;
+				}
+			}
+		}
+		if (i_widget->mWidgetManager != nullptr && i_widget->mParent == i_widget->mWidgetManager->mFocusWidget)
+		{
+			if (CheckButtonWidgetIsPVZ2UIButton(button))
+			{
+				PrintLog("---DoFindAllWidget---0---特殊处理 PVZ2UIButton---");
+				PVZ2UIButton* uiButton = button->CastChecked<PVZ2UIButton>();
+				PrintLog("---DoFindAllWidget---0---特殊处理 m_imageType:%d", uiButton->m_normalImage.m_imageType);
+				if (uiButton->m_normalImage.m_imageType == PVZ2UIIMAGE_SINGLE_STRETCHED)
+				{
+					PrintLog("---DoFindAllWidget---0---特殊处理 m_normalImage");
+					Sexy::Image* image = uiButton->m_normalImage.m_singleImage;
+					if (image != nullptr)
+					{
+						PrintLog("---DoFindAllWidget---0---特殊处理 mFilePath:%s", image->mFilePath.c_str());
+						if (image->mFilePath.compare("images\\1200\\UIActive\\UI\\hud_worldmap\\new_pvp_icon") != 0 && image->mFilePath.compare("images\\1200\\UIActive\\UI\\hud_worldmap\\activity_home_special_event") == 0)
+							i_widget->SetVisible(false);
+					}
+				}
+			}
+		}
+	}
+	else if (className.compare("Widget") == 0)
+	{
+		if (i_widget->mWidgetName.compare("Widget_ZombieMain") == 0)
+		{
+			mLayerName = "Widget_ZombieMain";
+		}
+		else if (i_widget->mWidgetName.compare("UIText_0") == 0)
+		{
+			if (i_widget->mWidgetType.compare("UIText") == 0)
+			{
+				const SexyString& str = ((UIWidgetText*)i_widget)->GetString();
+				const SexyString& label = str == L"" ? L"NULL" : str;
+				std::string text = Sexy::SexyStringToUTF8String(label);
+				if (text.compare("潘妮纪行") == 0)
+				{
+					mLayerName = "Widget_PanNiJiXing";
+					PrintLog("---DoFindAllWidget---0---特殊处理 潘妮纪行---mLayerName:%s", mLayerName.c_str());
+				}
+				else if (text.compare("公告") == 0)
+				{
+					PrintLog("---DoFindAllWidget---0---公告:%p", i_widget->mParent->mParent);
+					mLayerName = "Widget_Gonggao";
+				}
+			}
+		}
+	}
+	Sexy::Rect rectParent = GetLastRectParent();
+	Sexy::Rect rect = GetHitRect(i_widget);
+	bool belowModal = false;
+	bool hasUncle = false;
+	std::vector<Sexy::Rect> rects;
+	std::vector<Sexy::Rect> rectUncle = GetLastRectUncle();
+	Sexy::ModFlags(i_depth, i_widget->mWidgetFlagsMod);
+	bool isMask = false;
+	Sexy::WidgetList::const_reverse_iterator it = i_widget->mWidgets.rbegin(), end = i_widget->mWidgets.rend();
+	while (it != end)
+	{
+		Sexy::Widget* widget = *it;
+		if (widget == nullptr)
+		{
+			PrintLog("---DoFindAllWidget---0---wg == nullptr");
+			++it;
+			continue;
+		}
+		int flags = i_depth;
+		Sexy::ModFlags(flags, widget->mWidgetFlagsMod);
+		if (belowModal)
+			Sexy::ModFlags(flags, i_widget->mWidgetManager->mBelowModalFlagsMod);
+		if (flags & Sexy::WIDGETFLAGS_ALLOW_MOUSE)
+		{
+			if (widget->mVisible)
+			{
+				Sexy::Rect widgetRect = GetHitRect(widget);
+				if (widget->mClip)
+				{
+					Sexy::Rect visibleRect = rectParent.Intersection(widgetRect);
+					if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+					{
+						mRectParents.push_back(visibleRect);
+						isMask = DoFindAllWidget(widget, flags, g);
+						mRectParents.pop_back();
+					}
+				}
+				else
+				{
+					mRectParents.push_back(rectParent);
+					isMask = DoFindAllWidget(widget, flags, g);
+					mRectParents.pop_back();
+				}
+				if (widget->mMouseVisible)
+				{
+					rects.push_back(widgetRect);
+					if (!hasUncle)
+					{
+						hasUncle = true;
+						mRectUncles.push_back(rects);
+					}
+				}
+				if (isMask)
+					break;
+			}
+			else
+			{
+				PrintLog("---DoFindAllWidget---0---!mVisible");
+			}
+		}
+		else
+		{
+			PrintLog("---DoFindAllWidget---0---!WIDGETFLAGS_ALLOW_MOUSE");
+		}
+		if (widget == widget->mWidgetManager->mBaseModalWidget && widget->mVisible)
+			belowModal = true;
+		++it;
+	}
+	if (hasUncle)
+		mRectUncles.pop_back();
+	if (isMask)
+	{
+		PrintLog("---DoFindAllWidget---0---isMask---1");
+		return true;
+	}
+	if (i_widget->mMouseVisible)
+	{
+		LawnApp* lawnApp = gLawnApp;
+		if (i_widget == lawnApp->GetPlantTrialView())
+		{
+			PrintLog("---DoFindAllWidget---0---GetPlantTrialView");
+			DoFindPlantTrialViewUI(i_widget->CastChecked<PlantTrialViewUI>(), g);
+			return true;
+		}
+		if (i_widget == lawnApp->GetGameMaskUI())
+		{
+			PrintLog("---DoFindAllWidget---0---GameMaskUI");
+			DoFindGameMaskUI(i_widget->CastChecked<GameMaskUI>(), g);
+			return true;
+		}
+		if (i_widget == lawnApp->GetPVPMapUI())
+		{
+			PrintLog("---DoFindAllWidget---0---GetPVPMapUI");
+			DoFindPVPMapUI(i_widget->CastChecked<PVPMapUI>(), g);
+			isMask = true;
+		}
+		else if (i_widget == lawnApp->GetPVZ2Dialog())
+		{
+			PrintLog("---DoFindAllWidget---0---GetPVZ2Dialog");
+			PVZ2UIDialog* dialog = i_widget->CastChecked<PVZ2UIDialog>();
+			if (dialog != nullptr && dialog->mVisible && dialog->m_buttonList != nullptr)
+			{
+				Sexy::Widget* buttonList = dialog->m_buttonList;
+				if (buttonList->mClip)
+				{
+					Sexy::Rect visibleRect = rectParent.Intersection(rect);
+					if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+					{
+						mRectParents.push_back(visibleRect);
+						isMask = DoFindAllWidget(buttonList, i_depth, g);
+						mRectParents.pop_back();
+					}
+				}
+				else
+				{
+					mRectParents.push_back(rectParent);
+					isMask = DoFindAllWidget(buttonList, i_depth, g);
+					mRectParents.pop_back();
+				}
+			}
+		}
+		else if (i_widget == lawnApp->GetNostalgiaPVZGameView())
+		{
+			PrintLog("---DoFindAllWidget---0---GetNostalgiaPVZGameView");
+			DoFindNostalgiaPVZGameViewUI(i_widget->CastChecked<NostalgiaPVZGameView>(), g);
+			isMask = true;
+		}
+		else if (className.compare("WorldMap") == 0)
+		{
+			PrintLog(i_widget, ANDROID_LOG_DEBUG);
+			DoFindWorldMap(i_widget->CastChecked<WorldMap>(), g);
+			isMask = true;
+		}
+		else if (className.compare("Board") == 0)
+		{
+			DoFindBoard(i_widget->CastChecked<Board>(), g);
+			isMask = true;
+		}
+		else if (className.compare("UniverseMap") == 0)
+		{
+			UniverseMap* universeMap = i_widget->CastChecked<UniverseMap>();
+			if (universeMap != nullptr && universeMap->IsActived())
+			{
+				DoFindUniverseMap(universeMap, g);
+				isMask = true;
+			}
+		}
+		else if (className.compare("DNodeWidget") == 0)
+		{
+			DNodeWidget* nodeWidget = i_widget->CastChecked<DNodeWidget>();
+			if (nodeWidget != nullptr)
+			{
+				PrintLog("---DoFindAllWidget---0---DNodeWidget");
+				PrintLog(nodeWidget, ANDROID_LOG_INFO);
+				DTransformNode* mainNode = nodeWidget->mainNode;
+				PrintLog(mainNode, ANDROID_LOG_INFO);
+				Sexy::FRect nodeRect = mainNode->getContextRect();
+				mNodeScaleX = nodeWidget->mWidth / nodeRect.mWidth;
+				mNodeScaleY = nodeWidget->mHeight / nodeRect.mHeight;
+				mNodeOffsetX = rect.mX;
+				mNodeOffsetY = rect.mY;
+				PrintLog("---DoFindAllWidget---0---DNodeWidget---rect:%d,%d,%d,%d", rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+				PrintLog("---DoFindAllWidget---0---DNodeWidget---mainNode:%f,%f,%f,%f", nodeRect.mX, nodeRect.mY, nodeRect.mWidth, nodeRect.mHeight);
+				PrintLog("---DoFindAllWidget---0---DNodeWidget---mainNode INV_S:%f,%f,%f,%f", S(nodeRect.mX), S(nodeRect.mY), S(nodeRect.mWidth), S(nodeRect.mHeight));
+				PrintLog("---DoFindAllWidget---0---DNodeWidget---m_transformNodeScaleX:%f, m_transformNodeScaleY:%f", mNodeScaleX, mNodeScaleY);
+				mRectParents.push_back(rect);
+				isMask = DoFindAllNode(mainNode, g);
+				mRectParents.pop_back();
+			}
+		}
+		else if (className.compare("ScrollWidget") == 0 || className.compare("PVZ2UIScrollingWidget") == 0)
+		{
+			PrintLog("---DoFindAllWidget---0---ScrollWidget");
+			DoFindScrollWidget(i_widget->CastChecked<Sexy::ScrollWidget>(), g);
+			PrintLog("---DoFindAllWidget---0---ScrollWidget---end");
+		}
+		else if (className.compare("JoustLandingScreenTopHUD") == 0)
+		{
+			PrintLog("---DoFindAllWidget---0---JoustLandingScreenTopHUD");
+			isMask = DoFindUIWidgets(g);
+		}
+		if (CheckMaskPanel(i_widget))
+		{
+			PrintLog("---DoFindAllWidget---0---isMask---2");
+			PrintLog(i_widget, ANDROID_LOG_INFO);
+			isMask = true;
+		}
+		else
+		{
+			if (CheckRectIn(rectUncle, rect))
+			{
+				PrintLog("---DoFindAllWidget---0---CheckRectIn---rectUncle");
+			}
+			else if (!CheckRectIn(rectParent, rect))
+			{
+				PrintLog("---DoFindAllWidget---0---!CheckRectIn---rectParent");
+			}
+			else if (!CheckRectNeeded(rect))
+			{
+				PrintLog("---DoFindAllWidget---0---!CheckRectNeeded");
+			}
+			else if (i_widget->mDisabled)
+			{
+				PrintLog("---DoFindAllWidget---0---mDisabled");
+			}
+			else if (!CheckUnnecessary(i_widget))
+			{
+				PrintLog(i_widget, ANDROID_LOG_INFO);
+				AddData(i_widget, g);
+			}
+			else
+			{
+				PrintLog("---DoFindAllWidget---0---!CheckUnnecessary");
+			}
+			PrintLog("---DoFindAllWidget---0---end");
+		}
+	}
+	else
+	{
+		PrintLog("---DoFindAllWidget---0---!mMouseVisible");
+	}
+	return isMask;
+}
+
+bool GameHelper::DoFindAllWidget(Sexy::Widget* i_widget, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindAllWidget---1");
+	if (i_widget == nullptr)
+		return false;
+	if (!i_widget->mVisible)
+	{
+		PrintLog("---DoFindAllWidget---1---!mVisible");
+		return false;
+	}
+	std::string className = i_widget->GetClass()->GetName();
+	if (className.compare("ScrollWidget") == 0 || className.compare("PVZ2UIScrollingWidget") == 0)
+	{
+		PrintLog("---DoFindAllWidget---1---ScrollWidget");
+		DoFindScrollWidget(i_widget->CastChecked<Sexy::ScrollWidget>(), g);
+		PrintLog("---DoFindAllWidget---1---ScrollWidget---end");
+		return false;
+	}
+	Sexy::Rect rectParent = GetLastRectParent();
+	Sexy::Rect rect = GetHitRect(i_widget);
+	bool isMask = false;
+	Sexy::WidgetList::const_reverse_iterator it = i_widget->mWidgets.rbegin(), end = i_widget->mWidgets.rend();
+	while (it != end)
+	{
+		Sexy::Widget* child = *it;
+		if (child == nullptr)
+		{
+			++it;
+			continue;
+		}
+		if (child->mVisible)
+		{
+			Sexy::Rect childRect = GetHitRect(child);
+			if (child->mClip)
+			{
+				Sexy::Rect visibleRect = rectParent.Intersection(childRect);
+				if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+				{
+					mRectParents.push_back(visibleRect);
+					isMask = DoFindAllWidget(child, g);
+					mRectParents.pop_back();
+				}
+			}
+			else
+			{
+				mRectParents.push_back(rectParent);
+				isMask = DoFindAllWidget(child, g);
+				mRectParents.pop_back();
+			}
+			if (isMask)
+				break;
+		}
+		++it;
+	}
+	PrintLog(i_widget, ANDROID_LOG_DEBUG);
+	if (!CheckRectIn(rectParent, rect))
+	{
+		PrintLog("---DoFindAllWidget---1---!CheckRectIn");
+		return isMask;
+	}
+	if (isMask)
+	{
+		PrintLog("---DoFindAllWidget---1---isMask---1");
+		return true;
+	}
+	if (CheckMaskPanel(i_widget))
+	{
+		PrintLog("---DoFindAllWidget---1---CheckMaskPanel");
+		return true;
+	}
+	if (!CheckRectNeeded(rect))
+	{
+		PrintLog("---DoFindAllWidget---1---!CheckRectNeeded");
+	}
+	else if (!i_widget->mMouseVisible)
+	{
+		PrintLog("---DoFindAllWidget---1---!mMouseVisible");
+	}
+	else if (i_widget->mDisabled)
+	{
+		PrintLog("---DoFindAllWidget---1---mDisabled");
+	}
+	else if (!CheckUnnecessary(i_widget))
+	{
+		AddData(i_widget, g);
+		PrintLog(i_widget, ANDROID_LOG_INFO);
+	}
+	else
+	{
+		PrintLog("---DoFindAllWidget---1---!CheckUnnecessary");
+	}
+	return false;
+}
+
+bool GameHelper::DoFindAllNode(DTransformNode* i_node, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindAllNode---");
+	if (i_node == nullptr)
+		return false;
+	if (!i_node->isVisible())
+	{
+		PrintLog("---DoFindAllNode---!isVisible");
+		return false;
+	}
+	Sexy::Rect rectParent = GetLastRectParent();
+	Sexy::Rect rect = GetHitRect(i_node);
+	std::string name = i_node->getName();
+	if (name.compare("scrollView") == 0)
+		return DoFindDScrollView((DScrollView*)i_node, g);
+	std::vector<Sexy::Rect> rects;
+	std::vector<Sexy::Rect> rectUncle = GetLastRectUncle();
+	i_node->getChildrenCount();
+	DArray<DTransformNode*> children = i_node->getChildren();
+	bool isMask = false;
+	for (DArray<DTransformNode*>::reverse_iterator it = children.rbegin(); it != children.rend(); it++)
+	{
+		DTransformNode* child = *it;
+		if (!child->isVisible())
+			continue;
+		Sexy::Rect childRect = GetHitRect(child);
+		isMask = DoFindAllNode(child, g);
+		if (isMask)
+			break;
+	}
+	if (isMask)
+	{
+		PrintLog("---DoFindAllNode---isMask");
+		return true;
+	}
+	DTouchEventDispatcher* dispatcher = i_node->getTouchDispatcher();
+	if (dispatcher == nullptr || dispatcher->m_touchListeners.size() == 0)
+	{
+		PrintLog("---DoFindAllNode---!getTouchDispatcher");
+	}
+	else if (CheckRectIn(rectUncle, rect))
+	{
+		PrintLog("---DoFindAllNode---CheckRectIn---rectUncle");
+	}
+	else if (!CheckRectNeeded(rect))
+	{
+		PrintLog("---DoFindAllNode---!CheckRectNeeded");
+	}
+	else if (!CheckUnnecessary(i_node))
+	{
+		AddData(i_node, g);
+		PrintLog(i_node, ANDROID_LOG_INFO);
+	}
+	else
+	{
+		PrintLog("---DoFindAllNode---!CheckUnnecessary");
+	}
+	PrintLog(i_node, ANDROID_LOG_DEBUG);
+	if (CheckMaskPanel(i_node))
+	{
+		PrintLog("---DoFindAllNode---CheckMaskPanel---isMask");
+		return true;
+	}
+	return false;
+}
+
+void GameHelper::DoFindScrollWidget(Sexy::ScrollWidget* i_widget, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindScrollWidget---start---");
+	if (i_widget == nullptr || !i_widget->mVisible)
+		return;
+	Sexy::Rect rectParent = GetLastRectParent();
+	Sexy::Rect rect = GetHitRect(i_widget);
+	std::string className = i_widget->GetClass()->GetName();
+	if (className.compare("PVZ2UIScrollingWidget") == 0)
+		rect.mX = rect.mX - INV_S(20);
+	std::string hashID = GetHashID(i_widget);
+	XYScrollType scrollType = (XYScrollType)i_widget->mScrollPractical;
+	Sexy::Widget* client = i_widget->GetClientWidget();
+	Sexy::Rect containerRect = rect;
+	if (client != nullptr)
+	{
+		PrintLog("---DoFindScrollWidget---client");
+		PrintLog(client, ANDROID_LOG_DEBUG);
+		PrintLog("---DoFindScrollWidget---client---end");
+		containerRect = GetHitRect(client);
+		mRectParents.push_back(rect);
+		std::string clientName = client->GetClass()->GetName();
+		bool isUniverse = false;
+		if (clientName.compare("UniverseScrollingArea") == 0)
+			isUniverse = true;
+		if (!isUniverse)
+		{
+			PrintLog("---DoFindScrollWidget---AddDataScroll---hashID:%s", hashID.c_str());
+			XYGameData* pData = AddDataScroll(hashID, (long)i_widget, rect, containerRect, scrollType, g);
+			mScrollDatas.push_back(pData);
+		}
+		for (Sexy::WidgetList::const_reverse_iterator it = client->mWidgets.rbegin(), end = client->mWidgets.rend(); it != end; ++it)
+		{
+			Sexy::Widget* widget = *it;
+			if (widget != nullptr)
+				DoFindAllWidget(widget, g);
+		}
+		if (!isUniverse)
+			mScrollDatas.pop_back();
+		mRectParents.pop_back();
+	}
+	PrintLog("---DoFindScrollWidget---end---");
+}
+
+bool GameHelper::DoFindDScrollView(DScrollView* i_scrollView, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindDScrollView---");
+	if (i_scrollView == nullptr)
+		return false;
+	if (!i_scrollView->isVisible())
+		return false;
+	Sexy::Rect rect = GetHitRect(i_scrollView);
+	Sexy::Rect rectParent = GetLastRectParent();
+	std::string hashID = GetHashID(i_scrollView);
+	Sexy::Rect containerRect = rect;
+	DScrollView::Direction direction = i_scrollView->getDirection();
+	bool isMask = false;
+	DTouchLayer* container = i_scrollView->getContainer();
+	if (container != nullptr)
+	{
+		containerRect = GetHitRect(container);
+		PrintLog("---DoFindDScrollView---AddDataScroll---DScrollView---hashID:%s", hashID.c_str());
+		XYGameData* pData = AddDataScroll(hashID, (long)i_scrollView, rect, containerRect, (XYScrollType)((int)direction + 1), g);
+		mScrollDatas.push_back(pData);
+		DArray<DTransformNode*> children = container->getChildren();
+		for (DArray<DTransformNode*>::reverse_iterator it = children.rbegin(); it != children.rend(); it++)
+		{
+			DTransformNode* child = *it;
+			if (child->isVisible())
+			{
+				Sexy::Rect visibleRect = rectParent.Intersection(rect);
+				if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+				{
+					mRectParents.push_back(visibleRect);
+					isMask = DoFindDScrollItem(child, g);
+					mRectParents.pop_back();
+				}
+			}
+			if (isMask)
+				break;
+		}
+		mScrollDatas.pop_back();
+		PrintLog(container, ANDROID_LOG_DEBUG);
+	}
+	PrintLog(i_scrollView, ANDROID_LOG_DEBUG);
+	if (!CheckRectNeeded(rect))
+	{
+		PrintLog("---DoFindDScrollView---!CheckRectNeeded");
+	}
+	else if (!CheckRectIn(rectParent, rect))
+	{
+		PrintLog("---DoFindDScrollView---!Contains");
+	}
+	else if (!CheckUnnecessary(i_scrollView))
+	{
+		AddData(i_scrollView, g);
+		PrintLog(i_scrollView, ANDROID_LOG_INFO);
+	}
+	else
+	{
+		PrintLog("---DoFindDScrollView---!CheckUnnecessary");
+	}
+	return isMask;
+}
+
+bool GameHelper::DoFindDScrollItem(DTransformNode* i_node, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindDScrollItem---");
+	if (i_node == nullptr)
+		return false;
+	Sexy::Rect rect = GetHitRect(i_node);
+	Sexy::Rect rectParent = GetLastRectParent();
+	std::string name = i_node->getName();
+	bool isMask = false;
+	if (name.compare("scrollView") == 0)
+	{
+		Sexy::Rect visibleRect = rectParent.Intersection(rect);
+		if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+		{
+			mRectParents.push_back(visibleRect);
+			isMask = DoFindDScrollView((DScrollView*)i_node, g);
+			mRectParents.pop_back();
+		}
+		return isMask;
+	}
+	i_node->getChildrenCount();
+	DArray<DTransformNode*> children = i_node->getChildren();
+	for (DArray<DTransformNode*>::reverse_iterator it = children.rbegin(); it != children.rend(); it++)
+	{
+		DTransformNode* child = *it;
+		if (child->isVisible())
+		{
+			Sexy::Rect visibleRect = rectParent.Intersection(rect);
+			if (visibleRect.mWidth > 0 && visibleRect.mHeight > 0)
+			{
+				mRectParents.push_back(visibleRect);
+				isMask = DoFindDScrollItem(child, g);
+				mRectParents.pop_back();
+			}
+		}
+		if (isMask)
+			break;
+	}
+	PrintLog(i_node, ANDROID_LOG_DEBUG);
+	if (!i_node->isVisible())
+	{
+		PrintLog("---DoFindDScrollItem---!isVisible");
+		return false;
+	}
+	if (isMask)
+	{
+		PrintLog("---DoFindDScrollItem---isMask");
+		return true;
+	}
+	if (!CheckRectNeeded(rect))
+	{
+		PrintLog("---DoFindDScrollItem---!CheckRectNeeded");
+	}
+	else if (!CheckRectIn(rectParent, rect))
+	{
+		PrintLog("---DoFindDScrollItem---!Contains");
+	}
+	else if (!CheckUnnecessary(i_node))
+	{
+		AddData(i_node, g);
+		PrintLog(i_node, ANDROID_LOG_INFO);
+	}
+	else
+	{
+		PrintLog("---DoFindDScrollItem---!CheckUnnecessary");
+	}
+	if (CheckMaskPanel(i_node))
+	{
+		PrintLog("---DoFindDScrollItem---CheckMaskPanel---isMask");
+		return true;
+	}
+	return false;
+}
 
 void GameHelper::DoFindWorldMap(WorldMap* i_worldMap, Sexy::Graphics* g)
 {
@@ -579,6 +1332,309 @@ void GameHelper::DoFindPVPMapUI(PVPMapUI* i_mapUI, Sexy::Graphics* g)
 	mRectParents.pop_back();
 }
 
+void GameHelper::DoFindBoard(Board* i_board, Sexy::Graphics* g)
+{
+	PrintLog("---DoFindBoard---");
+	if (i_board == nullptr)
+		return;
+	mIsBoard = true;
+	if (i_board->GetState() == BOARDSTATE_TUTORIAL)
+	{
+		if (DoFindBoardGuide(i_board, g))
+			return;
+	}
+
+	LevelModuleManager* manager = i_board->GetLevelModuleManager();
+	if (manager != nullptr)
+	{
+		SeedBankModule* seedBank = manager->GetModuleByClass<SeedBankModule>();
+		if (seedBank != nullptr)
+		{
+			LevelModulePropertiesPtr props = seedBank->GetPropsPtr();
+			if (props.IsValid())
+			{
+				std::string propsName = props->GetClass()->GetName();
+				if (propsName.compare("ConveyorSeedBankProperties") == 0)
+					mIsConveyor = true;
+			}
+		}
+	}
+	if (DoFindUIWidgets(g))
+		return;
+	if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+		mLayerName = "Board";
+	if (manager != nullptr)
+	{
+		SnakeModule* snake = manager->GetModuleByClass<SnakeModule>();
+		if (snake != nullptr)
+		{
+			SnakeNode* head = snake->GetSnakeHead();
+			if (head != nullptr)
+			{
+				Sexy::Rect rect = head->GetAttackRect();
+				i_board->TranslateBoardRectToScreenRect(rect);
+				std::string hashID = GetHashID(head, PVZDB::TABLE_COLLECTABLES);
+				AddData(hashID, (long)head, rect, rect, XYUI_SNAKE, g, "");
+				PrintLog("---DoFindBoard---BoardEntity---AddData---SnakeNode:%d,%d,%d,%d", rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+			}
+		}
+		PooyanModule* pooyan = manager->GetModuleByClass<PooyanModule>();
+		if (pooyan != nullptr)
+		{
+			Sexy::RtWeakPtr<PooyanShooter> shooterPtr = pooyan->GetPooyanShooter();
+			if (shooterPtr.IsValid())
+			{
+				PooyanShooter* shooter = shooterPtr;
+				if (shooter != nullptr)
+				{
+					std::string hashID = GetHashID(shooter, PVZDB::TABLE_COLLECTABLES);
+					Sexy::Rect rect = shooter->GetPooyanShooterRect();
+					i_board->TranslateBoardRectToScreenRect(rect);
+					PrintLog("---DoFindBoard---BoardEntity---AddData---rectPooyan:%d,%d,%d,%d", rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+					AddData(hashID, (long)shooter, rect, rect, XYUI_POOYAN, g, "");
+				}
+			}
+		}
+		std::vector<Sexy::RtWeakPtr<LevelModule> > modules = manager->m_modules;
+		for (size_t i = 0; i < modules.size(); i++)
+		{
+			Sexy::RtWeakPtr<LevelModule> module = modules[i];
+			if (module.IsValid())
+			{
+				LevelModulePropertiesPtr props = module->GetPropsPtr();
+				if (props.IsValid())
+				{
+					std::string propsName = props->GetClass()->GetName();
+					PrintLog("---DoFindBoard---LevelModulePropertiesPtr:%s", propsName.c_str());
+					if (propsName.compare("SnakeProperties") == 0)
+					{
+						if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "Snake";
+						return;
+					}
+					else if (propsName.compare("PooyanProperties") == 0)
+					{
+						if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "PooyanShooter";
+						return;
+					}
+					else if (propsName.compare("SunBombChallengeProperties") == 0)
+					{
+						if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "SunBomb";
+					}
+					else if (propsName.compare("EliminateProperties") == 0)
+					{
+						if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "IceAge";
+					}
+					else if (propsName.compare("NewPVPGameModuleProperties") == 0)
+					{
+						if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+						{
+							mIsPVP = true;
+							mLayerName = "PVP";
+						}
+					}
+				}
+			}
+		}
+	}
+
+	for (Sexy::RtDbTable::Iterator it = PVZDB::GetInstance().GetObjectIteratorForTable(PVZDB::TABLE_COLLECTABLES); it; ++it)
+	{
+		Sexy::RtWeakPtr<Sexy::RtObject> object(*it);
+		if (!object.IsValid())
+			continue;
+		BoardEntity* entity = object->Cast<BoardEntity>();
+		if (entity == nullptr)
+			continue;
+		PrintLog("---DoFindBoard---BoardEntity:%d", entity->GetBoardEntityType());
+		Collectable* collectable = entity->Cast<Collectable>();
+		if (collectable != nullptr)
+		{
+			PrintLog("---DoFindBoard---BoardEntity---AddData---Collectable");
+			CollectableTypePtr type = collectable->GetType();
+			if (type.IsValid())
+			{
+				std::string typeName = type->TypeName;
+				PrintLog("---DoFindBoard---BoardEntity---AddData---Collectable:%s", typeName.c_str());
+				if (typeName.compare("vasebreaker_packet") == 0)
+				{
+					Sexy::Rect rect = GetHitRect(entity, i_board);
+					std::string hashID = GetHashID(entity, PVZDB::TABLE_COLLECTABLES);
+					AddData(hashID, (long)entity, rect, rect, XYUI_SEEDPACKET, g, "");
+				}
+			}
+		}
+	}
+
+	std::vector<BoardEntity*> entities;
+	Sexy::Rect missileRect;
+	if (manager != nullptr)
+	{
+		if (manager->GetModuleByClass<CamelMinigameModule>() != nullptr)
+		{
+			entities.clear();
+			EntityFinder::GetEntities(entities, ENTITYTYPE_ZOMBIE);
+			Sexy::Rect screenRect = GetFullScreenRect();
+			for (BoardEntity* object : entities)
+			{
+				BoardEntity* entity = object->Cast<BoardEntity>();
+				if (entity == nullptr)
+					continue;
+				std::string className = entity->GetClass()->GetName();
+				PrintLog("---DoFindBoard---gridItem:%s", className.c_str());
+				Sexy::Rect rect = GetHitRect(entity, i_board);
+				if (CheckRectIn(screenRect, rect))
+				{
+					std::string hashID = GetHashID(entity, ENTITYTYPE_ZOMBIE);
+					PrintLog("---DoFindBoard---AddData---ENTITYTYPE_PLANTGROUP---hashID:%s", hashID.c_str());
+					AddData(hashID, (long)entity, rect, rect, XYUI_NOMAL, g, "");
+				}
+			}
+			entities.clear();
+			return;
+		}
+		if (manager->GetModuleByClass<EliminateModule>() != nullptr)
+		{
+			if (i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+			{
+				entities.clear();
+				EntityFinder::GetEntities(entities, ENTITYTYPE_OTHERBOARDENTITIES);
+				Sexy::Rect screenRect = GetFullScreenRect();
+				for (BoardEntity* object : entities)
+				{
+					BoardEntity* entity = object->Cast<BoardEntity>();
+					if (entity == nullptr)
+						continue;
+					std::string className = entity->GetClass()->GetName();
+					PrintLog("---DoFindBoard---ENTITYTYPE_OTHERBOARDENTITIES---gridItem:%s", className.c_str());
+					if (className.compare("EliminateItem") == 0)
+					{
+						EliminateItem* item = entity->CastChecked<EliminateItem>();
+						if (!item->CanTouchable())
+							continue;
+						Sexy::Rect rect = item->GetAttackRect();
+						i_board->TranslateBoardRectToScreenRect(rect);
+						if (CheckRectIn(screenRect, rect))
+						{
+							std::string hashID = GetHashID(entity, ENTITYTYPE_OTHERBOARDENTITIES);
+							PrintLog("---DoFindBoard---AddData---EliminateItem---hashID:%s", hashID.c_str());
+							XYGameData* pData = AddData(hashID, (long)entity, rect, rect, XYUI_NOMAL, g, "");
+							pData->mDragType = 1;
+						}
+					}
+				}
+				entities.clear();
+			}
+			return;
+		}
+		if (manager->GetModuleByClass<AirMissileGuide>() != nullptr)
+		{
+			entities.clear();
+			EntityFinder::GetEntities(entities, ENTITYTYPE_ZOMBIE);
+			Sexy::Rect screenRect = GetFullScreenRect();
+			for (BoardEntity* object : entities)
+			{
+				BoardEntity* entity = object->Cast<BoardEntity>();
+				if (entity == nullptr)
+					continue;
+				std::string className = entity->GetClass()->GetName();
+				PrintLog("---DoFindBoard---boardEntity:%s", className.c_str());
+				if (className.compare("AirMissileLauncher") == 0 || className.compare("ZombieAirMissile") == 0)
+				{
+					mLayerName = "AirMissile";
+					missileRect = GetHitRect(entity, i_board);
+					std::string hashID = GetHashID(entity, ENTITYTYPE_ZOMBIE);
+					PrintLog("---DoFindBoard---AddData---boardEntity---hashID:%s", hashID.c_str());
+					AddData(hashID, (long)entity, missileRect, missileRect, XYUI_AIRMISSILE, g, "");
+				}
+			}
+			entities.clear();
+		}
+	}
+
+	int gridSizeX = i_board->m_gridSizeX;
+	int gridSizeY = i_board->m_gridSizeY;
+	for (int col = 0; col < gridSizeX; col++)
+	{
+		for (int row = 0; row < gridSizeY; row++)
+		{
+			Sexy::Rect rect = BoardTransforms::GridToBoardSpaceRect(col, row);
+			i_board->TranslateBoardRectToScreenRect(rect);
+			Plant* plant = i_board->GetPlantAt(col, row);
+			GridSquareType squareType = i_board->GetGridSquareType(col, row);
+			if (mIsPVP && rect.mY + rect.mHeight > Sexy::gSexyApp->mHeight / 2)
+				continue;
+
+			std::string hashID = GetHashID(i_board, col, row);
+			std::bitset<32> plantType = 0;
+			if (plant != nullptr)
+				plantType.set(0);
+			std::vector<GridItem*> gridItems;
+			i_board->GetGridItemsAt(col, row, gridItems);
+			for (size_t i = 0; i < gridItems.size(); i++)
+			{
+				GridItemTypePtr type = gridItems.at(i)->GetType();
+				if (type.IsValid())
+				{
+					std::string itemClass = type->GridItemClass;
+					if (itemClass.compare("GridItemRailcart") == 0)
+					{
+						plantType.set(1);
+						if (i_board->GetState() == BOARDSTATE_TUTORIAL || i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "RailCart";
+					}
+					else if (itemClass.compare("GridItemMechanismPlank") == 0)
+					{
+						plantType.set(2);
+						if (i_board->GetState() == BOARDSTATE_TUTORIAL || i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "RailCart";
+					}
+					else if (itemClass.compare("CarGridItem") == 0)
+					{
+						plantType.set(1);
+						if (i_board->GetState() == BOARDSTATE_TUTORIAL || i_board->GetState() == BOARDSTATE_PLAYING_LEVEL)
+							mLayerName = "RailCart";
+					}
+				}
+			}
+			if (squareType == GRIDSQUARE_GRASS)
+				plantType.set(16);
+			else if (squareType == GRIDSQUARE_DIRT)
+				plantType.set(17);
+			else if (squareType == GRIDSQUARE_WATER)
+				plantType.set(18);
+			else if (squareType == GRIDSQUARE_RAIL)
+				plantType.set(19);
+			else if (squareType == GRIDSQUARE_FUTURETILE)
+				plantType.set(20);
+			else if (squareType == GRIDSQUARE_GEAR)
+				plantType.set(21);
+			else if (squareType == GRIDSQUARE_TD_ROAD)
+				plantType.set(22);
+			else if (squareType == GRIDSQUARE_TD_PLANTED)
+				plantType.set(23);
+			else if (squareType == GRIDSQUARE_WORLDCUP)
+				plantType.set(24);
+			else if (squareType == GRIDSQUARE_ROOF)
+				plantType.set(25);
+			rect.mY -= rect.mHeight / 10;
+			if (mHasStartGameButton && (col == 6 || col == 7) && row == 0)
+				rect.mY += rect.mHeight / 10 + rect.mHeight / 4;
+			if (mLayerName == "AirMissile")
+			{
+				if (!missileRect.Contains(rect.mX + rect.mWidth / 2, rect.mY + rect.mHeight / 2))
+					AddGridData(hashID, atoi(hashID.c_str()), rect, rect, plantType.to_ulong(), g, "");
+			}
+			else
+				AddGridData(hashID, atoi(hashID.c_str()), rect, rect, plantType.to_ulong(), g, "");
+		}
+	}
+	PrintLog("---DoFindBoard---mLayerName:%s", mLayerName.c_str());
+}
+
 bool GameHelper::DoFindBoardGuide(Board* i_board, Sexy::Graphics* g)
 {
 	std::string level = i_board->GetLevel();
@@ -890,6 +1946,63 @@ bool GameHelper::DoFindArrowGuide(Sexy::Graphics* g)
 		}
 	}
 	return false;
+}
+
+void GameHelper::DoRemoveSettings(Sexy::Graphics* g)
+{
+	MainMenu* mainMenu = gLawnApp->GetMainMenu();
+	if (mainMenu != nullptr)
+	{
+		SettingsDialog* dialog = mainMenu->m_settingsDialog;
+		if (dialog != nullptr)
+		{
+			SettingsWidgetList* list = dialog->m_settingsList;
+			if (list != nullptr)
+			{
+				Sexy::Widget* client = list->m_scrollingWidget->GetClientWidget();
+				std::vector<Sexy::Widget*> widgets = list->m_widgets;
+				bool removed = false;
+				for (size_t i = 0; i < widgets.size(); i++)
+				{
+					Sexy::Widget* widget = widgets[i];
+					if (widget->mParent == client)
+					{
+						Sexy::ButtonWidget* button = widget->CastChecked<Sexy::ButtonWidget>();
+						if (button != nullptr && button->mLabel.compare(LANG_TRANS_SEXY_STRING("[SETTINGS_DEFINEID_TITLE]")) != 0
+								&& button->mLabel.compare(LANG_TRANS_SEXY_STRING("[SETTINGS_DATASHARING_TITLE]")) != 0
+								&& button->mLabel.compare(LANG_TRANS_SEXY_STRING("[SETTINGS_GAMECREDITS_TITLE]")) != 0
+								&& button->mLabel.compare(LANG_TRANS_SEXY_STRING("[SETTINGS_HELP_TITLE]")) != 0
+								&& button->mLabel.compare(LANG_TRANS_SEXY_STRING("[SETTING_LOGOUT_TITLE]")) != 0)
+						{
+							client->RemoveWidget(widget);
+							removed = true;
+						}
+					}
+				}
+				if (removed)
+				{
+					int y = 0;
+					Sexy::WidgetList::const_iterator it = client->mWidgets.begin();
+					Sexy::WidgetList::const_iterator end = client->mWidgets.end();
+					while (it != end)
+					{
+						Sexy::Widget* widget = *it;
+						if (widget == nullptr)
+						{
+							++it;
+							continue;
+						}
+						widget->Move(0, y + sDividerVerticalImage->mHeight);
+						y += widget->mHeight;
+						++it;
+					}
+					client->Resize(0, 0, list->mWidth, y);
+					Sexy::Rect rect((int)UI_S(25.0f), (int)UI_S(80.0f), (int)UI_S(408.0f), (int)UI_S(360.0f));
+					list->Resize(rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+				}
+			}
+		}
+	}
 }
 
 /////////////// Data ///////////////
@@ -1581,6 +2694,96 @@ bool GameHelper::CheckMaskPanel(DTransformNode* i_node)
 	return false;
 }
 
+bool GameHelper::CheckUnnecessary(Sexy::Widget* i_widget)
+{
+	if (i_widget == nullptr)
+		return true;
+	std::string className = i_widget->GetClass()->GetName();
+	if (className.compare("Widget") == 0)
+	{
+		std::string type = i_widget->mWidgetType;
+		std::string name = i_widget->mWidgetName;
+		if (type.compare("UIImage") == 0)
+		{
+			bool isUnnecessary = name.compare("UIImage_BG") == 0 || name.compare("UIImage_Title") == 0 || name.compare("Content_Image") == 0 || name.compare("WidgetBack") == 0
+				|| name.compare("UIImage_CurrencyBar") == 0 || name.compare("UIImage_InfoBar") == 0 || name.compare("UIImage_0") == 0;
+			isUnnecessary = isUnnecessary || name.compare(0, 12, "UIImage_Step") == 0 || name.compare(0, 19, "UIImage_Reward_Back") == 0
+				|| name.compare("UIImage_Progress_Back") == 0 || name.compare("UIImage_Progress_Bar") == 0 || name.compare("UIImage_Reward") == 0
+				|| name.compare("PennyIcon") == 0 || name.compare("DialogBg") == 0;
+			if (isUnnecessary)
+				return true;
+		}
+		else if (type.compare("UIText") == 0)
+		{
+			if (name.compare("UIText_Title_Text") == 0 || name.compare("UIText_Return_Gem_Tip") == 0 || name.compare("UIText_0") == 0 || name.compare("UIText_Title") == 0
+				|| name.compare(0, 11, "UIText_Step") == 0 || name.compare("Dialog") == 0 || name.compare("Question") == 0 || name.compare("QuestionTitle") == 0)
+				return true;
+		}
+		else if (type.compare("Background") == 0)
+		{
+			if (name.compare("Background_0") == 0)
+				return true;
+		}
+		else if (type.compare("Widget") == 0)
+		{
+			if (name.compare("Widget_Task_Back1") == 0)
+				return true;
+		}
+		else if (type.empty())
+		{
+			if (name.compare("__auto_button_pane_") == 0)
+				return true;
+			if (name.empty() && i_widget->mWidth == 38 && i_widget->mHeight == 38)
+				return true;
+		}
+	}
+	else if (className.compare("WorldMap") == 0)
+		return true;
+	else if (className.compare("Board") == 0)
+		return true;
+	else if (className.compare("HotUIImage") == 0)
+		return true;
+	else if (className.compare("HotUIAnim") == 0)
+		return true;
+	else if (className.compare("HotUIPrefab") == 0)
+		return true;
+	else if (className.compare("HotUIWidget") == 0)
+		return i_widget->mWidgets.size() != 0;
+	else if (className.compare("HotUIButton") == 0)
+		return true;
+	else if (className.compare("JoustLandingScreenTopHUD") == 0)
+		return true;
+	else if (className.compare("DNodeWidget") == 0)
+	{
+		PrintLog("---CheckUnnecessary---Widget---DNodeWidget");
+		DNodeWidget* nodeWidget = i_widget->CastChecked<DNodeWidget>();
+		if (nodeWidget != nullptr)
+		{
+			if (nodeWidget->isTouchEnable())
+			{
+				DTouchEventDispatcher dispatcher = nodeWidget->m_touchDispatcher;
+				std::vector<DTouchListener*> listeners = dispatcher.m_touchListeners;
+				if (listeners.size() == 0)
+					return true;
+			}
+			else
+				return true;
+		}
+	}
+	else if (className.compare("ButtonWidget") == 0)
+	{
+		Sexy::ButtonWidget* button = i_widget->CastChecked<Sexy::ButtonWidget>();
+		SexyString label = button->mLabel == L"" ? L"NULL" : button->mLabel;
+		std::string text = Sexy::SexyStringToUTF8String(label);
+		if (text.compare("投诉点我") == 0)
+		{
+			button->SetVisible(false);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool GameHelper::CheckUnnecessary(UIWidget* i_widget)
 {
 	if (i_widget == nullptr)
@@ -1707,6 +2910,24 @@ Sexy::Rect GameHelper::GetHitRect(DTransformNode* i_node)
 		return Sexy::Rect((int)(S(rect.mX) + mNodeOffsetX + mat.tx - anchor.x * width - 0.5f), (int)(S(rect.mY) + mNodeOffsetY + mat.ty - anchor.y * height - 0.5f), width, height);
 	}
 	return Sexy::Rect((int)(S(rect.mX) + mNodeOffsetX + mat.tx - 0.5f), (int)(S(rect.mY) + mNodeOffsetY + mat.ty - 0.5f), width, height);
+}
+
+Sexy::Rect GameHelper::GetHitRect(Sexy::Widget* i_widget)
+{
+	if (i_widget == nullptr)
+		return Sexy::Rect(0, 0, 0, 0);
+	if (i_widget != nullptr)
+	{
+		PlantTrialViewUI* view = gLawnApp->GetPlantTrialView();
+		if (view != nullptr && (view->m_pPlantLevelUpListView == i_widget || view->m_pPlantLevelUpListView->m_plantDisplay == i_widget))
+		{
+			PrintLog("---GetHitRect---Widget---m_iBaseX:%d, m_iBaseY:%d => %d,%d", view->m_iBaseX, view->m_iBaseY, INV_S(view->m_iBaseX), INV_S(view->m_iBaseY));
+			PrintLog("---GetHitRect---Widget---mWidth:%d, mHeight:%d => %d, %d => %d, %d", i_widget->mWidth, i_widget->mHeight, INV_S(i_widget->mWidth), INV_S(i_widget->mHeight), S(i_widget->mWidth), S(i_widget->mHeight));
+			return Sexy::Rect(view->m_iBaseX + i_widget->mX, view->m_iBaseY + i_widget->mY, i_widget->mWidth, i_widget->mHeight);
+		}
+		return Sexy::Rect(i_widget->GetAbsPos().mX, i_widget->GetAbsPos().mY, i_widget->mWidth, i_widget->mHeight);
+	}
+	return Sexy::Rect(0, 0, 0, 0);
 }
 
 Sexy::Rect GameHelper::GetHitRect(UIWidget* i_widget)
@@ -2382,6 +3603,196 @@ void GameHelper::PrintLog(int i_priority, const char* i_tag, const char* i_forma
 	else
 	{
 		__android_log_print(i_priority, i_tag, "%s", text.c_str());
+	}
+}
+
+void GameHelper::PrintLog(Sexy::WidgetContainer* i_widget, int i_priority)
+{
+	if (!mShowLog || i_widget == nullptr)
+		return;
+
+	int depth = CalcDepth(i_widget);
+	std::string prefix = "";
+	while (depth-- > 0)
+		prefix += ">>";
+	if (i_widget == nullptr)
+		return;
+	std::string hashID = GetInstance()->GetHashID(i_widget);
+	int flags = Sexy::WIDGETFLAGS_UPDATE | Sexy::WIDGETFLAGS_DRAW | Sexy::WIDGETFLAGS_CLIP | Sexy::WIDGETFLAGS_ALLOW_MOUSE | Sexy::WIDGETFLAGS_ALLOW_FOCUS;
+	if (i_widget->mParent != nullptr)
+	{
+		if (i_widget->mParent == i_widget->mWidgetManager)
+			flags = i_widget->mWidgetManager->GetWidgetFlags();
+		Sexy::ModFlags(flags, i_widget->mParent->mWidgetFlagsMod);
+		Sexy::ModFlags(flags, i_widget->mWidgetFlagsMod);
+	}
+	std::string className = i_widget->GetClass()->GetName();
+	Sexy::Rect rect = i_widget->GetRect();
+	Sexy::Rect clipRect = i_widget->GetClipRect();
+	Sexy::Rect invRect = INV_S(rect);
+	PrintLog(i_priority, "%sclsname:%s, addr:%p, hashID:%s mWidgets.size:%d mParent:%p mWidgetManager:%p, pos:(%d,%d), GetAbsPos(%d,%d) size:%d,%d, rect(%d,%d,%d,%d)=>(%d,%d,%d,%d) clipRect(%d,%d,%d,%d), WIDGETFLAGS_DRAW(mAddFlags:%d,mRemoveFlags:%d) mClip:%d WIDGETFLAGS_CLIP(mAddFlags:%d,mRemoveFlags:%d), ---WidgetFlags:%d, WIDGETFLAGS_ALLOW_MOUSE(mAddFlags:%d,mRemoveFlags:%d), mZOrder:%d mPriority:%d, WIDGETFLAGS_ALLOW_FOCUS(mAddFlags:%d,mRemoveFlags:%d)",
+		prefix.c_str(), className.c_str(), i_widget, hashID.c_str(), i_widget->mWidgets.size(), i_widget->mParent, i_widget->mWidgetManager,
+		i_widget->mX, i_widget->mY, i_widget->GetAbsPos().mX, i_widget->GetAbsPos().mY, i_widget->mWidth, i_widget->mHeight,
+		rect.mX, rect.mY, rect.mWidth, rect.mHeight, invRect.mX, invRect.mY, invRect.mWidth, invRect.mHeight,
+		clipRect.mX, clipRect.mY, clipRect.mWidth, clipRect.mHeight,
+		i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_DRAW, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_DRAW, i_widget->mClip,
+		i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_CLIP, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_CLIP, flags & Sexy::WIDGETFLAGS_ALLOW_MOUSE,
+		i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_ALLOW_MOUSE, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_ALLOW_MOUSE, i_widget->mZOrder, i_widget->mPriority,
+		i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_ALLOW_FOCUS, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_ALLOW_FOCUS);
+}
+
+void GameHelper::PrintLog(Sexy::Widget* i_widget, int i_priority)
+{
+	if (!mShowLog || i_widget == nullptr)
+		return;
+	int depth = CalcDepth(i_widget);
+	std::string prefix = "";
+	while (depth-- > 0)
+		prefix += ">>";
+	if (i_widget == nullptr)
+		return;
+	std::string hashID = GetInstance()->GetHashID(i_widget);
+	int flags = Sexy::WIDGETFLAGS_UPDATE | Sexy::WIDGETFLAGS_DRAW | Sexy::WIDGETFLAGS_CLIP | Sexy::WIDGETFLAGS_ALLOW_MOUSE | Sexy::WIDGETFLAGS_ALLOW_FOCUS;
+	if (i_widget->mParent != nullptr)
+	{
+		if (i_widget->mParent == i_widget->mWidgetManager)
+			flags = i_widget->mWidgetManager->GetWidgetFlags();
+		Sexy::ModFlags(flags, i_widget->mParent->mWidgetFlagsMod);
+		Sexy::ModFlags(flags, i_widget->mWidgetFlagsMod);
+	}
+	std::string className = i_widget->GetClass()->GetName();
+	Sexy::Rect rect = i_widget->GetRect();
+	Sexy::Rect invRect = INV_S(rect);
+	Sexy::Rect clipRect = i_widget->GetClipRect();
+	Sexy::Rect insetRect = i_widget->GetInsetRect();
+	bool allTouch = i_widget->ShouldReceiveAllOverTouchEvents();
+	PrintLog(i_priority, "%sname:%s, type:%s, clsname:%s, addr:%p, hashID:%s mWidgets.size:%d mParent:%p mWidgetManager:%p, pos:(%d,%d), GetAbsPos(%d,%d) size:%d,%d, rect(%d,%d,%d,%d)=>(%d,%d,%d,%d) clipRect(%d,%d,%d,%d) insetRect(%d,%d,%d,%d), mVisible:%d, baseFlag:%X, WIDGETFLAGS_DRAW(mAddFlags:%d,mRemoveFlags:%d) mClip:%d WIDGETFLAGS_CLIP(mAddFlags:%d,mRemoveFlags:%d), mMouseVisiable:%d---WidgetFlags:%d, WIDGETFLAGS_ALLOW_MOUSE(mAddFlags:%d,mRemoveFlags:%d), mDisabled:%d mZOrder:%d mPriority:%d, mHasFocus:%d WIDGETFLAGS_ALLOW_FOCUS(mAddFlags:%d,mRemoveFlags:%d), allTouch:%d, mDoFinger:%d",
+		prefix.c_str(), i_widget->mWidgetName.c_str(), i_widget->mWidgetType.c_str(), className.c_str(), i_widget, hashID.c_str(), i_widget->mWidgets.size(), i_widget->mParent, i_widget->mWidgetManager,
+		i_widget->mX, i_widget->mY, i_widget->GetAbsPos().mX, i_widget->GetAbsPos().mY, i_widget->mWidth, i_widget->mHeight,
+		rect.mX, rect.mY, rect.mWidth, rect.mHeight, invRect.mX, invRect.mY, invRect.mWidth, invRect.mHeight,
+		clipRect.mX, clipRect.mY, clipRect.mWidth, clipRect.mHeight, insetRect.mX, insetRect.mY, insetRect.mWidth, insetRect.mHeight,
+		i_widget->mVisible, flags, i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_DRAW, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_DRAW,
+		i_widget->mClip, i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_CLIP, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_CLIP,
+		i_widget->mMouseVisible, flags & Sexy::WIDGETFLAGS_ALLOW_MOUSE, i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_ALLOW_MOUSE, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_ALLOW_MOUSE,
+		i_widget->mDisabled, i_widget->mZOrder, i_widget->mPriority, i_widget->mHasFocus,
+		i_widget->mWidgetFlagsMod.mAddFlags & Sexy::WIDGETFLAGS_ALLOW_FOCUS, i_widget->mWidgetFlagsMod.mRemoveFlags & Sexy::WIDGETFLAGS_ALLOW_FOCUS, allTouch, i_widget->mDoFinger);
+	if (className.compare("Board") == 0)
+	{
+		Board* board = i_widget->CastChecked<Board>();
+		PrintLog(i_priority, "---Board---state:%d, levelName:%s, m_boardScale:%.2f, m_boardScaleOffsetX:%.2f, m_boardScaleOffsetY:%.2f---", board->GetState(), board->m_level.c_str(), board->m_boardScale, board->m_boardScaleOffsetX, board->m_boardScaleOffsetY);
+		if (board->m_levelModuleManager != nullptr)
+		{
+			BoardArtifactManager* artifactManager = board->GetArtifactManager();
+			SeedBankNew* seedBank = board->GetSeedBank();
+			SeedChooser* seedChooser = board->GetSeedChooser();
+			SeedBankModule* seedBankModule = board->GetSeedBankModule();
+			StageModule* stage = board->GetStage();
+			PrintLog(i_priority, "---Board---BoardArtifactManager:%p, SeedBankNew:%p, SeedChooser:%p, SeedBankModule:%p---", artifactManager, seedBank, seedChooser, seedBankModule);
+		}
+		const LevelDefinition* levelDefinition = board->GetLevelDefinition();
+		if (levelDefinition != nullptr)
+		{
+			std::string name = levelDefinition->Name;
+			std::string description = levelDefinition->Description;
+			std::string mainObjective = levelDefinition->MainObjective;
+			PrintLog(i_priority, "%s---Board---LevelDefinition---name:%s, desc:%s, main:%s, sun:%d, levelIndex:%d, levelNum:%d, offset:%d", prefix.c_str(), name.c_str(), description.c_str(), mainObjective.c_str(), levelDefinition->StartingSun, levelDefinition->LevelIndex, levelDefinition->LevelNumber, levelDefinition->FlickPowerupRightEdgeOffset);
+			PrintLog(i_priority, "%s---Board---LevelDefinition---isMiniGameMode:%d, isVasebreaker:%d, isDangerRoom:%d, isBossFight:%d, isArenaBattle:%d, isArenaEdit:%d, isWorldCup:%d, isJoust:%d, isEpicTask:%d, isLevelOfTheDay:%d", prefix.c_str(), levelDefinition->IsMiniGameMode, levelDefinition->IsVasebreaker, levelDefinition->IsDangerRoom, levelDefinition->IsBossFight, levelDefinition->IsArenaBattle, levelDefinition->IsArenaEdit, levelDefinition->IsWorldCup, levelDefinition->IsJoust, levelDefinition->IsEpicTask, levelDefinition->IsLevelOfTheDay);
+		}
+	}
+	else if (className.compare("UniverseMap") == 0)
+	{
+		UniverseMap* universeMap = i_widget->CastChecked<UniverseMap>();
+		PrintLog(i_priority, "%s---m_baseOffset:%d,%d", prefix.c_str(), universeMap->GetBaseOffset().mX, universeMap->GetBaseOffset().mY);
+	}
+	else if (className.compare("WorldMap") == 0)
+	{
+		WorldMap* worldMap = i_widget->CastChecked<WorldMap>();
+		Sexy::SexyVector2 cameraPos = worldMap->GetCameraPosition();
+		PrintLog(i_priority, "%s---WorldMap---m_cameraPosition:%f,%f, m_cameraBounds:%d,%d,%d,%d, cameraPos:%f,%f", prefix.c_str(), worldMap->m_cameraPosition.x, worldMap->m_cameraPosition.y, worldMap->m_cameraBounds.mX, worldMap->m_cameraBounds.mY, worldMap->m_cameraBounds.mWidth, worldMap->m_cameraBounds.mHeight, cameraPos.x, cameraPos.y);
+		PrintLog(i_priority, "%s---WorldMap---size:%d", prefix.c_str(), (int)sizeof(WorldMap));
+	}
+	else if (className.compare("ScrollWidget") == 0 || className.compare("PVZ2UIScrollingWidget") == 0)
+	{
+		Sexy::ScrollWidget* scrollWidget = i_widget->CastChecked<Sexy::ScrollWidget>();
+		int scrollMode = scrollWidget->mScrollMode;
+		int scrollPractical = scrollWidget->mScrollPractical;
+		Sexy::FPoint scrollMin = scrollWidget->mScrollMin;
+		Sexy::FPoint scrollMax = scrollWidget->mScrollMax;
+		PrintLog(i_priority, "%s---mScrollMode:%d, mScrollPractical:%d, ScrollMin:%.2f,%.2f, mScrollMax:%.2f,%.2f, mCircleScroll:%d, mThresholdScale:%.2f", prefix.c_str(), scrollMode, scrollPractical, scrollMin.mX, scrollMin.mY, scrollMax.mX, scrollMax.mY, scrollWidget->mCircleScroll, scrollWidget->mThresholdScale);
+		PrintLog(scrollWidget->GetClientWidget(), i_priority);
+	}
+	else if (className.compare("DNodeWidget") == 0)
+	{
+		DNodeWidget* nodeWidget = i_widget->CastChecked<DNodeWidget>();
+		DTouchEventDispatcher* touchDispatcher = &nodeWidget->m_touchDispatcher;
+		DVec2 winSize = nodeWidget->getWinSize();
+		bool touchEnable = nodeWidget->isTouchEnable();
+		PrintLog(i_priority, "%s---DNodeWidget---getWinSize:%f,%f, scale:%f,%f, isTouchEnable:%d", prefix.c_str(), winSize.x, winSize.y, i_widget->mWidth / winSize.x, i_widget->mHeight / winSize.y, touchEnable);
+		DTouchEventDispatcher dispatcher = *touchDispatcher;
+		std::vector<DTouchListener*> listeners = dispatcher.m_touchListeners;
+		PrintLog(i_priority, "%s---DNodeWidget---dispatcher:%d, m_touchListeners:%d, m_addListeners:%d, m_removeListeners:%d", prefix.c_str(), touchDispatcher, listeners.size(), dispatcher.m_addListeners.size(), dispatcher.m_removeListeners.size());
+	}
+	else if (className.compare("Slider") == 0)
+	{
+		Sexy::Slider* slider = i_widget->CastChecked<Sexy::Slider>();
+		PrintLog(i_priority, "%s---Slider---mId:%d, mStepMode:%d, mNumSteps:%d, mCurStep:%d, mHorizontal:%d, mVal:%f, mRelX:%d, mRelY:%d, img1:%d,%d, img2:%d,%d, img3:%d,%d", prefix.c_str(), slider->mId, slider->mStepMode, slider->mNumSteps, slider->mCurStep, slider->mHorizontal, (float)slider->mVal, slider->mRelX, slider->mRelY, slider->mTrackImage->mWidth, slider->mTrackImage->mHeight, slider->mThumbImage->mWidth, slider->mThumbImage->mHeight, slider->mUsedFillImage->mWidth, slider->mUsedFillImage->mHeight);
+	}
+	else if (className.compare("ButtonWidget") != 0)
+	{
+		if (i_widget == gLawnApp->GetGameMaskUI())
+		{
+			GameMaskUI* maskUI = i_widget->CastChecked<GameMaskUI>();
+			PrintLog(i_priority, "%s---GameMaskUI---pos:%.2f,%.2f, posWorld:%.2f,%.2f, radius:%d", prefix.c_str(), maskUI->m_vMaskTargetPos.x, maskUI->m_vMaskTargetPos.y, maskUI->m_vMaskWorldPos.x, maskUI->m_vMaskWorldPos.y, maskUI->m_iTargetRadius);
+		}
+		else if (i_widget->mWidgetType.compare("UIText") == 0)
+		{
+			const SexyString& str = ((UIWidgetText*)i_widget)->GetString();
+			const SexyString& label = str == L"" ? L"NULL" : str;
+			std::string text = Sexy::SexyStringToUTF8String(label);
+			PrintLog(i_priority, "%s---UIText---str:%s", prefix.c_str(), text.c_str());
+		}
+	}
+	else
+	{
+		Sexy::ButtonWidget* button = i_widget->CastChecked<Sexy::ButtonWidget>();
+		Sexy::Rect buttonRect = button->mNormalRect;
+		Sexy::Image* buttonImage = button->mButtonImage;
+		Sexy::Image* iconImage = button->mIconImage;
+		Sexy::Image* overImage = button->mOverImage;
+		Sexy::Image* downImage = button->mDownImage;
+		Sexy::Image* disabledImage = button->mDisabledImage;
+		bool btnNoDraw = button->mBtnNoDraw;
+		bool frameNoDraw = button->mFrameNoDraw;
+		int imageWidth = 0;
+		int imageHeight = 0;
+		std::string fileName = "";
+		if (buttonImage != nullptr)
+		{
+			imageWidth = buttonImage->mWidth;
+			imageHeight = buttonImage->mHeight;
+			fileName = buttonImage->ToString();
+			PrintLog(i_priority, "%s---ButtonWidget---mButtonImage:%d,%d, mFilePath:%s", prefix.c_str(), buttonImage->mWidth, buttonImage->mHeight, buttonImage->ToString().c_str());
+		}
+		if (iconImage != nullptr)
+			PrintLog(i_priority, "%s---ButtonWidget---mIconImage:%d,%d, mFilePath:%s", prefix.c_str(), iconImage->mWidth, iconImage->mHeight, iconImage->ToString().c_str());
+		if (overImage != nullptr)
+			PrintLog(i_priority, "%s---ButtonWidget---mOverImage:%d,%d, mFilePath:%s", prefix.c_str(), overImage->mWidth, overImage->mHeight, overImage->ToString().c_str());
+		if (downImage != nullptr)
+			PrintLog(i_priority, "%s---ButtonWidget---mDownImage:%d,%d, mFilePath:%s", prefix.c_str(), downImage->mWidth, downImage->mHeight, downImage->ToString().c_str());
+		if (disabledImage != nullptr)
+			PrintLog(i_priority, "%s---ButtonWidget---mDisabledImage:%d,%d, mFilePath:%s", prefix.c_str(), disabledImage->mWidth, disabledImage->mHeight, disabledImage->ToString().c_str());
+		Sexy::Rect normalRect = button->mNormalRect;
+		Sexy::Rect overRect = button->mOverRect;
+		Sexy::Rect downRect = button->mDownRect;
+		Sexy::Rect disabledRect = button->mDisabledRect;
+		PrintLog(i_priority, "%s---ButtonWidget---normalRect(%d,%d,%d,%d)", prefix.c_str(), normalRect.mX, normalRect.mY, normalRect.mWidth, normalRect.mHeight);
+		PrintLog(i_priority, "%s---ButtonWidget---overRect(%d,%d,%d,%d)", prefix.c_str(), overRect.mX, overRect.mY, overRect.mWidth, overRect.mHeight);
+		PrintLog(i_priority, "%s---ButtonWidget---downRect(%d,%d,%d,%d)", prefix.c_str(), downRect.mX, downRect.mY, downRect.mWidth, downRect.mHeight);
+		PrintLog(i_priority, "%s---ButtonWidget---disabledRect(%d,%d,%d,%d)", prefix.c_str(), disabledRect.mX, disabledRect.mY, disabledRect.mWidth, disabledRect.mHeight);
+		PrintLog(i_priority, "%s---ButtonWidget---rect(%d,%d,%d,%d), mButtonListener:0x%x, img:(%d, %d), fileName:%s, btnNoDraw:%d, frameNoDraw:%d", prefix.c_str(), buttonRect.mX, buttonRect.mY, buttonRect.mWidth, buttonRect.mHeight, button->mButtonListener, imageWidth, imageHeight, fileName.c_str(), btnNoDraw, frameNoDraw);
+		const SexyString& label = button->mLabel == L"" ? L"NULL" : button->mLabel;
+		std::string text = Sexy::SexyStringToUTF8String(label);
+		PrintLog(i_priority, "%s---ButtonWidget---mLabel:%s", prefix.c_str(), text.c_str());
 	}
 }
 
